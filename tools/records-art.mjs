@@ -5,7 +5,7 @@
 //
 // Reads records/data.js (run `npm run records` first), works out which players the
 // page features, and draws a cartoon portrait for each one that does not have art
-// yet, plus the league mascot. Images land in records/art/ and the list of them in
+// yet, plus the league mascot. Images land in docs/art/ and the list of them in
 // records/art-auto.js, which the page loads. Anything in records/art.js (hand-made
 // art) wins over generated art.
 //
@@ -24,7 +24,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REC = path.join(ROOT, 'records');
+const REC = path.join(ROOT, 'docs');
 const ART = path.join(REC, 'art');
 const MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2';
 const KEY = process.env.OPENAI_API_KEY;
@@ -47,7 +47,7 @@ const load = (file, name) => {
   return ctx.window[name];
 };
 const D = load(path.join(REC, 'data.js'), 'RECORDS');
-if (!D) { console.error('records/data.js is missing. Run `npm run records` first.'); process.exit(1); }
+if (!D) { console.error('docs/data.js is missing. Run `npm run records` first.'); process.exit(1); }
 // Player cards live in their own file; --all draws everyone who has one.
 { const ctx = { window: { RECORDS: {} } }; const f = path.join(REC, 'cards.js');
   if (fs.existsSync(f)) { vm.runInNewContext(fs.readFileSync(f, 'utf8'), ctx); D.cards = ctx.window.RECORDS.cards; } }

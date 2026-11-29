@@ -24,7 +24,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(ROOT, 'records', 'weeks');
+const OUT = path.join(ROOT, 'docs', 'weeks');
 const API = 'https://api.sleeper.app/v1';
 const DEFAULT_LEAGUE = '1312045587541020672';
 

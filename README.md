@@ -209,28 +209,27 @@ It is kept for provenance — day-to-day work happens in the split files.
   obvious next cleanup.
 - **Scores are seeded hashes**, not real stats — deterministic per player/week.
 
-## League website (`records/`)
+## League website (`docs/`)
 
-**Live site:** GitHub Pages serves this branch, so the site is at
-`https://cwilsonsimons-lgtm.github.io/ARC-Fantasy-Sports/records/` (turn it on in
-the repo's Settings → Pages → Deploy from a branch → `claude/vigilant-tesla-dmcb3f`,
-folder `/ (root)`). Every push, including the scheduled weekly refreshes,
-republishes it. `.nojekyll` tells Pages to serve the files as they are.
+**Live site:** GitHub Pages serves the `docs/` folder of this branch at
+**https://cityboysdynasty.com** (Settings → Pages → Deploy from a branch →
+`claude/vigilant-tesla-dmcb3f`, folder `/docs`, custom domain `cityboysdynasty.com`).
+Every push, including the scheduled weekly refreshes, republishes it.
 
 
-`records/index.html` is the league's front page: this week's headline (written
+`docs/index.html` is the league's front page: this week's headline (written
 by an OpenAI text model from the real numbers and illustrated by an image model,
 during `npm run records:art`; past headlines stay browsable), last week's results,
 The Post Game (hot streak, biggest blowout, luckiest win, bad beat, close call)
-and the main event coming up. `team.html#<sleeper username>` is each team's page: record, standing and results, the roster as trading cards, who scored this season, and the team's own record book (top scorers, best weeks, top lineup ever, records, season by season). Player cards for every rostered player are in `records/cards.js`. The other pages: `scores.html` (every week),
+and the main event coming up. `team.html#<sleeper username>` is each team's page: record, standing and results, the roster as trading cards, who scored this season, and the team's own record book (top scorers, best weeks, top lineup ever, records, season by season). Player cards for every rostered player are in `docs/cards.js`. The other pages: `scores.html` (every week),
 `week.html` (this week's fight card) and `records.html` (the Record Book).
 
 ## Record Book
 
-`records/records.html` is the league's all-time record book — hi-score, champions,
+`docs/records.html` is the league's all-time record book — hi-score, champions,
 this season's leaders, best by position, position kings, biggest/smallest games,
 blowouts, bench disasters, the Hall of Shame and every owner's all-time record.
-Open it straight from disk; it reads `records/data.js`.
+Open it straight from disk; it reads `docs/data.js`.
 
 The numbers are real, pulled from Sleeper (league `1312045587541020672` and every
 season before it). Refresh them after each week:
@@ -249,9 +248,9 @@ their position among players rostered that season, how they came into the league
 week-by-week log with the real stat line, who had them and whether they started.
 Points are recomputed from Sleeper's stats under the league's scoring (checked
 against Sleeper's own numbers on every rostered week). A card can be linked
-directly: `records/index.html#p6770`.
+directly: `docs/index.html#p6770`.
 
-**Scores** (`records/scores.html`). Every week since 2024: pick a season and week
+**Scores** (`docs/scores.html`). Every week since 2024: pick a season and week
 to see every matchup's final, tap one for both starting lineups slot by slot and a
 chart of the score through the week — touchdowns and 5+ point plays marked, hover
 or drag to read the score at any moment. Tap a player's points for his stat line
@@ -262,5 +261,5 @@ Sleeper's official final; finished seasons are only rebuilt with `--force`.
 **Art.** `npm run records:art` draws the league mascot and a cartoon portrait for
 each featured player with OpenAI's image API (needs `OPENAI_API_KEY`); `--all`
 covers every player on the page. Images are saved by Sleeper player id in
-`records/art/`, so a player keeps the same portrait everywhere and across
-refreshes; only new faces get drawn. Hand-made art listed in `records/art.js` wins.
+`docs/art/`, so a player keeps the same portrait everywhere and across
+refreshes; only new faces get drawn. Hand-made art listed in `docs/art.js` wins.
