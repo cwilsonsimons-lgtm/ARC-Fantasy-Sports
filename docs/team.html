@@ -54,10 +54,10 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 
 /* picker */
 .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:20px}
-.picker a{display:grid;gap:8px;justify-items:center;text-align:center;text-decoration:none;padding:16px 12px;border:2px solid var(--blue);border-radius:10px;background:linear-gradient(180deg,#121B33,#0A0F1C)}
-.picker a:hover{border-color:var(--gold)}
+.picker>a{display:grid;gap:8px;justify-items:center;text-align:center;text-decoration:none;padding:16px 12px;border:2px solid var(--blue);border-radius:10px;background:linear-gradient(180deg,#121B33,#0A0F1C)}
+.picker>a:hover{border-color:var(--gold)}
 .picker .lg{width:120px;height:120px;display:grid;place-items:center} .picker .lg img{max-width:100%;max-height:100%;object-fit:contain}
-.picker b{font-family:var(--f-head);font-size:17px;text-transform:uppercase} .picker span{color:var(--ink-2);font-size:13px;font-weight:600}
+.picker>a>b{font-family:var(--f-head);font-size:17px;text-transform:uppercase} .picker>a>span:not(.lg){color:var(--ink-2);font-size:13px;font-weight:600}
 
 /* hero */
 .hero{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:center;padding:28px;border-radius:14px;overflow:hidden;
