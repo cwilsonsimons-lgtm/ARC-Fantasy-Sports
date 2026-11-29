@@ -1,6 +1,8 @@
 // Live scoring: while this week's games are on, ask Sleeper for the current
 // matchup points every minute and fill in any element marked data-live="<owner id>".
 // Elements marked data-livebox are shown once real points come in.
+// Player boxes marked data-wk="<player id>" (team pages) switch to this week's
+// points once his game has started, and keep updating.
 // Runs only in a normal browser tab; if Sleeper can't be reached (a preview that
 // blocks network calls, offline, etc.) it quietly does nothing.
 (function(){
@@ -31,9 +33,20 @@
         const rs=await get(`/league/${LG}/rosters`);
         rosterOwner={}; rs.forEach(r=>{rosterOwner[r.roster_id]=r.owner_id;});
       }
-      const ms=await get(`/league/${LG}/matchups/${P.week}`), pts={};
-      ms.forEach(m=>{const o=rosterOwner[m.roster_id]; if(o) pts[o]=Number(m.custom_points??m.points??0);});
-      paint(pts); fails=0;
+      const ms=await get(`/league/${LG}/matchups/${P.week}`), pts={}, pp={};
+      ms.forEach(m=>{const o=rosterOwner[m.roster_id]; if(o) pts[o]=Number(m.custom_points??m.points??0); Object.assign(pp,m.players_points||{});});
+      paint(pts);
+      const boxes=document.querySelectorAll('[data-wk]');
+      if(boxes.length){
+        const st=await get(`/stats/nfl/regular/${P.season}/${P.week}`); // gp: his game has started
+        boxes.forEach(el=>{
+          const id=el.dataset.wk, v=pp[id]; if(v==null||!(st[id]&&st[id].gp)) return;
+          const b=el.querySelector('b'), sub=el.querySelector('div'), t=Number(v).toFixed(1);
+          if(b&&b.firstChild&&b.firstChild.nodeValue!==t){b.innerHTML=`${t}<small>WK ${P.week}</small>`;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');}
+          if(sub&&el.dataset.szn) sub.textContent=`SZN ${(Number(el.dataset.szn)+Number(v)).toFixed(1)}`;
+        });
+      }
+      fails=0;
     }catch(e){ if(++fails>=3) stopped=true; }
   }
 

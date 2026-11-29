@@ -34,11 +34,11 @@ const CACHE = cacheAt >= 0 ? args.splice(cacheAt, 2)[1] : null;
 const LEAGUE = args[0] || DEFAULT_LEAGUE;
 if (CACHE) fs.mkdirSync(CACHE, { recursive: true });
 
-async function get(p) {
+async function get(p, { fresh = false } = {}) { // fresh: skip the cache (live data)
   // A path is on api.sleeper.app; a full URL (api.sleeper.com) is fetched as is.
   const url = p.startsWith('http') ? p : API + p;
   const file = CACHE && path.join(CACHE, url.replace(/^https:\/\/[^/]+\//, '').replace(/[^\w.-]+/g, '_') + '.json');
-  if (file && fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (file && !fresh && fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(url);
@@ -57,7 +57,7 @@ const r2 = n => Math.round(n * 100) / 100;
 const by = (k, dir = -1) => (a, b) => dir * (a[k] - b[k]);
 
 // ---------- fetch ----------
-const nfl = await get('/state/nfl');
+const nfl = await get('/state/nfl', { fresh: true });
 const seasons = [];
 for (let id = LEAGUE; id && id !== '0';) {
   const league = await get(`/league/${id}`);
@@ -585,12 +585,20 @@ data.trades = await tradeHistory();
 async function teamPages() {
   const season = curSeason, slots = cur.league.roster_positions.filter(p => p !== 'BN');
   const lastStats = latestWeek ? await get(`/stats/nfl/regular/${season}/${latestWeek}`) : {};
+  // The week being played now: anyone whose game has started shows this week's
+  // points instead of last week's. (Pages also refresh this live from Sleeper.)
+  const nowWeek = cur.league.status === 'in_season' && +nfl.week > (latestWeek || 0) ? +nfl.week : null;
+  const nowStats = nowWeek ? await get(`/stats/nfl/regular/${season}/${nowWeek}`, { fresh: true }).catch(() => ({})) : {};
   const sc = cur.league.scoring_settings;
   const ptsNow = seasonPts[season] || {};
   const seeded = [...cur.rosters].sort((a, b) => (b.settings.wins - a.settings.wins) ||
     ((b.settings.fpts + (b.settings.fpts_decimal || 0) / 100) - (a.settings.fpts + (a.settings.fpts_decimal || 0) / 100)));
   const out = {};
-  const pl = id => ({ ...player(id), season: r2(ptsNow[id] || 0), last: lastStats[id] ? score(lastStats[id], sc) : null });
+  const pl = id => {
+    const x = { ...player(id), season: r2(ptsNow[id] || 0), last: lastStats[id] ? score(lastStats[id], sc) : null };
+    if (nowWeek && nowStats[id]?.gp) { x.now = score(nowStats[id], sc); x.nowWeek = nowWeek; }
+    return x;
+  };
   for (const r of cur.rosters) {
     const o = r.owner_id; if (!owners[o]) continue;
     const st = r.settings;

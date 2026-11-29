@@ -244,6 +244,8 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 
 /* between phone and desktop, tighten the tabs so all of them fit */
 @media (min-width:641px) and (max-width:1000px){nav a{padding:8px 5px;font-size:11px;letter-spacing:.3px}nav{gap:0}}
+@keyframes tick{0%{color:#8CE04A}100%{color:inherit}}
+.tick{animation:tick 1.6s ease-out}
 </style>
 </head>
 <body>
@@ -305,7 +307,7 @@ function tcard(p,slot,{val,valLabel,sub}={}){
   const ph=pic(p), hot=/^(QB|FLEX|SFLEX)$/.test(slot);
   return `<div class="tc"${tap(p)} aria-label="${esc(p.name)}"><div class="slot${slot==='BN'||slot==='IR'?' bn':hot?' hot':''}">${esc(slot)}</div>
     <div class="pic" style="background:${ph.bg}">${ph.html}</div><div class="nm">${esc(short(p.name))}</div><div class="mt">${esc(p.nfl||'FA')} · ${esc(p.pos)}</div>
-    <div class="val"><b class="num">${val}<small>${valLabel}</small></b>${sub?`<div class="num">${sub}</div>`:''}</div></div>`;
+    <div class="val" data-wk="${esc(p.id)}" data-szn="${p.season}"><b class="num">${val}<small>${valLabel}</small></b>${sub?`<div class="num">${sub}</div>`:''}</div></div>`;
 }
 const slotName=s=>s==='SUPER_FLEX'?'SFLEX':s;
 
@@ -323,8 +325,12 @@ function teamPage(T){
       ${T.strip.some(g=>g.med!=null)?`<div class="strip-key"><i class="mck">✓</i>Beat the league median · ${T.strip.filter(g=>g.med===1).length} of ${T.strip.filter(g=>g.med!=null).length} weeks</div>`:''}
     </div></section>`;
 
-  const starters=T.slots.map((slot,i)=>{const p=T.starters[i];return tcard(p,slotName(slot),p?{val:p.last==null?'—':f1(p.last),valLabel:'LAST',sub:`SZN ${f1(p.season)}`}:{});}).join('');
-  const bench=T.bench.map(p=>tcard(p,'BN',{val:p.last==null?'—':f1(p.last),valLabel:'LAST',sub:`SZN ${f1(p.season)}`})).join('');
+  // Once he's played this week, his box shows this week's points (live.js keeps
+  // them current during games); until then, last week's.
+  const pts=p=>p.now!=null?{val:f1(p.now),valLabel:'WK '+p.nowWeek,sub:`SZN ${f1(p.season+p.now)}`}
+                          :{val:p.last==null?'—':f1(p.last),valLabel:'LAST',sub:`SZN ${f1(p.season)}`};
+  const starters=T.slots.map((slot,i)=>{const p=T.starters[i];return tcard(p,slotName(slot),p?pts(p):{});}).join('');
+  const bench=T.bench.map(p=>tcard(p,'BN',pts(p))).join('');
   const taxi=T.taxi.length?`<div class="ribbon"><h2>Taxi & IR</h2></div><div class="panel" data-now><div class="cards">${T.taxi.map(p=>tcard(p,'IR',{val:f1(p.season),valLabel:'SZN'})).join('')}</div></div>`:'';
 
   const max=Math.max(1,...T.scored.map(p=>p.pts));
@@ -443,6 +449,7 @@ window.addEventListener('hashchange',()=>{if(!/^#p\d/.test(location.hash))render
 render();
 })();
 </script>
+<script src="live.js"></script>
 <script>
 // Phone menu: ☰ opens the page tabs as a dropdown; a tap elsewhere or Esc closes it.
 (function(){
