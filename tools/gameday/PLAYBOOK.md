@@ -1,6 +1,6 @@
 # Game-day headline run
 
-Run by the scheduled game-day tasks (Thursday, Sunday and Monday nights) in
+Run by the scheduled game-day task (Thursday and Monday nights) in
 `/home/user/ARC-Fantasy-Sports` on branch `claude/vigilant-tesla-dmcb3f`
 (`git fetch origin && git merge origin/claude/vigilant-tesla-dmcb3f` first).
 **Read `LESSONS.md` first; it overrides this playbook.**
@@ -10,8 +10,6 @@ Run by the scheduled game-day tasks (Thursday, Sunday and Monday nights) in
 Saves the week in progress to `gameday/snapshots/<season>-w<week>/<time>.json`
 (scores, starters, per-player points, projections, win chance, players left).
 Snapshots are never overwritten. **If it fails, stop: no headline this run.**
-A separate snapshot-only task also runs Sunday at 3:37pm Central (after the early
-games), so the Sunday-night timeline can see the afternoon's swings.
 
 ## 2. Timeline
 `node tools/gameday/timeline.mjs`
