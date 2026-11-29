@@ -135,6 +135,42 @@ table.st{width:100%;border-collapse:collapse;min-width:760px}
 @media (max-width:900px){.iq{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.iqt .bar,.iqt th:nth-child(4),.iqt td:nth-child(4){display:none}.iqt td,.iqt th{padding:8px 6px}.iqt .tm a{font-size:13px;white-space:normal}}
 
+/* bracket game lineups */
+.game.open{cursor:pointer}
+.game.open:hover{border-color:var(--gold)}
+.gl .lu{float:right;color:var(--gold);font-size:10px;letter-spacing:1px}
+.bm-veil{position:fixed;inset:0;z-index:45;background:rgba(3,5,10,.78);backdrop-filter:blur(4px);display:grid;place-items:start center;overflow-y:auto;padding:24px 10px}
+.bm{width:100%;max-width:820px;border:2px solid #3B63D9;border-radius:14px;background:#0B1020;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.bm-h{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:14px 56px 14px 16px;background:linear-gradient(110deg,#0B1736,#123A8A);border-bottom:2px solid #05070D}
+.bm-h .t{display:flex;align-items:center;gap:10px;min-width:0}
+.bm-h .t.r{flex-direction:row-reverse;text-align:right}
+.bm-h .t img,.bm-h .t .ic{width:44px;height:44px;object-fit:contain;flex:none}
+.bm-h .t b{display:block;font-family:var(--f-head);font-size:15px;text-transform:uppercase;line-height:1.1}
+.bm-h .t .pt{font-family:var(--f-pixel);font-size:16px;color:var(--ink-2)}
+.bm-h .t.win .pt{color:var(--gold)}
+.bm-h .mid span{display:block}
+.bm-h .mid{text-align:center;font-family:var(--f-head);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+.bm-x{position:absolute;top:50%;right:10px;transform:translateY(-50%);width:38px;height:38px;border-radius:8px;border:2px solid var(--gold);background:#05070D;color:#fff;font-size:17px;cursor:pointer}
+.bm table{width:100%;border-collapse:collapse}
+.bm td{padding:7px 10px;border-top:1px solid #161F33;font-size:14px;font-weight:600;white-space:nowrap}
+.bm td.sl{text-align:center;font-family:var(--f-head);font-size:11px;letter-spacing:1px;color:var(--ink-3);width:44px}
+.bm td.pa,.bm td.pb{font-family:var(--f-pixel);font-size:11px;width:56px}
+.bm td.pa{text-align:right} .bm td.pb{text-align:left}
+.bm td.na{text-align:right} .bm td.na,.bm td.nb{overflow:hidden;text-overflow:ellipsis;max-width:0;width:40%}
+.bm td .hi{color:var(--gold)}
+.bm td [data-pid]{cursor:pointer}
+.bm .sn{display:none}
+.bm td [data-pid]:hover{color:var(--gold)}
+.bm td small{color:var(--ink-3);font-weight:600;font-size:11px;margin:0 4px}
+.bm tr.sep td{background:#05070D;font-family:var(--f-head);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-3);text-align:center}
+.bm tr.tot td{font-family:var(--f-pixel);font-size:13px;color:var(--gold);border-top:2px solid #1B2540}
+.bm-f{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid #161F33;font-size:12px;color:var(--ink-3)}
+.bm-f a{color:var(--gold);font-weight:700;text-decoration:none;white-space:nowrap}
+@media (max-width:560px){.bm .fn{display:none}.bm .sn{display:inline}
+  .bm-h{grid-template-columns:1fr 1fr;padding:10px 54px 10px 10px;gap:6px 8px}.bm-h .mid{grid-column:1/-1;grid-row:1;text-align:left}.bm-h .mid span{display:inline}.bm-h .mid span+span::before{content:'· '}
+  .bm-x{top:10px;transform:none}.bm-h .t{gap:6px}.bm-h .t .pt{font-size:13px}
+  .bm td{padding:6px 5px;font-size:12.5px}.bm td small{display:none}.bm td.sl{width:34px;font-size:10px}.bm td.pa,.bm td.pb{width:44px;font-size:10px}.bm-h .t b{font-size:12px}.bm-h .t img,.bm-h .t .ic{width:32px;height:32px}}
+
 footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 @media (max-width:640px){.tabs{margin-left:0}.logo{font-size:20px}}
 
@@ -228,7 +264,7 @@ function rounds(list,cons){
     const wk=gs[0].week;
     const title=gs.find(g=>g.p===1&&!cons);
     const champ=title&&title.winner?`<div class="champ"><span>${cur.season} champion</span><b>${esc((title.a&&title.a.owner===title.winner?title.a:title.b).team)}</b></div>`:'';
-    return `<div class="round"><h3>${names[i]||'Round '+r}<small>Week ${wk}</small></h3><div class="games">${gs.map(g=>`<div class="game${g.p===1&&!cons?' title':''}"><div class="gl">${label(g,cons)}</div>${side(g.a,g,g.aFrom)}${side(g.b,g,g.bFrom)}</div>`).join('')}${champ}</div></div>`;}).join('')}</div>`;
+    return `<div class="round"><h3>${names[i]||'Round '+r}<small>Week ${wk}</small></h3><div class="games">${gs.map(g=>`<div class="game${g.p===1&&!cons?' title':''}${g.a&&g.b&&g.a.pts!=null?' open':''}"${g.a&&g.b&&g.a.pts!=null?` data-bweek="${g.week}" data-bown="${esc(g.a.owner)}" data-bseason="${cur.season}" tabindex="0" role="button" aria-label="${esc(g.a.team)} vs ${esc(g.b.team)} lineups"`:''}><div class="gl">${label(g,cons)}${g.a&&g.b&&g.a.pts!=null?'<span class="lu">Lineups ▸</span>':''}</div>${side(g.a,g,g.aFrom)}${side(g.b,g,g.bFrom)}</div>`).join('')}${champ}</div></div>`;}).join('')}</div>`;
 }
 
 // Lineup IQ: how close each team came to its best possible lineup, and the worst calls.
@@ -259,6 +295,43 @@ function render(){
     <p class="note">Scores are each team's total in that week's game. ${S.complete?'':'Seeds and matchups move each week until the regular season ends.'}</p>
     <footer><span><b>City Boys Dynasty</b> · standings</span><span>From Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
 }
+// ---------- bracket game lineups ----------
+// Tap a played bracket game: both starting lineups side by side, slot by slot,
+// with each player's points, the best of each bench, and a link to the box score.
+const loadedWeeks={};
+function loadWeeks(y){
+  if(window.RECORDS_WEEKS&&window.RECORDS_WEEKS[y]) return Promise.resolve(window.RECORDS_WEEKS[y]);
+  return loadedWeeks[y]||(loadedWeeks[y]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=`weeks/${y}.js`;s.onload=()=>res(window.RECORDS_WEEKS[y]);s.onerror=rej;document.head.appendChild(s);}));
+}
+const SLOT={SUPER_FLEX:'SF',REC_FLEX:'WR/TE',WRRB_FLEX:'W/R'};
+async function openGame(season,week,ownerA){
+  let S; try{S=await loadWeeks(season);}catch(e){return;}
+  const W=S&&S.weeks.find(w=>w.week===week); if(!W) return;
+  const g=W.games.find(x=>x.a.owner===ownerA||x.b.owner===ownerA); if(!g) return;
+  const [A,B]=g.a.owner===ownerA?[g.a,g.b]:[g.b,g.a];
+  const P=id=>S.players[id]||[id,'',''];
+  const nm=id=>{const [n,pos,tm]=P(id);const tap=window.RECORDS.cards&&window.RECORDS.cards[id];const sp=n.indexOf(' '),short=sp>0&&!/D\/ST$/.test(n)?n[0]+'. '+n.slice(sp+1):n;return `<span${tap?` data-pid="${esc(id)}"`:''}><span class="fn">${esc(n)}</span><span class="sn">${esc(short)}</span></span><small>${esc(pos)}${tm?' · '+esc(tm):''}</small>`;};
+  const rows=S.slots.map((sl,i)=>{const a=A.starters[i],b=B.starters[i],pa=A.spts[i]||0,pb=B.spts[i]||0;
+    return `<tr><td class="na">${a&&a!=='0'?nm(a):'<span class="dim">Empty</span>'}</td><td class="pa num${pa>pb?' hi':''}"><span class="${pa>pb?'hi':''}">${f2(pa)}</span></td><td class="sl">${esc(SLOT[sl]||sl)}</td><td class="pb num"><span class="${pb>pa?'hi':''}">${f2(pb)}</span></td><td class="nb">${b&&b!=='0'?nm(b):'<span class="dim">Empty</span>'}</td></tr>`;}).join('');
+  const topB=x=>[...x.bench].sort((p,q)=>q[1]-p[1]).slice(0,3);
+  const ba=topB(A),bb=topB(B);
+  const bench=[0,1,2].map(i=>{const a=ba[i],b=bb[i];return `<tr><td class="na">${a?nm(a[0]):''}</td><td class="pa num">${a?f2(a[1]):''}</td><td class="sl">BN</td><td class="pb num">${b?f2(b[1]):''}</td><td class="nb">${b?nm(b[0]):''}</td></tr>`;}).join('');
+  const head=(x,r)=>{const s=logoOf(x.owner,season);return `<div class="t${r?' r':''}${x.pts>(x===A?B:A).pts?' win':''}">${s?`<img src="${esc(s)}" alt="">`:'<span class="ic"></span>'}<div><b>${esc(x.team)}</b><span class="pt num">${f2(x.pts)}</span></div></div>`;};
+  const kind=g.kind==='Regular'?`Week ${week}`:g.kind;
+  document.body.insertAdjacentHTML('beforeend',`<div class="bm-veil" id="bm-veil"><article class="bm" role="dialog" aria-modal="true" aria-label="${esc(A.team)} vs ${esc(B.team)} lineups">
+    <div class="bm-h">${head(A,false)}<div class="mid"><span>${esc(kind)}</span> <span>Week ${week}</span></div>${head(B,true)}<button class="bm-x" aria-label="Close">✕</button></div>
+    <table><tbody>${rows}<tr class="tot"><td class="na"></td><td class="pa">${f2(A.pts)}</td><td class="sl"></td><td class="pb">${f2(B.pts)}</td><td></td></tr>
+      <tr class="sep"><td colspan="5">Best of the bench</td></tr>${bench}</tbody></table>
+    <div class="bm-f"><span>Tap a player for his card.</span><a href="scores.html#s${season}-w${week}-o${esc(ownerA)}">Full box score ▸</a></div></article></div>`);
+  const v=document.getElementById('bm-veil');
+  v.addEventListener('click',e=>{if(e.target===v||e.target.closest('.bm-x'))v.remove();});
+  v.querySelector('.bm-x').focus();
+}
+app.addEventListener('click',e=>{const g=e.target.closest('[data-bweek]');if(!g||e.target.closest('a'))return;openGame(+g.dataset.bseason,+g.dataset.bweek,g.dataset.bown);});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){const v=document.getElementById('bm-veil');if(v)v.remove();return;}
+  const g=e.target.closest&&e.target.closest('[data-bweek]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openGame(+g.dataset.bseason,+g.dataset.bweek,g.dataset.bown);}
+});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-season]');if(!b)return;cur=D.seasons.find(s=>s.season===+b.dataset.season);history.replaceState(null,'','#'+cur.season);render();});
 render();
 if(/^#\d{4}$/.test(location.hash)&&cur.complete) setTimeout(()=>document.getElementById('bracket').scrollIntoView({block:'start'}),50);
