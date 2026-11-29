@@ -339,6 +339,7 @@ function homePage() {
   const topTeam = [...rows].sort((a, b) => b.pts - a.pts)[0];
   return {
     season: curSeason, week: wk, results: res, allPlay, rank,
+    median: (() => { const s = [...scores].sort((a, b) => a - b), n = s.length; return n ? r2(n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; })(),
     streak: hot && { owner: hot[0], team: owners[hot[0]].team, ...hot[1], game: hotGame || null },
     blowout, close,
     lucky: lucky && { ...lucky, allPlay: allPlay[lucky.winner.owner], rank: rank[lucky.winner.owner] },

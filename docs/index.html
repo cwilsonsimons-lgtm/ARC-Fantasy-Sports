@@ -88,6 +88,14 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .res .sc.w{color:var(--gold);text-shadow:0 0 10px var(--gold-glow)}
 .res .tn{margin-top:8px;text-align:center;font-family:var(--f-head);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.5px;line-height:1.15;overflow-wrap:anywhere}
 .res .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sh h2.sm{font-size:clamp(22px,3vw,30px)}
+.sh:has(.med){flex-wrap:nowrap;align-items:center}
+@media (max-width:560px){.sh:has(.med) .btn{padding:8px 10px;font-size:11px;letter-spacing:1px}.med{font-size:12px;letter-spacing:.5px}.med b{font-size:12px;margin:0 4px 0 2px}.med span{font-size:11px}}
+.med{margin-top:4px;font-family:var(--f-head);font-weight:600;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2)}
+.med b{font-family:var(--f-pixel);font-size:14px;color:var(--gold);margin:0 8px 0 4px}
+.med span{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.mck{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:50%;background:var(--gold);color:#1A1200;font-style:normal;font-family:var(--f-head);font-weight:700;font-size:12px;vertical-align:2px}
+.med .mck{width:15px;height:15px;font-size:10px;margin-right:3px}
 
 /* ---------- post game ---------- */
 .feature{position:relative;overflow:hidden;border:2px solid var(--violet);border-radius:12px;min-height:400px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;
@@ -304,10 +312,10 @@ function lead(h){
 // ---------- results ----------
 function results(){
   const feat=H.close;
-  return `<div class="sh"><h2>Week ${H.week} results</h2><a class="btn" href="scores.html#s${H.season}-w${H.week}">All results</a></div>
+  return `<div class="sh"><div><h2 class="sm">Week ${H.week} results</h2>${H.median!=null?`<div class="med">League median <b class="num">${f1(H.median)}</b> <span><i class="mck">✓</i> beat it</span></div>`:''}</div><a class="btn" href="scores.html#s${H.season}-w${H.week}">All results</a></div>
   <div class="results">${H.results.map(r=>{
     const isFeat=feat&&r.winner.owner===feat.winner.owner;
-    const side=(sd,w)=>`<div><div class="crest">${crest(sd.owner,sd.team)}</div><div class="sc num${w?' w':''}">${f1(sd.pts)}</div><div class="tn" data-owner="${esc(sd.owner)}">${esc(sd.team)}</div></div>`;
+    const side=(sd,w)=>`<div><div class="crest">${crest(sd.owner,sd.team)}</div><div class="sc num${w?' w':''}">${f1(sd.pts)}</div><div class="tn" data-owner="${esc(sd.owner)}">${H.median!=null&&sd.pts>H.median?'<i class="mck" title="Beat the league median">✓</i>':''}${esc(sd.team)}</div></div>`;
     return `<a class="res${isFeat?' feat':''}" href="${scoresLink(r.winner.owner)}" aria-label="${esc(r.winner.team)} ${f1(r.winner.pts)}, ${esc(r.loser.team)} ${f1(r.loser.pts)}">
       <div class="cols">${side(r.winner,true)}${side(r.loser,false)}</div></a>`;}).join('')}</div>`;
 }
