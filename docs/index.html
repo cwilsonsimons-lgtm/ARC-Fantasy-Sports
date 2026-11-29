@@ -133,6 +133,8 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .fighter.sq{height:46%;margin:0 1% 10%} .fighter.sq img{aspect-ratio:1;object-fit:cover;border-radius:12px;border:3px solid var(--gold)}
 .right .fighter.sq img{transform:none}
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px 8px}
+.midvs{display:none}
+.midvs{font-family:var(--f-display);font-style:italic;font-size:34px;line-height:1;background:linear-gradient(180deg,#FFF3B0,var(--gold) 40%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #4A0B07);align-self:center;text-align:center}
 .ribbon{font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:20px;letter-spacing:1px;padding:5px 20px;color:#FFE9A8;background:linear-gradient(180deg,#E3341F,#8E1408);clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%)}
 .gotw{width:100%;max-width:200px;height:auto;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55))}
 .bigvs{font-family:var(--f-display);font-style:italic;font-size:56px;line-height:.9;background:linear-gradient(180deg,#FFF3B0,var(--gold) 40%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #4A0B07)}
@@ -210,8 +212,10 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .feature{grid-template-columns:minmax(0,1fr)}
   .feature .art{order:-1;padding-bottom:0} .feature .art img{max-height:220px}
   .stories{grid-template-columns:minmax(0,1fr)}
-  .next{grid-template-columns:repeat(2,minmax(0,1fr))} .next .center{order:-1;grid-column:1/-1;padding:14px 8px 0} .next .gotw{max-width:130px}
-  .next .bigvs{font-size:40px}
+  /* phones: badge across the top, then the two teams face off with VS between them */
+  .next{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)} .next .center{order:-1;grid-column:1/-1;padding:14px 8px 0} .next .gotw{max-width:130px}
+  .next .bigvs{display:none} .next .midvs{display:block}
+  .next .who{font-size:14px}
   .stage{height:300px}
 }
 @media (max-width:560px){
@@ -348,7 +352,7 @@ function upNext(){
   <section class="next" aria-label="This week's Game of the Week">${stage(g.left,'left')}
     <div class="center">${ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'}<div class="bigvs" aria-hidden="true">VS</div>
       <div class="who">#${g.left.seed} ${esc(g.left.team)}<br>#${g.right.seed} ${esc(g.right.team)}</div><div class="ser">${ser}</div><a class="btn" href="week.html">Preview ▸</a></div>
-    ${stage(g.right,'right')}</section>`;
+    <div class="midvs" aria-hidden="true">VS</div>${stage(g.right,'right')}</section>`;
 }
 
 // ---------- this season (the leaderboards that used to sit in the Record Book) ----------
