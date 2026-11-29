@@ -356,8 +356,10 @@ function mockDraft(){
   const r1=O.filter(x=>x.round===1);
   const taken=new Set(), bias=(PR&&PR.biases)||{};
   const picks=r1.map(x=>{
-    const fav=(bias[owner(x.holder).name]||[]).find(id=>!taken.has(id)&&board.some(b=>b.id===id));
-    const p=fav?board.find(b=>b.id===fav):board.find(b=>!taken.has(b.id));
+    const B=bias[owner(x.holder).name]||{}, left=board.filter(b=>!taken.has(b.id));
+    const named=(B.players||[]).map(id=>left.find(b=>b.id===id)).filter(Boolean);
+    const loved=left.filter(b=>(B.schools||[]).includes(b.school)||(b.nfl&&(B.nfl||[]).includes(b.nfl)));
+    const fav=named[0]||loved[0]||null, p=fav||left[0]||null;
     if(p) taken.add(p.id);
     return {p,fav:!!fav};
   });
@@ -371,7 +373,7 @@ function mockDraft(){
   const rest=`<div class="rest"><table><thead><tr><th>Pick</th>${rounds.map(r=>`<th>Round ${r}</th>`).join('')}</tr></thead><tbody>${r1.map((_,i)=>`<tr><td><b>${i+1}</b></td>${rounds.map(r=>{const x=O.find(y=>y.round===r&&y.pick===i+1);return `<td><b>${x.label}</b>${esc(owner(x.holder).team)}${x.holder!==x.original?`<small>via ${esc(owner(x.original).team)}</small>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`;
   return `<div class="sh"><h2>${L.season} mock draft</h2><span>${L.final?'Lottery order by odds':'If the season ended today'}</span></div>
     <div class="mock">${cards}</div>${rest}
-    <p class="srcs">Picks 1-4 go to the lottery teams in order of their odds; the draw decides the real order. Picks 5-10 are the playoff teams, worst seed first. Players are the top of the class above, in board order, except a team's favorites: the Texas Longhorns take Longhorns (Arch Manning, then Cam Coleman) and Klondike Mike takes Drew Mestemaker, then Jadan Baugh, whenever they're still available.</p>`;
+    <p class="srcs">Picks 1-4 go to the lottery teams in order of their odds; the draw decides the real order. Picks 5-10 are the playoff teams, worst seed first. Players are the top of the class above, in board order, except homer picks: a team takes its favorites whenever one is still on the board (${Object.entries(bias).map(([u,b])=>`${esc(Object.values(D.owners).find(o=>o.name===u)?.team||u)}: ${esc(b.why||'')}`).join(' · ')}). NFL-team favorites kick in once the NFL draft in April gives the prospects teams.</p>`;
 }
 
 let year=null;

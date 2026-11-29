@@ -27,11 +27,18 @@ window.PROSPECTS = {
     { id: 'nick-marsh', name: 'Nick Marsh', pos: 'WR', school: 'Indiana', colors: 'crimson and cream', look: 'a young Black man with a dark complexion and short dark hair', line: '44 rec · 791 yds · 9 TD', note: '11 games; transferred from Michigan State' },
     { id: 'kewan-lacy', name: 'Kewan Lacy', pos: 'RB', school: 'Ole Miss', colors: 'powder blue, red and navy', line: '391 rush yds · 5 TD', note: '6 games before a season-ending injury; 1,567 yds, 24 TD in 2025' },
   ],
-  // Team favorites for the mock draft, by Sleeper username: that team takes these
-  // players first (in this order) whenever it picks and one is still on the board.
+  // Team biases for the mock draft, by Sleeper username. When a team is on the
+  // clock it takes its favorite still on the board: named players first (in that
+  // order), then anyone from its favorite colleges or, once the NFL draft in April
+  // gives prospects an NFL team (add `nfl: 'PIT'` etc. to the board entry), its
+  // favorite NFL teams, best on the board first. Otherwise, best available.
   biases: {
-    Outhandled: ['arch-manning', 'cam-coleman'],        // Texas Longhorns: Longhorns first
-    Wilsonsimons12: ['drew-mestemaker', 'jadan-baugh'], // Klondike Mike: Mestemaker, then Baugh
+    Wilsonsimons12: { players: ['drew-mestemaker'], schools: ['Florida'], nfl: ['PIT'], why: 'Steelers and Florida Gators, plus Drew Mestemaker' }, // Klondike Mike
+    Outhandled:     { schools: ['Texas'], why: 'Texas Longhorns' },                 // Texas Longhorns
+    LucasWatkins51: { nfl: ['MIN'], why: 'Vikings' },                               // Barzal's Balls
+    jlyden2:        { nfl: ['CHI'], why: 'Bears' },                                 // The Zesty Boyz
+    jatinkumar:     { nfl: ['NE'], why: 'Patriots' },                               // Twin Bowers
+    JamalSeesYou:   { nfl: ['NE'], why: 'Patriots' },                               // Saquon My Balls
   },
   sources: ['Ohio State Athletics', 'CBS Sports', 'PFF', 'ESPN', 'Sports-Reference', 'Rotowire', 'DraftSharks', 'The Big Board', 'Dynasty Owl', 'Clutch Dynasty Co.', 'NFL Mock Draft Database', 'Yahoo Sports'],
 };
