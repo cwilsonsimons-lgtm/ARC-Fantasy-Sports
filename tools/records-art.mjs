@@ -63,6 +63,10 @@ const COLORS = {
   NYJ: 'green and white', PHI: 'midnight green and silver', PIT: 'black and gold', SEA: 'navy and action green',
   SF: 'scarlet and gold', TB: 'red and pewter', TEN: 'navy and titans blue', WAS: 'burgundy and gold',
 };
+// Quarterbacks throw bare-handed: say so in every prompt, or the model gloves them.
+const HANDS = p => p.pos === 'QB'
+  ? ' Bare hands: no gloves of any kind, quarterbacks never wear gloves.'
+  : ' No boxing gloves.';
 const POS = { QB: 'quarterback', RB: 'running back', WR: 'wide receiver', TE: 'tight end', K: 'kicker' };
 
 const mascotPrompt = `${STYLE} The mascot of a fantasy football league called City Boys Dynasty: a swaggering, ` +
@@ -73,7 +77,7 @@ const playerPrompt = p => {
   const c = COLORS[p.nfl] || 'navy and gold';
   return `${STYLE} Head-and-shoulders cartoon portrait of NFL ${POS[p.pos] || 'player'} ${p.name} in a ${c} ` +
     `football uniform with no logos, fierce and confident, slightly turned toward the camera. Square crop, face in the ` +
-    `upper middle of the frame, background a glowing ${c} gradient.`;
+    `upper middle of the frame, background a glowing ${c} gradient.` + HANDS(p);
 };
 // Fallback when the model will not draw a real person: same look, no name.
 // Matchup cutouts: waist-up fighter pose on a transparent background, turned to the
@@ -85,10 +89,10 @@ const cutoutPrompt = (p, named = true) => {
     `Waist-up cartoon of ${named ? `NFL ${POS[p.pos] || 'player'} ${p.name}` : `a fierce ${POS[p.pos] || 'football player'}`} ` +
     `in a ${c} football uniform with no logos and no helmet, in a confident fighting-game power stance, body turned ` +
     'three-quarters toward the right of the frame. Isolated figure on a fully transparent background, no floor, ' +
-    'no shadow, nothing else in the frame. Tall portrait composition, figure filling the frame top to bottom.';
+    'no shadow, nothing else in the frame. Tall portrait composition, figure filling the frame top to bottom.' + HANDS(p);
 };
 const genericPrompt = p => `${STYLE} Head-and-shoulders cartoon portrait of a fierce, confident ${POS[p.pos] || 'football player'} ` +
-  `in a ${COLORS[p.nfl] || 'navy and gold'} football uniform with no logos. Square crop, face in the upper middle of the frame.`;
+  `in a ${COLORS[p.nfl] || 'navy and gold'} football uniform with no logos. Square crop, face in the upper middle of the frame.` + HANDS(p);
 
 // ---------- who gets art ----------
 const featured = new Map();
@@ -99,6 +103,7 @@ if (ALL) {
   [D.topScorers, D.seasonLeaders, D.biggestWeeks, D.mostPoints, D.bench, D.worstStarts,
    ...D.positions.map(p => D.bestByPosition[p])].flat().forEach(add);
   D.positionKings.forEach(k => Object.values(k.kings).forEach(add));
+  Object.values(D.cards || {}).forEach(add); // everyone with a player card
 }
 
 // ---------- OpenAI ----------
@@ -128,8 +133,9 @@ for (const p of featured.values()) {
 }
 
 // Every player standing in this week's matchup preview gets a cutout.
-if (!ONLY || ONLY.has('cutouts')) {
-  for (const g of D.preview?.games || []) for (const sd of [g.left, g.right]) for (const p of sd.top) {
+for (const g of D.preview?.games || []) for (const sd of [g.left, g.right]) for (const p of sd.top) {
+  {
+    if (ONLY && !ONLY.has('cutouts') && !ONLY.has('cut:' + p.id)) continue;
     if (jobs.some(j => j.key === 'cut:' + p.id)) continue;
     jobs.push({ key: 'cut:' + p.id, name: `${p.name} (cutout)`, file: `art/cutouts/${p.id}.webp`, size: '1024x1536',
       extra: { background: 'transparent' }, prompt: cutoutPrompt(p), fallback: cutoutPrompt(p, false) });
