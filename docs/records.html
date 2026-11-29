@@ -107,6 +107,7 @@ nav a:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
 .banner:nth-child(2n){animation-delay:-2.5s}
 @keyframes sway{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
 @media (prefers-reduced-motion:reduce){.banner{animation:none}}
+@media (max-width:560px){.bwrap{width:44%}.bwrap .banner{width:100%}}
 .banner .rod{width:112%;height:10px;border-radius:5px;background:linear-gradient(180deg,#E9D28A,#A8822C);box-shadow:0 3px 6px rgba(0,0,0,.6);position:relative;z-index:2}
 .banner .rod::before,.banner .rod::after{content:"";position:absolute;top:-38px;width:2px;height:38px;background:linear-gradient(#5F6B82,#9AA6BA)}
 .banner .rod::before{left:18%} .banner .rod::after{right:18%}
@@ -123,8 +124,11 @@ nav a:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
 .banner .tn{margin-top:10px;font-family:var(--f-head);font-weight:700;font-size:15px;text-transform:uppercase;line-height:1.1;color:#fff}
 .banner .ow{font-size:12px;font-weight:600;color:rgba(255,255,255,.78)}
 .banner .fs{margin-top:8px;font-family:var(--f-pixel);font-size:10px;line-height:1.7;color:#FFE9A8}
-.banner .play{display:inline-block;margin-top:10px;padding:6px 10px;border-radius:4px;background:#F7C948;color:#1A1200;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;box-shadow:0 3px 0 #8A6410}
-.banner.has-vid:hover .play{background:#fff}
+.bwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.banner .bk{margin-top:8px;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#FFE9A8;opacity:.85}
+.banner:hover .bk{opacity:1;text-decoration:underline}
+.play{text-decoration:none;display:inline-block;margin-top:0;padding:6px 10px;border-radius:4px;background:#F7C948;color:#1A1200;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;box-shadow:0 3px 0 #8A6410}
+.play:hover{background:#fff}
 .banner .star{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);color:#F7C948;font-size:18px}
 .banner.open .cloth{background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 10px,transparent 10px 20px),#1B2236}
 .banner.open .cloth::before{border-style:dashed;border-color:#5F6B82}
@@ -264,7 +268,7 @@ footer b{color:var(--ink-2)}
 }
 
 /* between phone and desktop, tighten the tabs so all of them fit */
-@media (min-width:641px) and (max-width:900px){nav a{padding:8px 7px;font-size:12px;letter-spacing:.5px}nav{gap:1px}}
+@media (min-width:641px) and (max-width:1000px){nav a{padding:8px 5px;font-size:11px;letter-spacing:.3px}nav{gap:0}}
 </style>
 </head>
 <body>
@@ -275,6 +279,7 @@ footer b{color:var(--ink-2)}
       <a href="index.html">Home</a>
       <a href="scores.html">Scores</a>
       <a href="week.html" id="nav-week">This week</a>
+      <a href="standings.html">Standings</a>
       <a href="team.html">Teams</a>
       <a href="trades.html">Trades</a>
       <a href="draft.html">Draft</a>
@@ -355,13 +360,13 @@ const banner=(c,i)=>{
     <div class="kind">City Boys Dynasty</div><div class="yr">${c.season}</div><div class="champ-word">Up for grabs</div>
     <div class="tn">Through week ${L.latestWeek}</div><div class="ow">Playoffs start week 15</div></div></div>`;
   const o=owner(c.champ.owner), src=(HAND.eraLogos||{})[o.name+':'+c.season]||teamLogo(c.champ.owner), f=c.final||{}, r=c.record||[];
-  // With a championship-game recap the whole banner opens it; without one it opens the champion's team page.
+  // The banner opens that season's playoff bracket; a championship-game recap, if there is one, hangs under it.
   const vid=RECAPS[c.season];
-  return `<a class="banner${vid?' has-vid':''}" href="${vid?esc(vid):`team.html#${esc(o.name)}`}"${vid?' target="_blank" rel="noopener" aria-label="Watch the recap of the '+c.season+' championship game"':''} style="--bc:${BANNER_COLORS[i%BANNER_COLORS.length]}"><span class="rod"></span><div class="cloth">
+  return `<div class="bwrap"><a class="banner" href="standings.html#${c.season}" aria-label="${c.season} playoff bracket" style="--bc:${BANNER_COLORS[i%BANNER_COLORS.length]}"><span class="rod"></span><div class="cloth">
     <div class="lg">${src?`<img src="${esc(src)}" alt="${esc(c.champ.team)} logo">`:`<span class="mono">${esc(initials(c.champ.team))}</span>`}</div>
     <div class="kind">City Boys Dynasty</div><div class="yr">${c.season}</div><div class="champ-word">Champions</div>
     <div class="tn">${esc(c.champ.team)}</div><div class="ow">${esc(o.name)}${r.length?` · ${r[0]}-${r[1]}${r[2]?'-'+r[2]:''}`:''}</div>
-    ${f.w?`<div class="fs num">${f2(f.w)}–${f2(f.l)}<br>over ${esc(c.runnerUp.team)}</div>`:''}${vid?'<div class="play">▶ Championship recap</div>':''}<span class="star" aria-hidden="true">★</span></div></a>`;
+    ${f.w?`<div class="fs num">${f2(f.w)}–${f2(f.l)}<br>over ${esc(c.runnerUp.team)}</div>`:''}<div class="bk">Bracket ▸</div><span class="star" aria-hidden="true">★</span></div></a>${vid?`<a class="play" href="${esc(vid)}" target="_blank" rel="noopener">▶ Championship recap</a>`:''}</div>`;
 };
 const done=D.champions.filter(c=>c.done).sort((a,b)=>a.season-b.season);
 const live=D.champions.filter(c=>!c.done);

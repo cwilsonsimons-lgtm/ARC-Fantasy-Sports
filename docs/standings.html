@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>City Boys Standings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Oswald:wght@500;600;700&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: season tabs, then the standings table (playoff line drawn after the
+   last seed), then the playoff bracket as rounds left to right: quarterfinals,
+   semifinals, championship (with the 3rd and 5th place games under it), and the
+   consolation bracket below. */
+:root{
+  --night:#080B14; --panel:#0F1524; --panel-2:#0B101C; --line:#1F2A40;
+  --ink:#F2F5FA; --ink-2:#9AA6BA; --ink-3:#5F6B82;
+  --gold:#F7C948; --gold-2:#FF9F1C; --gold-glow:rgba(247,201,72,.35);
+  --green:#8CE04A; --red:#FF4D42; --blue:#3B63D9;
+  --f-display:'Anton','Oswald','Arial Narrow',Impact,sans-serif;
+  --f-head:'Oswald','Arial Narrow',system-ui,sans-serif;
+  --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-pixel:'Press Start 2P',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.4;
+  background-image:radial-gradient(1200px 600px at 50% -200px,#16224A 0%,transparent 70%);background-repeat:no-repeat}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--night)}
+img{max-width:100%}
+button{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(8,11,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px;padding-block:8px}
+.logo{font-family:var(--f-display);font-size:24px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;text-decoration:none;
+  background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo span{color:var(--green);-webkit-text-fill-color:var(--green)}
+.logo img{height:52px;display:block;margin-block:-4px}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
+nav::-webkit-scrollbar{display:none}
+nav a{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2);text-decoration:none;padding:8px 12px;border-radius:6px;white-space:nowrap;border:1px solid transparent}
+nav a:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
+nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A3C,#C9220F);border-color:#FF8A6B}
+
+.head{margin-top:26px;display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}
+.head h1{padding-right:.12em;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(40px,6vw,68px);line-height:.95;letter-spacing:1px;
+  background:linear-gradient(180deg,#FFE27A,var(--gold-2) 45%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #4A0B07)}
+.tabs{margin-left:auto;display:flex;gap:4px;padding:5px;border-radius:8px;background:#05070D;border:1px solid var(--line)}
+.tabs button{border:0;background:none;cursor:pointer;padding:9px 14px;border-radius:5px;font-family:var(--f-pixel);font-size:11px;color:var(--ink-2)}
+.tabs button[aria-pressed="true"]{background:var(--gold);color:#1A1200}
+.sub{margin-top:8px;font-family:var(--f-head);font-size:15px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2)}
+.sub b{color:var(--gold)}
+
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:36px 0 12px}
+.sh{scroll-margin-top:84px}
+.sh h2{font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(26px,4vw,36px);letter-spacing:1px;color:#DCE4F5;text-shadow:0 3px 0 #1B2C66,0 0 20px rgba(80,120,255,.35)}
+.sh span{font-family:var(--f-head);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
+
+/* standings table */
+.tw{overflow-x:auto;border:2px solid var(--blue);border-radius:10px;background:var(--panel-2)}
+table.st{width:100%;border-collapse:collapse;min-width:760px}
+.st th{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);text-align:right;padding:11px 12px;background:#05070D;white-space:nowrap}
+.st th:nth-child(2),.st td:nth-child(2){text-align:left}
+.st td{padding:9px 12px;border-top:1px solid #161F33;text-align:right;white-space:nowrap;font-weight:600}
+.st tr.cut td{border-bottom:2px dashed var(--gold)}
+.st tr.in td.sd{color:var(--gold)}
+.st td.sd{font-family:var(--f-pixel);font-size:12px;color:var(--ink-3);text-align:center;width:44px}
+.st .tm{display:flex;align-items:center;gap:10px;min-width:0}
+.st .tm img,.st .tm .ic{width:34px;height:34px;object-fit:contain;flex:none;display:grid;place-items:center;font-family:var(--f-head);font-weight:700;color:var(--ink-3)}
+.st .tm a{text-decoration:none;font-family:var(--f-head);font-weight:700;font-size:15px;text-transform:uppercase}
+.st .tm a:hover{color:var(--gold)}
+.st .tm small{display:block;font-family:var(--f-body);font-weight:600;font-size:12px;color:var(--ink-3);text-transform:none}
+.st td.rec{font-family:var(--f-pixel);font-size:12px;color:var(--ink)}
+.st .dim{color:var(--ink-3)}
+.stk{font-family:var(--f-pixel);font-size:10px;padding:3px 5px;border-radius:3px}
+.stk.W{background:rgba(140,224,74,.18);color:var(--green)} .stk.L{background:rgba(255,77,66,.15);color:#FF9A92}
+.l5{display:inline-flex;gap:3px}
+.l5 i{width:14px;height:14px;border-radius:2px;font-style:normal;font-family:var(--f-head);font-size:9px;font-weight:700;display:grid;place-items:center;color:#05070D}
+.l5 i.W{background:#4FD65A} .l5 i.L{background:#F0453E;color:#fff} .l5 i.T{background:#55607A}
+.gb.in{color:var(--green);font-family:var(--f-head);letter-spacing:1px}
+.legend{margin-top:8px;font-size:13px;color:var(--ink-3)}
+
+/* bracket */
+.bracket{overflow-x:auto;padding-bottom:6px}
+.rounds{display:grid;grid-template-columns:repeat(3,minmax(230px,1fr));gap:22px;min-width:760px;align-items:stretch}
+.round{display:flex;flex-direction:column;gap:14px}
+.round h3{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-2);text-align:center}
+.round h3 small{display:block;font-family:var(--f-body);font-weight:600;letter-spacing:.5px;text-transform:none;color:var(--ink-3)}
+.games{display:flex;flex-direction:column;justify-content:space-around;gap:14px;flex:1}
+.game{border:2px solid var(--blue);border-radius:8px;background:linear-gradient(180deg,#121B33,#0A0F1C);overflow:hidden}
+.game.title{border-color:var(--gold);box-shadow:0 0 22px rgba(247,201,72,.2)}
+.game .gl{font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:5px 10px;background:#05070D;color:var(--ink-2)}
+.game.title .gl{background:linear-gradient(90deg,#E3341F,#8E1408);color:#FFE9A8}
+.side{display:grid;grid-template-columns:24px 30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid #161F33}
+.side:first-of-type{border-top:0}
+.side .s{font-family:var(--f-pixel);font-size:10px;color:var(--ink-3);text-align:center}
+.side img,.side .ic{width:30px;height:30px;object-fit:contain;display:grid;place-items:center;font-family:var(--f-head);font-weight:700;font-size:11px;color:var(--ink-3)}
+.side .n{font-family:var(--f-head);font-weight:700;font-size:14px;text-transform:uppercase;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side .n a{text-decoration:none} .side .n a:hover{color:var(--gold)}
+.side .p{font-family:var(--f-pixel);font-size:12px;color:var(--ink-2)}
+.side.won .n{color:var(--gold)} .side.won .p{color:var(--gold);text-shadow:0 0 10px var(--gold-glow)}
+.side.lost{opacity:.6}
+.side.tbd .n{color:var(--ink-3);font-weight:600;text-transform:none;font-family:var(--f-body)}
+.champ{margin-top:12px;text-align:center;padding:12px;border-radius:8px;background:linear-gradient(180deg,rgba(247,201,72,.18),rgba(247,201,72,.04));border:1px solid rgba(247,201,72,.5)}
+.champ b{display:block;font-family:var(--f-display);font-style:italic;font-size:24px;text-transform:uppercase;color:var(--gold)}
+.champ span{font-family:var(--f-head);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-2)}
+.cons{margin-top:26px}
+.cons .rounds{grid-template-columns:repeat(3,minmax(230px,1fr))}
+.note{margin-top:10px;font-size:13px;color:var(--ink-3)}
+
+footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media (max-width:640px){.tabs{margin-left:0}.logo{font-size:20px}}
+
+/* ---------- phone menu: the tabs fold into a dropdown behind a ☰ button ---------- */
+.menu-btn{display:none;margin-left:auto;width:44px;height:44px;border:0;background:none;cursor:pointer;place-items:center;color:var(--gold)}
+.menu-btn svg{width:28px;height:28px}
+@media (max-width:640px){
+  .top .wrap{position:relative}
+  .menu-btn{display:grid}
+  .top nav{display:none;position:absolute;top:calc(100% + 1px);right:max(16px,env(safe-area-inset-right,0px));z-index:20;min-width:210px;
+    flex-direction:column;gap:2px;margin:0;padding:8px;overflow:visible;border:2px solid var(--blue,#3B63D9);border-radius:10px;
+    background:rgba(8,11,20,.98);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+  .top.open nav{display:flex}
+  .top nav a{font-size:15px;padding:12px 14px;border-radius:6px}
+}
+
+/* between phone and desktop, tighten the tabs so all of them fit */
+@media (min-width:641px) and (max-width:1000px){nav a{padding:8px 5px;font-size:11px;letter-spacing:.3px}nav{gap:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" id="brand">City Boys <span>Dynasty</span></a>
+    <nav id="site-nav" aria-label="Pages">
+      <a href="index.html">Home</a>
+      <a href="scores.html">Scores</a>
+      <a href="week.html" id="nav-week">This week</a>
+      <a href="standings.html" aria-current="page">Standings</a>
+      <a href="team.html">Teams</a>
+      <a href="trades.html">Trades</a>
+      <a href="draft.html">Draft</a>
+      <a href="lottery.html">Lottery</a>
+      <a href="records.html">Records</a>
+    </nav>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<main class="wrap" id="app"><p style="padding:80px 0;text-align:center;color:var(--ink-2)">Loading…</p></main>
+
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script>
+(function(){
+const D=window.RECORDS, app=document.getElementById('app');
+if(!D||!D.seasons){app.innerHTML='<p style="padding:80px 0;text-align:center;color:var(--ink-2)">No standings yet. Run <code>npm run records</code>.</p>';return;}
+const HAND=window.RECORDS_ART||{};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const owner=id=>D.owners[id]||{name:'?',team:'?'};
+const initials=s=>String(s).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const f1=n=>Number(n).toFixed(1), f2=n=>Number(n).toFixed(2);
+if(HAND.leagueLogo) document.getElementById('brand').innerHTML=`<img src="${esc(HAND.leagueLogo)}" alt="City Boys Dynasty">`;
+if(D.preview) document.getElementById('nav-week').textContent=`Week ${D.preview.week}`;
+// A team as it looked that season: its era logo if one is pinned, else today's.
+const logoOf=(id,season)=>{const o=owner(id);return (HAND.eraLogos||{})[o.name+':'+season]||(HAND.logos||{})[o.name]||o.logo||null;};
+const logo=(id,team,season)=>{const s=logoOf(id,season);return s?`<img src="${esc(s)}" alt="">`:`<span class="ic">${esc(initials(team))}</span>`;};
+const teamLink=id=>`team.html#${esc(owner(id).name)}`;
+
+let cur=(()=>{const y=+location.hash.slice(1);return D.seasons.find(s=>s.season===y)||D.seasons[0];})();
+
+function table(S){
+  const rows=S.standings.map(r=>`<tr class="${r.seed<=S.playoffTeams?'in':''}${r.seed===S.playoffTeams?' cut':''}">
+    <td class="sd">${r.seed}</td>
+    <td><div class="tm">${logo(r.owner,r.team,S.season)}<div><a href="${teamLink(r.owner)}">${esc(r.team)}</a><small>${esc(owner(r.owner).name)}</small></div></div></td>
+    <td class="rec num">${r.w}-${r.l}${r.t?'-'+r.t:''}</td>
+    <td class="num dim">${r.h2h[0]}-${r.h2h[1]}${r.h2h[2]?'-'+r.h2h[2]:''}</td>
+    <td class="num dim">${r.med[0]}-${r.med[1]}</td>
+    <td class="num">${f1(r.pf)}</td><td class="num dim">${f1(r.pa)}</td>
+    <td>${r.streak?`<span class="stk ${r.streak[0]}">${esc(r.streak)}</span>`:''}</td>
+    <td><span class="l5">${r.last5.map(x=>`<i class="${x}">${x}</i>`).join('')}</span></td>
+    <td class="num">${r.seed<=S.playoffTeams?(S.complete?'<span class="gb in">IN</span>':`<span class="gb in">+${r.gb}</span>`):r.gb}</td></tr>`).join('');
+  return `<div class="tw"><table class="st"><thead><tr><th>Seed</th><th>Team</th><th>Record</th><th>H2H</th><th>vs Median</th><th>PF</th><th>PA</th><th>Streak</th><th>Last 5</th><th>${S.complete?'Playoffs':'GB'}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="legend">Record counts the weekly median game as a second win or loss, the way Sleeper does. Seeds break ties on points for. The dashed line is the playoff cut (top ${S.playoffTeams}).${S.complete?'':` GB is games back of the last playoff spot; for teams in, it's games ahead of the first team out.`}</p>`;
+}
+
+function side(x,g,from){
+  if(!x){
+    const txt=from?(from.w?`Winner of game ${from.w}`:`Loser of game ${from.l}`):(g.p===5?'Loser of the first round':'Winner of the first round');
+    return `<div class="side tbd"><span class="s"></span><span class="ic"></span><span class="n">${txt}</span><span class="p"></span></div>`;}
+  const cls=g.winner?(g.winner===x.owner?'won':'lost'):'';
+  return `<div class="side ${cls}"><span class="s">${x.seed||''}</span>${logo(x.owner,x.team,cur.season)}<span class="n"><a href="${teamLink(x.owner)}">${esc(x.team)}</a></span><span class="p num">${x.pts!=null?f2(x.pts):''}</span></div>`;
+}
+const label=(g,cons)=>cons?(g.p===1?'Consolation final':g.p?`${g.p}${g.p===3?'rd':'th'} place, consolation`:`Game ${g.m}`):(g.p===1?'Championship':g.p===3?'3rd place':g.p===5?'5th place':`Game ${g.m}`);
+function rounds(list,cons){
+  const R=[...new Set(list.map(g=>g.r))].sort((a,b)=>a-b);
+  const names=cons?['Round 1','Round 2','Final round']:['Quarterfinals','Semifinals','Championship'];
+  return `<div class="rounds">${R.map((r,i)=>{const gs=list.filter(g=>g.r===r).sort((a,b)=>(a.p||0)-(b.p||0)||a.m-b.m);
+    const wk=gs[0].week;
+    const title=gs.find(g=>g.p===1&&!cons);
+    const champ=title&&title.winner?`<div class="champ"><span>${cur.season} champion</span><b>${esc((title.a&&title.a.owner===title.winner?title.a:title.b).team)}</b></div>`:'';
+    return `<div class="round"><h3>${names[i]||'Round '+r}<small>Week ${wk}</small></h3><div class="games">${gs.map(g=>`<div class="game${g.p===1&&!cons?' title':''}"><div class="gl">${label(g,cons)}</div>${side(g.a,g,g.aFrom)}${side(g.b,g,g.bFrom)}</div>`).join('')}${champ}</div></div>`;}).join('')}</div>`;
+}
+
+function render(){
+  const S=cur;
+  const tabs=D.seasons.map(s=>`<button data-season="${s.season}" aria-pressed="${s===S}">${s.season}</button>`).join('');
+  const status=S.complete?'Final':`Through week ${S.weeksPlayed} · playoffs start week ${S.playoffStart}`;
+  app.innerHTML=`<div class="head"><h1>Standings</h1><div class="tabs" role="group" aria-label="Season">${tabs}</div></div>
+    <p class="sub"><b>${S.season}</b> · ${esc(status)}</p>
+    ${table(S)}
+    <div class="sh" id="bracket"><h2>Playoff bracket</h2><span>${S.complete?'Final':'If the season ended today'}</span></div>
+    <div class="bracket">${rounds(S.winners,false)}</div>
+    ${S.losers&&S.losers.length?`<div class="cons"><div class="sh"><h2>Consolation bracket</h2><span>Teams that missed the playoffs</span></div><div class="bracket">${rounds(S.losers,true)}</div></div>`:''}
+    <p class="note">Scores are each team's total in that week's game. ${S.complete?'':'Seeds and matchups move each week until the regular season ends.'}</p>
+    <footer><span><b>City Boys Dynasty</b> · standings</span><span>From Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-season]');if(!b)return;cur=D.seasons.find(s=>s.season===+b.dataset.season);history.replaceState(null,'','#'+cur.season);render();});
+render();
+if(/^#\d{4}$/.test(location.hash)&&cur.complete) setTimeout(()=>document.getElementById('bracket').scrollIntoView({block:'start'}),50);
+})();
+</script>
+<script>
+// Phone menu: ☰ opens the page tabs as a dropdown; a tap elsewhere or Esc closes it.
+(function(){
+  const top=document.querySelector('.top'), btn=document.getElementById('menu-btn');
+  if(!top||!btn) return;
+  const set=o=>{top.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o));};
+  btn.addEventListener('click',e=>{e.stopPropagation();set(!top.classList.contains('open'));});
+  document.addEventListener('click',e=>{if(!e.target.closest('.top nav'))set(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});
+})();
+</script>
+</body>
+</html>

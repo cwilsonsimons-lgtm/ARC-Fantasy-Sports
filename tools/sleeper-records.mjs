@@ -803,6 +803,45 @@ async function draftRecaps() {
 }
 data.drafts = await draftRecaps();
 
+// ---------- standings & playoff brackets ----------
+// For every season: the standings table (record counting the median game, as
+// Sleeper does; head-to-head and median splits; points for and against; streak;
+// seed; games back of the last playoff spot) and both brackets with each game's
+// score. Sleeper fills this year's bracket from the current seeds, so it shows
+// the playoffs as they'd start today until the regular season ends.
+function standingsAndBrackets() {
+  const out = [];
+  for (const S of seasons) {
+    const season = +S.league.season, pws = S.league.settings.playoff_week_start || 15, nPO = S.league.settings.playoff_teams || 6;
+    const reg = games.filter(g => g.season === season && g.kind === 'Regular').sort((a, b) => a.week - b.week);
+    const rows = S.rosters.map(r => {
+      const o = S.rosterOwner[r.roster_id], mine = reg.filter(g => g.owner === o);
+      const hw = mine.filter(g => g.pts > g.opp).length, hl = mine.filter(g => g.pts < g.opp).length, ht = mine.length - hw - hl;
+      const mw = mine.filter(g => g.vsMedian === 1).length, ml = mine.filter(g => g.vsMedian === -1).length;
+      let n = 0, type = null;
+      for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i].pts > mine[i].opp ? 'W' : mine[i].pts < mine[i].opp ? 'L' : 'T'; if (!type) type = t; if (t !== type) break; n++; }
+      return { owner: o, team: S.teamName[r.roster_id], rid: r.roster_id, w: hw + mw, l: hl + ml, t: ht, h2h: [hw, hl, ht], med: [mw, ml],
+        pf: r2(mine.reduce((x, g) => x + g.pts, 0)), pa: r2(mine.reduce((x, g) => x + g.opp, 0)), streak: type ? type + n : '',
+        last5: mine.slice(-5).map(g => g.pts > g.opp ? 'W' : g.pts < g.opp ? 'L' : 'T') };
+    }).sort((a, b) => b.w - a.w || a.l - b.l || b.pf - a.pf);
+    rows.forEach((r, i) => (r.seed = i + 1));
+    const cut = rows[nPO - 1], next = rows[nPO];
+    for (const r of rows) r.gb = r.seed <= nPO ? (next ? r2(((r.w - next.w) + (next.l - r.l)) / 2) : 0) : r2(((cut.w - r.w) + (r.l - cut.l)) / 2);
+    const seedOf = Object.fromEntries(rows.map(r => [r.rid, r.seed]));
+    const wkRows = w => S.weeks.find(x => x.week === w)?.rows || [];
+    const bracket = br => (br || []).map(g => {
+      const week = pws + g.r - 1, wr = wkRows(week), pts = rid => { const x = wr.find(y => y.roster_id === rid); return x && x.points ? r2(x.points) : null; };
+      const side = rid => rid == null ? null : { owner: S.rosterOwner[rid], team: S.teamName[rid], seed: seedOf[rid], pts: pts(rid) };
+      return { r: g.r, m: g.m, p: g.p || null, week, a: side(g.t1), b: side(g.t2), winner: g.w != null ? S.rosterOwner[g.w] : null,
+        aFrom: g.t1_from || null, bFrom: g.t2_from || null };
+    });
+    out.push({ season, complete: S.league.status === 'complete', playoffTeams: nPO, playoffStart: pws, weeksPlayed: reg.length ? Math.max(...reg.map(g => g.week)) : 0,
+      standings: rows.map(({ rid, ...r }) => r), winners: bracket(S.wb), losers: bracket(S.lb) });
+  }
+  return out.reverse();
+}
+data.seasons = standingsAndBrackets();
+
 // ---------- what could've been ----------
 // For each team: everyone who has ever been on its roster (any week, any season),
 // what each scored while there and, for those who left, since the last week they
