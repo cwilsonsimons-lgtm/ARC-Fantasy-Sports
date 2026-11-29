@@ -465,6 +465,69 @@ async function weekPreview() {
 data.preview = await weekPreview();
 for (const g of data.preview?.games || []) for (const sd of [g.left, g.right]) for (const p of sd.top) cardIds.add(p.id);
 
+// ---------- trades ----------
+// Every completed trade, both sides, with what each piece has scored as a starter
+// for its new team since the trade (from playerWeeks, which only credits weeks a
+// player was actually on that roster). Traded draft picks are traced through the
+// draft they belong to (slot_to_roster_id) to the player taken with them.
+async function tradeHistory() {
+  const pickOwner = {}; // `${season}:${round}:${origRoster}` -> { player, pickNo, by }
+  for (const S of seasons) {
+    for (const dl of await get(`/league/${S.league.league_id}/drafts`)) {
+      if (dl.status !== 'complete') continue;
+      const d = await get(`/draft/${dl.draft_id}`); // the list leaves out slot_to_roster_id
+      const slotTo = d.slot_to_roster_id || {};
+      const teams = d.settings?.teams || S.rosters.length;
+      for (const pk of await get(`/draft/${d.draft_id}/picks`)) {
+        const orig = slotTo[pk.draft_slot];
+        pickOwner[`${d.season}:${pk.round}:${orig}`] = { player: pk.player_id, pickNo: `${pk.round}.${String((pk.pick_no - 1) % teams + 1).padStart(2, '0')}`, by: pk.picked_by };
+      }
+    }
+  }
+  const scoredFor = (pid, o, season, week) => {
+    const rows = started.filter(p => p.pid === pid && p.owner === o && (p.season > season || (p.season === season && p.week >= week)));
+    return { pts: r2(rows.reduce((t, p) => t + p.pts, 0)), starts: rows.length };
+  };
+  const curRoster = Object.fromEntries(cur.rosters.map(r => [r.owner_id, new Set(r.players || [])]));
+  const out = [];
+  for (const S of seasons) {
+    const season = +S.league.season;
+    for (let leg = 0; leg <= 18; leg++) {
+      const txs = await get(`/league/${S.league.league_id}/transactions/${leg}`).catch(() => []);
+      for (const t of txs || []) {
+        if (t.type !== 'trade' || t.status !== 'complete') continue;
+        const week = Math.max(1, t.leg || leg || 1);
+        const sides = (t.roster_ids || []).map(rid => {
+          const o = S.rosterOwner[rid];
+          const gets = [];
+          for (const [pid, to] of Object.entries(t.adds || {})) if (to === rid) {
+            cardIds.add(pid);
+            gets.push({ type: 'player', ...player(pid), ...scoredFor(pid, o, season, week), kept: !!curRoster[o]?.has(pid) });
+          }
+          for (const dp of t.draft_picks || []) if (dp.owner_id === rid) {
+            const res = pickOwner[`${dp.season}:${dp.round}:${dp.roster_id}`];
+            const from = S.rosterOwner[dp.roster_id];
+            const item = { type: 'pick', season: +dp.season, round: dp.round, from, pickNo: res?.pickNo || null, player: null, pts: 0, starts: 0 };
+            if (res?.player) {
+              cardIds.add(res.player);
+              item.player = player(res.player);
+              item.draftedBy = res.by;
+              Object.assign(item, scoredFor(res.player, o, season, week));
+            }
+            gets.push(item);
+          }
+          for (const wb of t.waiver_budget || []) if (wb.receiver === rid) gets.push({ type: 'faab', amount: wb.amount });
+          return { owner: o, team: S.teamName[rid], gets, total: r2(gets.reduce((x, g) => x + (g.pts || 0), 0)) };
+        });
+        out.push({ id: t.transaction_id, season, week, offseason: S.league.status !== 'in_season' && S.league.status !== 'complete' ? true : (t.leg || 0) <= 0,
+          created: t.created, sides });
+      }
+    }
+  }
+  return out.sort((a, b) => b.created - a.created);
+}
+data.trades = await tradeHistory();
+
 // ---------- team pages ----------
 // One entry per owner: this season's record, standing and results; the current
 // roster (starters by slot, bench) with each player's season and last-week points;
