@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Oswald:wght@500;600;700&family=Press+Start+2P&display=swap">
 <style>
 /* Layout: season tabs, then the standings table (playoff line drawn after the
-   last seed), then the playoff bracket as rounds left to right: quarterfinals,
+   last seed), then the playoff bracket as rounds left to right: play-in,
    semifinals, championship (with the 3rd and 5th place games under it), and the
    consolation bracket below. */
 :root{
@@ -191,7 +191,7 @@ function table(S){
 
 function side(x,g,from){
   if(!x){
-    const txt=from?(from.w?`Winner of game ${from.w}`:`Loser of game ${from.l}`):(g.p===5?'Loser of the first round':'Winner of the first round');
+    const txt=from?(from.w?`Winner of game ${from.w}`:`Loser of game ${from.l}`):(g.p===5?'Loser of the play-in':'Winner of the play-in');
     return `<div class="side tbd"><span class="s"></span><span class="ic"></span><span class="n">${txt}</span><span class="p"></span></div>`;}
   const cls=g.winner?(g.winner===x.owner?'won':'lost'):'';
   return `<div class="side ${cls}"><span class="s">${x.seed||''}</span>${logo(x.owner,x.team,cur.season)}<span class="n"><a href="${teamLink(x.owner)}">${esc(x.team)}</a></span><span class="p num">${x.pts!=null?f2(x.pts):''}</span></div>`;
@@ -199,7 +199,7 @@ function side(x,g,from){
 const label=(g,cons)=>cons?(g.p===1?'Consolation final':g.p?`${g.p}${g.p===3?'rd':'th'} place, consolation`:`Game ${g.m}`):(g.p===1?'Championship':g.p===3?'3rd place':g.p===5?'5th place':`Game ${g.m}`);
 function rounds(list,cons){
   const R=[...new Set(list.map(g=>g.r))].sort((a,b)=>a-b);
-  const names=cons?['Round 1','Round 2','Final round']:['Quarterfinals','Semifinals','Championship'];
+  const names=cons?['Round 1','Round 2','Final round']:['Play-in','Semifinals','Championship'];
   return `<div class="rounds">${R.map((r,i)=>{const gs=list.filter(g=>g.r===r).sort((a,b)=>(a.p||0)-(b.p||0)||a.m-b.m);
     const wk=gs[0].week;
     const title=gs.find(g=>g.p===1&&!cons);
