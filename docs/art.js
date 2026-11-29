@@ -21,6 +21,7 @@ window.RECORDS_ART = {
     'XXseabassxX': 'art/team-logos/XXseabassxX.webp',   // 4th and Downers
     'LucasWatkins51': 'art/team-logos/LucasWatkins51.webp', // Barzal's Balls
     'Outhandled': 'art/team-logos/Outhandled.webp',     // Texas Longhorns
+    'Wilsonsimons12': 'art/team-logos/Wilsonsimons12.webp', // Klondike Mike
   },
 
   // League logo for the header and banner. Leave null to show the name in type.
