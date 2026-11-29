@@ -167,6 +167,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
       <a href="index.html" aria-current="page">Home</a>
       <a href="scores.html">Scores</a>
       <a href="week.html" id="nav-week">This week</a>
+      <a href="team.html">Teams</a>
       <a href="records.html">Records</a>
     </nav>
   </div>
@@ -175,6 +176,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <main class="wrap" id="app"><p style="padding:80px 0;text-align:center;color:var(--ink-2)">Loading…</p></main>
 
 <script src="data.js"></script>
+<script src="cards.js"></script>
 <script src="art-auto.js"></script>
 <script src="art.js"></script>
 <script src="card.js"></script>
@@ -229,7 +231,7 @@ function postGame(){
       <h3>${WORDS[s.n]||s.n} straight.<br>${TAG[s.n%TAG.length]}</h3>
       <div class="stats"><div class="stat"><b class="num">W${s.n}</b><span>Streak</span></div><div class="stat"><b class="num">${s.w}-${s.l}</b><span>Record</span></div><div class="stat"><b class="num">${f1(s.last3)}</b><span>Last 3 avg</span></div></div>
       ${s.game?`<p>${esc(s.team)} beat ${esc(s.game.loser.team)} by ${f1(s.game.margin)}.</p>`:''}
-      <a class="more" href="${scoresLink(s.owner)}">View the game ▸</a></div>
+      <a class="more" href="team.html#${esc(owner(s.owner).name)}">View team ▸</a></div>
       <div class="art">${crest(s.owner,s.team)}</div></article>`);
   }
   const story=(cls,k,n,unit,text,o,team,link)=>`<article class="story ${cls}"><div class="k">${k}</div><div class="copy"><div class="n num">${n}<small>${unit}</small></div><p>${text}</p><a class="more" href="${link}">View ▸</a></div><div class="art">${crest(o,team)}</div></article>`;

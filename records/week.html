@@ -149,6 +149,7 @@ footer b{color:var(--ink-2)}
       <a href="index.html">Home</a>
       <a href="scores.html">Scores</a>
       <a href="week.html" aria-current="page" id="nav-week">This week</a>
+      <a href="team.html">Teams</a>
       <a href="records.html">Records</a>
     </nav>
   </div>
@@ -159,6 +160,7 @@ footer b{color:var(--ink-2)}
 </main>
 
 <script src="data.js"></script>
+<script src="cards.js"></script>
 <script src="art-auto.js"></script>
 <script src="art.js"></script>
 <script src="card.js"></script>
@@ -211,7 +213,7 @@ const started=P.games.some(g=>g.left.live||g.right.live);
 
 const [main,...rest]=P.games;
 const plate=sd=>`<div class="plate"><div class="bar"><span>#${sd.seed}</span><span class="num">${record(sd)}</span></div>
-  <div class="nm">${esc(sd.team)}</div><div class="ow">${esc(owner(sd.owner).name)} · ${Number(sd.pf).toFixed(1)} PF</div></div>`;
+  <div class="nm"><a href="team.html#${esc(owner(sd.owner).name)}" style="text-decoration:none">${esc(sd.team)}</a></div><div class="ow">${esc(owner(sd.owner).name)} · ${Number(sd.pf).toFixed(1)} PF</div></div>`;
 
 const hero=`
 <div class="week-title"><h1>Week ${P.week} fight card</h1><p>${P.season}${P.playoffs?' · Playoffs':''} · best seeds headline · players by season points</p></div>

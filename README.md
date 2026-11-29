@@ -215,7 +215,7 @@ It is kept for provenance — day-to-day work happens in the split files.
 by an OpenAI text model from the real numbers and illustrated by an image model,
 during `npm run records:art`; past headlines stay browsable), last week's results,
 The Post Game (hot streak, biggest blowout, luckiest win, bad beat, close call)
-and the main event coming up. The other pages: `scores.html` (every week),
+and the main event coming up. `team.html#<sleeper username>` is each team's page: record, standing and results, the roster as trading cards, who scored this season, and the team's own record book (top scorers, best weeks, top lineup ever, records, season by season). Player cards for every rostered player are in `records/cards.js`. The other pages: `scores.html` (every week),
 `week.html` (this week's fight card) and `records.html` (the Record Book).
 
 ## Record Book

@@ -211,6 +211,7 @@ footer b{color:var(--ink-2)}
       <a href="index.html">Home</a>
       <a href="scores.html">Scores</a>
       <a href="week.html">This week</a>
+      <a href="team.html">Teams</a>
       <a href="records.html" aria-current="page">Records</a>
     </nav>
   </div>
@@ -221,6 +222,7 @@ footer b{color:var(--ink-2)}
 </main>
 
 <script src="data.js"></script>
+<script src="cards.js"></script>
 <script src="art-auto.js"></script>
 <script src="art.js"></script>
 <script src="card.js"></script>
@@ -366,7 +368,7 @@ const owners=`
     <thead><tr><th>#</th><th>Owner</th><th>Titles</th><th>Record</th><th>Win %</th><th>H2H</th><th>vs. Median</th><th>Points for</th><th>Per week</th><th>Playoffs</th></tr></thead>
     <tbody>${D.standings.map((s,i)=>{const o=owner(s.owner);return `<tr>
       <td class="rk"><span class="rk">${i+1}</span></td>
-      <td><div class="ownr">${ownerFace(s.owner)}<div><div class="nm">${esc(o.team)}</div><div class="ds">${esc(o.name)}</div></div></div></td>
+      <td><div class="ownr">${ownerFace(s.owner)}<div><div class="nm"><a href="team.html#${esc(o.name)}" style="text-decoration:none">${esc(o.team)}</a></div><div class="ds">${esc(o.name)}</div></div></div></td>
       <td class="titles">${s.titles?'★'.repeat(s.titles):'<span class="dim">—</span>'}</td>
       <td class="num">${s.w}–${s.l}${s.t?`–${s.t}`:''}</td>
       <td class="num">${pct(s.pct)}</td>

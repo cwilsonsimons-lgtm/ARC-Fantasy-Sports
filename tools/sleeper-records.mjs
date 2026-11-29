@@ -465,6 +465,105 @@ async function weekPreview() {
 data.preview = await weekPreview();
 for (const g of data.preview?.games || []) for (const sd of [g.left, g.right]) for (const p of sd.top) cardIds.add(p.id);
 
+// ---------- team pages ----------
+// One entry per owner: this season's record, standing and results; the current
+// roster (starters by slot, bench) with each player's season and last-week points;
+// who has scored for them this season; and the team's own record book across
+// every season: top scorers, best single weeks, the highest-scoring lineup ever,
+// biggest/worst games, longest streak and season-by-season finishes.
+async function teamPages() {
+  const season = curSeason, slots = cur.league.roster_positions.filter(p => p !== 'BN');
+  const lastStats = latestWeek ? await get(`/stats/nfl/regular/${season}/${latestWeek}`) : {};
+  const sc = cur.league.scoring_settings;
+  const ptsNow = seasonPts[season] || {};
+  const seeded = [...cur.rosters].sort((a, b) => (b.settings.wins - a.settings.wins) ||
+    ((b.settings.fpts + (b.settings.fpts_decimal || 0) / 100) - (a.settings.fpts + (a.settings.fpts_decimal || 0) / 100)));
+  const out = {};
+  const pl = id => ({ ...player(id), season: r2(ptsNow[id] || 0), last: lastStats[id] ? score(lastStats[id], sc) : null });
+  for (const r of cur.rosters) {
+    const o = r.owner_id; if (!owners[o]) continue;
+    const st = r.settings;
+    const starters = (r.starters || []).map(id => (id && id !== '0' ? (cardIds.add(id), pl(id)) : null));
+    const startSet = new Set(r.starters || []);
+    const bench = (r.players || []).filter(id => !startSet.has(id) && !(r.taxi || []).includes(id) && !(r.reserve || []).includes(id))
+      .map(id => (cardIds.add(id), pl(id))).sort((a, b) => b.season - a.season);
+    const taxi = [...(r.taxi || []), ...(r.reserve || [])].map(id => (cardIds.add(id), pl(id)));
+    const onRoster = new Set(r.players || []);
+
+    // This season: results strip and who scored.
+    const mine = games.filter(g => g.season === season && g.owner === o).sort((a, b) => a.week - b.week);
+    const strip = mine.map(g => ({ week: g.week, kind: g.kind, res: g.pts > g.opp ? 'W' : g.pts < g.opp ? 'L' : 'T', pts: g.pts, opp: g.opp, oppOwner: g.oppOwner }));
+    const who = {};
+    for (const p of playerWeeks.filter(p => p.season === season && p.owner === o)) {
+      const x = (who[p.pid] ||= { pts: 0, bench: 0, starts: 0, weeks: new Set() });
+      if (p.started) { x.pts += p.pts; x.starts++; } else x.bench += p.pts;
+      x.weeks.add(p.week);
+    }
+    // Weeks rostered with zero points still count as rostered.
+    for (const S of seasons.filter(S => +S.league.season === season)) for (const [w, m] of Object.entries(S.rost)) for (const [pid, h] of Object.entries(m)) if (h.owner === o) (who[pid] ||= { pts: 0, bench: 0, starts: 0, weeks: new Set() }).weeks.add(+w);
+    const teamPts = Object.values(who).reduce((t, x) => t + x.pts, 0);
+    const scored = Object.entries(who).filter(([, x]) => x.pts || x.bench).map(([pid, x]) => ({ ...player(pid), pts: r2(x.pts), bench: r2(x.bench), starts: x.starts,
+      weeks: x.weeks.size, share: teamPts ? r2(x.pts / teamPts) : 0, gone: !onRoster.has(pid) })).sort((a, b) => b.pts - a.pts || b.bench - a.bench);
+
+    // All-time record book for this owner.
+    const allStarts = started.filter(p => p.owner === o);
+    const topScorers = top(totals(allStarts), 10);
+    const bestWeeks = top([...allStarts].sort(by('pts')).map(pw), 5);
+    const myGames = games.filter(g => g.owner === o && g.pts > 0);
+    const hi = [...myGames].sort((a, b) => b.pts - a.pts)[0], lo = [...myGames].sort((a, b) => a.pts - b.pts)[0];
+    const bigWin = [...myGames].filter(g => g.pts > g.opp).sort((a, b) => (b.pts - b.opp) - (a.pts - a.opp))[0];
+    const badLoss = [...myGames].filter(g => g.pts < g.opp).sort((a, b) => (b.opp - b.pts) - (a.opp - a.pts))[0];
+    let best = 0, run = 0, bestEnd = null;
+    for (const g of [...myGames].filter(g => g.kind !== 'Consolation').sort((a, b) => a.season - b.season || a.week - b.week)) {
+      if (g.pts > g.opp) { run++; if (run > best) { best = run; bestEnd = g; } } else run = 0;
+    }
+    // The highest-scoring lineup ever, slot by slot.
+    let topLineup = null;
+    if (hi) {
+      const S = seasons.find(S => +S.league.season === hi.season);
+      const row = S.weeks.find(x => x.week === hi.week)?.rows.find(x => S.rosterOwner[x.roster_id] === o);
+      if (row) topLineup = { season: hi.season, week: hi.week, kind: hi.kind, team: hi.team, pts: hi.pts, opp: hi.opp, oppOwner: hi.oppOwner,
+        slots: S.league.roster_positions.filter(p => p !== 'BN'),
+        players: (row.starters || []).map((id, i) => (id && id !== '0' ? { ...player(id), pts: r2(row.starters_points[i] || 0) } : null)) };
+      topLineup?.players.forEach(p => p && cardIds.add(p.id));
+    }
+    const history = seasons.map(S => {
+      const rr = S.rosters.find(x => x.owner_id === o); if (!rr) return null;
+      const c = champions.find(c => c.season === +S.league.season);
+      const inPO = (S.wb || []).some(g => [g.t1, g.t2].includes(rr.roster_id));
+      const finish = c?.done ? (c.champ?.owner === o ? 'Champion' : c.runnerUp?.owner === o ? 'Runner-up' : c.third?.owner === o ? 'Third' : inPO ? 'Playoffs' : 'Missed playoffs') : 'In progress';
+      return { season: +S.league.season, team: S.teamName[rr.roster_id], w: rr.settings.wins, l: rr.settings.losses, t: rr.settings.ties,
+        pf: r2(rr.settings.fpts + (rr.settings.fpts_decimal || 0) / 100), finish };
+    }).filter(Boolean).reverse();
+
+    [...topScorers, ...bestWeeks].forEach(p => cardIds.add(p.id));
+    scored.forEach(p => cardIds.add(p.id));
+    out[o] = {
+      owner: o, team: owners[o].team, season, slots,
+      w: st.wins, l: st.losses, t: st.ties, pf: r2(st.fpts + (st.fpts_decimal || 0) / 100),
+      seed: seeded.findIndex(x => x.roster_id === r.roster_id) + 1, of: cur.rosters.length,
+      strip, starters, bench, taxi, scored, teamPts: r2(teamPts), playersUsed: Object.keys(who).length,
+      book: { topScorers, bestWeeks, topLineup, history,
+        hi: hi && gm(hi), lo: lo && gm(lo), bigWin: bigWin && gm(bigWin), badLoss: badLoss && gm(badLoss),
+        streak: best ? { n: best, season: bestEnd.season, week: bestEnd.week } : null },
+    };
+  }
+  return out;
+}
+data.teams = await teamPages();
+
+// Fetch every card's weekly logs up front, 8 at a time.
+const logCache = {};
+{
+  const jobs = [...cardIds].flatMap(pid => seasons.map(S => [pid, +S.league.season]));
+  let i = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (i < jobs.length) {
+      const [pid, y] = jobs[i++];
+      logCache[pid + ':' + y] = await get(`${SLEEPER_COM}/stats/nfl/player/${pid}?season_type=regular&season=${y}&grouping=week`).catch(() => ({}));
+    }
+  }));
+}
 const cards = {};
 let checked = 0, mismatched = 0;
 for (const pid of cardIds) {
@@ -472,7 +571,7 @@ for (const pid of cardIds) {
   const out = { ...info, draft: draftOf[pid] || null, seasons: [] };
   for (const S of [...seasons].reverse()) {
     const season = +S.league.season, sc = S.league.scoring_settings;
-    const weeks = await get(`${SLEEPER_COM}/stats/nfl/player/${pid}?season_type=regular&season=${season}&grouping=week`) || {};
+    const weeks = logCache[pid + ':' + season] || {};
     const log = [];
     let pts = 0, games = 0;
     const owners = new Set();
@@ -499,11 +598,13 @@ for (const pid of cardIds) {
   }
   cards[pid] = out;
 }
-data.cards = cards;
+// Cards live in their own file (records/cards.js) so pages load the main data fast.
+const cardsOut = path.join(ROOT, 'records', 'cards.js');
 console.log(`Cards: ${Object.keys(cards).length} players; scoring matched Sleeper on ${checked - mismatched}/${checked} rostered weeks.`);
 
 const out = path.join(ROOT, 'records', 'data.js');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, `// Generated by tools/sleeper-records.mjs — do not edit by hand.\n// Refresh: npm run records\nwindow.RECORDS = ${JSON.stringify(data)};\n`);
+fs.writeFileSync(cardsOut, `// Generated by tools/sleeper-records.mjs — player cards. Load after data.js.\n(window.RECORDS ||= {}).cards = ${JSON.stringify(cards)};\n`);
 console.log(`Wrote ${path.relative(ROOT, out)}: ${seasons.length} seasons (${first}–${curSeason}), ` +
   `${games.length / 2 | 0} games, ${started.length} starts, latest week ${latestWeek}.`);

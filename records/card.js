@@ -77,7 +77,7 @@ const COLS={
 };
 COLS.TE=COLS.WR; COLS.K=[]; COLS['D/ST']=[];
 const ordinalPos=(pos,n)=>pos==='D/ST'?`DST${n}`:`${pos}${n}`;
-let lastFocus=null;
+let lastFocus=null, pageHash='';
 
 function openCard(pid,season){
   const c=D.cards&&D.cards[pid]; if(!c||!c.seasons.length) return;
@@ -126,12 +126,13 @@ function openCard(pid,season){
     const b=e.target.closest('[data-season]'); if(b) openCard(pid,+b.dataset.season);
   });
   document.getElementById('pc-close').focus();
+  if(!location.hash.startsWith('#p')) pageHash=location.hash;
   if(location.hash!=='#p'+pid) history.replaceState(null,'','#p'+pid);
 }
 function closeCard(quiet){
   const v=document.getElementById('veil'); if(!v) return;
   v.remove(); document.body.style.overflow='';
-  if(!quiet){ if(location.hash.startsWith('#p')) history.replaceState(null,'',location.pathname+location.search); if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
+  if(!quiet){ if(location.hash.startsWith('#p')) history.replaceState(null,'',location.pathname+location.search+pageHash); if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pid]'); if(t&&!t.closest('#veil')){lastFocus=t;openCard(t.dataset.pid);}});
 document.addEventListener('keydown',e=>{

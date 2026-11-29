@@ -46,6 +46,9 @@ const load = (file, name) => {
 };
 const D = load(path.join(REC, 'data.js'), 'RECORDS');
 if (!D) { console.error('records/data.js is missing. Run `npm run records` first.'); process.exit(1); }
+// Player cards live in their own file; --all draws everyone who has one.
+{ const ctx = { window: { RECORDS: {} } }; const f = path.join(REC, 'cards.js');
+  if (fs.existsSync(f)) { vm.runInNewContext(fs.readFileSync(f, 'utf8'), ctx); D.cards = ctx.window.RECORDS.cards; } }
 const auto = load(path.join(REC, 'art-auto.js'), 'RECORDS_ART_AUTO') || { mascot: null, players: {} };
 
 // ---------- prompts ----------

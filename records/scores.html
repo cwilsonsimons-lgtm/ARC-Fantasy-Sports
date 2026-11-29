@@ -163,6 +163,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
       <a href="index.html">Home</a>
       <a href="scores.html" aria-current="page">Scores</a>
       <a href="week.html">This week</a>
+      <a href="team.html">Teams</a>
       <a href="records.html">Records</a>
     </nav>
   </div>
@@ -177,6 +178,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 </main>
 
 <script src="data.js"></script>
+<script src="cards.js"></script>
 <script src="art-auto.js"></script>
 <script src="art.js"></script>
 <script src="card.js"></script>
@@ -241,7 +243,7 @@ function render(S,W){
 }
 
 function detail(S,W,g){
-  const side=(sd,k)=>`<div class="dside ${k}${k==='b'?' r':''}">${logo(sd.owner,sd.team)}<div><div class="nm">${esc(sd.team)}</div><div class="ow">${esc(owner(sd.owner).name)}${sd.vsMedian?` · ${sd.vsMedian==='W'?'beat':sd.vsMedian==='L'?'lost to':'tied'} the median`:''}</div><div class="big num">${f2(sd.pts)}</div></div></div>`;
+  const side=(sd,k)=>`<div class="dside ${k}${k==='b'?' r':''}">${logo(sd.owner,sd.team)}<div><div class="nm"><a href="team.html#${esc(owner(sd.owner).name)}" style="text-decoration:none">${esc(sd.team)}</a></div><div class="ow">${esc(owner(sd.owner).name)}${sd.vsMedian?` · ${sd.vsMedian==='W'?'beat':sd.vsMedian==='L'?'lost to':'tied'} the median`:''}</div><div class="big num">${f2(sd.pts)}</div></div></div>`;
   const label=g.kind==='Regular'?`Week ${W.week}`:g.kind;
   const nm=id=>S.players[id]||[id,'',''];
   const cell=(id,pts,k)=>{
