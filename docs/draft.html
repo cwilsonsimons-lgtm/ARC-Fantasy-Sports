@@ -207,7 +207,7 @@ function award(cls,label,p,d){
   if(!p) return `<div class="aw ${cls} empty"><span class="k">${label}</span><div class="pic"></div><div class="plate"><div class="nm">None yet</div></div></div>`;
   return `<article class="aw ${cls}"${tap(p)}><span class="k">${label}</span><span class="pk">${esc(p.label)}</span>
     <div class="pic" style="background:${TEAM_COLOR[p.nfl]||'#243049'}">${portrait(p)}</div>
-    <div class="plate"><div class="r1"><span class="nm">${esc(short(p.name))}</span><span class="pp num">${f1(p.ppg)}<small>PTS/G</small></span></div>
+    <div class="plate"><div class="r1"><span class="nm">${esc(short(p.name))}</span><span class="pp num">${Math.round(p.pts)}<small>PTS</small></span></div>
       <div class="r2"><span>${esc(owner(p.owner).team)}</span><b class="num">${esc(p.posDrafted)} → ${esc(p.posFinish)}</b></div></div></article>`;
 }
 function render(){
@@ -229,9 +229,9 @@ function render(){
       const p=bySlot[r+':'+c.slot];
       if(!p){grid+='<div></div>';continue;}
       const via=p.owner!==c.owner?`<span class="via" title="Picked by ${esc(owner(p.owner).team)}">${logoSrc(p.owner)?`<img src="${esc(logoSrc(p.owner))}" alt="">`:''}</span>`:'';
-      grid+=`<div class="cell" style="--heat:${heat(p.heat)}"${tap(p)} title="${esc(p.name)} · ${p.gp} games · ${f1(p.ppg)} pts/game">
+      grid+=`<div class="cell" style="--heat:${heat(p.heat)}"${tap(p)} title="${esc(p.name)} · ${p.gp} games · ${f1(p.pts)} pts">
         <div class="ph">${portrait(p)}<span class="no">${esc(p.label)}</span><span class="ps">${esc(p.pos)}</span>${via}</div>
-        <div class="bt"><div class="nm">${esc(short(p.name))}</div><div class="r"><b class="num">${f1(p.ppg)}</b>${gbadge(p.grade)}</div></div></div>`;
+        <div class="bt"><div class="nm">${esc(short(p.name))}</div><div class="r"><b class="num">${Math.round(p.pts)}</b>${gbadge(p.grade)}</div></div></div>`;
     }
   }
   app.innerHTML=`<div class="head"><h1>Draft recap</h1><span class="sub">${esc(d.title)} · graded through week ${D.league.latestWeek}, ${D.league.season}</span><div class="tabs" role="group" aria-label="Draft">${tabs}</div></div>
@@ -239,9 +239,9 @@ function render(){
     <h2 class="big">Report cards</h2><div class="cards">${cards}</div>
     <h2 class="big">The board</h2>
     <div class="board-wrap"><div class="board" style="grid-template-columns:44px repeat(${d.columns.length},124px)">${grid}</div></div>
-    <div class="legend"><span><b>Color</b> pts/game vs. position</span><span>Low</span><span class="grad"></span><span>High</span>
+    <div class="legend"><span><b>Color</b> total points vs. position</span><span>Low</span><span class="grad"></span><span>High</span>
       <span><b>Grade</b> production vs. draft slot ${['A+','A','B','C','D','F'].map(g=>`<span class="gb ${gcls(g)}">${g}</span>`).join('')}</span></div>
-    <p class="note">Points per game use City Boys scoring over every regular-season game since the draft. A pick's grade compares how good he's been for his position with the picks a round either side of him; team value adds those up in points per game. PTS is what the picks scored as that team's starters. KEPT is how many are still on that roster. A small logo on a card means another team made the pick.</p>
+    <p class="note">Points are every fantasy point the player has scored under City Boys scoring in regular-season games since the draft, for any team. A pick's grade compares how good he's been for his position with the picks a round either side of him; team value adds those up in points. PTS is the total all of a team's picks have scored. KEPT is how many are still on that roster. A small logo on a card means another team made the pick.</p>
     <footer><span><b>City Boys Dynasty</b> · draft recap</span><span>Drafts and stats from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
 }
 app.addEventListener('click',e=>{const b=e.target.closest('[data-draft]');if(!b)return;cur=D.drafts.find(x=>key(x)===b.dataset.draft);history.replaceState(null,'','#'+b.dataset.draft);render();});

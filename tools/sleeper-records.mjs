@@ -680,10 +680,10 @@ data.lottery = await draftLottery();
 
 // ---------- draft recaps ----------
 // Every completed league draft (the 2024 startup and each rookie draft), graded on
-// what the picks have actually done since: points per game under league scoring
-// in every regular-season game played from the draft's season on. A pick is graded
-// against what the picks around its slot produced (one round either way); a team's
-// value is the sum of how far its picks beat their slots, in points per game.
+// what the picks have actually done since: total points under league scoring in
+// every regular-season game from the draft's season on, for whichever team. A pick
+// is graded against what the picks around its slot produced (one round either way);
+// a team's value is the sum of how far its picks beat their slots, in points.
 async function draftRecaps() {
   const statsWeek = {};
   for (const S of seasons) {
@@ -722,34 +722,34 @@ async function draftRecaps() {
         return { no: pk.pick_no, round: pk.round, slot: pk.draft_slot, label: `${pk.round}.${String((pk.pick_no - 1) % teams + 1).padStart(2, '0')}`,
           owner: pk.picked_by, ...pl, ...pr, forTeam: r2(asStarter), kept: !!nowRoster[pk.picked_by]?.has(pk.player_id) };
       }).sort((a, b) => a.no - b.no);
-      // How good each player is for his position (z-score of points per game among
+      // How good each player is for his position (z-score of total points among
       // this draft's picks at that position), against what the picks around his
-      // slot turned out to be. Shown in points per game (z times the draft's spread)
-      // so quarterbacks don't win every award just for scoring like quarterbacks.
-      const graded = rows.filter(r => r.gp >= 3);
+      // slot turned out to be. Shown in points (z times the draft's spread) so
+      // quarterbacks don't win every award just for scoring like quarterbacks.
+      const graded = rows;
       const pstat = {};
-      for (const r of graded) (pstat[r.pos] ||= []).push(r.ppg);
+      for (const r of graded) (pstat[r.pos] ||= []).push(r.pts);
       for (const [pos, v] of Object.entries(pstat)) {
         const m = v.reduce((t, x) => t + x, 0) / v.length;
         pstat[pos] = { m, sd: Math.sqrt(v.reduce((t, x) => t + (x - m) ** 2, 0) / v.length) || 1 };
       }
-      const all = graded.map(r => r.ppg), mAll = all.reduce((t, x) => t + x, 0) / (all.length || 1);
+      const all = graded.map(r => r.pts), mAll = all.reduce((t, x) => t + x, 0) / (all.length || 1);
       const sdAll = Math.sqrt(all.reduce((t, x) => t + (x - mAll) ** 2, 0) / (all.length || 1)) || 1;
-      for (const r of graded) r.z = (r.ppg - pstat[r.pos].m) / pstat[r.pos].sd;
+      for (const r of graded) r.z = (r.pts - pstat[r.pos].m) / pstat[r.pos].sd;
       for (const r of rows) {
         const win = graded.filter(x => Math.abs(x.no - r.no) <= teams && x !== r);
         const exp = win.length ? win.reduce((t, x) => t + x.z, 0) / win.length : 0;
-        r.delta = r.gp >= 3 ? r2((r.z - exp) * sdAll) : null;
+        r.delta = r2((r.z - exp) * sdAll);
       }
       const ds = rows.filter(r => r.delta != null).sort((a, b) => b.delta - a.delta);
       const cut = [0.10, 0.25, 0.45, 0.70, 0.85, 1.01];
       ds.forEach((r, i) => { const q = (i + 1) / ds.length; r.grade = GR[cut.findIndex(c => q <= c)]; });
-      // Color: points per game against the same position in this draft (0-1).
+      // Color: total points against the same position in this draft (0-1).
       const byPos = {};
-      for (const r of graded) (byPos[r.pos] ||= []).push(r.ppg);
+      for (const r of graded) (byPos[r.pos] ||= []).push(r.pts);
       for (const r of rows) {
         const list = (byPos[r.pos] || []).sort((a, b) => a - b);
-        r.heat = r.gp >= 3 && list.length > 1 ? r2(list.filter(v => v < r.ppg).length / (list.length - 1)) : null;
+        r.heat = list.length > 1 ? r2(list.filter(v => v < r.pts).length / (list.length - 1)) : null;
       }
       // Positional draft order vs. positional finish (by total points since).
       const posOrder = {}, posFinish = {};
@@ -761,7 +761,7 @@ async function draftRecaps() {
       // Team report cards.
       const cards = Object.values(Object.groupBy ? Object.groupBy(rows, r => r.owner) : rows.reduce((m, r) => ((m[r.owner] ||= []).push(r), m), {})).map(list => {
         const o = list[0].owner;
-        return { owner: o, team: owners[o]?.team || '', value: r2(list.reduce((t, r) => t + (r.delta || 0), 0)), pts: r2(list.reduce((t, r) => t + r.forTeam, 0)),
+        return { owner: o, team: owners[o]?.team || '', value: r2(list.reduce((t, r) => t + (r.delta || 0), 0)), pts: r2(list.reduce((t, r) => t + r.pts, 0)),
           hits: list.filter(r => r.grade === 'A+' || r.grade === 'A').length, busts: list.filter(r => r.grade === 'F').length,
           kept: list.filter(r => r.kept).length, picks: list.length };
       });
@@ -770,7 +770,7 @@ async function draftRecaps() {
       for (const c of cards) { const z = (c.value - mean) / sd; c.grade = z > 1 ? 'A+' : z > 0.5 ? 'A' : z > 0 ? 'B' : z > -0.5 ? 'C' : z > -1 ? 'D' : 'F'; }
       cards.sort((a, b) => b.value - a.value);
       // Awards.
-      const pickFields = r => r && { no: r.no, label: r.label, id: r.id, name: r.name, pos: r.pos, nfl: r.nfl, owner: r.owner, ppg: r.ppg, posDrafted: r.posDrafted, posFinish: r.posFinish, grade: r.grade };
+      const pickFields = r => r && { no: r.no, label: r.label, id: r.id, name: r.name, pos: r.pos, nfl: r.nfl, owner: r.owner, ppg: r.ppg, pts: r.pts, posDrafted: r.posDrafted, posFinish: r.posFinish, grade: r.grade };
       const best = ds[0];
       const half = rows.length / 2;
       const steal = ds.find(r => r.no > half && r !== best);
@@ -781,7 +781,7 @@ async function draftRecaps() {
       const last = rows[rows.length - 1];
       out.push({ id: d.draft_id, year, kind: startup ? 'Startup' : 'Rookie', title: `${year} ${startup ? 'Startup' : 'Rookie'} Draft`, type: d.type,
         teams, rounds, columns, picks: rows.map(r => ({ no: r.no, round: r.round, slot: r.slot, label: r.label, id: r.id, name: r.name, pos: r.pos, nfl: r.nfl,
-          owner: r.owner, ppg: r.ppg, gp: r.gp, grade: r.grade || null, heat: r.heat, kept: r.kept })),
+          owner: r.owner, pts: r.pts, ppg: r.ppg, gp: r.gp, grade: r.grade || null, heat: r.heat, kept: r.kept })),
         cards, awards: { best: pickFields(best), steal: pickFields(steal), bust: pickFields(early), last: pickFields(last) } });
     }
   }
