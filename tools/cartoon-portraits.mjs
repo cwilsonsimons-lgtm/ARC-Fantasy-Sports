@@ -28,7 +28,7 @@ const prompt = (p) => `You are given two images.
 IMAGE 1 = STYLE REFERENCE ONLY. Frames of cartoon NFL players in a 2000s Cartoon Network / reality-show cartoon look. Copy its art style exactly: linework, shading, eye style, proportions, color treatment and attitude. Do NOT copy any face, identity, jersey, number, logo, text or watermark from Image 1.
 IMAGE 2 = IDENTITY AND CURRENT APPEARANCE. This is the only source for who the player is: NFL ${POS[p.pos] || 'player'} ${p.name}. Preserve his facial structure, skin tone, hair (style, length, texture) and facial hair closely, so a fan would recognize him instantly.
 STYLE (match Image 1): thick, clean, uniform black outlines; flat cel shading with one base tone plus one hard-edged shadow tone, no gradients, no texture, no painterly rendering; slightly exaggerated angular features: strong jaw, defined cheekbones, bold expressive eyebrows; simple eyes with white sclera, small dark pupils and heavy brow lines; hair drawn as big chunky shapes with a few inner line details; bright saturated colors; confident, slightly smug or sarcastic expression, like a reality-show contestant giving a confessional. Keep enough facial detail for recognition; stylize, don't genericize.
-${process.env.EXTRA ? 'COSTUME: ' + process.env.EXTRA + '\n' : ''}FORMAT: square image, head-and-shoulders bust, centered, facing mostly forward. Transparent background. Generic football jersey in ${COLORS[p.nfl] || 'his team colors'}. No text, numbers, logos, watermarks, captions or frames. One character only.`;
+${process.env.COSTUME_REF ? 'IMAGE 3 = COSTUME REFERENCE. Copy the costume/mask in Image 3 exactly (shape, colors, trim, star, flaps and markings), redrawn in the Image 1 cartoon style. Use Image 3 only for the costume, never for the face.\n' : ''}${process.env.EXTRA ? 'COSTUME: ' + process.env.EXTRA + '\n' : ''}FORMAT: square image, head-and-shoulders bust, centered, facing mostly forward. Transparent background. Generic football jersey in ${COLORS[p.nfl] || 'his team colors'}. No text, numbers, logos, watermarks, captions or frames. One character only.`;
 
 fs.mkdirSync(out, { recursive: true });
 for (const name of names) {
@@ -37,7 +37,7 @@ for (const name of names) {
   const form = new FormData();
   form.append('model', 'gpt-image-1.5'); form.append('prompt', prompt(p)); form.append('size', '1024x1024');
   form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent'); form.append('input_fidelity', 'high');
-  for (const r of [sheet, await headshot(p.id)]) form.append('image[]', new Blob([fs.readFileSync(r)], { type: r.endsWith('.png') ? 'image/png' : 'image/jpeg' }), path.basename(r));
+  for (const r of [sheet, await headshot(p.id), ...(process.env.COSTUME_REF ? [process.env.COSTUME_REF] : [])]) form.append('image[]', new Blob([fs.readFileSync(r)], { type: r.endsWith('.png') ? 'image/png' : 'image/jpeg' }), path.basename(r));
   const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || !body.data?.[0]?.b64_json) { console.log(name, 'failed:', body.error?.message || res.status); continue; }
