@@ -21,7 +21,7 @@ window.RECORDS_ART = {
   },
 
   // League logo for the header and banner. Leave null to show the name in type.
-  leagueLogo: null,
+  leagueLogo: 'art/league-logo.webp',
 
   // Owner caricatures, keyed by Sleeper username.
   owners: {

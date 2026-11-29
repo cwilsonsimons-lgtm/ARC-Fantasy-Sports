@@ -43,7 +43,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .logo{font-family:var(--f-display);font-size:24px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;
   background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .logo{text-decoration:none}
-.logo img{height:40px;display:block}
+.logo img{height:52px;display:block;margin-block:-4px}
 nav a.hot{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .logo span{color:var(--green);-webkit-text-fill-color:var(--green)}
 nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
@@ -62,6 +62,8 @@ nav a:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:repeating-conic-gradient(from 0deg at 30% 55%,rgba(255,255,255,.05) 0 4deg,transparent 4deg 12deg)}
 .hero>*{position:relative;z-index:1;min-width:0}
+.hero .crest{width:clamp(96px,14vw,150px);display:block;margin-bottom:10px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))}
+@media (max-width:760px){.hero .crest{margin-inline:auto}}
 .eyebrow{font-family:var(--f-pixel);font-size:10px;letter-spacing:1px;color:var(--green);text-transform:uppercase;line-height:1.6}
 .title{font-family:var(--f-display);text-transform:uppercase;line-height:.86;font-size:clamp(64px,11vw,140px);letter-spacing:1px;margin-top:12px;font-style:italic}
 .title .a{display:block;background:linear-gradient(180deg,#FFF3B0 0%,var(--gold) 45%,var(--gold-2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -273,7 +275,7 @@ const hi=D.hiScore[0];
 const hero=`
 <section class="hero" style="margin-top:24px">
   <div>
-    <div class="eyebrow">${esc(L.name)} · Est. ${L.since}</div>
+    ${ART.leagueLogo?`<img class="crest" src="${esc(ART.leagueLogo)}" alt="">`:''}<div class="eyebrow">${esc(L.name)} · Est. ${L.since}</div>
     <h1 class="title"><span class="a">Record</span><span class="b">Book</span></h1>
     <p class="sub"><b>${D.champions.length}</b> seasons · <b>${totalGames}</b> games · <b>10</b> owners · Superflex${L.median?' · vs. the median every week':''}</p>
   </div>
