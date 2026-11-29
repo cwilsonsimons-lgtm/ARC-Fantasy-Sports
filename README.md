@@ -235,6 +235,14 @@ Points are recomputed from Sleeper's stats under the league's scoring (checked
 against Sleeper's own numbers on every rostered week). A card can be linked
 directly: `records/index.html#p6770`.
 
+**Scores** (`records/scores.html`). Every week since 2024: pick a season and week
+to see every matchup's final, tap one for both starting lineups slot by slot and a
+chart of the score through the week — touchdowns and 5+ point plays marked, hover
+or drag to read the score at any moment. Tap a player's points for his stat line
+and how it scored. Built by `tools/sleeper-weeks.mjs` (part of `npm run records`)
+from Sleeper plus nflverse play-by-play, with every timeline reconciled to
+Sleeper's official final; finished seasons are only rebuilt with `--force`.
+
 **Art.** `npm run records:art` draws the league mascot and a cartoon portrait for
 each featured player with OpenAI's image API (needs `OPENAI_API_KEY`); `--all`
 covers every player on the page. Images are saved by Sleeper player id in

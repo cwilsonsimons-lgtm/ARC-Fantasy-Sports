@@ -2,7 +2,7 @@
   "name": "arc-fantasy-sports",
   "version": "0.1.0",
   "private": true,
-  "description": "City Boys Dynasty — fantasy league app prototype",
+  "description": "City Boys Dynasty \u2014 fantasy league app prototype",
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs . 8080",
@@ -10,7 +10,7 @@
     "snapshot": "node tools/snapshot.mjs http://127.0.0.1:8080/index.html snapshots",
     "pixel-diff": "node tools/pixel-diff.mjs",
     "check:markets": "node tools/markets-check.mjs",
-    "records": "NODE_USE_ENV_PROXY=1 node --no-warnings tools/sleeper-records.mjs",
+    "records": "NODE_USE_ENV_PROXY=1 node --no-warnings tools/sleeper-records.mjs && NODE_USE_ENV_PROXY=1 node --no-warnings tools/sleeper-weeks.mjs",
     "records:art": "NODE_USE_ENV_PROXY=1 node --no-warnings tools/records-art.mjs"
   },
   "devDependencies": {
