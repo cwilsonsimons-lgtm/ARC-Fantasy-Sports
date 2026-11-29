@@ -9,6 +9,9 @@
 // records/art-auto.js, which the page loads. Anything in records/art.js (hand-made
 // art) wins over generated art.
 //
+// Also draws a transparent cutout of the two players each side stands behind in
+// this week's matchup preview (records/week.html); --only cutouts does just those.
+//
 // Default: the mascot, the all-time hi-score holder and the #1 at each position
 // this season (about 6 images). --all draws every player who appears anywhere on
 // the page (~60). Existing images are skipped unless --force.
@@ -25,6 +28,8 @@ const REC = path.join(ROOT, 'records');
 const ART = path.join(REC, 'art');
 const MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2';
 const KEY = process.env.OPENAI_API_KEY;
+// Cutouts need a transparent background, which gpt-image-2 does not support.
+const CUTOUT_MODEL = process.env.OPENAI_CUTOUT_MODEL || 'gpt-image-1.5';
 
 const args = process.argv.slice(2);
 const ALL = args.includes('--all');
@@ -71,6 +76,17 @@ const playerPrompt = p => {
     `upper middle of the frame, background a glowing ${c} gradient.`;
 };
 // Fallback when the model will not draw a real person: same look, no name.
+// Matchup cutouts: waist-up fighter pose on a transparent background, turned to the
+// viewer's right (the page mirrors the ones on the right-hand side).
+const cutoutPrompt = (p, named = true) => {
+  const c = COLORS[p.nfl] || 'navy and gold';
+  return 'Bold cartoon illustration in a retro arcade fighting-game style. Thick black outlines, cel shading, ' +
+    'saturated colors. No text, no words, no letters, no numbers, no team logos, no watermarks. ' +
+    `Waist-up cartoon of ${named ? `NFL ${POS[p.pos] || 'player'} ${p.name}` : `a fierce ${POS[p.pos] || 'football player'}`} ` +
+    `in a ${c} football uniform with no logos and no helmet, in a confident fighting-game power stance, body turned ` +
+    'three-quarters toward the right of the frame. Isolated figure on a fully transparent background, no floor, ' +
+    'no shadow, nothing else in the frame. Tall portrait composition, figure filling the frame top to bottom.';
+};
 const genericPrompt = p => `${STYLE} Head-and-shoulders cartoon portrait of a fierce, confident ${POS[p.pos] || 'football player'} ` +
   `in a ${COLORS[p.nfl] || 'navy and gold'} football uniform with no logos. Square crop, face in the upper middle of the frame.`;
 
@@ -86,12 +102,13 @@ if (ALL) {
 }
 
 // ---------- OpenAI ----------
-async function draw(prompt, size) {
+async function draw(prompt, size, extra = {}) {
+  const model = extra.background === 'transparent' ? CUTOUT_MODEL : MODEL;
   for (let attempt = 1; ; attempt++) {
     const res = await fetch('https://api.openai.com/v1/images/generations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${KEY}` },
-      body: JSON.stringify({ model: MODEL, prompt, size, quality: 'medium', output_format: 'webp', output_compression: 85, n: 1 }),
+      body: JSON.stringify({ model, prompt, size, quality: 'medium', output_format: 'webp', output_compression: 85, n: 1, ...extra }),
     });
     const body = await res.json().catch(() => ({}));
     if (res.ok && body.data?.[0]?.b64_json) return Buffer.from(body.data[0].b64_json, 'base64');
@@ -110,7 +127,17 @@ for (const p of featured.values()) {
   jobs.push({ key: p.id, name: p.name, file: `art/players/${p.id}.webp`, size: '1024x1024', prompt: playerPrompt(p), fallback: genericPrompt(p) });
 }
 
+// Every player standing in this week's matchup preview gets a cutout.
+if (!ONLY || ONLY.has('cutouts')) {
+  for (const g of D.preview?.games || []) for (const sd of [g.left, g.right]) for (const p of sd.top) {
+    if (jobs.some(j => j.key === 'cut:' + p.id)) continue;
+    jobs.push({ key: 'cut:' + p.id, name: `${p.name} (cutout)`, file: `art/cutouts/${p.id}.webp`, size: '1024x1536',
+      extra: { background: 'transparent' }, prompt: cutoutPrompt(p), fallback: cutoutPrompt(p, false) });
+  }
+}
+
 fs.mkdirSync(path.join(ART, 'players'), { recursive: true });
+fs.mkdirSync(path.join(ART, 'cutouts'), { recursive: true });
 let made = 0, skipped = 0, failed = 0;
 for (const j of jobs) {
   const out = path.join(REC, j.file);
@@ -118,12 +145,12 @@ for (const j of jobs) {
   process.stdout.write(`Drawing ${j.name || j.key}… `);
   try {
     let img;
-    try { img = await draw(j.prompt, j.size); }
+    try { img = await draw(j.prompt, j.size, j.extra); }
     catch (e) {
       // Only a content refusal (e.g. drawing a real person) earns the unnamed lookalike.
       if (!j.fallback || !/moderation|safety|content_policy/i.test(`${e.code} ${e.message}`)) throw e;
       process.stdout.write('(declined by name, drawing a lookalike) ');
-      img = await draw(j.fallback, j.size);
+      img = await draw(j.fallback, j.size, j.extra);
     }
     fs.writeFileSync(out, img); record(j); made++;
     console.log(`saved ${j.file} (${(img.length / 1024) | 0} KB)`);
@@ -132,7 +159,11 @@ for (const j of jobs) {
     if (e.status === 401 || e.status === 403) break; // bad key: no point trying the rest
   }
 }
-function record(j) { if (j.key === 'mascot') auto.mascot = j.file; else (auto.players ||= {})[j.key] = j.file; }
+function record(j) {
+  if (j.key === 'mascot') auto.mascot = j.file;
+  else if (j.key.startsWith('cut:')) (auto.cutouts ||= {})[j.key.slice(4)] = j.file;
+  else (auto.players ||= {})[j.key] = j.file;
+}
 
 fs.writeFileSync(path.join(REC, 'art-auto.js'),
   `// Generated by tools/records-art.mjs — do not edit by hand. Hand-made art goes in art.js.\n` +
