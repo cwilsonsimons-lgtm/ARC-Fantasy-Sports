@@ -36,5 +36,27 @@ window.RECORDS_ART_AUTO = {
     "11604": "art/players/11604.webp",
     "12490": "art/players/12490.webp",
     "13345": "art/players/13345.webp"
+  },
+  "cutouts": {
+    "1373": "art/cutouts/1373.webp",
+    "3163": "art/cutouts/3163.webp",
+    "3294": "art/cutouts/3294.webp",
+    "4034": "art/cutouts/4034.webp",
+    "4984": "art/cutouts/4984.webp",
+    "6770": "art/cutouts/6770.webp",
+    "6804": "art/cutouts/6804.webp",
+    "6813": "art/cutouts/6813.webp",
+    "7564": "art/cutouts/7564.webp",
+    "8137": "art/cutouts/8137.webp",
+    "8138": "art/cutouts/8138.webp",
+    "9221": "art/cutouts/9221.webp",
+    "9228": "art/cutouts/9228.webp",
+    "9488": "art/cutouts/9488.webp",
+    "9509": "art/cutouts/9509.webp",
+    "9758": "art/cutouts/9758.webp",
+    "11563": "art/cutouts/11563.webp",
+    "11566": "art/cutouts/11566.webp",
+    "11604": "art/cutouts/11604.webp",
+    "12501": "art/cutouts/12501.webp"
   }
 };
