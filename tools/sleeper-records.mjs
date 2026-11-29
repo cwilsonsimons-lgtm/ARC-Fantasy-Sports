@@ -553,6 +553,13 @@ async function tradeHistory() {
   for (const t of out) for (const sd of t.sides) for (const g of sd.gets) if (g.type === 'pick') {
     const next = (moves[`${g.season}:${g.round}:${g.from}`] || []).filter(m => m.created > t.created && m.givers.includes(sd.owner)).sort((a, b) => a.created - b.created)[0];
     if (next) g.flip = { to: next.to, team: next.team, trade: next.trade };
+    // Traded away and back again: it only counts as flipped if this team didn't end
+    // up with it (didn't make the pick, or for a future pick, doesn't own it now).
+    if (g.flip) {
+      const all = (moves[`${g.season}:${g.round}:${g.from}`] || []).sort((a, b) => a.created - b.created);
+      const lastTo = all.length ? all[all.length - 1].to : null;
+      if (g.player ? g.draftedBy === sd.owner : lastTo === sd.owner) delete g.flip;
+    }
   }
   return out.sort((a, b) => b.created - a.created);
 }

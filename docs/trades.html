@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>City Boys Trade History</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Oswald:wght@500;600;700&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: every trade in league history. Title with the league's trade count; a
+   ledger of each team's trade record; filters (team, season, sort); then the
+   trades themselves as the same graphic the team pages use (trades-ui.js). */
+:root{
+  --night:#080B14; --panel:#0F1524; --panel-2:#0B101C; --line:#1F2A40;
+  --ink:#F2F5FA; --ink-2:#9AA6BA; --ink-3:#5F6B82;
+  --gold:#F7C948; --gold-2:#FF9F1C; --gold-glow:rgba(247,201,72,.35);
+  --blue:#3B63D9;
+  --f-display:'Anton','Oswald','Arial Narrow',Impact,sans-serif;
+  --f-head:'Oswald','Arial Narrow',system-ui,sans-serif;
+  --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-pixel:'Press Start 2P',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.4;
+  background-image:radial-gradient(1200px 600px at 50% -200px,#16224A 0%,transparent 70%);background-repeat:no-repeat}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--night)}
+img{max-width:100%}
+button,select{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(8,11,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px;padding-block:8px}
+.logo{font-family:var(--f-display);font-size:24px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;text-decoration:none;
+  background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo span{color:#8CE04A;-webkit-text-fill-color:#8CE04A}
+.logo img{height:52px;display:block;margin-block:-4px}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
+nav::-webkit-scrollbar{display:none}
+nav a{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2);text-decoration:none;padding:8px 12px;border-radius:6px;white-space:nowrap;border:1px solid transparent}
+nav a:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
+nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A3C,#C9220F);border-color:#FF8A6B}
+
+.head{margin-top:26px;display:flex;align-items:flex-end;gap:12px 22px;flex-wrap:wrap}
+.head h1{padding-right:.12em;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(40px,6vw,72px);line-height:.95;letter-spacing:1px;
+  background:linear-gradient(180deg,#FFE27A,var(--gold-2) 45%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #4A0B07)}
+.head p{margin:0 0 6px;font-family:var(--f-head);font-size:16px;color:var(--ink-2);letter-spacing:.5px}
+.head p b{font-family:var(--f-pixel);font-size:14px;color:var(--gold)}
+
+.ledger{margin-top:20px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lg{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);cursor:pointer;text-align:left}
+.lg:hover{border-color:#34446A}
+.lg[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 14px var(--gold-glow) inset}
+.lg .ic{width:44px;height:44px;display:grid;place-items:center;font-family:var(--f-display);color:var(--ink-3)}
+.lg .ic img{max-width:100%;max-height:100%;object-fit:contain}
+.lg b{display:block;font-family:var(--f-head);font-weight:700;font-size:14px;text-transform:uppercase;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg span{font-size:12px;color:var(--ink-2);font-weight:600}
+.lg .nt{font-family:var(--f-pixel);font-size:10px}
+.lg .nt.up{color:#8CE04A} .lg .nt.dn{color:#FF6A5E}
+
+.filters{margin:22px 0 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filters label{display:flex;align-items:center;gap:8px;font-family:var(--f-head);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
+.filters select{padding:8px 10px;border:2px solid var(--blue);border-radius:4px;background:#0A1020;font-family:var(--f-head);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.filters .count{margin-left:auto;font-family:var(--f-head);font-size:14px;color:var(--ink-2)}
+.list{display:grid;gap:18px}
+.empty{text-align:center;color:var(--ink-2);font-family:var(--f-head);font-size:16px;padding:40px 0}
+
+footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media (max-width:1000px){.ledger{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.filters .count{margin-left:0;width:100%}.logo{font-size:20px}}
+
+/* ---------- phone menu: the tabs fold into a dropdown behind a ☰ button ---------- */
+.menu-btn{display:none;margin-left:auto;width:44px;height:44px;border:0;background:none;cursor:pointer;place-items:center;color:var(--gold)}
+.menu-btn svg{width:28px;height:28px}
+@media (max-width:640px){
+  .top .wrap{position:relative}
+  .menu-btn{display:grid}
+  .top nav{display:none;position:absolute;top:calc(100% + 1px);right:max(16px,env(safe-area-inset-right,0px));z-index:20;min-width:210px;
+    flex-direction:column;gap:2px;margin:0;padding:8px;overflow:visible;border:2px solid var(--blue,#3B63D9);border-radius:10px;
+    background:rgba(8,11,20,.98);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+  .top.open nav{display:flex}
+  .top nav a{font-size:15px;padding:12px 14px;border-radius:6px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" id="brand">City Boys <span>Dynasty</span></a>
+    <nav id="site-nav" aria-label="Pages">
+      <a href="index.html">Home</a>
+      <a href="scores.html">Scores</a>
+      <a href="week.html" id="nav-week">This week</a>
+      <a href="team.html">Teams</a>
+      <a href="trades.html" aria-current="page">Trades</a>
+      <a href="draft.html">Draft</a>
+      <a href="lottery.html">Lottery</a>
+      <a href="records.html">Records</a>
+    </nav>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<main class="wrap" id="app"><p style="padding:80px 0;text-align:center;color:var(--ink-2)">Loading…</p></main>
+
+<script src="data.js"></script>
+<script src="cards.js"></script>
+<script src="art-auto.js"></script>
+<script src="art.js"></script>
+<script src="card.js"></script>
+<script src="trades-ui.js"></script>
+<script>
+(function(){
+const D=window.RECORDS, app=document.getElementById('app');
+if(!D||!D.trades){app.innerHTML='<p class="empty">No trades yet. Run <code>npm run records</code>.</p>';return;}
+const HAND=window.RECORDS_ART||{};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const owner=id=>D.owners[id]||{name:'?',team:'?'};
+const initials=s=>String(s).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const f1=n=>Number(n).toFixed(1);
+if(HAND.leagueLogo) document.getElementById('brand').innerHTML=`<img src="${esc(HAND.leagueLogo)}" alt="City Boys Dynasty">`;
+if(D.preview) document.getElementById('nav-week').textContent=`Week ${D.preview.week}`;
+const logoSrc=id=>{const o=owner(id);return (HAND.logos||{})[o.name]||o.logo||null;};
+const T=D.trades, seasons=[...new Set(T.map(t=>t.season))].sort((a,b)=>b-a);
+const byName=Object.fromEntries(Object.values(D.owners).map(o=>[o.name.toLowerCase(),o.id]));
+// The gap between the side that's up most and the side that's down most.
+const lopsided=t=>{const v=t.sides.map(s=>s.total);return Math.max(...v)-Math.min(...v);};
+
+// Each team's ledger: trades, wins, losses and net points on all its deals.
+const ledger=Object.keys(D.teams||{}).map(o=>{
+  const mine=T.filter(t=>t.sides.some(s=>s.owner===o)), m=mine.map(t=>TradeUI.margin(t,o));
+  return {o,n:mine.length,w:m.filter(x=>x>0).length,l:m.filter(x=>x<0).length,net:m.reduce((a,b)=>a+b,0)};
+}).sort((a,b)=>b.net-a.net);
+
+const st={team:'',season:'',sort:'new'};
+const h=decodeURIComponent(location.hash.slice(1));
+if(h&&!h.startsWith('t')&&byName[h.toLowerCase()]) st.team=byName[h.toLowerCase()];
+
+function render(landId){
+  let list=T.filter(t=>(!st.team||t.sides.some(s=>s.owner===st.team))&&(!st.season||t.season===+st.season));
+  list=[...list].sort(st.sort==='new'?(a,b)=>b.created-a.created:st.sort==='old'?(a,b)=>a.created-b.created:(a,b)=>lopsided(b)-lopsided(a));
+  const teams=Object.keys(D.teams||{}).sort((a,b)=>owner(a).team.localeCompare(owner(b).team));
+  app.innerHTML=`<div class="head"><h1>Trade history</h1><p><b class="num">${T.length}</b> trades since ${D.league.since}. Points are what each piece scored as a starter for its new team after the deal.</p></div>
+    <section class="ledger" aria-label="Every team's trade record">${ledger.map(x=>{const s=logoSrc(x.o);return `<button class="lg" data-team="${esc(x.o)}" aria-pressed="${st.team===x.o}"><span class="ic">${s?`<img src="${esc(s)}" alt="">`:esc(initials(owner(x.o).team))}</span>
+      <span><b>${esc(owner(x.o).team)}</b><span>${x.n} trades · ${x.w}-${x.l}</span><br><span class="nt num ${x.net>=0?'up':'dn'}">${x.net>=0?'+':'−'}${f1(Math.abs(x.net))}</span></span></button>`;}).join('')}</section>
+    <div class="filters">
+      <label>Team <select id="f-team"><option value="">All teams</option>${teams.map(o=>`<option value="${esc(o)}"${st.team===o?' selected':''}>${esc(owner(o).team)}</option>`).join('')}</select></label>
+      <label>Season <select id="f-season"><option value="">All</option>${seasons.map(y=>`<option${+st.season===y?' selected':''}>${y}</option>`).join('')}</select></label>
+      <label>Sort <select id="f-sort"><option value="new"${st.sort==='new'?' selected':''}>Newest</option><option value="old"${st.sort==='old'?' selected':''}>Oldest</option><option value="big"${st.sort==='big'?' selected':''}>Most lopsided</option></select></label>
+      <span class="count">${list.length} trade${list.length===1?'':'s'}</span></div>
+    <div class="list">${list.length?list.map(t=>TradeUI.card(t,st.team||null)).join(''):'<p class="empty">No trades match.</p>'}</div>
+    <footer><span><b>City Boys Dynasty</b> · trade history</span><span>Trades and points from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+  const land=landId&&document.getElementById('t'+landId);
+  if(land){land.style.boxShadow='0 0 0 3px var(--gold),0 0 40px var(--gold-glow)';land.scrollIntoView({block:'center'});}
+}
+app.addEventListener('change',e=>{
+  if(e.target.id==='f-team') st.team=e.target.value; else if(e.target.id==='f-season') st.season=e.target.value; else if(e.target.id==='f-sort') st.sort=e.target.value; else return;
+  render();
+});
+app.addEventListener('click',e=>{const b=e.target.closest('.lg[data-team]');if(!b)return;st.team=st.team===b.dataset.team?'':b.dataset.team;render();});
+const landHash=()=>{const m=/^#t(\w+)$/.exec(location.hash);if(m){st.team='';st.season='';render(m[1]);}};
+window.addEventListener('hashchange',landHash);
+render(); landHash();
+})();
+</script>
+<script>
+// Phone menu: ☰ opens the page tabs as a dropdown; a tap elsewhere or Esc closes it.
+(function(){
+  const top=document.querySelector('.top'), btn=document.getElementById('menu-btn');
+  if(!top||!btn) return;
+  const set=o=>{top.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o));};
+  btn.addEventListener('click',e=>{e.stopPropagation();set(!top.classList.contains('open'));});
+  document.addEventListener('click',e=>{if(!e.target.closest('.top nav'))set(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});
+})();
+</script>
+</body>
+</html>
