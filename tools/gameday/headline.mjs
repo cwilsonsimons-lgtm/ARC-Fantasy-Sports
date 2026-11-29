@@ -89,7 +89,7 @@ async function publish() {
     execFileSync('python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2],"WEBP",quality=85,method=6)', imgFile, dest]);
     image = rel;
   }
-  auto.headlines = [{ key: h.key, season: h.season, week: h.week, when: h.when || null, title: h.title, blurb: h.blurb, image }, ...(auto.headlines || [])];
+  auto.headlines = [{ key: h.key, season: h.season, week: h.week, when: h.when || null, title: h.title, blurb: h.blurb, image, alt: image ? (h.alt || null) : null }, ...(auto.headlines || [])];
   const head = src.slice(0, src.indexOf('window.RECORDS_ART_AUTO'));
   fs.writeFileSync(autoFile, `${head}window.RECORDS_ART_AUTO = ${JSON.stringify(auto, null, 2)};\n`);
   console.log(`Published "${h.title}"${image ? ` with ${image}` : ' without art'}.`);
