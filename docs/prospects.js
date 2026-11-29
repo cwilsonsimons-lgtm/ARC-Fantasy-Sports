@@ -27,5 +27,11 @@ window.PROSPECTS = {
     { id: 'nick-marsh', name: 'Nick Marsh', pos: 'WR', school: 'Indiana', colors: 'crimson and cream', look: 'a young Black man with a dark complexion and short dark hair', line: '44 rec · 791 yds · 9 TD', note: '11 games; transferred from Michigan State' },
     { id: 'kewan-lacy', name: 'Kewan Lacy', pos: 'RB', school: 'Ole Miss', colors: 'powder blue, red and navy', line: '391 rush yds · 5 TD', note: '6 games before a season-ending injury; 1,567 yds, 24 TD in 2025' },
   ],
+  // Team favorites for the mock draft, by Sleeper username: that team takes these
+  // players first (in this order) whenever it picks and one is still on the board.
+  biases: {
+    Outhandled: ['arch-manning', 'cam-coleman'],        // Texas Longhorns: Longhorns first
+    Wilsonsimons12: ['drew-mestemaker', 'jadan-baugh'], // Klondike Mike: Mestemaker, then Baugh
+  },
   sources: ['Ohio State Athletics', 'CBS Sports', 'PFF', 'ESPN', 'Sports-Reference', 'Rotowire', 'DraftSharks', 'The Big Board', 'Dynasty Owl', 'Clutch Dynasty Co.', 'NFL Mock Draft Database', 'Yahoo Sports'],
 };

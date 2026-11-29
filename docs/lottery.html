@@ -194,6 +194,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .mk .ps{font-size:11px;color:var(--ink-2);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
 .mk .ow{display:flex;align-items:center;gap:6px;margin-top:4px;font-family:var(--f-head);font-weight:600;font-size:12px;text-transform:uppercase}
 .mk .ow img{width:22px;height:22px;object-fit:contain}
+.mk .homer{justify-self:start;font-family:var(--f-head);font-weight:700;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:#B3261E;color:#fff}
 .mk .via{font-size:11px;color:var(--gold);font-weight:600}
 .rest{margin-top:16px;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
 .rest table{width:100%;border-collapse:collapse;min-width:640px}
@@ -346,23 +347,31 @@ function classBoard(){
 }
 
 // ---------- 2027 mock draft ----------
-// Round 1 with the top of the class assigned in board order; rounds 2-4 as the
-// order and who owns each pick. Picks 1-4 follow the lottery odds (best odds first).
+// Round 1: each team takes its favorite still on the board if it has one
+// (prospects.js biases), otherwise the best available in board order. Rounds 2-4
+// show the order and who owns each pick. Picks 1-4 follow the lottery odds.
 function mockDraft(){
   const O=L.order; if(!O||!O.length) return '';
   const board=(PR&&PR.board)||[];
   const r1=O.filter(x=>x.round===1);
-  const cards=r1.map((x,i)=>{const p=board[i];const h=owner(x.holder);const s=logoSrc(x.holder);
+  const taken=new Set(), bias=(PR&&PR.biases)||{};
+  const picks=r1.map(x=>{
+    const fav=(bias[owner(x.holder).name]||[]).find(id=>!taken.has(id)&&board.some(b=>b.id===id));
+    const p=fav?board.find(b=>b.id===fav):board.find(b=>!taken.has(b.id));
+    if(p) taken.add(p.id);
+    return {p,fav:!!fav};
+  });
+  const cards=r1.map((x,i)=>{const {p,fav}=picks[i];const h=owner(x.holder);const s=logoSrc(x.holder);
     return `<article class="mk${x.lottery?' lot':''}"><div class="top"><b>${x.label}</b><span>${x.lottery?'Lottery':'Playoff team'}</span></div>
       <div class="pic">${p?`<img src="${esc(proPic(p.id))}" alt="" loading="lazy">`:'?'}</div>
-      <div class="bd"><div class="pn">${p?esc(p.name):'Best available'}</div><div class="ps">${p?`${esc(p.pos)} · ${esc(p.school)}`:'&nbsp;'}</div>
+      <div class="bd"><div class="pn">${p?esc(p.name):'Best available'}</div><div class="ps">${p?`${esc(p.pos)} · ${esc(p.school)}`:'&nbsp;'}</div>${fav?`<div class="homer">Homer pick</div>`:''}
         <div class="ow">${s?`<img src="${esc(s)}" alt="">`:''}<a href="${teamLink(x.holder)}" style="text-decoration:none">${esc(h.team)}</a></div>
         ${x.holder!==x.original?`<div class="via">via ${esc(owner(x.original).team)}</div>`:''}</div></article>`;}).join('');
   const rounds=[...new Set(O.map(x=>x.round))].filter(r=>r>1);
   const rest=`<div class="rest"><table><thead><tr><th>Pick</th>${rounds.map(r=>`<th>Round ${r}</th>`).join('')}</tr></thead><tbody>${r1.map((_,i)=>`<tr><td><b>${i+1}</b></td>${rounds.map(r=>{const x=O.find(y=>y.round===r&&y.pick===i+1);return `<td><b>${x.label}</b>${esc(owner(x.holder).team)}${x.holder!==x.original?`<small>via ${esc(owner(x.original).team)}</small>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`;
   return `<div class="sh"><h2>${L.season} mock draft</h2><span>${L.final?'Lottery order by odds':'If the season ended today'}</span></div>
     <div class="mock">${cards}</div>${rest}
-    <p class="srcs">Picks 1-4 go to the lottery teams in order of their odds; the draw decides the real order. Picks 5-10 are the playoff teams, worst seed first. Players are the top of the class above, in board order.</p>`;
+    <p class="srcs">Picks 1-4 go to the lottery teams in order of their odds; the draw decides the real order. Picks 5-10 are the playoff teams, worst seed first. Players are the top of the class above, in board order, except a team's favorites: the Texas Longhorns take Longhorns (Arch Manning, then Cam Coleman) and Klondike Mike takes Drew Mestemaker, then Jadan Baugh, whenever they're still available.</p>`;
 }
 
 let year=null;
