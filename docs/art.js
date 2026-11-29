@@ -18,6 +18,9 @@ window.RECORDS_ART = {
     'llmanasll': 'art/team-logos/llmanasll.webp',       // Brady Bunch
     'jatinkumar': 'art/team-logos/jatinkumar.webp',     // Twin bowers
     'b3nt0n': 'art/team-logos/b3nt0n.webp',             // Romosexual
+    'XXseabassxX': 'art/team-logos/XXseabassxX.webp',   // 4th and Downers
+    'LucasWatkins51': 'art/team-logos/LucasWatkins51.webp', // Barzal's Balls
+    'Outhandled': 'art/team-logos/Outhandled.webp',     // Texas Longhorns
   },
 
   // League logo for the header and banner. Leave null to show the name in type.
