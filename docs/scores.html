@@ -175,6 +175,9 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .top.open nav{display:flex}
   .top nav a{font-size:15px;padding:12px 14px;border-radius:6px}
 }
+
+/* between phone and desktop, tighten the tabs so all of them fit */
+@media (min-width:641px) and (max-width:900px){nav a{padding:8px 7px;font-size:12px;letter-spacing:.5px}nav{gap:1px}}
 </style>
 </head>
 <body>
@@ -184,7 +187,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
     <nav id="site-nav" aria-label="Pages">
       <a href="index.html">Home</a>
       <a href="scores.html" aria-current="page">Scores</a>
-      <a href="week.html">This week</a>
+      <a href="week.html" id="nav-week">This week</a>
       <a href="team.html">Teams</a>
       <a href="trades.html">Trades</a>
       <a href="draft.html">Draft</a>
@@ -208,6 +211,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="art-auto.js"></script>
 <script src="art.js"></script>
 <script src="card.js"></script>
+<script>(function(){const P=window.RECORDS&&window.RECORDS.preview,a=document.getElementById('nav-week');if(P&&a)a.textContent='Week '+P.week;})();</script>
 <script src="weeks/index.js"></script>
 <script>
 (function(){
