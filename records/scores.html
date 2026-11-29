@@ -67,6 +67,15 @@ nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .mu .t .nm{font-family:var(--f-head);font-weight:600;font-size:16px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
 .mu .t .sc{font-family:var(--f-pixel);font-size:13px;color:var(--ink-2)}
 .mu .t.win .nm{color:var(--ink)} .mu .t.win .sc{color:var(--gold)}
+.mu .t .nm small,.dside .rec{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:1px;color:var(--ink-3);margin-left:8px}
+.stk{display:inline-block;font-family:var(--f-pixel);font-size:9px;padding:2px 4px;border-radius:3px;margin-left:6px;vertical-align:1px;letter-spacing:0}
+.stk.W{background:rgba(140,224,74,.18);color:var(--green)} .stk.L{background:rgba(255,77,66,.15);color:#FF9A92}
+.dside .rec{display:block;margin:4px 0 0;font-size:13px;color:var(--ink-2)}
+.dside .nm a{color:inherit}
+@media (max-width:640px){
+  .mu .t .nm{white-space:normal;line-height:1.15}
+  .mu .t .nm small{display:block;margin:2px 0 0}
+}
 .med{font-family:var(--f-head);font-weight:700;font-size:11px;text-align:center;border-radius:4px;padding:1px 0}
 .med.W{background:rgba(140,224,74,.18);color:var(--green)} .med.L{background:rgba(255,77,66,.15);color:#FF9A92} .med.T{color:var(--ink-3)}
 .lg{width:30px;height:30px;border-radius:6px;overflow:hidden;display:grid;place-items:center;background:#0A0F1C;font-family:var(--f-head);font-weight:700;font-size:12px}
@@ -192,6 +201,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const owner=id=>D.owners[id]||{name:'?',team:'?'};
 const initials=s=>String(s).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
 const f2=n=>Number(n).toFixed(2);
+// A team's record and streak as they stood that week.
+const recTxt=sd=>sd.rec?`${sd.rec[0]}-${sd.rec[1]}${sd.rec[2]?'-'+sd.rec[2]:''}`:'';
+const stk=sd=>sd.streak?`<span class="stk ${sd.streak[0]}" title="${sd.streak[0]==='W'?'Win':'Losing'} streak">${sd.streak}</span>`:'';
 if(HAND.leagueLogo) document.getElementById('brand').innerHTML=`<img src="${esc(HAND.leagueLogo)}" alt="City Boys Dynasty">`;
 
 const logoSrc=id=>{const o=owner(id);return (HAND.logos||{})[o.name]||o.logo||null;};
@@ -230,7 +242,7 @@ function render(S,W){
 
   document.getElementById('board').innerHTML=W.games.map((g,i)=>{
     const aw=g.a.pts>g.b.pts, bw=g.b.pts>g.a.pts;
-    const t=(sd,win)=>`<div class="t${win?' win':''}">${logo(sd.owner,sd.team)}<span class="nm">${esc(sd.team)}</span><span class="sc num">${f2(sd.pts)}</span>${sd.vsMedian?`<span class="med ${sd.vsMedian}" title="vs. the week's median">${sd.vsMedian}</span>`:'<span></span>'}</div>`;
+    const t=(sd,win)=>`<div class="t${win?' win':''}">${logo(sd.owner,sd.team)}<span class="nm">${esc(sd.team)}<small class="num">${recTxt(sd)}${stk(sd)}</small></span><span class="sc num">${f2(sd.pts)}</span>${sd.vsMedian?`<span class="med ${sd.vsMedian}" title="vs. the week's median">${sd.vsMedian}</span>`:'<span></span>'}</div>`;
     return `<button class="mu" data-game="${i}" aria-pressed="${state.game===i}">
       <span class="kind">${g.kind==='Regular'?(W.final?'Final':'In progress'):esc(g.kind)}${W.median!=null?` · median ${f2(W.median)}`:''}</span>${t(g.a,aw)}${t(g.b,bw)}</button>`;
   }).join('');
@@ -243,7 +255,7 @@ function render(S,W){
 }
 
 function detail(S,W,g){
-  const side=(sd,k)=>`<div class="dside ${k}${k==='b'?' r':''}">${logo(sd.owner,sd.team)}<div><div class="nm"><a href="team.html#${esc(owner(sd.owner).name)}" style="text-decoration:none">${esc(sd.team)}</a></div><div class="ow">${esc(owner(sd.owner).name)}${sd.vsMedian?` · ${sd.vsMedian==='W'?'beat':sd.vsMedian==='L'?'lost to':'tied'} the median`:''}</div><div class="big num">${f2(sd.pts)}</div></div></div>`;
+  const side=(sd,k)=>`<div class="dside ${k}${k==='b'?' r':''}">${logo(sd.owner,sd.team)}<div><div class="nm"><a href="team.html#${esc(owner(sd.owner).name)}" style="text-decoration:none">${esc(sd.team)}</a></div><div class="ow">${esc(owner(sd.owner).name)}${sd.vsMedian?` · ${sd.vsMedian==='W'?'beat':sd.vsMedian==='L'?'lost to':'tied'} the median`:''}</div><span class="rec num">${recTxt(sd)}${W.final?'':' going in'}${stk(sd)}</span><div class="big num">${f2(sd.pts)}</div></div></div>`;
   const label=g.kind==='Regular'?`Week ${W.week}`:g.kind;
   const nm=id=>S.players[id]||[id,'',''];
   const cell=(id,pts,k)=>{
