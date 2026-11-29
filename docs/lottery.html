@@ -180,6 +180,30 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
   .one{grid-template-columns:minmax(0,1fr)} .one .art{min-height:240px} .one .art::after{background:linear-gradient(180deg,transparent 60%,#14060A)}
 }
 
+/* mock draft */
+.mock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.mk{border:2px solid var(--blue);border-radius:10px;overflow:hidden;background:#0B1020;display:flex;flex-direction:column}
+.mk.lot{border-color:var(--gold)}
+.mk .top{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#05070D}
+.mk .top b{font-family:var(--f-pixel);font-size:11px;color:var(--gold)}
+.mk .top span{font-family:var(--f-head);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3)}
+.mk .pic{aspect-ratio:1;background:#111;display:grid;place-items:center;font-family:var(--f-display);font-size:30px;color:var(--ink-3)}
+.mk .pic img{width:100%;height:100%;object-fit:cover}
+.mk .bd{padding:8px 10px 10px;display:grid;gap:3px}
+.mk .pn{font-family:var(--f-head);font-weight:700;font-size:15px;text-transform:uppercase;line-height:1.1}
+.mk .ps{font-size:11px;color:var(--ink-2);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.mk .ow{display:flex;align-items:center;gap:6px;margin-top:4px;font-family:var(--f-head);font-weight:600;font-size:12px;text-transform:uppercase}
+.mk .ow img{width:22px;height:22px;object-fit:contain}
+.mk .via{font-size:11px;color:var(--gold);font-weight:600}
+.rest{margin-top:16px;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.rest table{width:100%;border-collapse:collapse;min-width:640px}
+.rest th{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);padding:9px 10px;background:#05070D;text-align:left}
+.rest td{padding:7px 10px;border-top:1px solid #161F33;font-size:13px;font-weight:600;vertical-align:top}
+.rest td b{font-family:var(--f-pixel);font-size:10px;color:var(--ink-2);margin-right:6px}
+.rest td small{display:block;color:var(--gold);font-size:11px}
+@media (max-width:1000px){.mock{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.mock{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 
 @media (max-width:900px){
@@ -320,6 +344,26 @@ function classBoard(){
     <p class="srcs">2026 college stats and rankings from ${PR.sources.map(esc).join(', ')}. Stats marked "to date" were the latest available and may lag a game.</p>`;
 }
 
+// ---------- 2027 mock draft ----------
+// Round 1 with the top of the class assigned in board order; rounds 2-4 as the
+// order and who owns each pick. Picks 1-4 follow the lottery odds (best odds first).
+function mockDraft(){
+  const O=L.order; if(!O||!O.length) return '';
+  const board=(PR&&PR.board)||[];
+  const r1=O.filter(x=>x.round===1);
+  const cards=r1.map((x,i)=>{const p=board[i];const h=owner(x.holder);const s=logoSrc(x.holder);
+    return `<article class="mk${x.lottery?' lot':''}"><div class="top"><b>${x.label}</b><span>${x.lottery?'Lottery':'Playoff team'}</span></div>
+      <div class="pic">${p?`<img src="${esc(proPic(p.id))}" alt="" loading="lazy">`:'?'}</div>
+      <div class="bd"><div class="pn">${p?esc(p.name):'Best available'}</div><div class="ps">${p?`${esc(p.pos)} · ${esc(p.school)}`:'&nbsp;'}</div>
+        <div class="ow">${s?`<img src="${esc(s)}" alt="">`:''}<a href="${teamLink(x.holder)}" style="text-decoration:none">${esc(h.team)}</a></div>
+        ${x.holder!==x.original?`<div class="via">via ${esc(owner(x.original).team)}</div>`:''}</div></article>`;}).join('');
+  const rounds=[...new Set(O.map(x=>x.round))].filter(r=>r>1);
+  const rest=`<div class="rest"><table><thead><tr><th>Pick</th>${rounds.map(r=>`<th>Round ${r}</th>`).join('')}</tr></thead><tbody>${r1.map((_,i)=>`<tr><td><b>${i+1}</b></td>${rounds.map(r=>{const x=O.find(y=>y.round===r&&y.pick===i+1);return `<td><b>${x.label}</b>${esc(owner(x.holder).team)}${x.holder!==x.original?`<small>via ${esc(owner(x.original).team)}</small>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="sh"><h2>${L.season} mock draft</h2><span>${L.final?'Lottery order by odds':'If the season ended today'}</span></div>
+    <div class="mock">${cards}</div>${rest}
+    <p class="srcs">Picks 1-4 go to the lottery teams in order of their odds; the draw decides the real order. Picks 5-10 are the playoff teams, worst seed first. Players are the top of the class above, in board order.</p>`;
+}
+
 let year=null;
 function past(){
   const S=H.seasons||[]; if(!S.length) return '';
@@ -337,7 +381,7 @@ function past(){
 }
 
 function render(){
-  app.innerHTML=bowl()+meet()+current()+classBoard()+past()+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+  app.innerHTML=bowl()+meet()+current()+mockDraft()+classBoard()+past()+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
 }
 app.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if(b){year=+b.dataset.year;const y=scrollY;render();scrollTo(0,y);}});
 render();

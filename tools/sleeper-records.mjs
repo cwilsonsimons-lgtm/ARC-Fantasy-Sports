@@ -688,7 +688,19 @@ async function draftLottery() {
       const holder = tp ? cur.rosterOwner[tp.owner_id] : e.owner;
       return { ...e, odds: ODDS[i], balls: BALLS[i], holder, holderTeam: owners[holder]?.team || e.team };
     });
-  return { season: pickSeason, playoffSpots: nPO, weeksCounted: Math.min(latestWeek || 0, pws - 1), final: lg.status === 'complete' || (latestWeek || 0) >= pws - 1, entries };
+  // The whole projected draft order: picks 1-4 by lottery odds (best odds first),
+  // 5-10 the playoff teams in reverse order of seed (the champion's spot last),
+  // the same order every round; each pick shows who owns it today.
+  const seededTeams = Object.values(data.teams).sort((a, b) => a.seed - b.seed);
+  const slotOrder = [...entries.map(e => e.owner), ...seededTeams.filter(t => t.seed <= nPO).reverse().map(t => t.owner)];
+  const rounds = lg.settings.draft_rounds || 4;
+  const order = [];
+  for (let r = 1; r <= rounds; r++) slotOrder.forEach((o, i) => {
+    const tp = traded.find(x => x.season === pickSeason && x.round === r && x.roster_id === rid(o));
+    const holder = tp ? cur.rosterOwner[tp.owner_id] : o;
+    order.push({ round: r, pick: i + 1, label: `${r}.${String(i + 1).padStart(2, '0')}`, original: o, holder, lottery: r === 1 && i < entries.length });
+  });
+  return { season: pickSeason, playoffSpots: nPO, weeksCounted: Math.min(latestWeek || 0, pws - 1), final: lg.status === 'complete' || (latestWeek || 0) >= pws - 1, entries, order };
 }
 data.lottery = await draftLottery();
 
@@ -841,6 +853,88 @@ function standingsAndBrackets() {
   return out.reverse();
 }
 data.seasons = standingsAndBrackets();
+
+// ---------- lineup IQ ----------
+// For every team-week of the regular season: the best lineup it could have set
+// from its own roster (fixed slots first, then flexes, so a flex never steals a
+// starter), what it actually started, and the single worst call: the benched
+// player who would have scored the most more than a starter he could have replaced.
+const SLOT_FITS = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], K: ['K'], DEF: ['D/ST'], FLEX: ['RB', 'WR', 'TE'],
+  SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'], REC_FLEX: ['WR', 'TE'], WRRB_FLEX: ['WR', 'RB'] };
+function lineupIQ() {
+  for (const S of seasons) {
+    const season = +S.league.season, pws = S.league.settings.playoff_week_start || 15;
+    const slots = S.league.roster_positions.filter(p => p !== 'BN');
+    const order = slots.map((s, i) => [s, i]).sort((a, b) => (SLOT_FITS[a[0]]?.length || 9) - (SLOT_FITS[b[0]]?.length || 9));
+    const teams = {}, calls = [];
+    for (const { week, rows } of S.weeks) {
+      if (week >= pws) continue;
+      for (const r of rows) {
+        if (!r.points) continue;
+        const o = S.rosterOwner[r.roster_id];
+        const pool = (r.players || []).map(id => ({ id, pos: player(id).pos, pts: r2(r.players_points?.[id] || 0) })).sort((a, b) => b.pts - a.pts);
+        const left = [...pool]; let best = 0;
+        for (const [sl] of order) { const k = left.findIndex(p => (SLOT_FITS[sl] || [sl]).includes(p.pos)); if (k >= 0) best += left.splice(k, 1)[0].pts; }
+        const actual = r2((r.starters_points || []).reduce((t, x) => t + (x || 0), 0));
+        const t = (teams[o] ||= { owner: o, team: S.teamName[r.roster_id], actual: 0, optimal: 0, weeks: 0, perfect: 0 });
+        t.actual += actual; t.optimal += best; t.weeks++; if (best - actual < 0.01) t.perfect++;
+        // The worst single swap this week.
+        const st = new Set(r.starters || []);
+        let worst = null;
+        (r.starters || []).forEach((sid, i) => {
+          if (!sid || sid === '0') return;
+          const sp = r.starters_points[i] || 0, fit = SLOT_FITS[slots[i]] || [slots[i]];
+          for (const b of pool) if (!st.has(b.id) && fit.includes(b.pos) && b.pts - sp > (worst?.diff || 0))
+            worst = { diff: r2(b.pts - sp), benched: b.id, bpts: b.pts, started: sid, spts: r2(sp) };
+        });
+        if (worst) {
+          const g = games.find(x => x.season === season && x.week === week && x.owner === o);
+          const flipped = g && g.pts < g.opp && g.opp - g.pts < worst.diff;
+          [worst.benched, worst.started].forEach(id => cardIds.add(id));
+          calls.push({ season, week, owner: o, team: S.teamName[r.roster_id], ...worst,
+            benchedName: player(worst.benched).name, benchedPos: player(worst.benched).pos,
+            startedName: player(worst.started).name, startedPos: player(worst.started).pos, cost: !!flipped, lost: g ? r2(g.opp - g.pts) : null });
+        }
+      }
+    }
+    const row = data.seasons.find(x => x.season === season);
+    if (!row) continue;
+    row.lineups = Object.values(teams).map(t => ({ owner: t.owner, team: t.team, actual: r2(t.actual), optimal: r2(t.optimal), left: r2(t.optimal - t.actual),
+      pct: r2(100 * t.actual / (t.optimal || 1)), weeks: t.weeks, perfect: t.perfect })).sort((a, b) => b.pct - a.pct);
+    row.worstCalls = calls.sort((a, b) => b.diff - a.diff).slice(0, 10);
+  }
+}
+lineupIQ();
+
+// ---------- power rankings ----------
+// A score blending season points per game (40%), the last three weeks (30%) and
+// record with the median game (30%), each scaled 0-1 across the league. Last
+// week's ranks come from the same formula through the week before.
+function powerRankings() {
+  const reg = games.filter(g => g.season === curSeason && g.kind === 'Regular');
+  const weeksPlayed = [...new Set(reg.map(g => g.week))].sort((a, b) => a - b);
+  const rank = upTo => {
+    const by = {};
+    for (const g of reg) if (g.week <= upTo) (by[g.owner] ||= []).push(g);
+    const rows = Object.entries(by).map(([o, list]) => {
+      list.sort((a, b) => a.week - b.week);
+      const w = list.reduce((t, g) => t + (g.pts > g.opp) + (g.vsMedian === 1), 0), n = list.length * 2;
+      const last3 = list.slice(-3);
+      return { owner: o, ppg: list.reduce((t, g) => t + g.pts, 0) / list.length, l3: last3.reduce((t, g) => t + g.pts, 0) / last3.length, wp: w / n };
+    });
+    const norm = k => { const v = rows.map(r => r[k]), lo = Math.min(...v), hi = Math.max(...v); rows.forEach(r => (r[k + 'N'] = hi > lo ? (r[k] - lo) / (hi - lo) : 0.5)); };
+    ['ppg', 'l3', 'wp'].forEach(norm);
+    rows.forEach(r => (r.score = 0.4 * r.ppgN + 0.3 * r.l3N + 0.3 * r.wpN));
+    return rows.sort((a, b) => b.score - a.score).map((r, i) => ({ ...r, rank: i + 1 }));
+  };
+  const last = weeksPlayed[weeksPlayed.length - 1], now = rank(last), prev = weeksPlayed.length > 1 ? rank(weeksPlayed[weeksPlayed.length - 2]) : [];
+  return { season: curSeason, week: last, list: now.map(r => {
+    const t = data.teams[r.owner], p = prev.find(x => x.owner === r.owner);
+    return { owner: r.owner, team: t?.team, rank: r.rank, prev: p ? p.rank : null, score: r2(r.score * 100), ppg: r2(r.ppg), last3: r2(r.l3),
+      w: t?.w, l: t?.l, seed: t?.seed, strip: (t?.strip || []).slice(-3).map(x => x.res).join('') };
+  }) };
+}
+data.power = powerRankings();
 
 // ---------- what could've been ----------
 // For each team: everyone who has ever been on its roster (any week, any season),

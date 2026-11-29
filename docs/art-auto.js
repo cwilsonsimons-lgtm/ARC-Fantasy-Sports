@@ -344,5 +344,22 @@ window.RECORDS_ART_AUTO = {
     "cam-coleman": "art/prospects/cam-coleman.webp",
     "dante-moore": "art/prospects/dante-moore.webp",
     "julian-sayin": "art/prospects/julian-sayin.webp"
+  },
+  "power": {
+    "key": "2026-w11",
+    "season": 2026,
+    "week": 11,
+    "blurbs": {
+      "618149388669235200": "At 21-1, this juggernaut keeps mowing teams down and just hung 177.6 on Texas Longhorns. Joe Burrow has been the engine, and it’s been a nightmare for everyone else.",
+      "1046897735623884800": "At 17-5, Dakyard just blasted Twin bowers 219.8-96.3, which is less a win and more a public service announcement. Jahmyr Gibbs has carried a ridiculous season all by himself.",
+      "1035241247805460480": "At 14-8, Brady Bunch stayed steady by dropping 200.4 on Klondike Mike. Three straight wins and James Cook III powering the way: not subtle, just effective.",
+      "618158914759929856": "At 13-9, Twin bowers got smoked 219.8-96.3 by Dakyard Football. Josh Allen has been their top man, but lately the whole operation has looked more like a leak than a lineup.",
+      "618275434819313664": "At 8-14, they keep sneaking around the corner and just beat Barzal’s Balls 153.8-100.0. Christian McCaffrey has been the bright spot in a season that’s been mostly rough water.",
+      "883771051753209856": "At 9-13, Romosexual dropped a close one to The zesty boyz 131.7-121.3. Drake Maye has been a decent anchor, but the results have been drifting the wrong way.",
+      "618149133118693376": "At 9-13, The zesty boyz edged Romosexual 131.7-121.3 and have now strung together a much-needed win. Kenneth Walker III has been the headline act in a bumpy season.",
+      "617444516428853248": "At 5-17, Klondike Mike took another pounding, this time 200.4-153.4 from Brady Bunch. Brock Purdy has delivered numbers, but the wins are still MIA.",
+      "1046878009501872128": "At 9-13, Texas Longhorns got buried 177.6-75.3 by Saquon My Balls. Bijan Robinson has been the season bright spot, but the rest has been hard to watch.",
+      "618148744239599616": "At 5-17, Barzal’s Balls just got clipped 153.8-100.0 by 4th and Downers. Jayden Daniels has put up the best numbers, but the losses keep stacking up."
+    }
   }
 };

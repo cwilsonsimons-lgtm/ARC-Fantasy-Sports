@@ -114,6 +114,27 @@ table.st{width:100%;border-collapse:collapse;min-width:760px}
 .cons .rounds{grid-template-columns:repeat(3,minmax(230px,1fr))}
 .note{margin-top:10px;font-size:13px;color:var(--ink-3)}
 
+/* lineup IQ */
+.iq{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.iqt{width:100%;border-collapse:collapse}
+.iqt th{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);text-align:right;padding:10px;background:#05070D;white-space:nowrap}
+.iqt th:first-child,.iqt td:first-child{text-align:left}
+.iqt td{padding:8px 10px;border-top:1px solid #161F33;text-align:right;white-space:nowrap;font-weight:600}
+.iqt .tm{display:flex;align-items:center;gap:8px}
+.iqt .tm img,.iqt .tm .ic{width:28px;height:28px;object-fit:contain}
+.iqt .tm a{text-decoration:none;font-family:var(--f-head);font-weight:700;text-transform:uppercase;font-size:14px}
+.bar{display:inline-block;width:70px;height:7px;border-radius:4px;background:#1B2540;vertical-align:middle;margin-right:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#FF6A5E,var(--gold),#8CE04A)}
+.calls{display:grid;gap:8px}
+.call{padding:10px 12px;border:1px solid #3A1414;border-radius:8px;background:linear-gradient(135deg,#2A0A08,#0D1428)}
+.call .h{display:flex;justify-content:space-between;gap:8px;font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2)}
+.call .h b{font-family:var(--f-pixel);font-size:12px;color:#FF8A7A;letter-spacing:0}
+.call .t{margin-top:4px;font-size:14px;line-height:1.4}
+.call .t span[data-pid]{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(247,201,72,.4);text-underline-offset:2px}
+.call .cost{display:inline-block;margin-top:5px;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#B3261E;color:#fff}
+@media (max-width:900px){.iq{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.iqt .bar,.iqt th:nth-child(4),.iqt td:nth-child(4){display:none}.iqt td,.iqt th{padding:8px 6px}.iqt .tm a{font-size:13px;white-space:normal}}
+
 footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 @media (max-width:640px){.tabs{margin-left:0}.logo{font-size:20px}}
 
@@ -156,6 +177,8 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 
 <script src="data.js"></script>
 <script src="art.js"></script>
+<script src="cards.js"></script>
+<script src="card.js"></script>
 <script>
 (function(){
 const D=window.RECORDS, app=document.getElementById('app');
@@ -207,6 +230,20 @@ function rounds(list,cons){
     return `<div class="round"><h3>${names[i]||'Round '+r}<small>Week ${wk}</small></h3><div class="games">${gs.map(g=>`<div class="game${g.p===1&&!cons?' title':''}"><div class="gl">${label(g,cons)}</div>${side(g.a,g,g.aFrom)}${side(g.b,g,g.bFrom)}</div>`).join('')}${champ}</div></div>`;}).join('')}</div>`;
 }
 
+// Lineup IQ: how close each team came to its best possible lineup, and the worst calls.
+function lineupIQ(S){
+  if(!S.lineups||!S.lineups.length) return '';
+  const tap=id=>window.RECORDS.cards&&window.RECORDS.cards[id]?` data-pid="${esc(id)}" tabindex="0" role="button"`:'';
+  const rows=S.lineups.map(l=>`<tr><td><div class="tm">${logo(l.owner,l.team,S.season)}<a href="${teamLink(l.owner)}">${esc(l.team)}</a></div></td>
+    <td><span class="bar"><i style="width:${Math.max(0,(l.pct-60)/40*100).toFixed(0)}%"></i></span><b class="num">${f1(l.pct)}%</b></td><td class="num">${f1(l.left)}</td><td class="num">${l.perfect}/${l.weeks}</td></tr>`).join('');
+  const calls=(S.worstCalls||[]).map(c=>`<div class="call"><div class="h"><span>${esc(c.team)} · Week ${c.week}</span><b class="num">−${f1(c.diff)}</b></div>
+    <div class="t">Benched <span${tap(c.benched)}>${esc(c.benchedName)}</span> (${f1(c.bpts)}) and started <span${tap(c.started)}>${esc(c.startedName)}</span> (${f1(c.spts)}).</div>
+    ${c.cost?`<span class="cost">Cost them the game · lost by ${f1(c.lost)}</span>`:''}</div>`).join('');
+  return `<div class="sh"><h2>Lineup IQ</h2><span>Regular season · points as started vs. the best lineup from their roster</span></div>
+    <div class="iq"><div class="tw"><table class="iqt"><thead><tr><th>Team</th><th>Of optimal</th><th>Left on bench</th><th>Perfect weeks</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div><div class="calls">${calls}</div></div></div>`;
+}
+
 function render(){
   const S=cur;
   const tabs=D.seasons.map(s=>`<button data-season="${s.season}" aria-pressed="${s===S}">${s.season}</button>`).join('');
@@ -216,6 +253,7 @@ function render(){
     ${table(S)}
     <div class="sh" id="bracket"><h2>Playoff bracket</h2><span>${S.complete?'Final':'If the season ended today'}</span></div>
     <div class="bracket">${rounds(S.winners,false)}</div>
+    ${lineupIQ(S)}
     ${S.losers&&S.losers.length?`<div class="cons"><div class="sh"><h2>Consolation bracket</h2><span>Teams that missed the playoffs</span></div><div class="bracket">${rounds(S.losers,true)}</div></div>`:''}
     <p class="note">Scores are each team's total in that week's game. ${S.complete?'':'Seeds and matchups move each week until the regular season ends.'}</p>
     <footer><span><b>City Boys Dynasty</b> · standings</span><span>From Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;

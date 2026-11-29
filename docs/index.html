@@ -213,6 +213,26 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
   .szn .av{width:38px;height:38px} .szn .pts{font-size:12px} .szn .card-h{padding:12px 14px}
 }
 
+/* ---------- power rankings ---------- */
+.pr{display:grid;gap:10px}
+.prr{display:grid;grid-template-columns:54px 64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border:2px solid var(--blue);border-radius:10px;background:linear-gradient(90deg,#121B33,#0A0F1C)}
+.prr.n1{border-color:var(--gold);box-shadow:0 0 20px rgba(247,201,72,.15)}
+.prr .rk{text-align:center}
+.prr .rk b{display:block;font-family:var(--f-display);font-style:italic;font-size:34px;line-height:1;color:#DCE4F5}
+.prr.n1 .rk b{color:var(--gold)}
+.mv{font-family:var(--f-pixel);font-size:9px}
+.mv.up{color:#8CE04A} .mv.dn{color:#FF6A5E} .mv.eq{color:var(--ink-3)}
+.prr .lg{width:64px;height:64px;display:grid;place-items:center;font-family:var(--f-display);color:var(--ink-3)}
+.prr .lg img{max-width:100%;max-height:100%;object-fit:contain}
+.prr .tn{font-family:var(--f-head);font-weight:700;font-size:18px;text-transform:uppercase;line-height:1.1}
+.prr .tn a{text-decoration:none} .prr .tn a:hover{color:var(--gold)}
+.prr .ms{font-size:12px;color:var(--ink-3);font-weight:600;margin-top:2px}
+.prr p{margin:6px 0 0;font-size:14.5px;color:#C9D3E3;line-height:1.4}
+.prr .sc{text-align:right}
+.prr .sc b{display:block;font-family:var(--f-pixel);font-size:14px;color:var(--gold)}
+.prr .sc span{font-family:var(--f-head);font-size:10px;letter-spacing:1.5px;color:var(--ink-3);text-transform:uppercase}
+@media (max-width:560px){.prr{grid-template-columns:40px 44px minmax(0,1fr);gap:10px}.prr .lg{width:44px;height:44px}.prr .sc{display:none}.prr .rk b{font-size:26px}}
+
 footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 
 @media (max-width:900px){
@@ -253,6 +273,10 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 
 /* between phone and desktop, tighten the tabs so all of them fit */
 @media (min-width:641px) and (max-width:1000px){nav a{padding:8px 5px;font-size:11px;letter-spacing:.3px}nav{gap:0}}
+.livesc{margin:8px 0;display:grid;gap:2px;justify-items:center}.livesc span:first-child{font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#FF6A5E}.livesc b{font-family:var(--f-pixel);font-size:13px;color:var(--gold)}
+[hidden]{display:none!important}
+@keyframes tick{0%{color:#8CE04A}100%{color:inherit}}
+.tick{animation:tick 1.6s ease-out}
 </style>
 </head>
 <body>
@@ -360,7 +384,7 @@ function upNext(){
   return `<div class="sh"><h2>Up next · Week ${P.week}</h2><a class="btn" href="week.html">Full preview</a></div>
   <section class="next" aria-label="This week's Game of the Week">${stage(g.left,'left')}
     <div class="center">${ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'}<div class="bigvs" aria-hidden="true">VS</div>
-      <div class="who">#${g.left.seed} ${esc(g.left.team)}<br>#${g.right.seed} ${esc(g.right.team)}</div><div class="ser">${ser}</div><a class="btn" href="week.html">Preview ▸</a></div>
+      <div class="who">#${g.left.seed} ${esc(g.left.team)}<br>#${g.right.seed} ${esc(g.right.team)}</div><div class="ser">${ser}</div><div class="livesc" data-livebox${g.left.live||g.right.live?'':' hidden'}><span>Live</span><b class="num"><span data-live="${esc(g.left.owner)}">${Number(g.left.live||0).toFixed(2)}</span> – <span data-live="${esc(g.right.owner)}">${Number(g.right.live||0).toFixed(2)}</span></b></div><a class="btn" href="week.html">Preview ▸</a></div>
     <div class="midvs" aria-hidden="true">VS</div>${stage(g.right,'right')}</section>`;
 }
 
@@ -391,9 +415,22 @@ function thisSeason(){
   </section>`;
 }
 
+// ---------- power rankings ----------
+function power(){
+  const P=D.power; if(!P||!P.list) return '';
+  const B=(AUTO.power&&AUTO.power.key===`${P.season}-w${P.week}`)?AUTO.power.blurbs:{};
+  return `<div class="sh"><h2>Power rankings</h2><span style="font-family:var(--f-head);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)">After week ${P.week}</span></div>
+  <section class="pr" aria-label="Power rankings">${P.list.map(p=>{
+    const d=p.prev==null?0:p.prev-p.rank, mv=d>0?`<span class="mv up">▲${d}</span>`:d<0?`<span class="mv dn">▼${-d}</span>`:'<span class="mv eq">—</span>';
+    return `<article class="prr${p.rank===1?' n1':''}"><div class="rk"><b>${p.rank}</b>${mv}</div><span class="lg">${crest(p.owner,p.team)}</span>
+      <div><div class="tn" data-owner="${esc(p.owner)}"><a href="team.html#${esc(owner(p.owner).name)}">${esc(p.team)}</a></div>
+      <div class="ms">${p.w}-${p.l} · ${f1(p.ppg)} per week · ${f1(p.last3)} last three</div>${B[p.owner]?`<p>${esc(B[p.owner])}</p>`:''}</div>
+      <div class="sc"><b class="num">${Math.round(p.score)}</b><span>Power</span></div></article>`;}).join('')}</section>`;
+}
+
 function render(hlKey){
   const h=ART.headlines.find(x=>x.key===hlKey)||ART.headlines[0];
-  app.innerHTML=lead(h)+results()+postGame()+upNext()+thisSeason()+
+  app.innerHTML=lead(h)+results()+postGame()+power()+upNext()+thisSeason()+
     `<footer><span><b>City Boys Dynasty</b> · fantasy football since ${D.league.since}</span><span>Scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
 }
 app.addEventListener('click',e=>{
@@ -403,6 +440,7 @@ app.addEventListener('click',e=>{
 render();
 })();
 </script>
+<script src="live.js"></script>
 <script>
 // Phone menu: ☰ opens the page tabs as a dropdown; a tap elsewhere or Esc closes it.
 (function(){

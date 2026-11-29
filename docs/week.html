@@ -166,6 +166,9 @@ footer b{color:var(--ink-2)}
 
 /* between phone and desktop, tighten the tabs so all of them fit */
 @media (min-width:641px) and (max-width:1000px){nav a{padding:8px 5px;font-size:11px;letter-spacing:.3px}nav{gap:0}}
+[hidden]{display:none!important}
+@keyframes tick{0%{color:#8CE04A}100%{color:inherit}}
+.tick{animation:tick 1.6s ease-out}
 </style>
 </head>
 <body>
@@ -255,7 +258,7 @@ const hero=`
     ${ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'}
     <div class="vs" aria-hidden="true">VS</div>
     <div class="series">${seriesText(main)}</div>
-    ${started?`<div class="live">Live<b class="num">${main.left.live.toFixed(2)} – ${main.right.live.toFixed(2)}</b></div>`:''}
+    <div class="live" data-livebox${started?'':' hidden'}>Live<b class="num"><span data-live="${esc(main.left.owner)}">${main.left.live.toFixed(2)}</span> – <span data-live="${esc(main.right.owner)}">${main.right.live.toFixed(2)}</span></b></div>
   </div>
   <div class="midvs" aria-hidden="true">VS</div>
   <div class="side right">${stage(main.right)}${plate(main.right)}</div>
@@ -265,7 +268,7 @@ const bouts=rest.map(g=>`
 <article class="bout">
   <div class="ring"><div class="left">${stage(g.left)}</div><div class="mini-vs" aria-hidden="true">VS</div><div class="right">${stage(g.right)}</div></div>
   <div class="rows">
-    ${[['l',g.left],['r',g.right]].map(([k,sd])=>`<div class="tr ${k}"><span class="sd">#${sd.seed}</span><span class="tn" data-owner="${esc(sd.owner)}">${esc(sd.team)}</span><span class="rec num">${record(sd)}</span><span class="lv num">${started?sd.live.toFixed(2):''}</span></div>`).join('')}
+    ${[['l',g.left],['r',g.right]].map(([k,sd])=>`<div class="tr ${k}"><span class="sd">#${sd.seed}</span><span class="tn" data-owner="${esc(sd.owner)}">${esc(sd.team)}</span><span class="rec num">${record(sd)}</span><span class="lv num" data-live="${esc(sd.owner)}">${started?sd.live.toFixed(2):''}</span></div>`).join('')}
   </div>
   <div class="foot">${seriesText(g)}</div>
 </article>`).join('');
@@ -274,6 +277,7 @@ app.innerHTML=hero+`<div class="sec-head"><h2>Also this week</h2></div><div clas
   `<footer><span><b>City Boys Dynasty</b> · Week ${P.week}, ${P.season}</span><span>Lineups and scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
 })();
 </script>
+<script src="live.js"></script>
 <script>
 // Phone menu: ☰ opens the page tabs as a dropdown; a tap elsewhere or Esc closes it.
 (function(){
