@@ -221,19 +221,33 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .logo{font-size:20px} nav a{padding:8px;font-size:12px}
   .feature .copy{padding:20px}
 }
+
+/* ---------- phone menu: the tabs fold into a dropdown behind a ☰ button ---------- */
+.menu-btn{display:none;margin-left:auto;width:44px;height:44px;border:0;background:none;cursor:pointer;place-items:center;color:var(--gold)}
+.menu-btn svg{width:28px;height:28px}
+@media (max-width:640px){
+  .top .wrap{position:relative}
+  .menu-btn{display:grid}
+  .top nav{display:none;position:absolute;top:calc(100% + 1px);right:max(16px,env(safe-area-inset-right,0px));z-index:20;min-width:210px;
+    flex-direction:column;gap:2px;margin:0;padding:8px;overflow:visible;border:2px solid var(--blue,#3B63D9);border-radius:10px;
+    background:rgba(8,11,20,.98);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+  .top.open nav{display:flex}
+  .top nav a{font-size:15px;padding:12px 14px;border-radius:6px}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="index.html" id="brand">City Boys <span>Dynasty</span></a>
-    <nav aria-label="Pages">
+    <nav id="site-nav" aria-label="Pages">
       <a href="index.html" aria-current="page">Home</a>
       <a href="scores.html">Scores</a>
       <a href="week.html" id="nav-week">This week</a>
       <a href="team.html">Teams</a>
       <a href="records.html">Records</a>
     </nav>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   </div>
 </header>
 
@@ -364,6 +378,17 @@ app.addEventListener('click',e=>{
   const hl=e.target.closest('[data-hl]'); if(hl){render(hl.dataset.hl);window.scrollTo({top:0,behavior:'smooth'});}
 });
 render();
+})();
+</script>
+<script>
+// Phone menu: ☰ opens the page tabs as a dropdown; a tap elsewhere or Esc closes it.
+(function(){
+  const top=document.querySelector('.top'), btn=document.getElementById('menu-btn');
+  if(!top||!btn) return;
+  const set=o=>{top.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o));};
+  btn.addEventListener('click',e=>{e.stopPropagation();set(!top.classList.contains('open'));});
+  document.addEventListener('click',e=>{if(!e.target.closest('.top nav'))set(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});
 })();
 </script>
 </body>
