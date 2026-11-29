@@ -270,6 +270,58 @@ const data = {
   worstStarts: top([...started].sort(by('pts', 1)).map(pw), 5),
 };
 
+// ---------- home page: last week's results and the Post Game ----------
+// Everything the front page says about the latest finished week: results, the
+// all-play table (how many teams each score would have beaten), the hot streak,
+// biggest blowout, luckiest win, bad beat and close call, plus the facts the
+// weekly headline is written from (tools/records-art.mjs).
+function homePage() {
+  const wk = latestWeek; if (!wk) return null;
+  const weekGames = pairings.filter(g => g.season === curSeason && g.week === wk);
+  const rows = games.filter(g => g.season === curSeason && g.week === wk);
+  const scores = rows.map(g => g.pts);
+  const allPlay = Object.fromEntries(rows.map(g => [g.owner, [scores.filter(x => x < g.pts).length, scores.filter(x => x > g.pts).length]]));
+  const rank = Object.fromEntries(rows.map(g => [g.owner, scores.filter(x => x > g.pts).length + 1]));
+  const res = weekGames.map(g => {
+    const [w, l] = g.a.pts >= g.b.pts ? [g.a, g.b] : [g.b, g.a];
+    return { kind: g.kind, winner: w, loser: l, margin: r2(w.pts - l.pts) };
+  });
+  // Head-to-head streaks, current season, through this week.
+  const streaks = {};
+  for (const o of Object.keys(owners)) {
+    const mine = games.filter(g => g.season === curSeason && g.owner === o && g.kind !== 'Consolation').sort((a, b) => a.week - b.week);
+    let n = 0, type = null;
+    for (let i = mine.length - 1; i >= 0; i--) {
+      const r = mine[i].pts > mine[i].opp ? 'W' : 'L';
+      if (!type) type = r; if (r !== type) break; n++;
+    }
+    const last3 = mine.slice(-3);
+    streaks[o] = { type, n, last3: r2(last3.reduce((t, g) => t + g.pts, 0) / Math.max(1, last3.length)),
+      w: mine.filter(g => g.pts > g.opp).length, l: mine.filter(g => g.pts < g.opp).length };
+  }
+  const hot = Object.entries(streaks).filter(([, s]) => s.type === 'W').sort((a, b) => b[1].n - a[1].n || b[1].last3 - a[1].last3)[0];
+  const hotGame = hot && res.find(r => r.winner.owner === hot[0]);
+  const blowout = [...res].sort((a, b) => b.margin - a.margin)[0];
+  const close = [...res].sort((a, b) => a.margin - b.margin)[0];
+  const lucky = [...res].sort((a, b) => allPlay[a.winner.owner][0] - allPlay[b.winner.owner][0])[0];
+  const badBeat = [...res].sort((a, b) => allPlay[b.loser.owner][0] - allPlay[a.loser.owner][0])[0];
+  const best = started.filter(p => p.season === curSeason && p.week === wk).sort((a, b) => b.pts - a.pts)[0];
+  const bestBefore = started.filter(p => p.season === curSeason && p.week < wk && p.pid === best.pid).sort((a, b) => b.pts - a.pts)[0];
+  const seasonHigh = !started.some(p => p.season === curSeason && p.pts > best.pts);
+  const topTeam = [...rows].sort((a, b) => b.pts - a.pts)[0];
+  return {
+    season: curSeason, week: wk, results: res, allPlay, rank,
+    streak: hot && { owner: hot[0], team: owners[hot[0]].team, ...hot[1], game: hotGame || null },
+    blowout, close,
+    lucky: lucky && { ...lucky, allPlay: allPlay[lucky.winner.owner], rank: rank[lucky.winner.owner] },
+    badBeat: badBeat && { ...badBeat, allPlay: allPlay[badBeat.loser.owner], rank: rank[badBeat.loser.owner] },
+    star: best && { ...player(best.pid), pts: best.pts, owner: best.owner, team: best.team, seasonHigh,
+      before: bestBefore ? { week: bestBefore.week, pts: bestBefore.pts } : null },
+    topTeam: topTeam && { owner: topTeam.owner, team: topTeam.team, pts: topTeam.pts },
+  };
+}
+data.home = homePage();
+
 // ---------- player cards ----------
 // Every player the page shows gets a card: for each season, a week-by-week log with the
 // real stat line, the points under this league's scoring, who had him on their roster

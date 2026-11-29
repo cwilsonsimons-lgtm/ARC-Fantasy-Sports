@@ -66,5 +66,15 @@ window.RECORDS_ART_AUTO = {
     "11566": "art/cutouts/11566.webp",
     "11604": "art/cutouts/11604.webp",
     "12501": "art/cutouts/12501.webp"
-  }
+  },
+  "headlines": [
+    {
+      "key": "2026-w11",
+      "season": 2026,
+      "week": 11,
+      "title": "Dak Drops a 45.9 Bomb!",
+      "blurb": "Dak Prescott lit up Week 11 with 45.9 points, topping his previous best of 45.42 from Week 10. Dakyard Football hung 219.76, the week’s best score, and buried Twin bowers by 123.5.",
+      "image": "art/headlines/2026-w11.webp"
+    }
+  ]
 };

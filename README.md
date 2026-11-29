@@ -209,9 +209,18 @@ It is kept for provenance — day-to-day work happens in the split files.
   obvious next cleanup.
 - **Scores are seeded hashes**, not real stats — deterministic per player/week.
 
+## League website (`records/`)
+
+`records/index.html` is the league's front page: this week's headline (written
+by an OpenAI text model from the real numbers and illustrated by an image model,
+during `npm run records:art`; past headlines stay browsable), last week's results,
+The Post Game (hot streak, biggest blowout, luckiest win, bad beat, close call)
+and the main event coming up. The other pages: `scores.html` (every week),
+`week.html` (this week's fight card) and `records.html` (the Record Book).
+
 ## Record Book
 
-`records/index.html` is the league's all-time record book — hi-score, champions,
+`records/records.html` is the league's all-time record book — hi-score, champions,
 this season's leaders, best by position, position kings, biggest/smallest games,
 blowouts, bench disasters, the Hall of Shame and every owner's all-time record.
 Open it straight from disk; it reads `records/data.js`.

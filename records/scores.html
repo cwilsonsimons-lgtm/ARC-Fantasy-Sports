@@ -160,9 +160,10 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   <div class="wrap">
     <a class="logo" href="index.html" id="brand">City Boys <span>Dynasty</span></a>
     <nav aria-label="Pages">
-      <a href="week.html">This week</a>
+      <a href="index.html">Home</a>
       <a href="scores.html" aria-current="page">Scores</a>
-      <a href="index.html">Record book</a>
+      <a href="week.html">This week</a>
+      <a href="records.html">Records</a>
     </nav>
   </div>
 </header>
@@ -204,15 +205,16 @@ function loadSeason(y){
 }
 
 const state={season:null,week:null,game:null};
-const readHash=()=>{const m=/^#s(\d{4})-w(\d+)(?:-g(\d+))?$/.exec(location.hash);return m?{season:+m[1],week:+m[2],game:m[3]!=null?+m[3]:null}:null;};
+const readHash=()=>{const m=/^#s(\d{4})-w(\d+)(?:-g(\d+)|-o(\d+))?$/.exec(location.hash);return m?{season:+m[1],week:+m[2],game:m[3]!=null?+m[3]:null,owner:m[4]||null}:null;};
 const writeHash=()=>{const h=`#s${state.season}-w${state.week}${state.game!=null?'-g'+state.game:''}`;if(location.hash!==h)history.replaceState(null,'',h);};
 
-async function go(season,week,game){
+async function go(season,week,game,ownerId){
   if(!SEASONS.length){document.getElementById('board').innerHTML='<p class="empty-state">No weeks yet. Run <code>npm run records</code>.</p>';return;}
   state.season=season&&SEASONS.includes(season)?season:SEASONS[0];
   let S;
   try{S=await loadSeason(state.season);}catch(e){document.getElementById('board').innerHTML='<p class="empty-state">That season has not been built. Run <code>npm run records</code>.</p>';return;}
   const W=S.weeks.find(w=>w.week===week)||S.weeks[S.weeks.length-1];
+  if(ownerId){const i=W.games.findIndex(g=>g.a.owner===ownerId||g.b.owner===ownerId);if(i>=0)game=i;}
   state.week=W.week; state.game=game!=null&&W.games[game]?game:null;
   writeHash(); render(S,W);
 }
@@ -365,7 +367,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const v=document.getElementById('sheet');if(v)v.remove();}});
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(async()=>{if(state.game==null)return;const S=await loadSeason(state.season);const W=S.weeks.find(w=>w.week===state.week);drawChart(S,W,W.games[state.game]);},150);});
-const h=readHash(); go(h&&h.season,h&&h.week,h?h.game:null);
+const h=readHash(); go(h&&h.season,h&&h.week,h?h.game:null,h&&h.owner);
 })();
 </script>
 </body>
