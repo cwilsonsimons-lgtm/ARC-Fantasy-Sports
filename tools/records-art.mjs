@@ -13,7 +13,7 @@
 // this season (about 6 images). --all draws every player who appears anywhere on
 // the page (~60). Existing images are skipped unless --force.
 //
-// Model and size can be changed with OPENAI_IMAGE_MODEL (default gpt-image-1).
+// The model can be changed with OPENAI_IMAGE_MODEL (default gpt-image-2).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REC = path.join(ROOT, 'records');
 const ART = path.join(REC, 'art');
-const MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1';
+const MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2';
 const KEY = process.env.OPENAI_API_KEY;
 
 const args = process.argv.slice(2);
@@ -120,7 +120,8 @@ for (const j of jobs) {
     let img;
     try { img = await draw(j.prompt, j.size); }
     catch (e) {
-      if (!j.fallback || e.status !== 400) throw e;
+      // Only a content refusal (e.g. drawing a real person) earns the unnamed lookalike.
+      if (!j.fallback || !/moderation|safety|content_policy/i.test(`${e.code} ${e.message}`)) throw e;
       process.stdout.write('(declined by name, drawing a lookalike) ');
       img = await draw(j.fallback, j.size);
     }
