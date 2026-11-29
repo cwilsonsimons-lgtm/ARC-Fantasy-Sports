@@ -194,6 +194,33 @@ function record(j) {
   else (auto.players ||= {})[j.key] = j.file;
 }
 
+// ---------- Smith Bowl prospects ----------
+// --prospects draws a portrait of every college prospect on the lottery page's
+// board (docs/prospects.js) in his school's colors.
+if (args.includes('--prospects')) {
+  const P = load(path.join(REC, 'prospects.js'), 'PROSPECTS');
+  fs.mkdirSync(path.join(ART, 'prospects'), { recursive: true });
+  for (const p of P?.board || []) {
+    const file = `art/prospects/${p.id}.webp`;
+    if (!FORCE && fs.existsSync(path.join(REC, file))) { (auto.prospects ||= {})[p.id] = file; continue; }
+    const pos = POS[p.pos] || 'player';
+    const prompt = `${STYLE} Head-and-shoulders cartoon portrait of college football ${pos} ${p.name} of ${p.school}${p.look ? ', ' + p.look : ''}, in a ${p.colors} ` +
+      `football uniform with no logos, fierce and confident, slightly turned toward the camera. Square crop, face in the upper middle ` +
+      `of the frame, background a glowing ${p.colors} gradient.` + HANDS({ pos: p.pos });
+    process.stdout.write(`Drawing ${p.name}… `);
+    try {
+      let img;
+      try { img = await draw(prompt, '1024x1024'); }
+      catch (e) {
+        if (!/moderation|safety|content_policy/i.test(`${e.code} ${e.message}`)) throw e;
+        img = await draw(prompt.replace(`${p.name} of ${p.school}`, `from ${p.school}`), '1024x1024');
+      }
+      fs.writeFileSync(path.join(REC, file), img); (auto.prospects ||= {})[p.id] = file; made++; saveAuto();
+      console.log('saved ' + file);
+    } catch (e) { failed++; console.log('failed: ' + e.message); }
+  }
+}
+
 // ---------- the weekly headline ----------
 // Once per finished week: an OpenAI text model writes the front-page headline and
 // blurb from the week's real numbers (data.home), then an image model draws the

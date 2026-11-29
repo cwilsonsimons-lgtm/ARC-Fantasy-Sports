@@ -334,5 +334,15 @@ window.RECORDS_ART_AUTO = {
       "blurb": "Dak Prescott lit up Week 11 with 45.9 points, topping his previous best of 45.42 from Week 10. Dakyard Football hung 219.76, the week’s best score, and buried Twin bowers by 123.5.",
       "image": "art/headlines/2026-w11.webp"
     }
-  ]
+  ],
+  "prospects": {
+    "jeremiah-smith": "art/prospects/jeremiah-smith.webp",
+    "charlie-becker": "art/prospects/charlie-becker.webp",
+    "drew-mestemaker": "art/prospects/drew-mestemaker.webp",
+    "arch-manning": "art/prospects/arch-manning.webp",
+    "jadan-baugh": "art/prospects/jadan-baugh.webp",
+    "cam-coleman": "art/prospects/cam-coleman.webp",
+    "dante-moore": "art/prospects/dante-moore.webp",
+    "julian-sayin": "art/prospects/julian-sayin.webp"
+  }
 };
