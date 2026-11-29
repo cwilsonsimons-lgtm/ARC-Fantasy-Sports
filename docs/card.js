@@ -58,21 +58,25 @@ style.textContent=`/* ---------- player card ---------- */
 .used{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1.5px}
 .log td .out{color:#FF6A5E}
 .used.S{color:var(--green)} .used.B{color:var(--gold-2)}
+.pc-txt{min-width:0;padding-top:22px}
+.pc-name{overflow-wrap:anywhere}
 .bdgs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
 .bdg{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:4px 9px 4px 6px;border-radius:999px;border:1px solid rgba(247,201,72,.55);background:rgba(5,7,13,.72);color:var(--ink);cursor:pointer}
 .bdg i{font-style:normal;font-size:14px;line-height:1}
 .bdg:hover,.bdg[aria-expanded="true"]{border-color:var(--gold);box-shadow:0 0 10px var(--gold-glow);color:var(--gold)}
 .bdg.gold{background:linear-gradient(180deg,#5A4300,#2A1E00);border-color:var(--gold)}
-.bdg-note{margin:-2px 0 12px;font-size:13.5px;line-height:1.4;color:#E7ECF7;background:rgba(5,7,13,.72);border-left:3px solid var(--gold);padding:7px 10px;border-radius:0 6px 6px 0}
+.bdg-note{margin:0 0 14px;font-size:13.5px;line-height:1.4;color:#E7ECF7;background:rgba(5,7,13,.72);border-left:3px solid var(--gold);padding:7px 10px;border-radius:0 6px 6px 0}
 .pc-foot{margin-top:12px;color:var(--ink-3);font-size:12.5px;line-height:1.5}
 @media (max-width:760px){
   .pc-top{grid-template-columns:110px minmax(0,1fr);min-height:140px;gap:12px;padding-right:70px}
   .pc-pic{width:110px;height:140px;font-size:40px}
   .pc-sub{font-size:12px;letter-spacing:1px;padding-bottom:14px}
-  .bdgs{gap:4px;padding-bottom:8px;margin-right:-60px}
+  .pc-txt{padding-top:14px}
+  .pc-name{font-size:clamp(24px,7.5vw,32px)}
+  .bdgs{gap:4px;padding-bottom:8px}
   .bdg{font-size:10px;letter-spacing:.5px;padding:3px 7px 3px 5px;gap:3px}
   .bdg i{font-size:11px}
-  .bdg-note{font-size:12.5px;margin-right:-60px}
+  .bdg-note{font-size:12.5px}
   .pc-close{top:10px;right:10px;width:42px;height:42px}
   .pc-body{padding:16px 14px}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -110,12 +114,13 @@ function openCard(pid,season){
   const html=`<div class="veil" id="veil"><article class="pcard" role="dialog" aria-modal="true" aria-labelledby="pc-name">
     <div class="pc-top" style="--tc:${TEAM_COLOR[nflThen]||'#243049'}">
       <div class="pc-pic" data-fb="${esc(initials(c.name))}"><img src="${esc(headshot(c))}" alt="" onerror="${imgFail}"></div>
-      <div><h2 class="pc-name" id="pc-name">${esc(c.name)}</h2>
-        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='burger50'||b.k==='record'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div><div class="bdg-note" id="bdg-note" hidden></div>`:''}
+      <div class="pc-txt"><h2 class="pc-name" id="pc-name">${esc(c.name)}</h2>
+        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='burger50'||b.k==='record'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
         <div class="pc-sub">${esc(c.pos)} · ${esc(nflThen||'FA')} · ${S.owners} owner${S.owners===1?'':'s'} ${S.season===L.season?'this season':'in '+S.season}</div></div>
       <button class="pc-close" id="pc-close" aria-label="Close player card">✕</button>
     </div>
     <div class="pc-body">
+      ${(c.badges||[]).length?'<div class="bdg-note" id="bdg-note" hidden></div>':''}
       ${c.seasons.length>1?`<div class="pc-tabs" role="group" aria-label="Season">${c.seasons.map(x=>`<button type="button" data-season="${x.season}" aria-pressed="${x.season===S.season}">${x.season}</button>`).join('')}</div>`:''}
       <div class="tiles">
         <div class="tile hot">${S.rank?`<div class="v num">${ordinalPos(c.pos,S.rank)}</div><div class="n">of ${S.of} ${posName} rostered</div>`:'<div class="v">—</div><div class="n">Not rostered</div>'}<div class="k">League rank</div></div>
