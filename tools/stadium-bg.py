@@ -1,7 +1,7 @@
 """Put a transparent cartoon portrait in front of a night-stadium background in
 his team's colors, drawn in code (no image generation).
 
-  python3 tools/stadium-bg.py <portrait.png|webp> <NFL team> <out.webp>
+  python3 tools/stadium-bg.py <portrait.png|webp> <NFL team | "#primary,#secondary"> <out.webp>
 
 The background: a dark sky that glows in the team's colors, two banks of
 stadium lights with light rays, the upper deck with the crowd as little lights,
@@ -29,8 +29,11 @@ def glowy(c):  # make sure a dark team color still glows
     m = max(c)
     return c if m > 150 else tuple(min(255, int(v * 150 / max(m, 1)) + 40) for v in c)
 
+def colors(team):  # an NFL team code, or "#primary,#secondary" (e.g. a college)
+    return tuple(team.split(',')[:2]) if team.startswith('#') else TEAM.get(team, ('#243049', '#F7C948'))
+
 def background(team, size, seed):
-    p, s = (rgb(x) for x in TEAM.get(team, ('#243049', '#F7C948')))
+    p, s = (rgb(x) for x in colors(team))
     gp, gs = glowy(p), glowy(s)
     rnd = random.Random(seed)
     W = H = size
@@ -108,7 +111,7 @@ def main(src, team, out, size=512):
     bg = background(team, size, zlib.crc32(src.encode()) & 0xffffffff).convert('RGBA')
     # soft rim light so the cutout sits in the scene
     a = fg.split()[3]
-    rim = Image.new('RGBA', (size, size), glowy(rgb(TEAM.get(team, ('#243049', '#F7C948'))[1])) + (0,))
+    rim = Image.new('RGBA', (size, size), glowy(rgb(colors(team)[1])) + (0,))
     rim.putalpha(a.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(6)).point(lambda v: v * .55))
     bg.alpha_composite(rim)
     bg.alpha_composite(fg)
