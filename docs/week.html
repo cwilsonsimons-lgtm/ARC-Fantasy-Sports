@@ -167,6 +167,62 @@ footer b{color:var(--ink-2)}
 /* between phone and desktop, tighten the tabs so all of them fit */
 @media (min-width:641px) and (max-width:1000px){nav a{padding:8px 5px;font-size:11px;letter-spacing:.3px}nav{gap:0}}
 [hidden]{display:none!important}
+/* ---------- matchup picker, odds, averages, captions, tale of the tape ---------- */
+.mpick{display:flex;align-items:center;gap:10px;margin-top:18px;font-family:var(--f-head);font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2)}
+.mpick select{font:700 15px var(--f-head);text-transform:uppercase;letter-spacing:.5px;color:var(--ink);background:#0B1020;border:2px solid var(--blue);border-radius:8px;padding:9px 12px;max-width:100%;min-width:0;flex:1 1 auto}
+.odds{display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr);gap:14px;align-items:center;margin-top:18px}
+.oc{display:grid;gap:4px}
+.oc.r{text-align:right}
+.oc b{font-family:var(--f-pixel);font-size:clamp(16px,2.4vw,22px)}
+.oc b.up{color:#8CE04A} .oc b.dn{color:#FF6A5E}
+.oc span{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+.wbar{height:22px;border:3px solid #DCE4F5;background:#1A0606;display:flex}
+.oc.l .wbar{justify-content:flex-end} .oc.l .wbar i{background:linear-gradient(180deg,#FF7A6E,#C0392B)}
+.oc.r .wbar i{background:linear-gradient(180deg,#9BEA6A,#3FA34D)}
+.oc .wbar i{display:block;height:100%}
+.oc.l b.up~.wbar i{background:linear-gradient(180deg,#9BEA6A,#3FA34D)} .oc.r b.dn~.wbar i{background:linear-gradient(180deg,#FF7A6E,#C0392B)}
+.wkb{width:64px;height:64px;justify-self:center;display:grid;place-items:center;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:linear-gradient(180deg,#FFE27A,#C99A1E)}
+.wkb span{font-family:var(--f-pixel);font-size:11px;line-height:1.3;text-align:center;color:#1A1200}
+.avgs{text-align:center;margin:18px 0 6px;display:grid;gap:8px;justify-items:center}
+.avgs .k{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--ink-2)}
+.avgs .row{display:flex;align-items:center;gap:12px}
+.avgs .row b{font-family:var(--f-pixel);font-size:clamp(18px,3vw,26px);padding:10px 14px;border:2px solid #1B2540;background:#05070D;border-radius:6px}
+.avgs .vs2{font-family:var(--f-display);font-style:italic;font-size:30px;background:linear-gradient(180deg,#FFF3B0,var(--gold) 40%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.avgs .fav{font-family:var(--f-head);font-weight:600;font-size:15px;letter-spacing:1.5px;text-transform:uppercase}
+.avgs .met{font-family:var(--f-head);font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2)} .avgs .met b{color:var(--gold)}
+.caps{display:grid;gap:8px}
+.cap{padding:8px 10px;border-left:3px solid var(--gold);background:rgba(5,7,13,.6);border-radius:0 6px 6px 0}
+.right .cap{border-left:0;border-right:3px solid var(--green);border-radius:6px 0 0 6px;text-align:right}
+.cap .cn{font-family:var(--f-head);font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.5px}
+.cap .cn b{font-family:var(--f-pixel);font-size:10px;color:var(--gold);font-weight:400;margin-left:6px}
+.cap .nmtap{cursor:pointer} .cap .nmtap:hover{color:var(--gold)}
+.cap p{margin:3px 0 0;font-size:13.5px;line-height:1.35;color:#C9D3E3;font-style:italic}
+.main .tagline{display:none}
+.tape{display:grid;gap:10px}
+.pv{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:14px 18px;border:1px solid #1B2540;border-radius:10px;background:#0B1020}
+.pv b{font-family:var(--f-pixel);font-size:clamp(15px,2.4vw,20px);color:var(--gold)} .pv b:last-child{text-align:right}
+.pv span{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-2)}
+.pv2{padding:14px 18px;border:1px solid #1B2540;border-radius:10px;background:#0B1020}
+.pv2 .k{text-align:center;font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-2);margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.two li{display:flex;align-items:center;gap:8px;font-family:var(--f-head);font-size:13px;text-transform:uppercase;letter-spacing:.3px;min-width:0}
+.two li.r{flex-direction:row-reverse;text-align:right}
+.two li i{font-style:normal;font-weight:700;width:18px;flex:none;text-align:center} .two li i.W{color:#8CE04A} .two li i.L{color:#FF6A5E}
+.two li span{min-width:0}
+.sc li[data-pid]{cursor:pointer}
+.two li.who{display:none;font-weight:700;font-size:12px;letter-spacing:1.5px;color:var(--gold)}
+.sc .ph{width:44px;height:44px;border-radius:6px;overflow:hidden;flex:none} .sc .ph img{width:100%;height:100%;object-fit:cover}
+.sc b{display:block;font-size:15px} .sc li div span{color:var(--ink-2);font-size:12px}
+.bout[data-pick]{cursor:pointer} .bout[data-pick]:hover{border-color:var(--gold)}
+@media (max-width:640px){
+  .odds{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:8px} .wkb{width:52px;height:52px} .oc span{font-size:10px;letter-spacing:.5px} .wbar{height:18px}
+  .cap{padding:6px 7px} .cap .cn{font-size:12px} .cap .cn b{display:block;margin:2px 0 0} .cap p{font-size:12px}
+  .two{grid-template-columns:minmax(0,1fr)} .two li.r{flex-direction:row;text-align:left} .two li.who{display:block}
+  .mpick{font-size:12px;gap:8px} .mpick select{font-size:13px;padding:8px}
+  .pv{padding:12px}
+}
+
 @keyframes tick{0%{color:#8CE04A}100%{color:inherit}}
 .tick{animation:tick 1.6s ease-out}
 </style>
@@ -198,6 +254,7 @@ footer b{color:var(--ink-2)}
 <script src="cards.js"></script>
 <script src="art-auto.js"></script>
 <script src="art.js"></script>
+<script src="captions.js"></script>
 <script src="sched.js"></script>
 <script src="card.js"></script>
 <script>
@@ -247,35 +304,83 @@ function seriesText(g){
 }
 const started=P.games.some(g=>g.left.live||g.right.live);
 
-const [main,...rest]=P.games;
+const CAP=(window.MATCHUP_CAPTIONS&&window.MATCHUP_CAPTIONS.week===P.week&&window.MATCHUP_CAPTIONS.season===P.season)?window.MATCHUP_CAPTIONS.captions:{};
+const f1=n=>Number(n).toFixed(1), pct=n=>(n*100).toFixed(1)+'%';
 const plate=sd=>`<div class="plate"><div class="bar"><span>#${sd.seed}</span><span class="num" data-sched="${esc(sd.owner)}">${record(sd)}</span></div>
   <div class="nm" data-owner="${esc(sd.owner)}"><a href="team.html#${esc(owner(sd.owner).name)}" style="text-decoration:none">${esc(sd.team)}</a></div><div class="ow">${esc(owner(sd.owner).name)} · ${Number(sd.pf).toFixed(1)} PF</div></div>`;
+// Each fighter's name, season points and this week's caption (written Thursdays).
+const caps=sd=>`<div class="caps">${sd.top.map(p=>`<div class="cap"><div class="cn"><span class="nmtap"${tap(p)}>${esc(p.name)}</span><b class="num">${f1(p.season)}</b></div>${CAP[p.id]?`<p>${esc(CAP[p.id])}</p>`:''}</div>`).join('')}</div>`;
+const lastMet=g=>{const m=g.lastMet;if(!m)return 'First ever meeting';const w=m.winner===g.left.owner?g.left:m.winner===g.right.owner?g.right:null;
+  return `<b>${m.season===P.season?'':m.season+' '}Wk ${m.week}</b> ${w?`${esc(w.team)} ${f1(Math.max(m.left,m.right))}–${f1(Math.min(m.left,m.right))}`:`tied ${f1(m.left)}`}`;};
 
-const hero=`
-<div class="week-title"><h1>Week ${P.week} fight card</h1><p>${P.season}${P.playoffs?' · Playoffs':''} · best seeds are the Game of the Week · players by season points</p></div>
-<section class="main" aria-label="Game of the Week">
-  <div class="side left">${stage(main.left)}${plate(main.left)}</div>
+function hero(g,i){
+  const L=g.left,R=g.right,fav=L.avg>=R.avg?L:R,by=Math.abs(L.avg-R.avg);
+  return `
+<div class="mpick"><span>Matchups ▸</span><select id="mpick" aria-label="Pick a matchup">${P.games.map((x,j)=>`<option value="${j}"${j===i?' selected':''}>${esc(x.left.team)} vs ${esc(x.right.team)}${j===0?' (Game of the Week)':''}</option>`).join('')}</select></div>
+<section class="odds" aria-label="Win chance">
+  <div class="oc l"><b class="num${g.winL>=.5?' up':' dn'}">${pct(g.winL)}</b><span>Win chance · on form</span><div class="wbar"><i style="width:${(g.winL*100).toFixed(1)}%"></i></div></div>
+  <div class="wkb"><span>WK<br>${P.week}</span></div>
+  <div class="oc r"><b class="num${g.winL<.5?' up':' dn'}">${pct(1-g.winL)}</b><span>Win chance · on form</span><div class="wbar"><i style="width:${((1-g.winL)*100).toFixed(1)}%"></i></div></div>
+</section>
+<section class="avgs">
+  <div class="k">Season average</div>
+  <div class="row"><b class="num">${f1(L.avg)}</b><span class="vs2">VS</span><b class="num">${f1(R.avg)}</b></div>
+  <div class="fav">${by<0.05?'Dead even':`${esc(fav.team)} favored by ${f1(by)}`}</div>
+  <div class="met">${lastMet(g)}</div>
+</section>
+<section class="main" aria-label="${esc(L.team)} vs ${esc(R.team)}">
+  <div class="side left">${stage(L)}${caps(L)}${plate(L)}</div>
   <div class="center">
-    ${ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'}
+    ${i===0?(ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'):''}
     <div class="vs" aria-hidden="true">VS</div>
-    <div class="series">${seriesText(main)}</div>
-    <div class="live" data-livebox${started?'':' hidden'}>Live<b class="num"><span data-live="${esc(main.left.owner)}">${main.left.live.toFixed(2)}</span> – <span data-live="${esc(main.right.owner)}">${main.right.live.toFixed(2)}</span></b></div>
+    <div class="series">${seriesText(g)}</div>
+    <div class="live" data-livebox${started?'':' hidden'}>Live<b class="num"><span data-live="${esc(L.owner)}">${L.live.toFixed(2)}</span> – <span data-live="${esc(R.owner)}">${R.live.toFixed(2)}</span></b></div>
   </div>
   <div class="midvs" aria-hidden="true">VS</div>
-  <div class="side right">${stage(main.right)}${plate(main.right)}</div>
+  <div class="side right">${stage(R)}${caps(R)}${plate(R)}</div>
 </section>`;
+}
 
-const bouts=rest.map(g=>`
-<article class="bout">
+// The matchup preview, like a tale of the tape.
+function preview(g){
+  const L=g.left,R=g.right;
+  const row=(k,a,b)=>`<div class="pv"><b class="num">${a}</b><span>${k}</span><b class="num">${b}</b></div>`;
+  const res=(x,r)=>`<li class="${r?'r':''}"><i class="${x.res}">${x.res}</i><span>Wk ${x.week} · ${f1(x.pts)}–${f1(x.opp)} ${x.res==='W'?'over':x.res==='L'?'to':'with'} ${esc(x.oppTeam||'')}</span></li>`;
+  const pic=p=>{const src=ART.players[p.id]||`https://sleepercdn.com/content/nfl/players/thumb/${p.id}.jpg`;return `<span class="ph" style="background:${TEAM_COLOR[p.nfl]||'#243049'}"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()"></span>`;};
+  const sc=(p,r)=>`<li class="${r?'r':''}"${tap(p)}>${pic(p)}<div><b>${esc(p.name)}</b><span>${esc(p.pos)} · ${f1(p.pts)} pts started</span></div></li>`;
+  return `<div class="sec-head"><h2>Matchup preview</h2></div>
+<section class="tape">
+  ${row('Average',f1(L.avg),f1(R.avg))}
+  ${row('Best week',L.best?f1(L.best.pts):'—',R.best?f1(R.best.pts):'—')}
+  ${row('Worst week',L.worst?f1(L.worst.pts):'—',R.worst?f1(R.worst.pts):'—')}
+  ${row('Streak',L.streak||'—',R.streak||'—')}
+  <div class="pv2"><div class="k">Last three</div><div class="two"><ul><li class="who">${esc(L.team)}</li>${L.last3.map(x=>res(x,false)).join('')}</ul><ul><li class="who r">${esc(R.team)}</li>${R.last3.map(x=>res(x,true)).join('')}</ul></div></div>
+  <div class="pv2"><div class="k">Top scorers</div><div class="two"><ul class="sc"><li class="who">${esc(L.team)}</li>${L.scorers.map(p=>sc(p,false)).join('')}</ul><ul class="sc"><li class="who r">${esc(R.team)}</li>${R.scorers.map(p=>sc(p,true)).join('')}</ul></div></div>
+</section>`;
+}
+
+const bout=(g,j)=>`
+<article class="bout" data-pick="${j}" tabindex="0" role="button" aria-label="Show ${esc(g.left.team)} vs ${esc(g.right.team)}">
   <div class="ring"><div class="left">${stage(g.left)}</div><div class="mini-vs" aria-hidden="true">VS</div><div class="right">${stage(g.right)}</div></div>
   <div class="rows">
     ${[['l',g.left],['r',g.right]].map(([k,sd])=>`<div class="tr ${k}"><span class="sd">#${sd.seed}</span><span class="tn" data-owner="${esc(sd.owner)}">${esc(sd.team)}</span><span class="rec num" data-sched="${esc(sd.owner)}">${record(sd)}</span><span class="lv num" data-live="${esc(sd.owner)}">${started?sd.live.toFixed(2):''}</span></div>`).join('')}
   </div>
   <div class="foot">${seriesText(g)}</div>
-</article>`).join('');
+</article>`;
 
-app.innerHTML=hero+`<div class="sec-head"><h2>Also this week</h2></div><div class="under">${bouts}</div>`+
-  `<footer><span><b>City Boys Dynasty</b> · Week ${P.week}, ${P.season}</span><span>Lineups and scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+const pickFromHash=()=>{const m=/^#m(\d+)$/.exec(location.hash);const i=m?+m[1]:0;return i<P.games.length?i:0;};
+function render(){
+  const i=pickFromHash(), g=P.games[i];
+  app.innerHTML=`<div class="week-title"><h1>Week ${P.week} matchups</h1><p>${P.season}${P.playoffs?' · Playoffs':''} · top two scorers on each side · captions updated Thursdays</p></div>`+
+    hero(g,i)+preview(g)+
+    `<div class="sec-head"><h2>Also this week</h2></div><div class="under">${P.games.map((x,j)=>j===i?'':bout(x,j)).join('')}</div>`+
+    `<footer><span><b>City Boys Dynasty</b> · Week ${P.week}, ${P.season}</span><span>Lineups and scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+  document.getElementById('mpick').addEventListener('change',e=>{location.hash='m'+e.target.value;});
+}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||e.target.closest('[data-pid],[data-sched],a'))return;location.hash='m'+b.dataset.pick;window.scrollTo(0,0);});
+app.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-pick]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='m'+b.dataset.pick;window.scrollTo(0,0);}});
+window.addEventListener('hashchange',()=>{if(/^#m\d+$/.test(location.hash))render();});
+render();
 })();
 </script>
 <script src="live.js"></script>

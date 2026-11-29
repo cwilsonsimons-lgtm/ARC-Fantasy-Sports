@@ -13,6 +13,7 @@ every run. Add each new correction to the bottom of its section, dated.
 - New portrait style (2026-11-29): 2000s Cartoon Network / reality-show cartoon, drawn from the player's **real headshot** (Sleeper for NFL players, ESPN for college players) plus `tools/art-refs/cartoon-style.png`, then a night-stadium background in team or school colors (`tools/stadium-bg.py`). Not a plain colored background.
 - Check every portrait against the real photo: face, skin tone, hair. (A prospect was once drawn as the wrong race.)
 - Headline art shows NFL players only, no manager characters.
+- Matchup page (Week): each team's top two scorers with a fun-fact-or-roast caption under each name, written every Thursday before noon Central during the season (`.claude/skills/matchups/SKILL.md`). No manager characters.
 - Game-day headline runs: Thursday, Sunday and Monday nights (2026-11-29; Sunday re-added the same day).
 - Scores refresh on the site: every game-day night run, Sunday 3:37pm Central (scores only, no images), and the Wednesday refresh (2026-11-29). The user is saving tokens: keep scheduled runs lean and don't add runs without asking.
 - George Kittle's portrait wears his gold-and-red lucha mask; keep it.

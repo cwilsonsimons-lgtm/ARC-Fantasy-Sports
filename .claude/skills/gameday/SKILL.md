@@ -94,7 +94,7 @@ league. The site already leans that way (the Royal Rumble draft lottery, the Gam
    End each with the `Co-Authored-By` line this session uses, then `git push -u origin claude/vigilant-tesla-dmcb3f`.
 9. **Refresh the preview.** `python3 tools/build-preview.py <scratchpad>/city-boys-record-book.html`, then publish
    that file with the Artifact tool to https://claude.ai/artifact/4i4GpMojWj2UPEZ2sCAda5 with `files`
-   `data.js`, `cards.js`, `weeks/index.js`, `weeks/<season>.js` (the refreshed scores) plus, if a headline was
+   `data.js`, `cards.js`, `captions.js`, `weeks/index.js`, `weeks/<season>.js` (the refreshed scores) plus, if a headline was
    written, `art-auto.js` and `art/headlines/<key>.webp`, each mapped to its absolute path under docs/.
    Always do this step, headline or not, so the scores update.
 10. **Report** in a few lines: the headline, why it won, the runner-up stories, how the art went (images drawn),

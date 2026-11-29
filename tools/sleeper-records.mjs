@@ -459,6 +459,8 @@ async function weekPreview() {
   const seed = Object.fromEntries(seeded.map((r, i) => [r.roster_id, i + 1]));
   const pts = seasonPts[+lg.season] || {};
 
+  const season = +lg.season;
+  const regular = games.filter(g => g.season === season && g.kind === 'Regular');
   async function side(r) {
     const ownerId = cur.rosterOwner[r.roster_id], u = um[ownerId] || {};
     const logo = owners[ownerId]?.logo || null;
@@ -466,30 +468,49 @@ async function weekPreview() {
       .map(id => ({ ...player(id), season: r2(pts[id] || 0) }))
       .sort((a, b) => b.season - a.season).slice(0, 2);
     const st = cur.rosters.find(x => x.roster_id === r.roster_id).settings;
+    // Form for the matchup preview: this season's regular-season games so far.
+    const mine = regular.filter(g => g.owner === ownerId && g.week < week).sort((a, b) => a.week - b.week);
+    const n = mine.length, avg = n ? mine.reduce((t, g) => t + g.pts, 0) / n : 0;
+    const sd = n > 1 ? Math.sqrt(mine.reduce((t, g) => t + (g.pts - avg) ** 2, 0) / (n - 1)) : 25;
+    const hi = mine.reduce((b, g) => (!b || g.pts > b.pts ? g : b), null), lo = mine.reduce((b, g) => (!b || g.pts < b.pts ? g : b), null);
+    let streak = '';
+    for (let i = n - 1; i >= 0; i--) { const t = mine[i].pts > mine[i].opp ? 'W' : mine[i].pts < mine[i].opp ? 'L' : 'T'; if (!streak) streak = t + 0; if (streak[0] !== t) break; streak = t + (+streak.slice(1) + 1); }
+    const last3 = mine.slice(-3).reverse().map(g => ({ week: g.week, pts: g.pts, opp: g.opp, oppOwner: g.oppOwner, oppTeam: cur.teamName[Object.entries(cur.rosterOwner).find(([, o]) => o === g.oppOwner)?.[0]] || owners[g.oppOwner]?.team, res: g.pts > g.opp ? 'W' : g.pts < g.opp ? 'L' : 'T' }));
+    const tally = {};
+    for (const p of playerWeeks) if (p.season === season && p.owner === ownerId && p.started) { const x = (tally[p.pid] ||= { pts: 0, starts: 0 }); x.pts += p.pts; x.starts++; }
+    const scorers = Object.entries(tally).sort((a, b) => b[1].pts - a[1].pts).slice(0, 3).map(([pid, x]) => (cardIds.add(pid), { ...player(pid), pts: r2(x.pts), starts: x.starts }));
     return { owner: ownerId, team: cur.teamName[r.roster_id], logo, seed: seed[r.roster_id],
-      w: st.wins, l: st.losses, t: st.ties, pf: r2(st.fpts + (st.fpts_decimal || 0) / 100), live: r2(r.points || 0), top };
+      w: st.wins, l: st.losses, t: st.ties, pf: r2(st.fpts + (st.fpts_decimal || 0) / 100), live: r2(r.points || 0), top,
+      avg: r2(avg), sd: r2(sd), best: hi && { week: hi.week, pts: hi.pts }, worst: lo && { week: lo.week, pts: lo.pts }, streak, last3, scorers };
   }
 
   const byId = {};
   for (const r of rows) if (r.matchup_id != null) (byId[r.matchup_id] ||= []).push(r);
-  const games = [];
+  const list = [];
+  const phi = x => 0.5 * (1 + Math.tanh(0.7978845608 * (x + 0.044715 * x ** 3)));
   for (const pair of Object.values(byId)) {
     if (pair.length !== 2) continue;
     const [a, b] = await Promise.all(pair.map(side));
-    let aw = 0, bw = 0;
+    let aw = 0, bw = 0, met = null;
     for (const g of pairings) {
       const ids = [g.a.owner, g.b.owner];
       if (!ids.includes(a.owner) || !ids.includes(b.owner)) continue;
       const winner = g.a.pts > g.b.pts ? g.a.owner : g.b.pts > g.a.pts ? g.b.owner : null;
       if (winner === a.owner) aw++; else if (winner === b.owner) bw++;
+      if (!met || g.season > met.season || (g.season === met.season && g.week > met.week)) met = { season: g.season, week: g.week, kind: g.kind, [g.a.owner]: g.a.pts, [g.b.owner]: g.b.pts, winner };
     }
     // Better seed on the left.
     const [L, R, lw, rw] = a.seed <= b.seed ? [a, b, aw, bw] : [b, a, bw, aw];
-    games.push({ left: L, right: R, series: [lw, rw] });
+    // Win chance "on form": season averages and how much each team's score swings.
+    const spread = Math.sqrt(L.sd ** 2 + R.sd ** 2) || 1;
+    const winL = r2(phi((L.avg - R.avg) / spread));
+    list.push({ left: L, right: R, series: [lw, rw], winL,
+      lastMet: met && { season: met.season, week: met.week, kind: met.kind, left: met[L.owner], right: met[R.owner], winner: met.winner } });
   }
   // Main event: the two best seeds playing each other this week.
-  games.sort((x, y) => (x.left.seed + x.right.seed) - (y.left.seed + y.right.seed));
-  return { week, season: +lg.season, playoffs: week >= (s.playoff_week_start || 15), games };
+  list.sort((x, y) => (x.left.seed + x.right.seed) - (y.left.seed + y.right.seed));
+  const games_ = list;
+  return { week, season: +lg.season, playoffs: week >= (s.playoff_week_start || 15), games: games_ };
 }
 data.preview = await weekPreview();
 for (const g of data.preview?.games || []) for (const sd of [g.left, g.right]) for (const p of sd.top) cardIds.add(p.id);
