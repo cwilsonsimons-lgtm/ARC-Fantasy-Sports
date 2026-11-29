@@ -116,11 +116,17 @@ if (ROSTERS) for (const t of Object.values(D.teams || {})) [...t.starters, ...t.
 async function draw(prompt, size, extra = {}) {
   const model = extra.background === 'transparent' ? CUTOUT_MODEL : MODEL;
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch('https://api.openai.com/v1/images/generations', {
+    let res;
+    try {
+      res = await fetch('https://api.openai.com/v1/images/generations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${KEY}` },
       body: JSON.stringify({ model, prompt, size, quality: 'medium', output_format: 'webp', output_compression: 85, n: 1, ...extra }),
     });
+    } catch (e) { // dropped connection: wait and try again
+      if (attempt >= 6) throw e;
+      await new Promise(r => setTimeout(r, 3000 * attempt)); continue;
+    }
     const body = await res.json().catch(() => ({}));
     if (res.ok && body.data?.[0]?.b64_json) return Buffer.from(body.data[0].b64_json, 'base64');
     const msg = body.error?.message || `${res.status} ${res.statusText}`;
