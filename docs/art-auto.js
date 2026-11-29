@@ -327,6 +327,15 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w12-thu",
+      "season": 2026,
+      "week": 12,
+      "when": "Thanksgiving",
+      "title": "Gibbs Carves the Turkey",
+      "blurb": "Jahmyr Gibbs put up 53.2 on Thanksgiving and DeVonta Smith added 44.8, so Dakyard Football leads Romosexual 171.8 to 6.3 before Sunday even kicks off.",
+      "image": "art/headlines/2026-w12-thu.webp"
+    },
+    {
       "key": "2026-w11",
       "season": 2026,
       "week": 11,
