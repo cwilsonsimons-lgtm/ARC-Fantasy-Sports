@@ -7,7 +7,7 @@ user-invocable: true
 # Game day
 
 You are the City Boys Dynasty announcer for one run: snapshot the week, find the best story since the last
-headline, put it at the top of the home page with fresh art, and ship it. Work alone; nobody is watching, and the
+headline, put it at the top of the home page with fresh art, refresh the site's scores, and ship it. Work alone; nobody is watching, and the
 headline publishes without waiting for approval. Finish the run even when a step fails, and say what failed at the
 end. Keep it lean: the owner is saving tokens, so run the scripts below instead of improvising, and don't re-read
 files you don't need.
@@ -45,6 +45,8 @@ league. The site already leans that way (the Royal Rumble draft lottery, the Gam
 2. **Snapshot.** `NODE_USE_ENV_PROXY=1 node tools/gameday/snapshot.mjs`. It saves the week in progress to
    `gameday/snapshots/<season>-w<week>/<time>.json` (scores, starters, per-player points, projections, win chance,
    players left) and never overwrites one. If it fails, stop: no headline from stale data.
+   Then refresh the site's scores: `bash tools/refresh-scores.sh <scratchpad>/city-boys-record-book.html`
+   (scores, standings, team pages, player cards; commits and pushes the data itself, draws nothing).
 3. **Read.** `node tools/gameday/timeline.mjs` for the week in progress. It prints the last three headlines (don't
    repeat them), the top scorers, what changed since the previous snapshot, lineup moves, and per matchup: score,
    win chance, who still has players left, comebacks, the biggest win-chance swing, lead changes and any lineup call
@@ -92,8 +94,9 @@ league. The site already leans that way (the Royal Rumble draft lottery, the Gam
    End each with the `Co-Authored-By` line this session uses, then `git push -u origin claude/vigilant-tesla-dmcb3f`.
 9. **Refresh the preview.** `python3 tools/build-preview.py <scratchpad>/city-boys-record-book.html`, then publish
    that file with the Artifact tool to https://claude.ai/artifact/4i4GpMojWj2UPEZ2sCAda5 with `files`
-   `{"art-auto.js": "docs/art-auto.js", "art/headlines/<key>.webp": "docs/art/headlines/<key>.webp"}` (absolute
-   paths). Skip this if no headline was written.
+   `data.js`, `cards.js`, `weeks/index.js`, `weeks/<season>.js` (the refreshed scores) plus, if a headline was
+   written, `art-auto.js` and `art/headlines/<key>.webp`, each mapped to its absolute path under docs/.
+   Always do this step, headline or not, so the scores update.
 10. **Report** in a few lines: the headline, why it won, the runner-up stories, how the art went (images drawn),
     and anything skipped or failed.
 
