@@ -210,8 +210,12 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .feature{grid-template-columns:minmax(0,1fr)}
   .feature .art{order:-1;padding-bottom:0} .feature .art img{max-height:220px}
   .stories{grid-template-columns:minmax(0,1fr)}
-  .next{grid-template-columns:minmax(0,1fr)} .next .center{order:-1} .next .gotw{max-width:150px}
+  .next{grid-template-columns:repeat(2,minmax(0,1fr))} .next .center{order:-1;grid-column:1/-1;padding:14px 8px 0} .next .gotw{max-width:130px}
+  .next .bigvs{font-size:40px}
   .stage{height:300px}
+}
+@media (max-width:560px){
+  .stage{height:210px} .fighter{margin:0 -10%}
 }
 @media (max-width:560px){
   .results{grid-template-columns:minmax(0,1fr)}

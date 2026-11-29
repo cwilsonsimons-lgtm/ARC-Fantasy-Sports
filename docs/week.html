@@ -129,8 +129,9 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 footer b{color:var(--ink-2)}
 
 @media (max-width:900px){
-  .main{grid-template-columns:minmax(0,1fr)}
-  .main .center{order:-1;padding:18px 8px 0;flex-direction:row;flex-wrap:wrap;gap:10px 16px}
+  .main{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .main .center{order:-1;grid-column:1/-1;padding:18px 8px 0;flex-direction:row;flex-wrap:wrap;gap:10px 16px}
+  .main .side{padding:12px 8px 14px}
   .main .center .vs{font-size:48px}
   .main .center .gotw{max-width:150px}
   .main .stage{height:300px}
@@ -139,7 +140,10 @@ footer b{color:var(--ink-2)}
 @media (max-width:520px){
   .bout .stage{height:170px}
   .bout .tagline{display:none}
-  .main .stage{height:260px}
+  .main .stage{height:210px}
+  .main .fighter{margin:0 -10%}
+  .main .tagline{display:none}
+  .plate .nm{font-size:15px} .plate .ow{font-size:11px} .plate .bar{font-size:9px;padding:5px 8px}
   .logo{font-size:20px}
   nav a{padding:8px;font-size:12px}
 }
