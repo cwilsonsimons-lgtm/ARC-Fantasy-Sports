@@ -948,6 +948,35 @@ function powerRankings() {
 }
 data.power = powerRankings();
 
+// ---------- team streaks ----------
+// Same rules as the players' On Fire / Ice Cold: three games in a row each
+// scoring more (or less) than the one before; it stays until a game goes the
+// other way. This season only.
+data.teamStreaks = {};
+{
+  const f = n => Number(n).toFixed(1);
+  const byOwner = {};
+  for (const g of games.filter(g => g.season === curSeason).sort((a, b) => a.week - b.week)) (byOwner[g.owner] ||= []).push(g);
+  for (const [o, list] of Object.entries(byOwner)) {
+    let state = null, up = 0, down = 0, since = null;
+    list.forEach((g, i) => {
+      const prev = list[i - 1];
+      if (prev) {
+        up = g.pts > prev.pts ? up + 1 : 0; down = g.pts < prev.pts ? down + 1 : 0;
+        if (state === 'hot' && g.pts < prev.pts) state = null;
+        if (state === 'cold' && g.pts > prev.pts) state = null;
+      }
+      if (!state && up >= 2) { state = 'hot'; since = i - 2; }
+      else if (!state && down >= 2) { state = 'cold'; since = i - 2; }
+    });
+    if (!state) continue;
+    const run = list.slice(since), span = `${run.map(g => f(g.pts)).join(' → ')} (Weeks ${run.map(g => g.week).join(', ')})`;
+    data.teamStreaks[o] = state === 'hot'
+      ? { k: 'hot', icon: '🔥', name: 'On Fire', text: `Earned Week ${run[2].week}, no lower score since: ${span}` }
+      : { k: 'cold', icon: '❄️', name: 'Ice Cold', text: `Earned Week ${run[2].week}, no higher score since: ${span}` };
+  }
+}
+
 // ---------- what could've been ----------
 // For each team: everyone who has ever been on its roster (any week, any season),
 // what each scored while there and, for those who left, since the last week they

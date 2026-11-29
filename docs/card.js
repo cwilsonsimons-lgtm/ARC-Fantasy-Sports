@@ -61,7 +61,7 @@ style.textContent=`/* ---------- player card ---------- */
 .used.S{color:var(--green)} .used.B{color:var(--gold-2)}
 .pc-txt{min-width:0;padding-top:22px}
 .pc-streak{-webkit-text-fill-color:initial;color:initial;filter:none;font-style:normal;font-size:.7em;vertical-align:.15em}
-.streak{font-style:normal;margin-left:.25em;font-size:.95em;line-height:1;text-decoration:none;display:inline-block}
+.streak{-webkit-text-fill-color:initial;color:initial;filter:none;text-shadow:none;font-style:normal;margin-left:.25em;font-size:.95em;line-height:1;text-decoration:none;display:inline-block}
 .pc-name{overflow-wrap:anywhere}
 .bdgs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
 .bdg{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:4px 9px 4px 6px;border-radius:999px;border:1px solid rgba(247,201,72,.55);background:rgba(5,7,13,.72);color:var(--ink);cursor:pointer}
@@ -102,6 +102,16 @@ const streakOf=c=>(c&&c.badges||[]).find(b=>b.k==='hot'||b.k==='cold')||null;
 // data-now: this week, current rosters, this season's leaders), never in history
 // like old box scores, trades or records. It goes right after his name.
 function markStreaks(root){
+  // Teams: same 🔥/❄️ rules, on team names (data-owner / data-team) in current sections.
+  (root.querySelectorAll?root:document).querySelectorAll('[data-now] [data-owner],[data-now] [data-team]').forEach(el=>{
+    if(el.dataset.tstreak) return; el.dataset.tstreak='1';
+    const o=el.dataset.owner||el.dataset.team, s=D.teamStreaks&&D.teamStreaks[o]; if(!s) return;
+    const i=document.createElement('i'); i.className='streak'; i.textContent=s.icon; i.title=s.text; i.setAttribute('aria-label',`${s.name}: ${s.text}`);
+    const name=(D.owners[o]||{}).team, w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    let t; while((t=w.nextNode())){ if(name&&t.nodeValue.includes(name)){ t.parentNode.insertBefore(i,t.nextSibling); return; } }
+    const h=el.querySelector('h1'); if(h){ (h.lastElementChild||h).appendChild(i); i.style.fontSize='.55em'; i.style.verticalAlign='.25em'; return; }       // team page title (name split in two)
+    const lot=el.querySelector('.lotto'); lot?el.insertBefore(i,lot):el.appendChild(i);
+  });
   (root.querySelectorAll?root:document).querySelectorAll('[data-now] [data-pid],[data-now][data-pid]').forEach(el=>{
     if(el.closest('#veil')||el.dataset.streak) return;
     el.dataset.streak='1';

@@ -200,7 +200,7 @@ let cur=(()=>{const y=+location.hash.slice(1);return D.seasons.find(s=>s.season=
 function table(S){
   const rows=S.standings.map(r=>`<tr class="${r.seed<=S.playoffTeams?'in':''}${r.seed===S.playoffTeams?' cut':''}">
     <td class="sd">${r.seed}</td>
-    <td><div class="tm">${logo(r.owner,r.team,S.season)}<div><a href="${teamLink(r.owner)}">${esc(r.team)}</a><small>${esc(owner(r.owner).name)}</small></div></div></td>
+    <td><div class="tm">${logo(r.owner,r.team,S.season)}<div data-team="${esc(r.owner)}"><a href="${teamLink(r.owner)}">${esc(r.team)}</a><small>${esc(owner(r.owner).name)}</small></div></div></td>
     <td class="rec num">${r.w}-${r.l}${r.t?'-'+r.t:''}</td>
     <td class="num dim">${r.h2h[0]}-${r.h2h[1]}${r.h2h[2]?'-'+r.h2h[2]:''}</td>
     <td class="num dim">${r.med[0]}-${r.med[1]}</td>
@@ -208,7 +208,7 @@ function table(S){
     <td>${r.streak?`<span class="stk ${r.streak[0]}">${esc(r.streak)}</span>`:''}</td>
     <td><span class="l5">${r.last5.map(x=>`<i class="${x}">${x}</i>`).join('')}</span></td>
     <td class="num">${r.seed<=S.playoffTeams?(S.complete?'<span class="gb in">IN</span>':`<span class="gb in">+${r.gb}</span>`):r.gb}</td></tr>`).join('');
-  return `<div class="tw"><table class="st"><thead><tr><th>Seed</th><th>Team</th><th>Record</th><th>H2H</th><th>vs Median</th><th>PF</th><th>PA</th><th>Streak</th><th>Last 5</th><th>${S.complete?'Playoffs':'GB'}</th></tr></thead><tbody>${rows}</tbody></table></div>
+  return `<div class="tw"${S.season===D.league.season?' data-now':''}><table class="st"><thead><tr><th>Seed</th><th>Team</th><th>Record</th><th>H2H</th><th>vs Median</th><th>PF</th><th>PA</th><th>Streak</th><th>Last 5</th><th>${S.complete?'Playoffs':'GB'}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="legend">Record counts the weekly median game as a second win or loss, the way Sleeper does. Seeds break ties on points for. The dashed line is the playoff cut (top ${S.playoffTeams}).${S.complete?'':` GB is games back of the last playoff spot; for teams in, it's games ahead of the first team out.`}</p>`;
 }
 

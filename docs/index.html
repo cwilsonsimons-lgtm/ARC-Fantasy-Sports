@@ -420,7 +420,7 @@ function power(){
   const P=D.power; if(!P||!P.list) return '';
   const B=(AUTO.power&&AUTO.power.key===`${P.season}-w${P.week}`)?AUTO.power.blurbs:{};
   return `<div class="sh"><h2>Power rankings</h2><span style="font-family:var(--f-head);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)">After week ${P.week}</span></div>
-  <section class="pr" aria-label="Power rankings">${P.list.map(p=>{
+  <section class="pr" data-now aria-label="Power rankings">${P.list.map(p=>{
     const d=p.prev==null?0:p.prev-p.rank, mv=d>0?`<span class="mv up">▲${d}</span>`:d<0?`<span class="mv dn">▼${-d}</span>`:'<span class="mv eq">—</span>';
     return `<article class="prr${p.rank===1?' n1':''}"><div class="rk"><b>${p.rank}</b>${mv}</div><span class="lg">${crest(p.owner,p.team)}</span>
       <div><div class="tn" data-owner="${esc(p.owner)}"><a href="team.html#${esc(owner(p.owner).name)}">${esc(p.team)}</a></div>

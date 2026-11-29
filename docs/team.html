@@ -298,7 +298,7 @@ const gameLink=(g,ownerId)=>`scores.html#s${g.season}-w${g.week}-o${ownerId}`;
 
 function picker(){
   const list=Object.values(D.teams).sort((a,b)=>a.seed-b.seed);
-  return `<div class="crumb"><span>Teams</span></div><div class="picker">${list.map(t=>{const s=logoSrc(t.owner);
+  return `<div class="crumb"><span>Teams</span></div><div class="picker" data-now>${list.map(t=>{const s=logoSrc(t.owner);
     return `<a href="#${esc(owner(t.owner).name)}"><span class="lg">${s?`<img src="${esc(s)}" alt="">`:`<span class="mono">${esc(initials(t.team))}</span>`}</span><b data-owner="${esc(t.owner)}">${esc(t.team)}</b><span>${esc(owner(t.owner).name)} · ${t.w}-${t.l} · #${t.seed}</span></a>`;}).join('')}</div>`;
 }
 
@@ -317,7 +317,7 @@ function teamPage(T){
   const B=T.book;
   const head=`<div class="crumb"><a href="team.html">Teams</a> ▸ <label class="sr" for="teamsel" style="position:absolute;left:-9999px">Team</label>
     <select id="teamsel">${allTeams.map(t=>`<option value="${esc(owner(t.owner).name)}"${t.owner===T.owner?' selected':''}>${esc(t.team)}</option>`).join('')}</select></div>
-  <section class="hero"><div class="art">${s?`<img src="${esc(s)}" alt="${esc(T.team)} logo">`:`<span class="mono">${esc(initials(T.team))}</span>`}</div>
+  <section class="hero" data-now><div class="art">${s?`<img src="${esc(s)}" alt="${esc(T.team)} logo">`:`<span class="mono">${esc(initials(T.team))}</span>`}</div>
     <div><div class="namerow" data-owner="${esc(T.owner)}">${s?`<img class="mini" src="${esc(s)}" alt="">`:''}<h1><span class="a">${esc(words.slice(0,half).join(' '))}</span><span class="b">${esc(words.slice(half).join(' '))}</span></h1></div>
       <div class="ow">${esc(o.name)} · ${T.season}</div>
       <div class="tiles"><div><b class="num">${T.w}-${T.l}${T.t?'-'+T.t:''}</b><span>Record</span></div><div><b class="num">${f1(T.pf)}</b><span>Points for</span></div><div><b class="num">#${T.seed}<small>/${T.of}</small></b><span>Standing</span></div></div>
