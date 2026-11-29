@@ -237,7 +237,7 @@ function lineupIQ(S){
   const rows=S.lineups.map(l=>`<tr><td><div class="tm">${logo(l.owner,l.team,S.season)}<a href="${teamLink(l.owner)}">${esc(l.team)}</a></div></td>
     <td><span class="bar"><i style="width:${Math.max(0,(l.pct-60)/40*100).toFixed(0)}%"></i></span><b class="num">${f1(l.pct)}%</b></td><td class="num">${f1(l.left)}</td><td class="num">${l.perfect}/${l.weeks}</td></tr>`).join('');
   const calls=(S.worstCalls||[]).map(c=>`<div class="call"><div class="h"><span>${esc(c.team)} · Week ${c.week}</span><b class="num">−${f1(c.diff)}</b></div>
-    <div class="t">Benched <span${tap(c.benched)}>${esc(c.benchedName)}</span> (${f1(c.bpts)}) and started <span${tap(c.started)}>${esc(c.startedName)}</span> (${f1(c.spts)}).</div>
+    <div class="t">Benched <span${tap(c.benched)}>${esc(c.benchedName)}</span> (${f1(c.bpts)}) and started <span${tap(c.started)}>${esc(c.startedName)}</span> (${c.startedWhy==='bye'?'on a bye':c.startedWhy==='out'?"didn't play":f1(c.spts)}).</div>
     ${c.cost?`<span class="cost">Cost them the game · lost by ${f1(c.lost)}</span>`:''}</div>`).join('');
   return `<div class="sh"><h2>Lineup IQ</h2><span>Regular season · points as started vs. the best lineup from their roster</span></div>
     <div class="iq"><div class="tw"><table class="iqt"><thead><tr><th>Team</th><th>Of optimal</th><th>Left on bench</th><th>Perfect weeks</th></tr></thead><tbody>${rows}</tbody></table></div>

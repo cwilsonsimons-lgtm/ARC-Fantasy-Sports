@@ -1031,11 +1031,21 @@ for (const pid of cardIds) {
         // Check our scoring against Sleeper's own number for any week he was rostered.
         const row2 = S.weeks.find(x => x.week === w)?.rows.find(r => (r.players || []).includes(pid));
         if (row2 && row2.players_points?.[pid] != null) { checked++; if (Math.abs(row2.players_points[pid] - p) > 0.06) mismatched++; }
-      } else {
-        const teamThen = g?.team || info.nfl;
-        row.bye = !!(teamThen && schedules[season]?.[w] && !schedules[season][w].has(teamThen));
-      }
+      } else if (g?.team) row.nfl = g.team; // listed on a team but didn't play
       log.push(row);
+    }
+    // A week he didn't play is a bye only if his NFL team had no game that week;
+    // otherwise he was out (injured, inactive, suspended). His team that week is the
+    // one he played for nearest to it that season, so a mid-season trade or an
+    // old season after a move doesn't mix them up.
+    for (const row of log) {
+      if (row.pts != null) continue;
+      const near = log.filter(r => r.nfl).sort((a, b) => Math.abs(a.w - row.w) - Math.abs(b.w - row.w))[0];
+      const team = near?.nfl || (season === curSeason ? info.nfl : null);
+      const sch = schedules[season]?.[row.w];
+      row.bye = !!(team && sch && !sch.has(team));
+      if (!row.bye && team && sch) row.out = true;
+      if (row.nfl && row.pts == null) delete row.nfl;
     }
     if (!games && !owners.size) continue; // not in the league or the NFL that season
     out.seasons.push({ season, pts: r2(pts), games, weeks: S.lastWeek, owners: owners.size, ...(seasonRank[season][pid] || {}), log });
@@ -1107,8 +1117,9 @@ for (const pid of cardIds) {
       const cs = card.seasons.find(x => x.season === season); if (!cs || lastReg < 1) continue;
       const reg = cs.log.filter(r => r.w <= lastReg), o = reg[0]?.owner;
       const played = reg.filter(r => r.pts != null);
-      if (o && reg.length === lastReg && reg.every(r => r.owner === o) && played.every(r => r.used === 'S') && played.length >= (done ? 12 : 8))
-        iron.push(`${season}${done ? '' : ' (so far)'}: ${played.length} straight starts for ${reg[0].team}`);
+      const missed = reg.filter(r => r.out).length; // out hurt/inactive (byes don't count against him)
+      if (o && reg.length === lastReg && reg.every(r => r.owner === o) && !missed && played.every(r => r.used === 'S') && played.length >= (done ? 12 : 8))
+        iron.push(`${season}${done ? '' : ' (so far)'}: started all ${played.length} games for ${reg[0].team}, never missed one`);
     }
     if (iron.length) b.push({ k: 'iron', icon: '🛡️', name: 'Iron Man', text: iron.join(' · ') });
 
@@ -1140,6 +1151,10 @@ for (const pid of cardIds) {
 
     if (b.length) card.badges = b;
     for (const x of b) counts[x.name] = (counts[x.name] || 0) + 1;
+  }
+  for (const row of data.seasons) for (const c of row.worstCalls || []) {
+    const r = cards[c.started]?.seasons.find(x => x.season === c.season)?.log.find(x => x.w === c.week);
+    c.startedWhy = r?.bye ? 'bye' : r?.out ? 'out' : null;
   }
   console.log('Badges:', Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', '));
 }

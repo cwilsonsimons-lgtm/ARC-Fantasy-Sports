@@ -56,6 +56,7 @@ style.textContent=`/* ---------- player card ---------- */
 .chip{display:inline-block;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:4px;color:#fff;max-width:140px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .fa{font-style:italic;color:var(--ink-2);font-weight:600;font-size:13px}
 .used{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1.5px}
+.log td .out{color:#FF6A5E}
 .used.S{color:var(--green)} .used.B{color:var(--gold-2)}
 .bdgs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
 .bdg{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:4px 9px 4px 6px;border-radius:999px;border:1px solid rgba(247,201,72,.55);background:rgba(5,7,13,.72);color:var(--ink);cursor:pointer}
@@ -102,7 +103,7 @@ function openCard(pid,season){
     const opp=r.bye?'BYE':off?'—':`${r.away?'@':'vs'} ${esc(r.opp)}`;
     const used=r.used&&!r.bye?`<span class="used ${r.used}">${r.used==='S'?'Started':'Bench'}</span>`:'<span class="dim">–</span>';
     const stats=off?cols.map(()=>'<td>–</td>').join(''):cols.map(([,f])=>`<td class="num">${f(r.s||{})}</td>`).join('');
-    return `<tr class="${off?'off':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${off?(r.bye?'':'DNP'):Number(r.pts).toFixed(2)}</td>
+    return `<tr class="${off?'off':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)}</td>
       <td>${r.owner?ownerChip(r.owner):'<span class="fa">Free agent</span>'}</td><td>${used}</td>${stats}</tr>`;
   }).join('');
   const posName={QB:'QBs',RB:'RBs',WR:'WRs',TE:'TEs',K:'kickers','D/ST':'defenses'}[c.pos]||'players';
@@ -121,12 +122,12 @@ function openCard(pid,season){
         <div class="tile blu">${acquired}<div class="k">Acquired</div></div>
         <div class="tile"><div class="v num">${Number(S.pts).toFixed(1)}</div><div class="k">Season pts</div></div>
         <div class="tile"><div class="v num">${S.games?(S.pts/S.games).toFixed(1):'—'}</div><div class="k">Per game</div></div>
-        <div class="tile"><div class="v num">${S.games}/${S.weeks}</div><div class="k">Games</div></div>
+        <div class="tile"><div class="v num">${S.games}/${S.weeks-S.log.filter(r=>r.bye).length}</div><div class="n">${(()=>{const o=S.log.filter(r=>r.out).length;return o?`missed ${o} · bye not counted`:'bye not counted';})()}</div><div class="k">Games</div></div>
       </div>
       <div class="log"><table>
         <thead><tr><th>Wk</th><th>Opp</th><th>Pts</th><th>With</th><th>Used</th>${cols.map(([h])=>`<th>${h}</th>`).join('')}</tr></thead>
         <tbody>${rows}</tbody></table></div>
-      <p class="pc-foot">Points use City Boys scoring, whether or not anyone had him. WITH is whose roster he was on that week; USED is whether they started him. Rank is among ${posName} on a league roster in ${S.season}, by total points.</p>
+      <p class="pc-foot">Points use City Boys scoring, whether or not anyone had him. WITH is whose roster he was on that week; USED is whether they started him. BYE means his NFL team was off; OUT means his team played without him (injury, inactive or suspension). Rank is among ${posName} on a league roster in ${S.season}, by total points.</p>
     </div></article></div>`;
   closeCard(true);
   document.body.insertAdjacentHTML('beforeend',html);
