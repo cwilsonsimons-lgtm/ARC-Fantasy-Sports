@@ -115,7 +115,7 @@ function openCard(pid,season){
     <div class="pc-top" style="--tc:${TEAM_COLOR[nflThen]||'#243049'}">
       <div class="pc-pic" data-fb="${esc(initials(c.name))}"><img src="${esc(headshot(c))}" alt="" onerror="${imgFail}"></div>
       <div class="pc-txt"><h2 class="pc-name" id="pc-name">${esc(c.name)}</h2>
-        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='burger50'||b.k==='record'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
+        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='burger50'||b.k==='record'||b.k==='dayone3'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
         <div class="pc-sub">${esc(c.pos)} · ${esc(nflThen||'FA')} · ${S.owners} owner${S.owners===1?'':'s'} ${S.season===L.season?'this season':'in '+S.season}</div></div>
       <button class="pc-close" id="pc-close" aria-label="Close player card">✕</button>
     </div>

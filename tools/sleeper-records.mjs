@@ -1082,13 +1082,17 @@ for (const pid of cardIds) {
     const logs = card.seasons.flatMap(S => S.log.map(r => ({ ...r, season: S.season })));
     const pos = card.pos;
 
-    // Day One: taken in the startup draft and never left that team.
+    // Day One: drafted by this team (startup or rookie draft) and never cut or
+    // traded away since, for 2+ seasons; gold at 3+.
     const d = draftOf[pid];
-    if (d && d.kind === 'Startup' && nowRoster[pid] === d.by) {
-      let loyal = !pickups.some(x => x.pid === pid);
+    if (d && nowRoster[pid] === d.by) {
+      let loyal = !pickups.some(x => x.pid === pid && x.season >= d.season)
+        && !data.trades.some(t => t.season >= d.season && t.sides.some(sd => sd.owner !== d.by && sd.gets.some(g => g.type === 'player' && g.id === pid)));
       for (const S of seasons) if (+S.league.season >= d.season)
         for (const m of Object.values(S.rost)) if (m[pid]?.owner !== d.by) loyal = false;
-      if (loyal) b.push({ k: 'dayone', icon: '🏠', name: 'Day One', text: `On ${teamNow(d.by)} since the ${d.season} startup draft (pick ${d.round}.${String(d.pick).padStart(2, '0')})` });
+      const yrs = curSeason - d.season + 1;
+      if (loyal && yrs >= 2) b.push({ k: yrs >= 3 ? 'dayone3' : 'dayone', icon: '🏠', name: 'Day One',
+        text: `Drafted by ${teamNow(d.by)} in the ${d.season} ${d.kind.toLowerCase()} draft (pick ${d.round}.${String(d.pick).padStart(2, '0')}) and never left: ${yrs} seasons` });
     }
 
     // Ring Bearer: started in a title game for the team that won it.
