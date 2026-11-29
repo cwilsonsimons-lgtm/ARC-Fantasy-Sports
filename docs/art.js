@@ -26,6 +26,14 @@ window.RECORDS_ART = {
   // League logo for the header and banner. Leave null to show the name in type.
   leagueLogo: 'art/league-logo.webp',
 
+  // Recap videos of each championship game, keyed by the season it decided. Paste a
+  // link (YouTube, TikTok, Instagram, Google Drive, anything) and that champion's
+  // banner on the Record Book opens it.
+  champRecaps: {
+    // 2024: 'https://youtu.be/…',
+    // 2025: 'https://youtu.be/…',
+  },
+
   // Badge over the week's headline matchup on the fight card and the home page.
   gameOfWeekLogo: 'art/game-of-the-week.webp',
 
