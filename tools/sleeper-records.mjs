@@ -499,6 +499,7 @@ for (const g of data.preview?.games || []) for (const sd of [g.left, g.right]) f
 // for its new team since the trade (from playerWeeks, which only credits weeks a
 // player was actually on that roster). Traded draft picks are traced through the
 // draft they belong to (slot_to_roster_id) to the player taken with them.
+const pickups = []; // waiver and free-agent adds, for the Waiver Wire Gem badge
 async function tradeHistory() {
   const pickOwner = {}; // `${season}:${round}:${origRoster}` -> { player, pickNo, by }
   for (const S of seasons) {
@@ -524,6 +525,9 @@ async function tradeHistory() {
     for (let leg = 0; leg <= 18; leg++) {
       const txs = await get(`/league/${S.league.league_id}/transactions/${leg}`).catch(() => []);
       for (const t of txs || []) {
+        if ((t.type === 'waiver' || t.type === 'free_agent') && t.status === 'complete')
+          for (const [pid, rid] of Object.entries(t.adds || {}))
+            pickups.push({ pid, owner: S.rosterOwner[rid], team: S.teamName[rid], season, week: Math.max(1, t.leg || leg || 1), pre: (t.leg || leg) <= 0, created: t.created });
         if (t.type !== 'trade' || t.status !== 'complete') continue;
         const week = Math.max(1, t.leg || leg || 1);
         const sides = (t.roster_ids || []).map(rid => {
@@ -1038,6 +1042,108 @@ for (const pid of cardIds) {
   }
   cards[pid] = out;
 }
+// ---------- player badges ----------
+// Little achievements shown next to a player's name on his card. Each has a
+// short name, an icon and one line saying how he earned it.
+{
+  const teamNow = id => owners[id]?.team || '?';
+  const nowRoster = {};
+  for (const r of cur.rosters) for (const pid of r.players || []) nowRoster[pid] = r.owner_id;
+  const champOf = Object.fromEntries(champions.filter(c => c.done).map(c => [c.season, c.champ.owner]));
+  const f = n => Number(n).toFixed(1);
+  const POSN = { QB: 'QB', RB: 'RB', WR: 'WR', TE: 'TE', K: 'kicker', DEF: 'defense' };
+
+  // League records: best single week at each position, and most started points
+  // in one season at each position.
+  const weekRec = {}, seasonTot = {};
+  for (const r of started) {
+    const pos = player(r.pid).pos;
+    if (!weekRec[pos] || r.pts > weekRec[pos].pts) weekRec[pos] = r;
+    const k = r.pid + ':' + r.season;
+    (seasonTot[k] ||= { pid: r.pid, season: r.season, pts: 0 }).pts += r.pts;
+  }
+  const seasonRec = {};
+  for (const x of Object.values(seasonTot)) { const pos = player(x.pid).pos; if (!seasonRec[pos] || x.pts > seasonRec[pos].pts) seasonRec[pos] = x; }
+  const allTime = best[0];
+
+  const counts = {};
+  for (const [pid, card] of Object.entries(cards)) {
+    const b = [];
+    const logs = card.seasons.flatMap(S => S.log.map(r => ({ ...r, season: S.season })));
+    const pos = card.pos;
+
+    // Day One: taken in the startup draft and never left that team.
+    const d = draftOf[pid];
+    if (d && d.kind === 'Startup' && nowRoster[pid] === d.by) {
+      let loyal = !pickups.some(x => x.pid === pid);
+      for (const S of seasons) if (+S.league.season >= d.season)
+        for (const m of Object.values(S.rost)) if (m[pid]?.owner !== d.by) loyal = false;
+      if (loyal) b.push({ k: 'dayone', icon: '🏠', name: 'Day One', text: `On ${teamNow(d.by)} since the ${d.season} startup draft (pick ${d.round}.${String(d.pick).padStart(2, '0')})` });
+    }
+
+    // Ring Bearer: started in a title game for the team that won it.
+    const rings = started.filter(r => r.pid === pid && r.kind === 'Championship' && champOf[r.season] === r.owner);
+    if (rings.length) b.push({ k: 'ring', icon: '💍', name: 'Ring Bearer', text: rings.map(r => `Started for ${r.team} in the ${r.season} championship (${f(r.pts)} pts)`).join(' · ') });
+
+    // 40 Burger: 40+ points in a week while on a City Boys roster (gold at 50+).
+    const big = logs.filter(r => r.owner && r.pts >= 40).sort((a, c) => c.pts - a.pts);
+    if (big.length) {
+      const t = big[0];
+      b.push({ k: big[0].pts >= 50 ? 'burger50' : 'burger', icon: '🍔', name: big[0].pts >= 50 ? '50 Burger' : '40 Burger',
+        text: `${f(t.pts)} for ${t.team}, Week ${t.w}, ${t.season}${t.used === 'B' ? ' (on the bench)' : ''}${big.length > 1 ? ` · ${big.length} games of 40+` : ''}` });
+    }
+
+    // Bench Mob: 30+ points on someone's bench.
+    const mob = logs.filter(r => r.used === 'B' && r.pts >= 30).sort((a, c) => c.pts - a.pts);
+    if (mob.length) b.push({ k: 'bench', icon: '🪑', name: 'Bench Mob',
+      text: `${f(mob[0].pts)} on ${mob[0].team}'s bench, Week ${mob[0].w}, ${mob[0].season}${mob.length > 1 ? ` · ${mob.length} times` : ''}` });
+
+    // Iron Man: every regular-season week on one team, started every game he played.
+    const iron = [];
+    for (const S of seasons) {
+      const season = +S.league.season, pws = S.league.settings.playoff_week_start || 15;
+      const done = S.league.status === 'complete';
+      const lastReg = done ? pws - 1 : Math.min(pws - 1, latestWeek || 0);
+      const cs = card.seasons.find(x => x.season === season); if (!cs || lastReg < 1) continue;
+      const reg = cs.log.filter(r => r.w <= lastReg), o = reg[0]?.owner;
+      const played = reg.filter(r => r.pts != null);
+      if (o && reg.length === lastReg && reg.every(r => r.owner === o) && played.every(r => r.used === 'S') && played.length >= (done ? 12 : 8))
+        iron.push(`${season}${done ? '' : ' (so far)'}: ${played.length} straight starts for ${reg[0].team}`);
+    }
+    if (iron.length) b.push({ k: 'iron', icon: '🛡️', name: 'Iron Man', text: iron.join(' · ') });
+
+    // Homie Hopper: traded 4+ times.
+    const hops = data.trades.filter(t => t.sides.some(sd => sd.gets.some(g => g.type === 'player' && g.id === pid)))
+      .sort((a, c) => a.created - c.created);
+    if (hops.length >= 4) {
+      const to = hops.map(t => t.sides.find(sd => sd.gets.some(g => g.type === 'player' && g.id === pid)).team);
+      b.push({ k: 'hopper', icon: '🦘', name: 'Homie Hopper', text: `Traded ${hops.length} times: ${to.join(' → ')}` });
+    }
+
+    // Waiver Wire Gem: picked up off waivers/free agency, then a top-24 finish at his position.
+    const adds = pickups.filter(x => x.pid === pid).sort((a, c) => c.created - a.created);
+    for (const a of adds) {
+      const fin = Object.keys(seasonRank).map(Number).filter(y => y >= a.season && seasonRank[y][pid]?.rank <= 24)
+        .map(y => ({ y, rank: seasonRank[y][pid].rank })).sort((x, z) => x.rank - z.rank)[0];
+      if (!fin) continue;
+      b.push({ k: 'gem', icon: '💎', name: 'Waiver Wire Gem',
+        text: `Picked up by ${a.team} ${a.pre ? `before the ${a.season} season` : `in Week ${a.week}, ${a.season}`} · ${pos}${fin.rank} in ${fin.y}${fin.y === curSeason && cur.league.status !== 'complete' ? ' so far' : ''}` });
+      break;
+    }
+
+    // Record Breaker: holds a league record.
+    const recs = [];
+    if (allTime && allTime.pid === pid) recs.push(`Highest score in league history: ${f(allTime.pts)} for ${allTime.team}, Week ${allTime.week}, ${allTime.season}`);
+    else if (weekRec[pos]?.pid === pid) { const r = weekRec[pos]; recs.push(`Best week by a ${POSN[pos] || pos} in league history: ${f(r.pts)} for ${r.team}, Week ${r.week}, ${r.season}`); }
+    if (seasonRec[pos]?.pid === pid) recs.push(`Most started points by a ${POSN[pos] || pos} in one season: ${f(seasonRec[pos].pts)} in ${seasonRec[pos].season}`);
+    if (recs.length) b.push({ k: 'record', icon: '📜', name: 'Record Breaker', text: recs.join(' · ') });
+
+    if (b.length) card.badges = b;
+    for (const x of b) counts[x.name] = (counts[x.name] || 0) + 1;
+  }
+  console.log('Badges:', Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', '));
+}
+
 // Cards live in their own file (records/cards.js) so pages load the main data fast.
 const cardsOut = path.join(ROOT, 'docs', 'cards.js');
 console.log(`Cards: ${Object.keys(cards).length} players; scoring matched Sleeper on ${checked - mismatched}/${checked} rostered weeks.`);
