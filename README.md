@@ -226,3 +226,17 @@ npm run records
 Regular-season games count twice — head-to-head and against the week's median —
 and playoff weeks only count bracket games, so a benched-out week-17 lineup never
 sets a record. Details are at the top of `tools/sleeper-records.mjs`.
+
+**Player cards.** Tap any player on the page for their card: portrait, rank at
+their position among players rostered that season, how they came into the league
+(startup or rookie draft pick, or undrafted), season points, per-game, games, and a
+week-by-week log with the real stat line, who had them and whether they started.
+Points are recomputed from Sleeper's stats under the league's scoring (checked
+against Sleeper's own numbers on every rostered week). A card can be linked
+directly: `records/index.html#p6770`.
+
+**Art.** `npm run records:art` draws the league mascot and a cartoon portrait for
+each featured player with OpenAI's image API (needs `OPENAI_API_KEY`); `--all`
+covers every player on the page. Images are saved by Sleeper player id in
+`records/art/`, so a player keeps the same portrait everywhere and across
+refreshes; only new faces get drawn. Hand-made art listed in `records/art.js` wins.

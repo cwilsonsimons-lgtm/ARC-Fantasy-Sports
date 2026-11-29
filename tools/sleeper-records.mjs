@@ -35,11 +35,13 @@ const LEAGUE = args[0] || DEFAULT_LEAGUE;
 if (CACHE) fs.mkdirSync(CACHE, { recursive: true });
 
 async function get(p) {
-  const file = CACHE && path.join(CACHE, p.replace(/^\//, '').replace(/\//g, '_') + '.json');
+  // A path is on api.sleeper.app; a full URL (api.sleeper.com) is fetched as is.
+  const url = p.startsWith('http') ? p : API + p;
+  const file = CACHE && path.join(CACHE, url.replace(/^https:\/\/[^/]+\//, '').replace(/[^\w.-]+/g, '_') + '.json');
   if (file && fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
   for (let attempt = 1; ; attempt++) {
     try {
-      const res = await fetch(API + p);
+      const res = await fetch(url);
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
       const text = await res.text();
       if (file) fs.writeFileSync(file, text);
@@ -267,6 +269,114 @@ const data = {
   smallestGames: top([...games2].sort(by('pts', 1)).map(gm), 5),
   worstStarts: top([...started].sort(by('pts', 1)).map(pw), 5),
 };
+
+// ---------- player cards ----------
+// Every player the page shows gets a card: for each season, a week-by-week log with the
+// real stat line, the points under this league's scoring, who had him on their roster
+// that week and whether they started him, plus his rank at his position among players
+// rostered in the league that season, and how he first came into the league.
+const SLEEPER_COM = 'https://api.sleeper.com';
+const score = (st, sc) => { let t = 0; for (const k in sc) if (st[k]) t += st[k] * sc[k]; return r2(t); };
+const STAT_KEYS = ['pass_cmp', 'pass_att', 'pass_yd', 'pass_td', 'pass_int', 'rush_att', 'rush_yd', 'rush_td', 'rec_tgt', 'rec', 'rec_yd', 'rec_td'];
+
+const cardIds = new Set();
+(function walk(x) {
+  if (Array.isArray(x)) return x.forEach(walk);
+  if (x && typeof x === 'object') {
+    if (x.id && x.pos && x.name && playersDb[x.id]) cardIds.add(x.id);
+    Object.values(x).forEach(walk);
+  }
+})(data);
+
+// Who had whom, week by week, and every league draft pick.
+const draftOf = {};
+for (const S of seasons) {
+  const season = +S.league.season;
+  S.rost = {};
+  for (const { week, rows } of S.weeks) {
+    const m = (S.rost[week] = {});
+    for (const r of rows) {
+      const st = new Set(r.starters || []);
+      for (const pid of r.players || []) m[pid] = { owner: S.rosterOwner[r.roster_id], team: S.teamName[r.roster_id], started: st.has(pid) };
+    }
+  }
+  for (const d of await get(`/league/${S.league.league_id}/drafts`)) {
+    if (d.status !== 'complete') continue;
+    const kind = (d.settings?.rounds || 0) >= 10 ? 'Startup' : 'Rookie';
+    const teams = d.settings?.teams || S.rosters.length;
+    for (const pk of await get(`/draft/${d.draft_id}/picks`)) {
+      const prev = draftOf[pk.player_id];
+      if (prev && prev.season <= season) continue;
+      draftOf[pk.player_id] = { season: +d.season, kind, round: pk.round, pick: (pk.pick_no - 1) % teams + 1, overall: pk.pick_no, by: pk.picked_by };
+    }
+  }
+}
+
+// Season points for everyone rostered, to rank each player at his position.
+const seasonRank = {};
+for (const S of seasons) {
+  const season = +S.league.season, sc = S.league.scoring_settings;
+  const pool = new Set(Object.values(S.rost).flatMap(Object.keys));
+  const tot = {};
+  for (let w = 1; w <= S.lastWeek; w++) {
+    const st = await get(`/stats/nfl/regular/${season}/${w}`);
+    for (const pid of pool) if (st[pid]) tot[pid] = (tot[pid] || 0) + score(st[pid], sc);
+  }
+  const byPos = {};
+  for (const pid of pool) {
+    const pos = player(pid).pos;
+    (byPos[pos] ||= []).push({ pid, pts: tot[pid] || 0 });
+  }
+  seasonRank[season] = {};
+  for (const [pos, list] of Object.entries(byPos)) {
+    list.sort((a, b) => b.pts - a.pts);
+    list.forEach((x, i) => (seasonRank[season][x.pid] = { rank: i + 1, of: list.length }));
+  }
+}
+
+const schedules = {};
+for (const S of seasons) {
+  const sch = await get(`${SLEEPER_COM}/schedule/nfl/regular/${S.league.season}`);
+  const m = (schedules[S.league.season] = {});
+  for (const g of sch) { (m[g.week] ||= new Set()).add(g.home); m[g.week].add(g.away); }
+}
+
+const cards = {};
+let checked = 0, mismatched = 0;
+for (const pid of cardIds) {
+  const info = player(pid);
+  const out = { ...info, draft: draftOf[pid] || null, seasons: [] };
+  for (const S of [...seasons].reverse()) {
+    const season = +S.league.season, sc = S.league.scoring_settings;
+    const weeks = await get(`${SLEEPER_COM}/stats/nfl/player/${pid}?season_type=regular&season=${season}&grouping=week`) || {};
+    const log = [];
+    let pts = 0, games = 0;
+    const owners = new Set();
+    for (let w = 1; w <= S.lastWeek; w++) {
+      const g = weeks[w], had = S.rost[w]?.[pid];
+      if (had) owners.add(had.owner);
+      const row = { w, owner: had?.owner || null, team: had?.team || null, used: had ? (had.started ? 'S' : 'B') : null };
+      if (g && g.stats && g.stats.gp) {
+        const p = score(g.stats, sc);
+        Object.assign(row, { opp: g.opponent, away: !!g.is_away_team, nfl: g.team, pts: p, s: {} });
+        for (const k of STAT_KEYS) if (g.stats[k]) row.s[k] = g.stats[k];
+        pts += p; games++;
+        // Check our scoring against Sleeper's own number for any week he was rostered.
+        const row2 = S.weeks.find(x => x.week === w)?.rows.find(r => (r.players || []).includes(pid));
+        if (row2 && row2.players_points?.[pid] != null) { checked++; if (Math.abs(row2.players_points[pid] - p) > 0.06) mismatched++; }
+      } else {
+        const teamThen = g?.team || info.nfl;
+        row.bye = !!(teamThen && schedules[season]?.[w] && !schedules[season][w].has(teamThen));
+      }
+      log.push(row);
+    }
+    if (!games && !owners.size) continue; // not in the league or the NFL that season
+    out.seasons.push({ season, pts: r2(pts), games, weeks: S.lastWeek, owners: owners.size, ...(seasonRank[season][pid] || {}), log });
+  }
+  cards[pid] = out;
+}
+data.cards = cards;
+console.log(`Cards: ${Object.keys(cards).length} players; scoring matched Sleeper on ${checked - mismatched}/${checked} rostered weeks.`);
 
 const out = path.join(ROOT, 'records', 'data.js');
 fs.mkdirSync(path.dirname(out), { recursive: true });
