@@ -382,7 +382,7 @@ function upNext(){
   const g=P.games[0], [a,b]=g.series;
   const ser=!a&&!b?'First ever meeting':a===b?`Series tied ${a}-${b}`:a>b?`${esc(g.left.team)} leads the series ${a}-${b}`:`${esc(g.right.team)} leads the series ${b}-${a}`;
   return `<div class="sh"><h2>Up next · Week ${P.week}</h2><a class="btn" href="week.html">Full preview</a></div>
-  <section class="next" aria-label="This week's Game of the Week">${stage(g.left,'left')}
+  <section class="next" data-now aria-label="This week's Game of the Week">${stage(g.left,'left')}
     <div class="center">${ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'}<div class="bigvs" aria-hidden="true">VS</div>
       <div class="who">#${g.left.seed} ${esc(g.left.team)}<br>#${g.right.seed} ${esc(g.right.team)}</div><div class="ser">${ser}</div><div class="livesc" data-livebox${g.left.live||g.right.live?'':' hidden'}><span>Live</span><b class="num"><span data-live="${esc(g.left.owner)}">${Number(g.left.live||0).toFixed(2)}</span> – <span data-live="${esc(g.right.owner)}">${Number(g.right.live||0).toFixed(2)}</span></b></div><a class="btn" href="week.html">Preview ▸</a></div>
     <div class="midvs" aria-hidden="true">VS</div>${stage(g.right,'right')}</section>`;
@@ -409,7 +409,7 @@ function thisSeason(){
       <div><div class="nm">${esc(a.name)}</div><div class="ds">${esc(a.team)} · ${a.starts} starts</div><div class="big num">${f2(a.pts)}</div></div></div>
       <ol class="rows">${rest.map(p=>lrow(p.id,p.rank,playerFace(p),p.name,`${esc(p.team)}<br>${p.starts} starts`,f2(p.pts))).join('')}</ol></article>`;}).join('');
   return `<div class="sh"><h2>${yr} season so far</h2><a class="btn" href="records.html">Record book</a></div>
-  <section class="szn" aria-label="This season's leaders">
+  <section class="szn" data-now aria-label="This season's leaders">
     <div class="grid2">${lcard('Top scorers',`Week ${L.latestWeek}`,D.topScorers.map(p=>pRow(p,false)))}${lcard('Season leaders',yr,D.seasonLeaders.map(p=>pRow(p,true)))}</div>
     <div class="grid4">${best}</div>
   </section>`;

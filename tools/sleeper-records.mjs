@@ -1151,6 +1151,35 @@ for (const pid of cardIds) {
     if (seasonRec[pos]?.pid === pid) recs.push(`Most started points by a ${POSN[pos] || pos} in one season: ${f(seasonRec[pos].pts)} in ${seasonRec[pos].season}`);
     if (recs.length) b.push({ k: 'record', icon: '📜', name: 'Record Breaker', text: recs.join(' · ') });
 
+    // On Fire / Ice Cold. Earned by three games in a row each scoring more (or
+    // less) than the one before, e.g. 10 → 12 → 15. Once lit it stays until a
+    // game goes the other way: On Fire ends on a lower game, Ice Cold on a higher
+    // one. Weeks he didn't play (byes, injuries) are skipped. The week each was
+    // earned is marked on that season's game log.
+    for (const cs of card.seasons) {
+      const maxW = cs.season === curSeason ? (latestWeek || 0) : cs.weeks;
+      const games = cs.log.filter(r => r.w <= maxW && r.pts != null);
+      let state = null, up = 0, down = 0, since = null;
+      games.forEach((r, i) => {
+        const prev = games[i - 1];
+        if (prev) {
+          up = r.pts > prev.pts ? up + 1 : 0;
+          down = r.pts < prev.pts ? down + 1 : 0;
+          if (state === 'hot' && r.pts < prev.pts) state = null;
+          if (state === 'cold' && r.pts > prev.pts) state = null;
+        }
+        if (!state && up >= 2) { state = 'hot'; since = i - 2; r.st = 'hot'; }
+        else if (!state && down >= 2) { state = 'cold'; since = i - 2; r.st = 'cold'; }
+      });
+      // The current badge: this season only, and only if he's played lately.
+      const lastG = games[games.length - 1];
+      if (cs.season === curSeason && state && lastG && lastG.w >= maxW - 2) {
+        const run = games.slice(since), span = `${run.map(r => f(r.pts)).join(' → ')} (Weeks ${run.map(r => r.w).join(', ')})`;
+        b.unshift(state === 'hot'
+          ? { k: 'hot', icon: '🔥', name: 'On Fire', text: `Earned Week ${run[2].w}, no lower game since: ${span}` }
+          : { k: 'cold', icon: '❄️', name: 'Ice Cold', text: `Earned Week ${run[2].w}, no higher game since: ${span}` });
+      }
+    }
     if (b.length) card.badges = b;
     for (const x of b) counts[x.name] = (counts[x.name] || 0) + 1;
   }

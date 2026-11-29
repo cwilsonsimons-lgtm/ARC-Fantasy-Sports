@@ -57,8 +57,11 @@ style.textContent=`/* ---------- player card ---------- */
 .fa{font-style:italic;color:var(--ink-2);font-weight:600;font-size:13px}
 .used{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1.5px}
 .log td .out{color:#FF6A5E}
+.lgst{margin-right:4px;font-family:initial}
 .used.S{color:var(--green)} .used.B{color:var(--gold-2)}
 .pc-txt{min-width:0;padding-top:22px}
+.pc-streak{-webkit-text-fill-color:initial;color:initial;filter:none;font-style:normal;font-size:.7em;vertical-align:.15em}
+.streak{font-style:normal;margin-left:.25em;font-size:.95em;line-height:1;text-decoration:none;display:inline-block}
 .pc-name{overflow-wrap:anywhere}
 .bdgs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
 .bdg{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:4px 9px 4px 6px;border-radius:999px;border:1px solid rgba(247,201,72,.55);background:rgba(5,7,13,.72);color:var(--ink);cursor:pointer}
@@ -93,6 +96,26 @@ const COLS={
 COLS.TE=COLS.WR; COLS.K=[]; COLS['D/ST']=[];
 const ordinalPos=(pos,n)=>pos==='D/ST'?`DST${n}`:`${pos}${n}`;
 let lastFocus=null, pageHash='';
+const streakOf=c=>(c&&c.badges||[]).find(b=>b.k==='hot'||b.k==='cold')||null;
+
+// 🔥 / ❄️ after a player's name where the page shows him now (sections marked
+// data-now: this week, current rosters, this season's leaders), never in history
+// like old box scores, trades or records. It goes right after his name.
+function markStreaks(root){
+  (root.querySelectorAll?root:document).querySelectorAll('[data-now] [data-pid],[data-now][data-pid]').forEach(el=>{
+    if(el.closest('#veil')||el.dataset.streak) return;
+    el.dataset.streak='1';
+    const s=streakOf(D.cards&&D.cards[el.dataset.pid]); if(!s) return;
+    const name=D.cards[el.dataset.pid].name, sp=name.indexOf(' ');
+    const names=[name]; if(sp>0) names.push(name[0]+'. '+name.slice(sp+1)); // "J. Allen" style too
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    let t; while((t=w.nextNode())){ if(t.nodeValue.trim()&&names.some(n=>t.nodeValue.includes(n))){
+      const i=document.createElement('i'); i.className='streak'; i.textContent=s.icon; i.title=s.text; i.setAttribute('aria-label',s.name);
+      t.parentNode.insertBefore(i,t.nextSibling); break; } }
+  });
+}
+markStreaks(document);
+new MutationObserver(ms=>{ if(ms.some(m=>m.addedNodes.length)) markStreaks(document); }).observe(document.body,{childList:true,subtree:true});
 
 function openCard(pid,season){
   const c=D.cards&&D.cards[pid]; if(!c||!c.seasons.length) return;
@@ -107,15 +130,15 @@ function openCard(pid,season){
     const opp=r.bye?'BYE':off?'—':`${r.away?'@':'vs'} ${esc(r.opp)}`;
     const used=r.used&&!r.bye?`<span class="used ${r.used}">${r.used==='S'?'Started':'Bench'}</span>`:'<span class="dim">–</span>';
     const stats=off?cols.map(()=>'<td>–</td>').join(''):cols.map(([,f])=>`<td class="num">${f(r.s||{})}</td>`).join('');
-    return `<tr class="${off?'off':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)}</td>
+    return `<tr class="${off?'off':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${r.st?`<span class="lgst" title="${r.st==='hot'?'On Fire: third straight week up':'Ice Cold: third straight week down'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)}</td>
       <td>${r.owner?ownerChip(r.owner):'<span class="fa">Free agent</span>'}</td><td>${used}</td>${stats}</tr>`;
   }).join('');
   const posName={QB:'QBs',RB:'RBs',WR:'WRs',TE:'TEs',K:'kickers','D/ST':'defenses'}[c.pos]||'players';
   const html=`<div class="veil" id="veil"><article class="pcard" role="dialog" aria-modal="true" aria-labelledby="pc-name">
     <div class="pc-top" style="--tc:${TEAM_COLOR[nflThen]||'#243049'}">
       <div class="pc-pic" data-fb="${esc(initials(c.name))}"><img src="${esc(headshot(c))}" alt="" onerror="${imgFail}"></div>
-      <div class="pc-txt"><h2 class="pc-name" id="pc-name">${esc(c.name)}</h2>
-        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='record'||b.k==='dayone3'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
+      <div class="pc-txt"><h2 class="pc-name" id="pc-name">${esc(c.name)}${streakOf(c)?`<span class="pc-streak" title="${esc(streakOf(c).text)}"> ${streakOf(c).icon}</span>`:''}</h2>
+        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='record'||b.k==='dayone3'||b.k==='hot'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
         <div class="pc-sub">${esc(c.pos)} · ${esc(nflThen||'FA')} · ${S.owners} owner${S.owners===1?'':'s'} ${S.season===L.season?'this season':'in '+S.season}</div></div>
       <button class="pc-close" id="pc-close" aria-label="Close player card">✕</button>
     </div>
@@ -132,7 +155,7 @@ function openCard(pid,season){
       <div class="log"><table>
         <thead><tr><th>Wk</th><th>Opp</th><th>Pts</th><th>With</th><th>Used</th>${cols.map(([h])=>`<th>${h}</th>`).join('')}</tr></thead>
         <tbody>${rows}</tbody></table></div>
-      <p class="pc-foot">Points use City Boys scoring, whether or not anyone had him. WITH is whose roster he was on that week; USED is whether they started him. BYE means his NFL team was off; OUT means his team played without him (injury, inactive or suspension). Rank is among ${posName} on a league roster in ${S.season}, by total points.</p>
+      <p class="pc-foot">Points use City Boys scoring, whether or not anyone had him. WITH is whose roster he was on that week; USED is whether they started him. 🔥/❄️ marks the week he caught fire (third straight game up) or went ice cold (third straight down). BYE means his NFL team was off; OUT means his team played without him (injury, inactive or suspension). Rank is among ${posName} on a league roster in ${S.season}, by total points.</p>
     </div></article></div>`;
   closeCard(true);
   document.body.insertAdjacentHTML('beforeend',html);

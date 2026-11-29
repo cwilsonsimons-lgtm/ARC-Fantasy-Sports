@@ -325,7 +325,7 @@ function teamPage(T){
 
   const starters=T.slots.map((slot,i)=>{const p=T.starters[i];return tcard(p,slotName(slot),p?{val:p.last==null?'—':f1(p.last),valLabel:'LAST',sub:`SZN ${f1(p.season)}`}:{});}).join('');
   const bench=T.bench.map(p=>tcard(p,'BN',{val:p.last==null?'—':f1(p.last),valLabel:'LAST',sub:`SZN ${f1(p.season)}`})).join('');
-  const taxi=T.taxi.length?`<div class="ribbon"><h2>Taxi & IR</h2></div><div class="panel"><div class="cards">${T.taxi.map(p=>tcard(p,'IR',{val:f1(p.season),valLabel:'SZN'})).join('')}</div></div>`:'';
+  const taxi=T.taxi.length?`<div class="ribbon"><h2>Taxi & IR</h2></div><div class="panel" data-now><div class="cards">${T.taxi.map(p=>tcard(p,'IR',{val:f1(p.season),valLabel:'SZN'})).join('')}</div></div>`:'';
 
   const max=Math.max(1,...T.scored.map(p=>p.pts));
   const top3=T.scored.slice(0,3).reduce((t,p)=>t+p.pts,0);
@@ -357,9 +357,9 @@ function teamPage(T){
     <tbody>${B.history.map(h=>`<tr><td class="num">${h.season}</td><td>${esc(h.team)}</td><td class="num">${h.w}-${h.l}${h.t?'-'+h.t:''}</td><td class="num">${f1(h.pf)}</td><td class="f ${h.finish.split(' ')[0]}">${h.finish==='Champion'?'★ ':''}${esc(h.finish)}</td></tr>`).join('')}</tbody></table></div></div>`;
 
   return head+
-    `<div class="ribbon"><h2>Starters</h2></div><div class="panel"><div class="cards">${starters}</div></div>`+
-    `<div class="ribbon"><h2>Bench</h2></div><div class="panel"><div class="cards">${bench}</div></div>`+taxi+
-    `<div class="ribbon"><h2>Who scored</h2></div><div class="panel">${who}</div>`+
+    `<div class="ribbon"><h2>Starters</h2></div><div class="panel" data-now><div class="cards">${starters}</div></div>`+
+    `<div class="ribbon"><h2>Bench</h2></div><div class="panel" data-now><div class="cards">${bench}</div></div>`+taxi+
+    `<div class="ribbon"><h2>Who scored</h2></div><div class="panel" data-now>${who}</div>`+
     `<div class="ribbon"><h2>Trades</h2></div><div class="panel">${tradesSection(T)}</div>`+
     `<div class="ribbon"><h2>What could've been</h2></div><div class="panel">${couldSection(T)}</div>`+
     `<div class="ribbon"><h2>Team record book</h2></div><div class="panel">${recs}<h3 class="lineup-h" style="margin-top:30px;font-family:var(--f-display);font-style:italic;font-size:30px;text-transform:uppercase;color:#DCE4F5">Top lineup ever</h3>${lineup}${lists}</div>`;
