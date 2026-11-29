@@ -354,7 +354,7 @@ const banner=(c,i)=>{
   if(!c.done) return `<div class="banner open"><span class="rod"></span><div class="cloth"><div class="lg"><span class="mono">?</span></div>
     <div class="kind">City Boys Dynasty</div><div class="yr">${c.season}</div><div class="champ-word">Up for grabs</div>
     <div class="tn">Through week ${L.latestWeek}</div><div class="ow">Playoffs start week 15</div></div></div>`;
-  const o=owner(c.champ.owner), src=teamLogo(c.champ.owner), f=c.final||{}, r=c.record||[];
+  const o=owner(c.champ.owner), src=(HAND.eraLogos||{})[o.name+':'+c.season]||teamLogo(c.champ.owner), f=c.final||{}, r=c.record||[];
   // With a championship-game recap the whole banner opens it; without one it opens the champion's team page.
   const vid=RECAPS[c.season];
   return `<a class="banner${vid?' has-vid':''}" href="${vid?esc(vid):`team.html#${esc(o.name)}`}"${vid?' target="_blank" rel="noopener" aria-label="Watch the recap of the '+c.season+' championship game"':''} style="--bc:${BANNER_COLORS[i%BANNER_COLORS.length]}"><span class="rod"></span><div class="cloth">

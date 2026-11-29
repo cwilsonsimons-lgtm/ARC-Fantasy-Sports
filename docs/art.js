@@ -22,6 +22,13 @@ window.RECORDS_ART = {
     'LucasWatkins51': 'art/team-logos/LucasWatkins51.webp', // Barzal's Balls
     'Outhandled': 'art/team-logos/Outhandled.webp',     // Texas Longhorns
     'Wilsonsimons12': 'art/team-logos/Wilsonsimons12.webp', // Klondike Mike
+    'jlyden2': 'art/team-logos/jlyden2.webp',           // The Zesty Boyz
+  },
+
+  // Era logos: the picture a team used in a past season, keyed "username:season".
+  // Championship banners use these so a title shows the team as it was that year.
+  eraLogos: {
+    'jlyden2:2024': 'art/era-logos/jlyden2-2024.webp',  // Starvin Marvin, 2024 champions
   },
 
   // League logo for the header and banner. Leave null to show the name in type.
