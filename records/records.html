@@ -309,9 +309,11 @@ const bestPos=D.positions.map(pos=>{
   </div><ol class="rows">${rest.map(p=>tapRow(p.id,row(p.rank,playerFace(p),p.name,`${esc(p.team)}<br>${p.starts} starts`,f2(p.pts)))).join('')}</ol></article>`;
 }).join('');
 
-const season=`
+// While a season is being played its leaderboards live on the home page; the
+// Record Book adds them once the season is complete.
+const season=!L.complete?'':`
 <section id="season">
-  <div class="sec-head"><h2>This season<small>${curYr} · through week ${L.latestWeek}</small></h2></div>
+  <div class="sec-head"><h2>${curYr} season<small>Final</small></h2></div>
   <div class="grid2">
     ${card({title:'Top scorers',span:`Week ${L.latestWeek}`,rows:D.topScorers.map(p=>pRow(p))})}
     ${card({title:'Season leaders',span:curYr,rows:D.seasonLeaders.map(p=>pRow(p,{starts:true}))})}
@@ -383,7 +385,7 @@ const owners=`
 
 if(ART.leagueLogo){const b=document.getElementById('brand');b.innerHTML=`<img src="${esc(ART.leagueLogo)}" alt="City Boys Dynasty">`;}
 const updated=new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-app.innerHTML=hero+`<nav class="jump" aria-label="Sections"><a href="#season">This season</a><a href="#alltime">All-time</a><a href="#shame">Hall of shame</a><a href="#owners">Owners</a></nav>`+champs+season+kings+alltime+shame+owners+
+app.innerHTML=hero+`<nav class="jump" aria-label="Sections">${L.complete?'<a href="#season">'+curYr+' season</a>':''}<a href="#alltime">All-time</a><a href="#shame">Hall of shame</a><a href="#owners">Owners</a></nav>`+champs+season+kings+alltime+shame+owners+
   `<footer><span><b>${esc(L.name)}</b> · Fantasy football since ${L.since}</span><span>Scores from Sleeper · Updated ${esc(updated)}</span></footer>`;
 
 })();
