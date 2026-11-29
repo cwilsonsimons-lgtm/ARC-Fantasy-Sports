@@ -89,6 +89,50 @@ nav a:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
 .who{font-family:var(--f-head);font-weight:600;font-size:22px;letter-spacing:.3px}
 .meta{color:var(--ink-2);font-size:13px;font-weight:600;letter-spacing:.3px}
 
+
+/* ---------- the rafters: a championship banner for every title ---------- */
+.rafters{margin-top:20px;position:relative;border-radius:14px;overflow:hidden;padding:0 20px 34px;
+  background:radial-gradient(900px 340px at 50% -60px,rgba(255,214,120,.22),transparent 70%),
+    linear-gradient(180deg,#05070D 0%,#0B1022 45%,#121A33 100%);border:2px solid #2A3550}
+.rafters .beam{height:16px;margin:0 -20px;background:repeating-linear-gradient(90deg,#2A3146 0 26px,#1C2234 26px 30px);border-bottom:3px solid #0A0D16;
+  box-shadow:0 6px 14px rgba(0,0,0,.6)}
+.rafters .lights{position:absolute;top:16px;left:0;right:0;height:220px;pointer-events:none;
+  background:radial-gradient(120px 220px at 20% 0,rgba(255,236,180,.12),transparent 70%),radial-gradient(120px 220px at 50% 0,rgba(255,236,180,.14),transparent 70%),radial-gradient(120px 220px at 80% 0,rgba(255,236,180,.12),transparent 70%)}
+.rafters h1{position:relative;text-align:center;margin:22px 0 4px;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(34px,5.6vw,62px);line-height:.95;letter-spacing:1px;
+  background:linear-gradient(180deg,#FFF3B0,var(--gold) 50%,var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6B2A00)}
+.rafters .eyebrow{position:relative;text-align:center}
+.rafters .sub{position:relative;text-align:center;margin-top:8px}
+.banners{position:relative;margin-top:58px;row-gap:66px;display:flex;justify-content:center;gap:clamp(14px,3vw,40px);flex-wrap:wrap}
+.banner{position:relative;width:clamp(150px,22vw,220px);display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;transform-origin:50% 0;animation:sway 7s ease-in-out infinite}
+.banner:nth-child(2n){animation-delay:-2.5s}
+@keyframes sway{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
+@media (prefers-reduced-motion:reduce){.banner{animation:none}}
+.banner .rod{width:112%;height:10px;border-radius:5px;background:linear-gradient(180deg,#E9D28A,#A8822C);box-shadow:0 3px 6px rgba(0,0,0,.6);position:relative;z-index:2}
+.banner .rod::before,.banner .rod::after{content:"";position:absolute;top:-38px;width:2px;height:38px;background:linear-gradient(#5F6B82,#9AA6BA)}
+.banner .rod::before{left:18%} .banner .rod::after{right:18%}
+.banner .cloth{position:relative;width:100%;padding:22px 14px 74px;text-align:center;margin-top:-3px;
+  background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 18%,transparent 82%,rgba(0,0,0,.25)),var(--bc,#8E1408);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 34px),0 100%);box-shadow:inset 0 0 0 4px rgba(247,201,72,.0)}
+.banner .cloth::before{content:"";position:absolute;inset:7px 7px 40px;border:2px solid #F7C948;pointer-events:none;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 0px),0 100%)}
+.banner .lg{width:84%;aspect-ratio:1;margin:0 auto;display:grid;place-items:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.banner .lg img{max-width:100%;max-height:100%;object-fit:contain}
+.banner .lg .mono{font-family:var(--f-display);font-size:48px;color:#F7C948}
+.banner .kind{margin-top:10px;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#FFE9A8}
+.banner .yr{font-family:var(--f-display);font-size:clamp(44px,6vw,64px);line-height:.95;color:#F7C948;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.banner .champ-word{font-family:var(--f-display);font-style:italic;font-size:clamp(18px,2.4vw,24px);text-transform:uppercase;letter-spacing:1px;color:#fff;line-height:1}
+.banner .tn{margin-top:10px;font-family:var(--f-head);font-weight:700;font-size:15px;text-transform:uppercase;line-height:1.1;color:#fff}
+.banner .ow{font-size:12px;font-weight:600;color:rgba(255,255,255,.78)}
+.banner .fs{margin-top:8px;font-family:var(--f-pixel);font-size:10px;line-height:1.7;color:#FFE9A8}
+.banner .star{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);color:#F7C948;font-size:18px}
+.banner.open .cloth{background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 10px,transparent 10px 20px),#1B2236}
+.banner.open .cloth::before{border-style:dashed;border-color:#5F6B82}
+.banner.open .yr{color:#5F6B82;text-shadow:none} .banner.open .champ-word{color:#9AA6BA}
+.banner:not(.open):hover .cloth{filter:brightness(1.12)}
+.hiscore{position:relative;margin:30px auto 0;max-width:760px;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px 18px;align-items:center;padding:12px 16px;border-radius:10px;background:#05070D;border:2px solid #2A3550}
+.hiscore .shot{width:64px;height:64px;border-width:3px;font-size:22px}
+.hiscore .who{font-size:18px} .hiscore .readout{padding:8px 14px} .hiscore .readout .val{font-size:clamp(22px,3vw,30px)}
+@media (max-width:560px){.hiscore{grid-template-columns:auto minmax(0,1fr)}.hiscore .readout{grid-column:1/-1;justify-content:center}.banner{width:44%}}
+
 /* ---------- champions ---------- */
 .champs{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .champ{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
@@ -297,30 +341,39 @@ const mRow=m=>row(m.rank,ownerFace(m.winner.owner),m.winner.team,
 const L=D.league, since=`Since ${L.since}`, curYr=String(L.season);
 const totalGames=L.games;
 
-// ---------- hero ----------
+// ---------- hero: the rafters ----------
+// A banner for every champion, hung like an arena's title banners, in the team's
+// colors (a deep red unless the team's logo sets otherwise), then an open banner
+// for the season being played. The all-time hi-score sits underneath.
 const hi=D.hiScore[0];
+const BANNER_COLORS=['#8E1408','#123A8A','#1F6B33','#5B2A86','#7A3410'];
+const banner=(c,i)=>{
+  if(!c.done) return `<div class="banner open"><span class="rod"></span><div class="cloth"><div class="lg"><span class="mono">?</span></div>
+    <div class="kind">City Boys Dynasty</div><div class="yr">${c.season}</div><div class="champ-word">Up for grabs</div>
+    <div class="tn">Through week ${L.latestWeek}</div><div class="ow">Playoffs start week 15</div></div></div>`;
+  const o=owner(c.champ.owner), src=teamLogo(c.champ.owner), f=c.final||{}, r=c.record||[];
+  return `<a class="banner" href="team.html#${esc(o.name)}" style="--bc:${BANNER_COLORS[i%BANNER_COLORS.length]}"><span class="rod"></span><div class="cloth">
+    <div class="lg">${src?`<img src="${esc(src)}" alt="${esc(c.champ.team)} logo">`:`<span class="mono">${esc(initials(c.champ.team))}</span>`}</div>
+    <div class="kind">City Boys Dynasty</div><div class="yr">${c.season}</div><div class="champ-word">Champions</div>
+    <div class="tn">${esc(c.champ.team)}</div><div class="ow">${esc(o.name)}${r.length?` · ${r[0]}-${r[1]}${r[2]?'-'+r[2]:''}`:''}</div>
+    ${f.w?`<div class="fs num">${f2(f.w)}–${f2(f.l)}<br>over ${esc(c.runnerUp.team)}</div>`:''}<span class="star" aria-hidden="true">★</span></div></a>`;
+};
+const done=D.champions.filter(c=>c.done).sort((a,b)=>a.season-b.season);
+const live=D.champions.filter(c=>!c.done);
 const hero=`
-<section class="hero" style="margin-top:24px">
-  <div>
-    ${ART.leagueLogo?`<img class="crest" src="${esc(ART.leagueLogo)}" alt="">`:''}<div class="eyebrow">${esc(L.name)} · Est. ${L.since}</div>
-    <h1 class="title"><span class="a">Record</span><span class="b">Book</span></h1>
-    <p class="sub"><b>${D.champions.length}</b> seasons · <b>${totalGames}</b> games · <b>10</b> owners · Superflex${L.median?' · vs. the median every week':''}</p>
-  </div>
-  <div class="board">
-    ${ART.mascot?`<div class="mascot"><img src="${esc(ART.mascot)}" alt="City Boys Dynasty mascot"></div>`
-      :`<div class="shot" data-fb="${esc(initials(hi.name))}" style="background:${TEAM_COLOR[hi.nfl]||'#243049'}"><img src="${esc(headshot(hi))}" alt="" onerror="__imgFail(this)"></div>`}
+<section class="rafters" aria-label="League champions">
+  <div class="beam"></div><div class="lights"></div>
+  <div class="eyebrow" style="margin-top:22px">${esc(L.name)} · Est. ${L.since}</div>
+  <h1>Champions</h1>
+  <p class="sub"><b>${D.champions.length}</b> seasons · <b>${totalGames}</b> games · <b>10</b> owners · Superflex${L.median?' · vs. the median every week':''}</p>
+  <div class="banners">${done.map((c,i)=>banner(c,i)).join('')}${live.map(c=>banner(c,0)).join('')}</div>
+  <div class="hiscore">
+    <div class="shot" data-fb="${esc(initials(hi.name))}" style="background:${TEAM_COLOR[hi.nfl]||'#243049'}"><img src="${esc(headshot(hi))}" alt="" onerror="__imgFail(this)"></div>
     <div class="readout"><div class="lbl">HI-<br>SCORE</div><div class="val num">${f2(hi.pts)}</div></div>
-    <div>
-      ${D.hiScore.map(h=>`<div class="who${tapAttrs(h.id)?' tap':''}"${tapAttrs(h.id)}>${esc(h.name)}</div><div class="meta">${esc(h.pos)} · ${esc(h.team)} (${esc(ownerOf(h))}) · ${when(h)}</div>`).join('')}
-    </div>
+    <div>${D.hiScore.map(h=>`<div class="who${tapAttrs(h.id)?' tap':''}"${tapAttrs(h.id)}>${esc(h.name)}</div><div class="meta">${esc(h.pos)} · ${esc(h.team)} (${esc(ownerOf(h))}) · ${when(h)}</div>`).join('')}</div>
   </div>
 </section>`;
-
-// ---------- champions ----------
-const trophy=(c)=>`<svg class="trophy" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8c0 7-4.5 12-10 12S14 21 14 14z" fill="${c}"/><path d="M14 9H7c0 6 3 10 8 10M34 9h7c0 6-3 10-8 10" fill="none" stroke="${c}" stroke-width="3"/><rect x="21" y="25" width="6" height="9" fill="${c}"/><rect x="14" y="34" width="20" height="6" rx="1.5" fill="${c}"/></svg>`;
-const champs=`<div class="champs">${D.champions.map(c=>c.done
-  ? `<div class="champ won">${trophy('var(--gold)')}<div><div class="yr">${c.season} champion</div><div class="nm">${esc(c.champ.team)}</div><div class="ow">${esc(owner(c.champ.owner).name)} · def. ${esc(c.runnerUp.team)}</div></div></div>`
-  : `<div class="champ live">${trophy('var(--ink-3)')}<div><div class="yr">${c.season} · in progress</div><div class="nm">Title up for grabs</div><div class="ow">Through week ${L.latestWeek} · playoffs start week 15</div></div></div>`).join('')}</div>`;
+const champs='';
 
 // ---------- this season ----------
 const bestPos=D.positions.map(pos=>{

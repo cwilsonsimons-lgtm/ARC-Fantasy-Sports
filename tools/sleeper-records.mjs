@@ -211,7 +211,13 @@ const champions = seasons.map(S => {
   const third = S.wb.find(g => g.p === 3);
   if (!final || final.w == null) return { season: +S.league.season, done: false };
   const o = r => r == null ? null : { owner: S.rosterOwner[r], team: S.teamName[r] };
-  return { season: +S.league.season, done: true, champ: o(final.w), runnerUp: o(final.l), third: o(third && third.w) };
+  const pws = S.league.settings.playoff_week_start || 15;
+  const titleWeek = pws + Math.max(...S.wb.map(g => g.r)) - 1;
+  const rows = S.weeks.find(x => x.week === titleWeek)?.rows || [];
+  const ptsOf = r => r2(rows.find(x => x.roster_id === r)?.points || 0);
+  const rs = S.rosters.find(r => r.roster_id === final.w)?.settings || {};
+  return { season: +S.league.season, done: true, champ: o(final.w), runnerUp: o(final.l), third: o(third && third.w),
+    final: { week: titleWeek, w: ptsOf(final.w), l: ptsOf(final.l) }, record: [rs.wins || 0, rs.losses || 0, rs.ties || 0] };
 }).reverse();
 
 // All-time owner table.
