@@ -53,11 +53,11 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .crumb select{font-family:var(--f-head);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:15px;padding:9px 12px;border:2px solid var(--blue);border-radius:4px;background:#0A1020;max-width:100%}
 
 /* picker */
-.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:20px}
-.pick a{display:grid;gap:8px;justify-items:center;text-align:center;text-decoration:none;padding:16px 12px;border:2px solid var(--blue);border-radius:10px;background:linear-gradient(180deg,#121B33,#0A0F1C)}
-.pick a:hover{border-color:var(--gold)}
-.pick .lg{width:120px;height:120px;display:grid;place-items:center} .pick .lg img{max-width:100%;max-height:100%;object-fit:contain}
-.pick b{font-family:var(--f-head);font-size:17px;text-transform:uppercase} .pick span{color:var(--ink-2);font-size:13px;font-weight:600}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:20px}
+.picker a{display:grid;gap:8px;justify-items:center;text-align:center;text-decoration:none;padding:16px 12px;border:2px solid var(--blue);border-radius:10px;background:linear-gradient(180deg,#121B33,#0A0F1C)}
+.picker a:hover{border-color:var(--gold)}
+.picker .lg{width:120px;height:120px;display:grid;place-items:center} .picker .lg img{max-width:100%;max-height:100%;object-fit:contain}
+.picker b{font-family:var(--f-head);font-size:17px;text-transform:uppercase} .picker span{color:var(--ink-2);font-size:13px;font-weight:600}
 
 /* hero */
 .hero{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:center;padding:28px;border-radius:14px;overflow:hidden;
@@ -178,6 +178,9 @@ table.hist td.f{font-family:var(--f-head);letter-spacing:1px;text-transform:uppe
 .ti.pick{background:repeating-linear-gradient(135deg,#0F1A36 0 10px,#0C1530 10px 20px);border-style:dashed;border-color:#3B63D9}
 .ticket{width:52px;height:52px;border-radius:4px;display:grid;place-items:center;text-align:center;background:linear-gradient(180deg,#F7C948,#C98A10);color:#1A1200;font-family:var(--f-pixel);font-size:7px;line-height:1.7;letter-spacing:-.5px;overflow:hidden}
 .ti .pm{color:var(--gold)}
+.fliplink{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
+.fliplink:hover{color:#fff}
+.trade.landed{border-color:#fff;box-shadow:0 0 0 3px var(--gold),0 0 40px var(--gold-glow)}
 .ti .gone{font-family:var(--f-head);font-size:10px;letter-spacing:1.5px;padding:1px 5px;border-radius:3px;margin-left:6px;vertical-align:2px;background:rgba(227,52,31,.2);color:#FF8A7A}
 .ti.faab .ph{background:#1E3A8A;color:var(--gold);font-family:var(--f-pixel);font-size:12px}
 .trade .tf{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);border-top:2px solid #1B2540;background:#05070D}
@@ -257,7 +260,7 @@ const gameLink=(g,ownerId)=>`scores.html#s${g.season}-w${g.week}-o${ownerId}`;
 
 function picker(){
   const list=Object.values(D.teams).sort((a,b)=>a.seed-b.seed);
-  return `<div class="crumb"><span>Teams</span></div><div class="pick">${list.map(t=>{const s=logoSrc(t.owner);
+  return `<div class="crumb"><span>Teams</span></div><div class="picker">${list.map(t=>{const s=logoSrc(t.owner);
     return `<a href="#${esc(owner(t.owner).name)}"><span class="lg">${s?`<img src="${esc(s)}" alt="">`:`<span class="mono">${esc(initials(t.team))}</span>`}</span><b>${esc(t.team)}</b><span>${esc(owner(t.owner).name)} · ${t.w}-${t.l} · #${t.seed}</span></a>`;}).join('')}</div>`;
 }
 
@@ -335,11 +338,13 @@ function tradeItem(g,side){
   if(g.type==='player'){const ph=pic(g);
     return `<div class="ti"${tap(g)}><span class="ph" style="background:${ph.bg}">${ph.html}</span><div><div class="n">${esc(g.name)}${side.owner===T_ID&&!g.kept?'<span class="gone">Gone</span>':''}</div><div class="m">${esc(g.pos)} · ${esc(g.nfl||'FA')} · ${g.starts} start${g.starts===1?'':'s'} since</div></div><span class="v num">${f1(g.pts)}<small>PTS</small></span></div>`;}
   const via=g.from&&g.from!==side.owner?`${esc(owner(g.from).team)}'s pick`:'Own pick';
-  if(!g.player) return `<div class="ti pick"><span class="ticket">${g.season}<br>RD ${g.round}</span><div><div class="n">${g.season} round ${g.round} pick</div><div class="m">${via} · <span class="pm">pending, the ${g.season} draft hasn't happened</span></div></div><span class="v">—</span></div>`;
-  const flipped=g.draftedBy&&g.draftedBy!==side.owner;
+  // Flipped: link to the trade that sent it on (it lives on this side's team page).
+  const flip=g.flip?`<span class="pm">Flipped to <a class="fliplink" href="team.html#${esc(owner(side.owner).name)}~t${esc(g.flip.trade)}">${esc(g.flip.team)}</a></span>`
+    :(g.draftedBy&&g.draftedBy!==side.owner?`<span class="pm">Flipped to ${esc(owner(g.draftedBy).team)}</span>`:'');
+  if(!g.player) return `<div class="ti pick"><span class="ticket">${g.season}<br>RD ${g.round}</span><div><div class="n">${g.season} round ${g.round} pick</div><div class="m">${via} · ${flip||`<span class="pm">pending, the ${g.season} draft hasn't happened</span>`}</div></div><span class="v">—</span></div>`;
   const ph=pic(g.player);
-  return `<div class="ti pick"${tap(g.player)}><span class="ticket">${g.season}<br>${esc(g.pickNo||'RD '+g.round)}</span><div><div class="n">${esc(g.player.name)}</div>
-    <div class="m">${g.season} pick ${esc(g.pickNo||'round '+g.round)} · ${via}${flipped?' · <span class="pm">flipped before the draft</span>':` · ${g.starts} start${g.starts===1?'':'s'}`}</div></div><span class="v num">${f1(g.pts)}<small>PTS</small></span></div>`;
+  return `<div class="ti pick"${flip?'':tap(g.player)}><span class="ticket">${g.season}<br>${esc(g.pickNo||'RD '+g.round)}</span><div><div class="n">${esc(g.player.name)}</div>
+    <div class="m">${g.season} pick ${esc(g.pickNo||'round '+g.round)} · ${via} · ${flip||`${g.starts} start${g.starts===1?'':'s'}`}</div></div><span class="v num">${flip?'—':f1(g.pts)+'<small>PTS</small>'}</span></div>`;
 }
 function tradesSection(T){
   T_ID=T.owner;
@@ -351,19 +356,21 @@ function tradesSection(T){
     const win=A.total!==B.total?(A.total>B.total?0:1):-1;
     const sideHtml=s=>{const src=logoSrc(s.owner);return `<div class="tside"><div class="who">${src?`<img src="${esc(src)}" alt="">`:`<span class="mono">${esc(initials(s.team))}</span>`}<div><b>${esc(s.team)}</b><span>Receives</span></div></div>${s.gets.map(g=>tradeItem(g,s)).join('')}</div>`;};
     const foot=(S,i)=>`<div class="${win===i?'win':''}"><b class="num">${f1(S.total)}</b><span>${win===i?'Winning · ':''}pts for ${esc(S.team)} since</span></div>`;
-    return `<article class="trade"><div class="th">Trade<span>${d.getMonth()<8&&t.week<=1?'Offseason':'Week '+t.week}, ${t.season} · ${MONTH[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}</span></div>
+    return `<article class="trade" id="t${esc(t.id)}"><div class="th">Trade<span>${d.getMonth()<8&&t.week<=1?'Offseason':'Week '+t.week}, ${t.season} · ${MONTH[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}</span></div>
       <div class="tb">${sideHtml(A)}<div class="swap" aria-hidden="true">⇄</div>${sideHtml(B)}</div>
       <div class="tf">${foot(A,0)}<div></div>${foot(B,1)}</div></article>`;}).join('')}</div>`;
 }
 
 function render(){
-  const key=decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  const [rawKey,tradeId]=decodeURIComponent(location.hash.slice(1)).split('~t');
+  const key=rawKey.toLowerCase();
   const id=byName[key]||(D.teams[key]?key:null);
   const T=id&&D.teams[id];
   document.title=T?`${T.team} · City Boys Dynasty`:'City Boys Teams';
   app.innerHTML=(T?teamPage(T):picker())+`<footer><span><b>City Boys Dynasty</b> · since ${D.league.since}</span><span>Rosters and scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
   const sel=document.getElementById('teamsel'); if(sel) sel.addEventListener('change',()=>{location.hash=sel.value;});
-  window.scrollTo(0,0);
+  const land=tradeId&&document.getElementById('t'+tradeId);
+  if(land){land.classList.add('landed');land.scrollIntoView({block:'center'});}else window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',()=>{if(!/^#p\d/.test(location.hash))render();});
 render();

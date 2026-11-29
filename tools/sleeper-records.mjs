@@ -524,6 +524,14 @@ async function tradeHistory() {
       }
     }
   }
+  // A pick a team received and later traded away: point at the trade that flipped it.
+  const moves = {}; // pick key -> [{ created, to, from, trade, team }]
+  for (const t of out) for (const sd of t.sides) for (const g of sd.gets) if (g.type === 'pick')
+    (moves[`${g.season}:${g.round}:${g.from}`] ||= []).push({ created: t.created, to: sd.owner, team: sd.team, trade: t.id, givers: t.sides.map(x => x.owner).filter(o => o !== sd.owner) });
+  for (const t of out) for (const sd of t.sides) for (const g of sd.gets) if (g.type === 'pick') {
+    const next = (moves[`${g.season}:${g.round}:${g.from}`] || []).filter(m => m.created > t.created && m.givers.includes(sd.owner)).sort((a, b) => a.created - b.created)[0];
+    if (next) g.flip = { to: next.to, team: next.team, trade: next.trade };
+  }
   return out.sort((a, b) => b.created - a.created);
 }
 data.trades = await tradeHistory();
