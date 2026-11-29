@@ -1,6 +1,6 @@
 ---
 name: gameday
-description: "The City Boys Dynasty game-day action. Snapshots the week in progress from Sleeper, reads the week's timeline, writes the new home-page headline into docs/art-auto.js, draws its art, publishes, commits, pushes and refreshes the claude.ai preview. Use when asked to run game day, refresh the news or the headline, and on the scheduled Thursday and Monday night runs."
+description: "The City Boys Dynasty game-day action. Snapshots the week in progress from Sleeper, reads the week's timeline, writes the new home-page headline into docs/art-auto.js, draws its art, publishes, commits, pushes and refreshes the claude.ai preview. Use when asked to run game day, refresh the news or the headline, and on the scheduled Thursday, Sunday and Monday night runs."
 user-invocable: true
 ---
 
