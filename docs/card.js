@@ -144,3 +144,41 @@ const fromHash=()=>{const m=/^#p(\w+)$/.exec(location.hash); if(m) openCard(m[1]
 window.addEventListener('hashchange',fromHash); fromHash();
 window.openPlayerCard=openCard;
 })();
+
+// ---------- #1-pick odds badge ----------
+// Any element marked data-owner="<sleeper user id>" gets a small gold lottery ball
+// with that team's chance at next year's #1 pick, if it holds a lottery 1st (its own
+// or one it traded for). Pages just tag team names; this fills them in, also after
+// a page re-renders. Tapping the badge opens the Lottery page.
+(function(){
+  const D=window.RECORDS, L=D&&D.lottery;
+  if(!L||!L.entries||!L.entries.length) return;
+  const held={};
+  for(const e of L.entries)(held[e.holder]||=[]).push(e);
+  const style=document.createElement('style');
+  style.textContent=`.lotto{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 7px 2px 3px;border-radius:999px;vertical-align:middle;
+    background:rgba(247,201,72,.14);border:1px solid rgba(247,201,72,.55);color:#F7C948;font:700 11px/1 'Oswald','Arial Narrow',sans-serif;letter-spacing:.5px;
+    text-decoration:none;text-transform:none;font-style:normal;white-space:nowrap;-webkit-text-fill-color:#F7C948;text-shadow:none;filter:none}
+  .lotto i{width:13px;height:13px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#F7C948 45%,#C98A10 100%);box-shadow:0 0 6px rgba(247,201,72,.6)}
+  .lotto:hover{background:rgba(247,201,72,.28)}`;
+  document.head.appendChild(style);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const badge=o=>{
+    const picks=held[o]; if(!picks) return null;
+    const pct=picks.reduce((t,e)=>t+e.odds,0);
+    const why=picks.map(e=>`${e.odds}%${e.owner===o?' with their own pick':' with '+e.team+"'s pick"}`).join(' + ');
+    const a=document.createElement('a');
+    a.className='lotto'; a.href='lottery.html';
+    a.title=`${pct}% chance at the #1 pick in the ${L.season} rookie draft: ${why}${L.final?'':' (projected from the current standings)'}`;
+    a.setAttribute('aria-label',a.title);
+    a.innerHTML=`<i aria-hidden="true"></i>${pct}%`;
+    return a;
+  };
+  const tag=()=>document.querySelectorAll('[data-owner]:not([data-lotto])').forEach(el=>{
+    el.setAttribute('data-lotto','');
+    const b=badge(el.dataset.owner); if(b) el.appendChild(b);
+  });
+  tag();
+  new MutationObserver(tag).observe(document.body,{childList:true,subtree:true});
+  window.lotteryHeld=held;
+})();

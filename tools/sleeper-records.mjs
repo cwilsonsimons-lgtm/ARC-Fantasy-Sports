@@ -645,6 +645,39 @@ async function teamPages() {
 }
 data.teams = await teamPages();
 
+// ---------- draft lottery ----------
+// The four teams outside the playoff spots right now are in next year's rookie
+// lottery, seeded by Max Points For: every point their roster scored this regular
+// season, starters and bench together. Lowest MPF gets the best odds at the #1
+// pick (40 / 30 / 20 / 10). The odds travel with the 1st-round pick, so whoever
+// owns that pick today (Sleeper's traded_picks) carries the badge.
+async function draftLottery() {
+  const lg = cur.league, pws = lg.settings.playoff_week_start || 15, nPO = lg.settings.playoff_teams || 6;
+  const ODDS = [40, 30, 20, 10], BALLS = [12, 9, 6, 3];
+  const mpf = {};
+  for (const { week, rows } of cur.weeks) {
+    if (week >= pws) continue;
+    for (const r of rows) {
+      const all = Object.values(r.players_points || {}).reduce((t, v) => t + (v || 0), 0);
+      mpf[r.roster_id] = (mpf[r.roster_id] || 0) + all;
+    }
+  }
+  const outs = Object.values(data.teams).filter(t => t.seed > nPO);
+  const rid = o => cur.rosters.find(r => r.owner_id === o)?.roster_id;
+  const pickSeason = String(+lg.season + 1);
+  const traded = (await get(`/league/${lg.league_id}/traded_picks`)) || [];
+  const entries = outs.map(t => ({ owner: t.owner, team: t.team, seed: t.seed, w: t.w, l: t.l, mpf: r2(mpf[rid(t.owner)] || 0) }))
+    .sort((a, b) => a.mpf - b.mpf)
+    .slice(0, ODDS.length)
+    .map((e, i) => {
+      const tp = traded.find(x => x.season === pickSeason && x.round === 1 && x.roster_id === rid(e.owner));
+      const holder = tp ? cur.rosterOwner[tp.owner_id] : e.owner;
+      return { ...e, odds: ODDS[i], balls: BALLS[i], holder, holderTeam: owners[holder]?.team || e.team };
+    });
+  return { season: pickSeason, playoffSpots: nPO, weeksCounted: Math.min(latestWeek || 0, pws - 1), final: lg.status === 'complete' || (latestWeek || 0) >= pws - 1, entries };
+}
+data.lottery = await draftLottery();
+
 // Fetch every card's weekly logs up front, 8 at a time.
 const logCache = {};
 {

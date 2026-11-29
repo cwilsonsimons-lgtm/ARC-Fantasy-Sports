@@ -245,6 +245,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
       <a href="scores.html">Scores</a>
       <a href="week.html" id="nav-week">This week</a>
       <a href="team.html">Teams</a>
+      <a href="lottery.html">Lottery</a>
       <a href="records.html">Records</a>
     </nav>
     <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
@@ -293,7 +294,7 @@ function results(){
   return `<div class="sh"><h2>Week ${H.week} results</h2><a class="btn" href="scores.html#s${H.season}-w${H.week}">All results</a></div>
   <div class="results">${H.results.map(r=>{
     const isFeat=feat&&r.winner.owner===feat.winner.owner;
-    const side=(sd,w)=>`<div><div class="crest">${crest(sd.owner,sd.team)}</div><div class="sc num${w?' w':''}">${f1(sd.pts)}</div><div class="tn">${esc(sd.team)}</div></div>`;
+    const side=(sd,w)=>`<div><div class="crest">${crest(sd.owner,sd.team)}</div><div class="sc num${w?' w':''}">${f1(sd.pts)}</div><div class="tn" data-owner="${esc(sd.owner)}">${esc(sd.team)}</div></div>`;
     return `<a class="res${isFeat?' feat':''}" href="${scoresLink(r.winner.owner)}" aria-label="${esc(r.winner.team)} ${f1(r.winner.pts)}, ${esc(r.loser.team)} ${f1(r.loser.pts)}">
       <div class="cols">${side(r.winner,true)}${side(r.loser,false)}</div></a>`;}).join('')}</div>`;
 }

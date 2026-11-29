@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>City Boys Draft Lottery</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Oswald:wght@500;600;700&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: the rookie draft lottery. A title band with the rule in one line; the
+   four lottery picks as big rows, worst Max Points For first, each with its odds
+   ball, MPF, who holds the pick and (once drawn) its Royal Rumble numbers; then
+   every past lottery, one season per tab. Same arcade palette as the rest. */
+:root{
+  --night:#080B14; --panel:#0F1524; --panel-2:#0B101C; --line:#1F2A40;
+  --ink:#F2F5FA; --ink-2:#9AA6BA; --ink-3:#5F6B82;
+  --gold:#F7C948; --gold-2:#FF9F1C; --gold-glow:rgba(247,201,72,.35);
+  --green:#8CE04A; --red:#FF4D42; --blue:#3B63D9;
+  --f-display:'Anton','Oswald','Arial Narrow',Impact,sans-serif;
+  --f-head:'Oswald','Arial Narrow',system-ui,sans-serif;
+  --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-pixel:'Press Start 2P',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  background-image:radial-gradient(1200px 600px at 50% -200px,#16224A 0%,transparent 70%);background-repeat:no-repeat}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--night)}
+img{max-width:100%}
+button{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(8,11,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px;padding-block:8px}
+.logo{font-family:var(--f-display);font-size:24px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;text-decoration:none;
+  background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo span{color:var(--green);-webkit-text-fill-color:var(--green)}
+.logo img{height:52px;display:block;margin-block:-4px}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
+nav::-webkit-scrollbar{display:none}
+nav a{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2);text-decoration:none;padding:8px 12px;border-radius:6px;white-space:nowrap;border:1px solid transparent}
+nav a:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
+nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A3C,#C9220F);border-color:#FF8A6B}
+
+/* title */
+.title{margin-top:24px;padding:26px 24px;border:2px solid var(--gold);border-radius:14px;overflow:hidden;position:relative;
+  background:repeating-conic-gradient(from 0deg at 85% 50%,rgba(255,255,255,.045) 0 4deg,transparent 4deg 12deg),linear-gradient(110deg,#3B1A08,#1A1030 45%,#0B1B4A)}
+.title h1{font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(38px,6vw,68px);line-height:.95;letter-spacing:1px;
+  background:linear-gradient(180deg,#FFF3B0,var(--gold) 50%,var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6B2A00)}
+.title p{margin:12px 0 0;max-width:720px;font-family:var(--f-head);font-size:17px;color:#C9D3E3}
+.title p b{color:var(--gold)}
+.status{display:inline-block;margin-top:14px;font-family:var(--f-pixel);font-size:10px;padding:7px 10px;border-radius:4px;background:#05070D;border:1px solid rgba(247,201,72,.5);color:var(--gold);line-height:1.5}
+
+/* the four picks */
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:40px 0 14px;flex-wrap:wrap}
+.sh h2{font-family:var(--display,var(--f-display));font-style:italic;text-transform:uppercase;font-size:clamp(26px,4vw,36px);letter-spacing:1px;color:#DCE4F5;text-shadow:0 3px 0 #1B2C66,0 0 20px rgba(80,120,255,.35)}
+.sh span{font-family:var(--f-head);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
+.picks{display:grid;gap:12px}
+.pk{display:grid;grid-template-columns:96px 74px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:center;padding:14px 18px;border-radius:12px;
+  border:2px solid var(--blue);background:linear-gradient(180deg,#121B33,#0A0F1C)}
+.pk.top1{border-color:var(--gold);box-shadow:0 0 26px rgba(247,201,72,.18)}
+.ball{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle at 34% 28%,#fff 0 14%,#FFE7A0 30%,#F7C948 55%,#B97A0B 100%);box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 -6px 12px rgba(0,0,0,.25);color:#2A1A00}
+.ball b{display:block;font-family:var(--f-display);font-size:30px;line-height:.9}
+.ball small{font-family:var(--f-head);font-weight:700;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.pk:not(.top1) .ball{filter:saturate(.75) brightness(.92)}
+.crest{width:74px;height:74px;display:grid;place-items:center;font-family:var(--f-display);font-size:28px;color:rgba(255,255,255,.3)}
+.crest img{max-width:100%;max-height:100%;object-fit:contain}
+.who .tn{font-family:var(--f-head);font-weight:700;font-size:20px;text-transform:uppercase;line-height:1.1}
+.who .tn a{text-decoration:none} .who .tn a:hover{color:var(--gold)}
+.who .tm{color:var(--ink-2);font-size:13px;font-weight:600;margin-top:3px}
+.stat b{display:block;font-family:var(--f-pixel);font-size:16px;color:var(--ink)}
+.stat span{font-family:var(--f-head);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
+.stat .bar{height:5px;border-radius:3px;background:#1B2540;margin-top:8px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-2),var(--gold))}
+.held{font-size:13px;color:var(--ink-2);font-weight:600}
+.held b{display:block;font-family:var(--f-head);font-size:15px;color:var(--ink);text-transform:uppercase;letter-spacing:.5px}
+.held .via{color:var(--gold)}
+.nums{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.nums span{min-width:30px;padding:4px 6px;border-radius:4px;text-align:center;font-family:var(--f-pixel);font-size:10px;background:#05070D;border:1px solid #223050;color:var(--ink)}
+.nums span.out{color:var(--ink-3);text-decoration:line-through}
+.nums.wait{font-family:var(--f-head);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3)}
+.rule{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rule div{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);font-size:14px;color:var(--ink-2)}
+.rule b{display:block;font-family:var(--f-head);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+
+/* past lotteries */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{font-family:var(--f-pixel);font-size:10px;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);cursor:pointer}
+.tabs button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px var(--gold-glow) inset}
+.past-h{font-family:var(--f-head);font-size:16px;color:var(--ink-2);margin:0 0 12px}
+.past-h b{color:var(--ink);text-transform:uppercase;letter-spacing:.5px}
+.pteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.pt{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;background:var(--panel-2);padding:12px 14px;min-width:0}
+.pt.first{border-color:var(--gold);border-left-color:var(--c);box-shadow:0 0 20px rgba(247,201,72,.15)}
+.pt .ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pt .ph b{font-family:var(--f-head);font-size:17px;text-transform:uppercase;line-height:1.1;overflow-wrap:anywhere}
+.pt .ph small{display:block;color:var(--ink-2);font-size:12px;font-weight:600}
+.pt .pick{flex:none;font-family:var(--f-pixel);font-size:10px;padding:6px 8px;border-radius:4px;background:#1B2540;color:var(--ink-2)}
+.pt.first .pick{background:var(--gold);color:#1A1200}
+.pt ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:3px;font-size:13px}
+.pt li{display:flex;gap:10px;align-items:baseline}
+.pt li b{flex:none;width:30px;font-family:var(--f-pixel);font-size:10px;color:var(--ink-2)}
+.pt li span{min-width:0;overflow-wrap:anywhere}
+.pt li.out span{color:var(--ink-3);text-decoration:line-through}
+.pt li.won span{color:var(--gold);font-weight:700}
+.empty{color:var(--ink-2);font-family:var(--f-head);font-size:16px}
+
+footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media (max-width:900px){
+  .pk{grid-template-columns:72px 56px minmax(0,1fr);gap:10px 14px}
+  .ball{width:66px;height:66px} .ball b{font-size:24px}
+  .crest{width:56px;height:56px}
+  .pk .stat,.pk .held{grid-column:1/-1}
+  .pk .stat{display:flex;gap:18px;align-items:baseline} .pk .stat .bar{flex:1}
+  .rule{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){.logo{font-size:20px}.title{padding:20px 16px}}
+
+/* ---------- phone menu: the tabs fold into a dropdown behind a ☰ button ---------- */
+.menu-btn{display:none;margin-left:auto;width:44px;height:44px;border:0;background:none;cursor:pointer;place-items:center;color:var(--gold)}
+.menu-btn svg{width:28px;height:28px}
+@media (max-width:640px){
+  .top .wrap{position:relative}
+  .menu-btn{display:grid}
+  .top nav{display:none;position:absolute;top:calc(100% + 1px);right:max(16px,env(safe-area-inset-right,0px));z-index:20;min-width:210px;
+    flex-direction:column;gap:2px;margin:0;padding:8px;overflow:visible;border:2px solid var(--blue,#3B63D9);border-radius:10px;
+    background:rgba(8,11,20,.98);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+  .top.open nav{display:flex}
+  .top nav a{font-size:15px;padding:12px 14px;border-radius:6px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" id="brand">City Boys <span>Dynasty</span></a>
+    <nav id="site-nav" aria-label="Pages">
+      <a href="index.html">Home</a>
+      <a href="scores.html">Scores</a>
+      <a href="week.html" id="nav-week">This week</a>
+      <a href="team.html">Teams</a>
+      <a href="lottery.html" aria-current="page">Lottery</a>
+      <a href="records.html">Records</a>
+    </nav>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<main class="wrap" id="app"><p style="padding:80px 0;text-align:center;color:var(--ink-2)">Loading…</p></main>
+
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="lottery-history.js"></script>
+<script>
+(function(){
+const D=window.RECORDS, H=window.LOTTERY||{seasons:[],current:null}, app=document.getElementById('app');
+const L=D&&D.lottery;
+const HAND=window.RECORDS_ART||{};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const owner=id=>(D&&D.owners[id])||{name:'?',team:'?'};
+const initials=s=>String(s).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const f1=n=>Number(n).toFixed(1);
+const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+if(HAND.leagueLogo) document.getElementById('brand').innerHTML=`<img src="${esc(HAND.leagueLogo)}" alt="City Boys Dynasty">`;
+if(D&&D.preview) document.getElementById('nav-week').textContent=`Week ${D.preview.week}`;
+if(!L||!L.entries.length){app.innerHTML='<p class="empty" style="padding:80px 0;text-align:center">No lottery yet. Run <code>npm run records</code>.</p>';return;}
+const logoSrc=id=>{const o=owner(id);return (HAND.logos||{})[o.name]||o.logo||null;};
+const crest=id=>{const s=logoSrc(id),t=owner(id).team;return `<span class="crest">${s?`<img src="${esc(s)}" alt="">`:esc(initials(t))}</span>`;};
+const teamLink=id=>`team.html#${esc(owner(id).name)}`;
+
+// This year's Rumble numbers, once the draw has handed them out: matched to a
+// lottery pick by the team named on the ball (the lottery app's team names).
+const C=H.current, drawn=C&&C.drawn>0;
+const numsFor=e=>{
+  if(!drawn) return null;
+  const k=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+  const i=C.teams.findIndex(t=>k(t.name).includes(k(e.team))||k(t.name).includes(k(e.holderTeam)));
+  if(i<0) return null;
+  return Object.keys(C.nums).map(Number).filter(n=>C.nums[n]===i).sort((a,b)=>a-b);
+};
+
+function current(){
+  const maxM=Math.max(...L.entries.map(e=>e.mpf));
+  const rows=L.entries.map((e,i)=>{
+    const ns=numsFor(e), traded=e.holder!==e.owner;
+    return `<article class="pk${i===0?' top1':''}">
+      <div class="ball" aria-label="${e.odds}% chance at the 1st pick"><div><b class="num">${e.odds}%</b><small>#1 pick</small></div></div>
+      ${crest(e.owner)}
+      <div class="who"><div class="tn"><a href="${teamLink(e.owner)}">${esc(e.team)}</a></div><div class="tm">${esc(owner(e.owner).name)} · ${e.w}-${e.l} · ${ord(e.seed)} place</div>
+        ${ns?`<div class="nums" aria-label="Royal Rumble numbers">${ns.map(n=>`<span class="${C.elims.includes(n)?'out':''}" title="${esc(C.entrants[n]||'')}">#${n}</span>`).join('')}</div>`:`<div class="nums wait">${e.balls} balls · numbers drawn at the lottery</div>`}</div>
+      <div class="stat"><b class="num">${f1(e.mpf)}</b><span>Max points for</span><div class="bar"><i style="width:${(100*e.mpf/maxM).toFixed(1)}%"></i></div></div>
+      <div class="held">Pick held by<b data-owner-plain>${esc(e.holderTeam)}</b>${traded?`<span class="via">via trade from ${esc(e.team)}</span>`:'Their own pick'}</div>
+    </article>`;}).join('');
+  return `<section class="title"><h1>${L.season} Rookie Draft Lottery</h1>
+    <p>The four teams outside the playoffs fight for the <b>#1 pick</b>. Lowest <b>Max Points For</b> (every point scored all season, starters and bench) gets the best odds: <b>40%</b>, then 30, 20 and 10. The odds go with the 1st-round pick, so a traded pick takes its odds with it.</p>
+    <span class="status">${L.final?'Final standings':`Projected · through week ${L.weeksCounted}`}</span></section>
+  <div class="sh"><h2>The lottery picks</h2><span>Worst MPF first</span></div>
+  <div class="picks">${rows}</div>
+  <div class="rule">
+    <div><b>Who's in</b>Every team outside the top ${L.playoffSpots} of the standings. Until the regular season ends, this is who would be in if it ended today.</div>
+    <div><b>The odds</b>Ranked by Max Points For, lowest first: 40%, 30%, 20%, 10% at the #1 pick. Those are ${L.entries.map(e=>e.balls).join(', ')} balls in the machine.</div>
+    <div><b>The draw</b>Each ball is a Royal Rumble entry number, 30 in all. The team whose entrant wins the Rumble gets the 1st pick.</div>
+  </div>`;
+}
+
+let year=null;
+function past(){
+  const S=H.seasons||[]; if(!S.length) return '';
+  const se=S.find(s=>s.year===year)||S[0]; year=se.year;
+  const pickOf=i=>se.order.indexOf(i);
+  const cards=se.teams.map((t,i)=>({t,i,p:pickOf(i)})).sort((a,b)=>(a.p<0?99:a.p)-(b.p<0?99:b.p)).map(({t,i,p})=>{
+    const ns=Object.keys(se.nums).map(Number).filter(n=>se.nums[n]===i).sort((a,b)=>a-b);
+    // The Rumble winner is only known when the eliminations were recorded.
+    const winNum=p===0&&se.elims.length?ns.find(n=>!se.elims.includes(n)):null;
+    return `<article class="pt${p===0?' first':''}" style="--c:${esc(t.c)}"><div class="ph"><div><b>${esc(t.name)}</b><small>${t.mgr?esc(t.mgr)+' · ':''}${t.balls?t.balls+' ball'+(t.balls===1?'':'s'):''}</small></div>${p>=0?`<span class="pick">${ord(p+1)} pick</span>`:''}</div>
+      <ul>${ns.map(n=>`<li class="${se.elims.includes(n)?'out':n===winNum&&se.entrants[n]?'won':''}"><b>#${n}</b><span>${esc(se.entrants[n]||'—')}</span></li>`).join('')}</ul></article>`;}).join('');
+  return `<div class="sh"><h2>Past lotteries</h2><span>From the Royal Rumble Lottery</span></div>
+    <div class="tabs" role="group" aria-label="Season">${S.map(s=>`<button data-year="${s.year}" aria-pressed="${s.year===se.year}">${s.year}</button>`).join('')}</div>
+    <p class="past-h"><b>${esc(se.what||'Lottery')}</b> · ${se.year}</p><div class="pteams">${cards}</div>`;
+}
+
+function render(){
+  app.innerHTML=current()+past()+`<footer><span><b>City Boys Dynasty</b> · draft lottery</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if(b){year=+b.dataset.year;const y=scrollY;render();scrollTo(0,y);}});
+render();
+})();
+</script>
+<script>
+// Phone menu: ☰ opens the page tabs as a dropdown; a tap elsewhere or Esc closes it.
+(function(){
+  const top=document.querySelector('.top'), btn=document.getElementById('menu-btn');
+  if(!top||!btn) return;
+  const set=o=>{top.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o));};
+  btn.addEventListener('click',e=>{e.stopPropagation();set(!top.classList.contains('open'));});
+  document.addEventListener('click',e=>{if(!e.target.closest('.top nav'))set(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});
+})();
+</script>
+</body>
+</html>

@@ -221,7 +221,7 @@ Every push, including the scheduled weekly refreshes, republishes it.
 by an OpenAI text model from the real numbers and illustrated by an image model,
 during `npm run records:art`; past headlines stay browsable), last week's results,
 The Post Game (hot streak, biggest blowout, luckiest win, bad beat, close call)
-and the main event coming up. `team.html#<sleeper username>` is each team's page: record, standing and results, the roster as trading cards, who scored this season, and the team's own record book (top scorers, best weeks, top lineup ever, records, season by season). Player cards for every rostered player are in `docs/cards.js`. The other pages: `scores.html` (every week),
+and the main event coming up. `lottery.html` is the rookie draft lottery: the four teams outside the playoff spots, ranked by Max Points For (every point their roster scored, starters and bench) for 40/30/20/10% odds at the #1 pick, with the odds following the pick to whoever owns it (Sleeper's traded picks). Any team name tagged `data-owner` across the site gets a gold ball badge with its #1-pick odds (card.js). Past lotteries and this year's Rumble numbers come from the Royal Rumble Lottery app: export its `seasons` and `lottery/state` documents and run `node tools/lottery-history.mjs <dir>` to rebuild `docs/lottery-history.js`. `team.html#<sleeper username>` is each team's page: record, standing and results, the roster as trading cards, who scored this season, and the team's own record book (top scorers, best weeks, top lineup ever, records, season by season). Player cards for every rostered player are in `docs/cards.js`. The other pages: `scores.html` (every week),
 `week.html` (this week's fight card) and `records.html` (the Record Book).
 
 ## Record Book

@@ -186,6 +186,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
       <a href="scores.html" aria-current="page">Scores</a>
       <a href="week.html">This week</a>
       <a href="team.html">Teams</a>
+      <a href="lottery.html">Lottery</a>
       <a href="records.html">Records</a>
     </nav>
     <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
@@ -256,7 +257,7 @@ function render(S,W){
 
   document.getElementById('board').innerHTML=W.games.map((g,i)=>{
     const aw=g.a.pts>g.b.pts, bw=g.b.pts>g.a.pts;
-    const t=(sd,win)=>`<div class="t${win?' win':''}">${logo(sd.owner,sd.team)}<span class="nm">${esc(sd.team)}<small class="num">${recTxt(sd)}${stk(sd)}</small></span><span class="sc num">${f2(sd.pts)}</span>${sd.vsMedian?`<span class="med ${sd.vsMedian}" title="vs. the week's median">${sd.vsMedian}</span>`:'<span></span>'}</div>`;
+    const t=(sd,win)=>`<div class="t${win?' win':''}">${logo(sd.owner,sd.team)}<span class="nm" data-owner="${esc(sd.owner)}">${esc(sd.team)}<small class="num">${recTxt(sd)}${stk(sd)}</small></span><span class="sc num">${f2(sd.pts)}</span>${sd.vsMedian?`<span class="med ${sd.vsMedian}" title="vs. the week's median">${sd.vsMedian}</span>`:'<span></span>'}</div>`;
     return `<button class="mu" data-game="${i}" aria-pressed="${state.game===i}">
       <span class="kind">${g.kind==='Regular'?(W.final?'Final':'In progress'):esc(g.kind)}${W.median!=null?` · median ${f2(W.median)}`:''}</span>${t(g.a,aw)}${t(g.b,bw)}</button>`;
   }).join('');
@@ -269,7 +270,7 @@ function render(S,W){
 }
 
 function detail(S,W,g){
-  const side=(sd,k)=>`<div class="dside ${k}${k==='b'?' r':''}">${logo(sd.owner,sd.team)}<div><div class="nm"><a href="team.html#${esc(owner(sd.owner).name)}" style="text-decoration:none">${esc(sd.team)}</a></div><div class="ow">${esc(owner(sd.owner).name)}${sd.vsMedian?` · ${sd.vsMedian==='W'?'beat':sd.vsMedian==='L'?'lost to':'tied'} the median`:''}</div><span class="rec num">${recTxt(sd)}${W.final?'':' going in'}${stk(sd)}</span><div class="big num">${f2(sd.pts)}</div></div></div>`;
+  const side=(sd,k)=>`<div class="dside ${k}${k==='b'?' r':''}">${logo(sd.owner,sd.team)}<div><div class="nm" data-owner="${esc(sd.owner)}"><a href="team.html#${esc(owner(sd.owner).name)}" style="text-decoration:none">${esc(sd.team)}</a></div><div class="ow">${esc(owner(sd.owner).name)}${sd.vsMedian?` · ${sd.vsMedian==='W'?'beat':sd.vsMedian==='L'?'lost to':'tied'} the median`:''}</div><span class="rec num">${recTxt(sd)}${W.final?'':' going in'}${stk(sd)}</span><div class="big num">${f2(sd.pts)}</div></div></div>`;
   const label=g.kind==='Regular'?`Week ${W.week}`:g.kind;
   const nm=id=>S.players[id]||[id,'',''];
   const cell=(id,pts,k)=>{

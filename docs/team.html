@@ -248,6 +248,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
       <a href="scores.html">Scores</a>
       <a href="week.html" id="nav-week">This week</a>
       <a href="team.html" aria-current="page">Teams</a>
+      <a href="lottery.html">Lottery</a>
       <a href="records.html">Records</a>
     </nav>
     <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
@@ -285,7 +286,7 @@ const gameLink=(g,ownerId)=>`scores.html#s${g.season}-w${g.week}-o${ownerId}`;
 function picker(){
   const list=Object.values(D.teams).sort((a,b)=>a.seed-b.seed);
   return `<div class="crumb"><span>Teams</span></div><div class="picker">${list.map(t=>{const s=logoSrc(t.owner);
-    return `<a href="#${esc(owner(t.owner).name)}"><span class="lg">${s?`<img src="${esc(s)}" alt="">`:`<span class="mono">${esc(initials(t.team))}</span>`}</span><b>${esc(t.team)}</b><span>${esc(owner(t.owner).name)} · ${t.w}-${t.l} · #${t.seed}</span></a>`;}).join('')}</div>`;
+    return `<a href="#${esc(owner(t.owner).name)}"><span class="lg">${s?`<img src="${esc(s)}" alt="">`:`<span class="mono">${esc(initials(t.team))}</span>`}</span><b data-owner="${esc(t.owner)}">${esc(t.team)}</b><span>${esc(owner(t.owner).name)} · ${t.w}-${t.l} · #${t.seed}</span></a>`;}).join('')}</div>`;
 }
 
 function tcard(p,slot,{val,valLabel,sub}={}){
@@ -304,7 +305,7 @@ function teamPage(T){
   const head=`<div class="crumb"><a href="team.html">Teams</a> ▸ <label class="sr" for="teamsel" style="position:absolute;left:-9999px">Team</label>
     <select id="teamsel">${allTeams.map(t=>`<option value="${esc(owner(t.owner).name)}"${t.owner===T.owner?' selected':''}>${esc(t.team)}</option>`).join('')}</select></div>
   <section class="hero"><div class="art">${s?`<img src="${esc(s)}" alt="${esc(T.team)} logo">`:`<span class="mono">${esc(initials(T.team))}</span>`}</div>
-    <div><div class="namerow">${s?`<img class="mini" src="${esc(s)}" alt="">`:''}<h1><span class="a">${esc(words.slice(0,half).join(' '))}</span><span class="b">${esc(words.slice(half).join(' '))}</span></h1></div>
+    <div><div class="namerow" data-owner="${esc(T.owner)}">${s?`<img class="mini" src="${esc(s)}" alt="">`:''}<h1><span class="a">${esc(words.slice(0,half).join(' '))}</span><span class="b">${esc(words.slice(half).join(' '))}</span></h1></div>
       <div class="ow">${esc(o.name)} · ${T.season}</div>
       <div class="tiles"><div><b class="num">${T.w}-${T.l}${T.t?'-'+T.t:''}</b><span>Record</span></div><div><b class="num">${f1(T.pf)}</b><span>Points for</span></div><div><b class="num">#${T.seed}<small>/${T.of}</small></b><span>Standing</span></div></div>
       <div class="strip" aria-label="Results this season">${T.strip.map(g=>`<a class="${g.res}" href="${gameLink({season:T.season,week:g.week},T.owner)}" title="Week ${g.week}: ${f1(g.pts)}–${f1(g.opp)} vs ${esc(owner(g.oppOwner).team)}${g.med===1?' · beat the median':g.med===-1?' · lost to the median':''}">${g.res}${g.med===1?'<i class="mck" aria-label="beat the median">✓</i>':''}</a>`).join('')}</div>
