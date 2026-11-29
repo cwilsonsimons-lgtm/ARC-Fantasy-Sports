@@ -1099,18 +1099,16 @@ for (const pid of cardIds) {
     const rings = started.filter(r => r.pid === pid && r.kind === 'Championship' && champOf[r.season] === r.owner);
     if (rings.length) b.push({ k: 'ring', icon: '💍', name: 'Ring Bearer', text: rings.map(r => `Started for ${r.team} in the ${r.season} championship (${f(r.pts)} pts)`).join(' · ') });
 
-    // 40 Burger: 40+ points in a week while on a City Boys roster (gold at 50+).
-    const big = logs.filter(r => r.owner && r.pts >= 40).sort((a, c) => c.pts - a.pts);
-    if (big.length) {
-      const t = big[0];
-      b.push({ k: big[0].pts >= 50 ? 'burger50' : 'burger', icon: '🍔', name: big[0].pts >= 50 ? '50 Burger' : '40 Burger',
-        text: `${f(t.pts)} for ${t.team}, Week ${t.w}, ${t.season}${t.used === 'B' ? ' (on the bench)' : ''}${big.length > 1 ? ` · ${big.length} games of 40+` : ''}` });
+    // Bench Mob: a top-30 player at his position that season who scored more
+    // points sitting on benches than he did in lineups.
+    const mob = [];
+    for (const cs of card.seasons) {
+      if (!cs.rank || cs.rank > 30) continue;
+      const bench = cs.log.filter(r => r.used === 'B' && r.pts != null).reduce((t, r) => t + r.pts, 0);
+      const start = cs.log.filter(r => r.used === 'S' && r.pts != null).reduce((t, r) => t + r.pts, 0);
+      if (bench > start) mob.push(`${cs.season}${cs.season === curSeason && cur.league.status !== 'complete' ? ' (so far)' : ''}: ${pos}${cs.rank}, ${f(bench)} pts on the bench vs ${f(start)} in lineups`);
     }
-
-    // Bench Mob: 30+ points on someone's bench.
-    const mob = logs.filter(r => r.used === 'B' && r.pts >= 30).sort((a, c) => c.pts - a.pts);
-    if (mob.length) b.push({ k: 'bench', icon: '🪑', name: 'Bench Mob',
-      text: `${f(mob[0].pts)} on ${mob[0].team}'s bench, Week ${mob[0].w}, ${mob[0].season}${mob.length > 1 ? ` · ${mob.length} times` : ''}` });
+    if (mob.length) b.push({ k: 'bench', icon: '🪑', name: 'Bench Mob', text: mob.join(' · ') });
 
     // Iron Man: every regular-season week on one team, started every game he played.
     const iron = [];
