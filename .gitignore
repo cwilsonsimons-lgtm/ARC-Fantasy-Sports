@@ -5,3 +5,6 @@ snapshots/
 __pycache__/
 *.pyc
 .cache/
+
+# Game-day snapshots are kept (the headline runs compare them)
+!gameday/snapshots/
