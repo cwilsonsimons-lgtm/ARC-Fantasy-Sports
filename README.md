@@ -211,6 +211,13 @@ It is kept for provenance — day-to-day work happens in the split files.
 
 ## League website (`records/`)
 
+**Live site:** GitHub Pages serves this branch, so the site is at
+`https://cwilsonsimons-lgtm.github.io/ARC-Fantasy-Sports/records/` (turn it on in
+the repo's Settings → Pages → Deploy from a branch → `claude/vigilant-tesla-dmcb3f`,
+folder `/ (root)`). Every push, including the scheduled weekly refreshes,
+republishes it. `.nojekyll` tells Pages to serve the files as they are.
+
+
 `records/index.html` is the league's front page: this week's headline (written
 by an OpenAI text model from the real numbers and illustrated by an image model,
 during `npm run records:art`; past headlines stay browsable), last week's results,
