@@ -789,6 +789,62 @@ async function draftRecaps() {
 }
 data.drafts = await draftRecaps();
 
+// ---------- what could've been ----------
+// For each team: everyone who has ever been on its roster (any week, any season),
+// what each scored while there and, for those who left, since the last week they
+// were there; plus the best lineup it could field if it had kept all of them:
+// all-time (total points since 2024) and this season. Points are every fantasy
+// point under league scoring, for any team.
+async function couldHaveBeen() {
+  const wk = []; // [season, week, stats]
+  for (const S of seasons) {
+    const y = +S.league.season, last = S.league.status === 'complete' ? 17 : S.lastWeek;
+    for (let w = 1; w <= last; w++) wk.push([y, w, await get(`/stats/nfl/regular/${y}/${w}`)]);
+  }
+  const sc = cur.league.scoring_settings;
+  const pts = {}; // pid -> [{y,w,p}]
+  const ptsOf = pid => (pts[pid] ||= wk.map(([y, w, st]) => ({ y, w, p: st[pid]?.gp ? score(st[pid], sc) : 0 })));
+  const slots = cur.league.roster_positions.filter(p => p !== 'BN');
+  const fits = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], FLEX: ['RB', 'WR', 'TE'], SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'], REC_FLEX: ['WR', 'TE'], WRRB_FLEX: ['WR', 'RB'] };
+  const lineup = (pool, key) => {
+    const left = [...pool].sort((a, b) => b[key] - a[key]), out = [];
+    // Fixed spots first, then the flexes, so a flex never steals a starter.
+    const order = slots.map((s, i) => [s, i]).sort((a, b) => (fits[a[0]]?.length || 9) - (fits[b[0]]?.length || 9));
+    for (const [s, i] of order) {
+      const k = left.findIndex(p => (fits[s] || [s]).includes(p.pos));
+      out[i] = k >= 0 ? left.splice(k, 1)[0] : null;
+    }
+    return { slots, players: out.map(p => p && { id: p.id, name: p.name, pos: p.pos, nfl: p.nfl, pts: p[key] }), total: r2(out.reduce((t, p) => t + (p ? p[key] : 0), 0)) };
+  };
+  const res = {};
+  for (const o of Object.keys(data.teams)) {
+    const weeksOn = {}; // pid -> Set('y:w')
+    for (const S of seasons) for (const [w, m] of Object.entries(S.rost || {})) for (const [pid, h] of Object.entries(m))
+      if (h.owner === o) (weeksOn[pid] ||= new Set()).add(S.league.season + ':' + w);
+    const onNow = new Set(cur.rosters.find(r => r.owner_id === o)?.players || []);
+    const ever = Object.entries(weeksOn).map(([pid, set]) => {
+      const pl = player(pid); if (!['QB', 'RB', 'WR', 'TE'].includes(pl.pos)) return null;
+      const log = ptsOf(pid);
+      let withUs = 0, since = 0, career = 0, season = 0, lastIdx = -1;
+      log.forEach((x, i) => { if (set.has(x.y + ':' + x.w)) lastIdx = i; });
+      log.forEach((x, i) => {
+        career += x.p; if (x.y === curSeason) season += x.p;
+        if (set.has(x.y + ':' + x.w)) withUs += x.p; else if (i > lastIdx) since += x.p;
+      });
+      const seasonsOn = [...new Set([...set].map(k => +k.split(':')[0]))].sort();
+      return { id: pid, name: pl.name, pos: pl.pos, nfl: pl.nfl, weeks: set.size, seasons: seasonsOn, withUs: r2(withUs), career: r2(career),
+        season: r2(season), gone: !onNow.has(pid), since: onNow.has(pid) ? 0 : r2(since) };
+    }).filter(Boolean).sort((a, b) => b.withUs - a.withUs || b.career - a.career);
+    ever.forEach(p => cardIds.add(p.id));
+    const thisYear = ever.filter(p => p.seasons.includes(curSeason));
+    res[o] = { count: ever.length, ever, allTime: lineup(ever, 'career'), thisSeason: lineup(thisYear, 'season'),
+      gotAway: [...ever].filter(p => p.gone).sort((a, b) => b.since - a.since).slice(0, 5).map(p => p.id) };
+  }
+  return res;
+}
+const could = await couldHaveBeen();
+for (const [o, c] of Object.entries(could)) data.teams[o].could = c;
+
 // Fetch every card's weekly logs up front, 8 at a time.
 const logCache = {};
 {
