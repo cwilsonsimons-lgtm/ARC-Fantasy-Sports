@@ -24,6 +24,8 @@ window.PROSPECTS = {
     { id: 'cam-coleman', name: 'Cam Coleman', pos: 'WR', school: 'Texas', colors: 'burnt orange and white', line: '23 rec · 409 yds · 7 TD', note: 'Through Nov 11, after a shoulder injury' },
     { id: 'dante-moore', name: 'Dante Moore', pos: 'QB', school: 'Oregon', colors: 'green and yellow', line: '926 pass yds · 9 TD · 0 INT', note: 'Four games before an injury at USC' },
     { id: 'julian-sayin', name: 'Julian Sayin', pos: 'QB', school: 'Ohio State', colors: 'scarlet and gray', line: 'Elite efficiency', note: 'Season totals vary by source; 93.1 PFF grade in Week 1' },
+    { id: 'nick-marsh', name: 'Nick Marsh', pos: 'WR', school: 'Indiana', colors: 'crimson and cream', look: 'a young Black man with a dark complexion and short dark hair', line: '44 rec · 791 yds · 9 TD', note: '11 games; transferred from Michigan State' },
+    { id: 'kewan-lacy', name: 'Kewan Lacy', pos: 'RB', school: 'Ole Miss', colors: 'powder blue, red and navy', line: '391 rush yds · 5 TD', note: '6 games before a season-ending injury; 1,567 yds, 24 TD in 2025' },
   ],
-  sources: ['Ohio State Athletics', 'CBS Sports', 'PFF', 'ESPN', 'Sports-Reference', 'Rotowire', 'DraftSharks', 'The Big Board', 'Dynasty Owl'],
+  sources: ['Ohio State Athletics', 'CBS Sports', 'PFF', 'ESPN', 'Sports-Reference', 'Rotowire', 'DraftSharks', 'The Big Board', 'Dynasty Owl', 'Clutch Dynasty Co.', 'NFL Mock Draft Database', 'Yahoo Sports'],
 };

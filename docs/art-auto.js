@@ -343,7 +343,9 @@ window.RECORDS_ART_AUTO = {
     "jadan-baugh": "art/prospects/jadan-baugh.webp",
     "cam-coleman": "art/prospects/cam-coleman.webp",
     "dante-moore": "art/prospects/dante-moore.webp",
-    "julian-sayin": "art/prospects/julian-sayin.webp"
+    "julian-sayin": "art/prospects/julian-sayin.webp",
+    "nick-marsh": "art/prospects/nick-marsh.webp",
+    "kewan-lacy": "art/prospects/kewan-lacy.webp"
   },
   "power": {
     "key": "2026-w11",

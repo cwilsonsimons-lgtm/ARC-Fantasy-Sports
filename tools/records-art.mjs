@@ -271,7 +271,8 @@ if (args.includes('--prospects')) {
   fs.mkdirSync(path.join(ART, 'prospects'), { recursive: true });
   for (const p of P?.board || []) {
     const file = `art/prospects/${p.id}.webp`;
-    if (!FORCE && fs.existsSync(path.join(REC, file))) { (auto.prospects ||= {})[p.id] = file; continue; }
+    const skip = ONLY && !ONLY.has(p.id);
+    if (skip || (!FORCE && fs.existsSync(path.join(REC, file)))) { if (fs.existsSync(path.join(REC, file))) (auto.prospects ||= {})[p.id] = file; continue; }
     const pos = POS[p.pos] || 'player';
     const prompt = `${STYLE} Head-and-shoulders cartoon portrait of college football ${pos} ${p.name} of ${p.school}${p.look ? ', ' + p.look : ''}, in a ${p.colors} ` +
       `football uniform with no logos, fierce and confident, slightly turned toward the camera. Square crop, face in the upper middle ` +
