@@ -103,8 +103,9 @@ const cutoutPrompt = (p, named = true) => {
 const STYLE_REF = path.join(ROOT, 'tools', 'art-refs', 'cutout-style.png');
 const likenessPrompt = p => {
   const c = COLORS[p.nfl] || 'navy and gold';
-  return 'Image 1 is the STYLE reference only. Image 2 is the IDENTITY reference only. Create a NEW drawing, not a photo edit: ' +
-    'a bold cartoon illustration exactly in the art style of image 1: thick black ink outlines around everything, flat cel shading ' +
+  return 'Image 1 is a STYLE sheet of several fighters, for style only: do not copy any of their faces. Image 2 is the IDENTITY reference only. ' +
+    'Create ONE new figure, not a photo edit: a bold cartoon illustration exactly in the art style of the fighters in image 1, with the same balance ' +
+    'of cartoon exaggeration and recognizable likeness: thick black ink outlines around everything, flat cel shading ' +
     'with two or three tones, saturated comic-book colors, exaggerated muscular fighting-game proportions, waist-up power stance with ' +
     'fists up, body turned three-quarters toward the right. ' +
     `The person is NFL ${POS[p.pos] || 'player'} ${p.name} from image 2: keep his face shape, eyes, nose, mouth, skin tone, hair and ` +
