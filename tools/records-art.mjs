@@ -96,6 +96,52 @@ const cutoutPrompt = (p, named = true) => {
     'three-quarters toward the right of the frame. Isolated figure on a fully transparent background, no floor, ' +
     'no shadow, nothing else in the frame. Tall portrait composition, figure filling the frame top to bottom.' + HANDS(p);
 };
+// Likeness: a Game of the Week fighter is drawn from two references, the player's
+// real headshot (who he is) and tools/art-refs/cutout-style.png (how to draw him),
+// with a prompt that keeps the two jobs apart. Headshots are Sleeper's public
+// player photos (the same ones ESPN serves), cached in .cache/headshots.
+const STYLE_REF = path.join(ROOT, 'tools', 'art-refs', 'cutout-style.png');
+const likenessPrompt = p => {
+  const c = COLORS[p.nfl] || 'navy and gold';
+  return 'Image 1 is the STYLE reference only. Image 2 is the IDENTITY reference only. Create a NEW drawing, not a photo edit: ' +
+    'a bold cartoon illustration exactly in the art style of image 1: thick black ink outlines around everything, flat cel shading ' +
+    'with two or three tones, saturated comic-book colors, exaggerated muscular fighting-game proportions, waist-up power stance with ' +
+    'fists up, body turned three-quarters toward the right. ' +
+    `The person is NFL ${POS[p.pos] || 'player'} ${p.name} from image 2: keep his face shape, eyes, nose, mouth, skin tone, hair and ` +
+    'facial hair so he is clearly recognizable, but drawn as a cartoon with ink lines, never photographic or painted. ' +
+    `${c} football uniform with no logos, no numbers, no text, no helmet.` + HANDS(p) +
+    ' Fully transparent background, no floor, no shadow, nothing else in the frame. Tall composition, figure filling the frame.';
+};
+async function headshot(id) {
+  const dir = path.join(ROOT, '.cache', 'headshots'), f = path.join(dir, `${id}.jpg`);
+  if (fs.existsSync(f)) return f;
+  fs.mkdirSync(dir, { recursive: true });
+  const res = await fetch(`https://sleepercdn.com/content/nfl/players/${id}.jpg`);
+  if (!res.ok) return null;
+  fs.writeFileSync(f, Buffer.from(await res.arrayBuffer()));
+  return f;
+}
+// Draw from reference images through the images edit endpoint.
+async function drawFromRefs(prompt, size, refs, extra = {}) {
+  for (let attempt = 1; ; attempt++) {
+    const form = new FormData();
+    form.append('model', CUTOUT_MODEL); form.append('prompt', prompt); form.append('size', size);
+    form.append('quality', 'medium'); form.append('output_format', 'webp'); form.append('input_fidelity', 'high');
+    for (const [k, v] of Object.entries(extra)) form.append(k, v);
+    for (const r of refs) form.append('image[]', new Blob([fs.readFileSync(r)], { type: r.endsWith('.png') ? 'image/png' : 'image/jpeg' }), path.basename(r));
+    let res;
+    try { res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${KEY}` }, body: form }); }
+    catch (e) { if (attempt >= 6) throw e; await new Promise(r => setTimeout(r, 3000 * attempt)); continue; }
+    const body = await res.json().catch(() => ({}));
+    if (res.ok && body.data?.[0]?.b64_json) return Buffer.from(body.data[0].b64_json, 'base64');
+    const msg = body.error?.message || `${res.status} ${res.statusText}`;
+    const outOfCredit = /insufficient_quota|billing/i.test(`${body.error?.code} ${msg}`);
+    if (outOfCredit || !(res.status === 429 || res.status >= 500) || attempt >= 6) {
+      const err = new Error(msg); err.status = res.status; err.code = body.error?.code; err.fatal = outOfCredit; throw err;
+    }
+    await new Promise(r => setTimeout(r, (res.status === 429 ? 15000 : 3000) * attempt));
+  }
+}
 const genericPrompt = p => `${STYLE} Head-and-shoulders cartoon portrait of a fierce, confident ${POS[p.pos] || 'football player'} ` +
   `in a ${COLORS[p.nfl] || 'navy and gold'} football uniform with no logos. Square crop, face in the upper middle of the frame.` + HANDS(p);
 
@@ -153,7 +199,7 @@ for (const g of D.preview?.games || []) for (const sd of [g.left, g.right]) for 
     if (ONLY && !ONLY.has('cutouts') && !ONLY.has('cut:' + p.id)) continue;
     if (jobs.some(j => j.key === 'cut:' + p.id)) continue;
     jobs.push({ key: 'cut:' + p.id, name: `${p.name} (cutout)`, file: `art/cutouts/${p.id}.webp`, size: '1024x1536',
-      extra: { background: 'transparent' }, prompt: cutoutPrompt(p), fallback: cutoutPrompt(p, false) });
+      extra: { background: 'transparent' }, prompt: cutoutPrompt(p), fallback: cutoutPrompt(p, false), likeness: p });
   }
 }
 
@@ -170,7 +216,9 @@ async function work(j) {
   const out = path.join(REC, j.file);
   try {
     let img;
-    try { img = await draw(j.prompt, j.size, j.extra); }
+    // Fighters: from his real headshot plus the style sheet; a player without a photo falls back to a plain prompt.
+    const hs = j.likeness && fs.existsSync(STYLE_REF) ? await headshot(j.likeness.id) : null;
+    try { img = hs ? await drawFromRefs(likenessPrompt(j.likeness), j.size, [STYLE_REF, hs], j.extra) : await draw(j.prompt, j.size, j.extra); }
     catch (e) {
       // Only a content refusal (e.g. drawing a real person) earns the unnamed lookalike.
       if (!j.fallback || !/moderation|safety|content_policy/i.test(`${e.code} ${e.message}`)) throw e;
