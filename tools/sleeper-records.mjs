@@ -1099,11 +1099,11 @@ for (const pid of cardIds) {
     const rings = started.filter(r => r.pid === pid && r.kind === 'Championship' && champOf[r.season] === r.owner);
     if (rings.length) b.push({ k: 'ring', icon: '💍', name: 'Ring Bearer', text: rings.map(r => `Started for ${r.team} in the ${r.season} championship (${f(r.pts)} pts)`).join(' · ') });
 
-    // Bench Mob: a top-30 player at his position that season who scored more
-    // points sitting on benches than he did in lineups.
+    // Bench Mob: a top-30 player at his position this season who has scored
+    // more points sitting on benches than he has in lineups. This season only.
     const mob = [];
     for (const cs of card.seasons) {
-      if (!cs.rank || cs.rank > 30) continue;
+      if (cs.season !== curSeason || !cs.rank || cs.rank > 30) continue;
       const bench = cs.log.filter(r => r.used === 'B' && r.pts != null).reduce((t, r) => t + r.pts, 0);
       const start = cs.log.filter(r => r.used === 'S' && r.pts != null).reduce((t, r) => t + r.pts, 0);
       if (bench > start) mob.push(`${cs.season}${cs.season === curSeason && cur.league.status !== 'complete' ? ' (so far)' : ''}: ${pos}${cs.rank}, ${f(bench)} pts on the bench vs ${f(start)} in lineups`);
