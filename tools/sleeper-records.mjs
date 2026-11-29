@@ -585,7 +585,7 @@ async function teamPages() {
 
     // This season: results strip and who scored.
     const mine = games.filter(g => g.season === season && g.owner === o).sort((a, b) => a.week - b.week);
-    const strip = mine.map(g => ({ week: g.week, kind: g.kind, res: g.pts > g.opp ? 'W' : g.pts < g.opp ? 'L' : 'T', pts: g.pts, opp: g.opp, oppOwner: g.oppOwner }));
+    const strip = mine.map(g => ({ week: g.week, kind: g.kind, res: g.pts > g.opp ? 'W' : g.pts < g.opp ? 'L' : 'T', pts: g.pts, opp: g.opp, oppOwner: g.oppOwner, med: g.vsMedian }));
     const who = {};
     for (const p of playerWeeks.filter(p => p.season === season && p.owner === o)) {
       const x = (who[p.pid] ||= { pts: 0, bench: 0, starts: 0, weeks: new Set() });
