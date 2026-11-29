@@ -28,7 +28,7 @@ const prompt = (p) => `You are given two images.
 IMAGE 1 = STYLE REFERENCE ONLY. Frames of cartoon NFL players in a 2000s Cartoon Network / reality-show cartoon look. Copy its art style exactly: linework, shading, eye style, proportions, color treatment and attitude. Do NOT copy any face, identity, jersey, number, logo, text or watermark from Image 1.
 IMAGE 2 = IDENTITY AND CURRENT APPEARANCE. This is the only source for who the player is: NFL ${POS[p.pos] || 'player'} ${p.name}. Preserve his facial structure, skin tone, hair (style, length, texture) and facial hair closely, so a fan would recognize him instantly.
 STYLE (match Image 1): thick, clean, uniform black outlines; flat cel shading with one base tone plus one hard-edged shadow tone, no gradients, no texture, no painterly rendering; slightly exaggerated angular features: strong jaw, defined cheekbones, bold expressive eyebrows; simple eyes with white sclera, small dark pupils and heavy brow lines; hair drawn as big chunky shapes with a few inner line details; bright saturated colors; confident, slightly smug or sarcastic expression, like a reality-show contestant giving a confessional. Keep enough facial detail for recognition; stylize, don't genericize.
-FORMAT: square image, head-and-shoulders bust, centered, facing mostly forward. Transparent background. Generic football jersey in ${COLORS[p.nfl] || 'his team colors'}. No text, numbers, logos, watermarks, captions or frames. One character only.`;
+${process.env.EXTRA ? 'COSTUME: ' + process.env.EXTRA + '\n' : ''}FORMAT: square image, head-and-shoulders bust, centered, facing mostly forward. Transparent background. Generic football jersey in ${COLORS[p.nfl] || 'his team colors'}. No text, numbers, logos, watermarks, captions or frames. One character only.`;
 
 fs.mkdirSync(out, { recursive: true });
 for (const name of names) {
@@ -41,7 +41,7 @@ for (const name of names) {
   const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || !body.data?.[0]?.b64_json) { console.log(name, 'failed:', body.error?.message || res.status); continue; }
-  const file = path.join(out, `${p.id}-${name.replace(/[^A-Za-z]+/g, '-').toLowerCase()}.png`);
+  const file = path.join(out, `${p.id}${process.env.EXTRA ? '-costume' : ''}-${name.replace(/[^A-Za-z]+/g, '-').toLowerCase()}.png`);
   fs.writeFileSync(file, Buffer.from(body.data[0].b64_json, 'base64'));
   console.log(name, '->', file);
 }
