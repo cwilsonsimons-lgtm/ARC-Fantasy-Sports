@@ -372,11 +372,6 @@ const hero=`
   <h1>Champions</h1>
   <p class="sub"><b>${D.champions.length}</b> seasons · <b>${totalGames}</b> games · <b>10</b> owners · Superflex${L.median?' · vs. the median every week':''}</p>
   <div class="banners">${done.map((c,i)=>banner(c,i)).join('')}${live.map(c=>banner(c,0)).join('')}</div>
-  <div class="hiscore">
-    <div class="shot" data-fb="${esc(initials(hi.name))}" style="background:${TEAM_COLOR[hi.nfl]||'#243049'}"><img src="${esc(headshot(hi))}" alt="" onerror="__imgFail(this)"></div>
-    <div class="readout"><div class="lbl">HI-<br>SCORE</div><div class="val num">${f2(hi.pts)}</div></div>
-    <div>${D.hiScore.map(h=>`<div class="who${tapAttrs(h.id)?' tap':''}"${tapAttrs(h.id)}>${esc(h.name)}</div><div class="meta">${esc(h.pos)} · ${esc(h.team)} (${esc(ownerOf(h))}) · ${when(h)}</div>`).join('')}</div>
-  </div>
 </section>`;
 const champs='';
 
