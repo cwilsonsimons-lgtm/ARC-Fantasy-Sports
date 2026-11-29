@@ -198,6 +198,7 @@ footer b{color:var(--ink-2)}
 <script src="cards.js"></script>
 <script src="art-auto.js"></script>
 <script src="art.js"></script>
+<script src="sched.js"></script>
 <script src="card.js"></script>
 <script>
 (function(){
@@ -247,7 +248,7 @@ function seriesText(g){
 const started=P.games.some(g=>g.left.live||g.right.live);
 
 const [main,...rest]=P.games;
-const plate=sd=>`<div class="plate"><div class="bar"><span>#${sd.seed}</span><span class="num">${record(sd)}</span></div>
+const plate=sd=>`<div class="plate"><div class="bar"><span>#${sd.seed}</span><span class="num" data-sched="${esc(sd.owner)}">${record(sd)}</span></div>
   <div class="nm" data-owner="${esc(sd.owner)}"><a href="team.html#${esc(owner(sd.owner).name)}" style="text-decoration:none">${esc(sd.team)}</a></div><div class="ow">${esc(owner(sd.owner).name)} · ${Number(sd.pf).toFixed(1)} PF</div></div>`;
 
 const hero=`
@@ -268,7 +269,7 @@ const bouts=rest.map(g=>`
 <article class="bout">
   <div class="ring"><div class="left">${stage(g.left)}</div><div class="mini-vs" aria-hidden="true">VS</div><div class="right">${stage(g.right)}</div></div>
   <div class="rows">
-    ${[['l',g.left],['r',g.right]].map(([k,sd])=>`<div class="tr ${k}"><span class="sd">#${sd.seed}</span><span class="tn" data-owner="${esc(sd.owner)}">${esc(sd.team)}</span><span class="rec num">${record(sd)}</span><span class="lv num" data-live="${esc(sd.owner)}">${started?sd.live.toFixed(2):''}</span></div>`).join('')}
+    ${[['l',g.left],['r',g.right]].map(([k,sd])=>`<div class="tr ${k}"><span class="sd">#${sd.seed}</span><span class="tn" data-owner="${esc(sd.owner)}">${esc(sd.team)}</span><span class="rec num" data-sched="${esc(sd.owner)}">${record(sd)}</span><span class="lv num" data-live="${esc(sd.owner)}">${started?sd.live.toFixed(2):''}</span></div>`).join('')}
   </div>
   <div class="foot">${seriesText(g)}</div>
 </article>`).join('');

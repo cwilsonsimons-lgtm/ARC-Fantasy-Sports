@@ -272,6 +272,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="cards.js"></script>
 <script src="art-auto.js"></script>
 <script src="art.js"></script>
+<script src="sched.js"></script>
 <script src="card.js"></script>
 <script src="trades-ui.js"></script>
 <script>
@@ -299,7 +300,7 @@ const gameLink=(g,ownerId)=>`scores.html#s${g.season}-w${g.week}-o${ownerId}`;
 function picker(){
   const list=Object.values(D.teams).sort((a,b)=>a.seed-b.seed);
   return `<div class="crumb"><span>Teams</span></div><div class="picker" data-now>${list.map(t=>{const s=logoSrc(t.owner);
-    return `<a href="#${esc(owner(t.owner).name)}"><span class="lg">${s?`<img src="${esc(s)}" alt="">`:`<span class="mono">${esc(initials(t.team))}</span>`}</span><b data-owner="${esc(t.owner)}">${esc(t.team)}</b><span>${esc(owner(t.owner).name)} · ${t.w}-${t.l} · #${t.seed}</span></a>`;}).join('')}</div>`;
+    return `<a href="#${esc(owner(t.owner).name)}"><span class="lg">${s?`<img src="${esc(s)}" alt="">`:`<span class="mono">${esc(initials(t.team))}</span>`}</span><b data-owner="${esc(t.owner)}">${esc(t.team)}</b><span>${esc(owner(t.owner).name)} · <span data-sched="${esc(t.owner)}">${t.w}-${t.l}</span> · #${t.seed}</span></a>`;}).join('')}</div>`;
 }
 
 function tcard(p,slot,{val,valLabel,sub}={}){
@@ -320,7 +321,7 @@ function teamPage(T){
   <section class="hero" data-now><div class="art">${s?`<img src="${esc(s)}" alt="${esc(T.team)} logo">`:`<span class="mono">${esc(initials(T.team))}</span>`}</div>
     <div><div class="namerow" data-owner="${esc(T.owner)}">${s?`<img class="mini" src="${esc(s)}" alt="">`:''}<h1><span class="a">${esc(words.slice(0,half).join(' '))}</span><span class="b">${esc(words.slice(half).join(' '))}</span></h1></div>
       <div class="ow">${esc(o.name)} · ${T.season}</div>
-      <div class="tiles"><div><b class="num">${T.w}-${T.l}${T.t?'-'+T.t:''}</b><span>Record</span></div><div><b class="num">${f1(T.pf)}</b><span>Points for</span></div><div><b class="num">#${T.seed}<small>/${T.of}</small></b><span>Standing</span></div></div>
+      <div class="tiles"><div data-sched="${esc(T.owner)}"><b class="num">${T.w}-${T.l}${T.t?'-'+T.t:''}</b><span>Record</span></div><div><b class="num">${f1(T.pf)}</b><span>Points for</span></div><div><b class="num">#${T.seed}<small>/${T.of}</small></b><span>Standing</span></div></div>
       <div class="strip" aria-label="Results this season">${T.strip.map(g=>`<a class="${g.res}" href="${gameLink({season:T.season,week:g.week},T.owner)}" title="Week ${g.week}: ${f1(g.pts)}–${f1(g.opp)} vs ${esc(owner(g.oppOwner).team)}${g.med===1?' · beat the median':g.med===-1?' · lost to the median':''}">${g.res}${g.med===1?'<i class="mck" aria-label="beat the median">✓</i>':''}</a>`).join('')}</div>
       ${T.strip.some(g=>g.med!=null)?`<div class="strip-key"><i class="mck">✓</i>Beat the league median · ${T.strip.filter(g=>g.med===1).length} of ${T.strip.filter(g=>g.med!=null).length} weeks</div>`:''}
     </div></section>`;
@@ -360,7 +361,7 @@ function teamPage(T){
     <div class="list"><h3>Top scorers ever</h3>${B.topScorers.map((p,i)=>li(p,i,f1(p.pts),`${esc(p.pos)} · ${p.starts} starts`)).join('')}</div>
     <div class="list"><h3>Best single weeks</h3>${B.bestWeeks.map((p,i)=>li(p,i,f1(p.pts),`${esc(p.pos)} · Week ${p.week}, ${p.season}`)).join('')}</div></div>
   <div class="histwrap"><div class="list"><h3>Season by season</h3><table class="hist"><thead><tr><th>Season</th><th>Team name</th><th>Record</th><th>Points for</th><th>Finish</th></tr></thead>
-    <tbody>${B.history.map(h=>`<tr><td class="num">${h.season}</td><td>${esc(h.team)}</td><td class="num">${h.w}-${h.l}${h.t?'-'+h.t:''}</td><td class="num">${f1(h.pf)}</td><td class="f ${h.finish.split(' ')[0]}">${h.finish==='Champion'?'★ ':''}${esc(h.finish)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    <tbody>${B.history.map(h=>`<tr><td class="num">${h.season}</td><td>${esc(h.team)}</td><td class="num"><span data-sched="${esc(T.owner)}" data-season="${h.season}">${h.w}-${h.l}${h.t?'-'+h.t:''}</span></td><td class="num">${f1(h.pf)}</td><td class="f ${h.finish.split(' ')[0]}">${h.finish==='Champion'?'★ ':''}${esc(h.finish)}</td></tr>`).join('')}</tbody></table></div></div>`;
 
   return head+
     `<div class="ribbon"><h2>Starters</h2></div><div class="panel" data-now><div class="cards">${starters}</div></div>`+

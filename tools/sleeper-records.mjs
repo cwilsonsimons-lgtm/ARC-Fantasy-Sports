@@ -866,6 +866,27 @@ function standingsAndBrackets() {
 }
 data.seasons = standingsAndBrackets();
 
+// ---------- schedules ----------
+// Every team's season week by week: played games with the score and whether it
+// beat the median, then the regular-season games still to come (Sleeper sets the
+// whole regular-season schedule up front). Opened by tapping a team's record.
+data.schedules = {};
+for (const S of seasons) {
+  const season = +S.league.season, pws = S.league.settings.playoff_week_start || 15;
+  const out = (data.schedules[season] = {});
+  for (const g of games.filter(g => g.season === season).sort((a, b) => a.week - b.week))
+    (out[g.owner] ||= []).push({ w: g.week, k: g.kind, opp: g.oppOwner, pts: g.pts, op: g.opp, med: g.vsMedian });
+  if (S.league.status === 'complete') continue;
+  for (let w = S.lastWeek + 1; w < pws; w++) {
+    const rows = await get(`/league/${S.league.league_id}/matchups/${w}`).catch(() => []);
+    const byM = {};
+    for (const r of rows || []) if (r.matchup_id) (byM[r.matchup_id] ||= []).push(r);
+    for (const pair of Object.values(byM)) if (pair.length === 2)
+      for (const [me, opp] of [pair, [...pair].reverse()]) (out[S.rosterOwner[me.roster_id]] ||= []).push({ w, k: 'Regular', opp: S.rosterOwner[opp.roster_id], up: true });
+  }
+  if (S.league.status !== 'complete') for (const o of Object.keys(out)) out[o].push({ w: pws, k: 'Playoffs', up: true, tbd: true });
+}
+
 // ---------- lineup IQ ----------
 // For every team-week of the regular season: the best lineup it could have set
 // from its own roster (fixed slots first, then flexes, so a flex never steals a

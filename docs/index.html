@@ -304,6 +304,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="cards.js"></script>
 <script src="art-auto.js"></script>
 <script src="art.js"></script>
+<script src="sched.js"></script>
 <script src="card.js"></script>
 <script>
 (function(){
@@ -354,7 +355,7 @@ function postGame(){
   if(s&&s.n>=2){
     out.push(`<article class="feature"><div class="copy"><span class="tag">Hot streak</span>
       <h3>${WORDS[s.n]||s.n} straight.<br>${TAG[s.n%TAG.length]}</h3>
-      <div class="stats"><div class="stat"><b class="num">W${s.n}</b><span>Streak</span></div><div class="stat"><b class="num">${s.w}-${s.l}</b><span>Record</span></div><div class="stat"><b class="num">${f1(s.last3)}</b><span>Last 3 avg</span></div></div>
+      <div class="stats"><div class="stat"><b class="num">W${s.n}</b><span>Streak</span></div><div class="stat" data-sched="${esc(s.owner)}"><b class="num">${s.w}-${s.l}</b><span>Record</span></div><div class="stat"><b class="num">${f1(s.last3)}</b><span>Last 3 avg</span></div></div>
       ${s.game?`<p>${esc(s.team)} beat ${esc(s.game.loser.team)} by ${f1(s.game.margin)}.</p>`:''}
       <a class="more" href="team.html#${esc(owner(s.owner).name)}">View team ▸</a></div>
       <div class="art">${crest(s.owner,s.team)}</div></article>`);
@@ -424,7 +425,7 @@ function power(){
     const d=p.prev==null?0:p.prev-p.rank, mv=d>0?`<span class="mv up">▲${d}</span>`:d<0?`<span class="mv dn">▼${-d}</span>`:'<span class="mv eq">—</span>';
     return `<article class="prr${p.rank===1?' n1':''}"><div class="rk"><b>${p.rank}</b>${mv}</div><span class="lg">${crest(p.owner,p.team)}</span>
       <div><div class="tn" data-owner="${esc(p.owner)}"><a href="team.html#${esc(owner(p.owner).name)}">${esc(p.team)}</a></div>
-      <div class="ms">${p.w}-${p.l} · ${f1(p.ppg)} per week · ${f1(p.last3)} last three</div>${B[p.owner]?`<p>${esc(B[p.owner])}</p>`:''}</div>
+      <div class="ms"><span data-sched="${esc(p.owner)}">${p.w}-${p.l}</span> · ${f1(p.ppg)} per week · ${f1(p.last3)} last three</div>${B[p.owner]?`<p>${esc(B[p.owner])}</p>`:''}</div>
       <div class="sc"><b class="num">${Math.round(p.score)}</b><span>Power</span></div></article>`;}).join('')}</section>`;
 }
 

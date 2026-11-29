@@ -177,6 +177,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 
 <script src="data.js"></script>
 <script src="art.js"></script>
+<script src="sched.js"></script>
 <script src="cards.js"></script>
 <script src="card.js"></script>
 <script>
@@ -201,7 +202,7 @@ function table(S){
   const rows=S.standings.map(r=>`<tr class="${r.seed<=S.playoffTeams?'in':''}${r.seed===S.playoffTeams?' cut':''}">
     <td class="sd">${r.seed}</td>
     <td><div class="tm">${logo(r.owner,r.team,S.season)}<div data-team="${esc(r.owner)}"><a href="${teamLink(r.owner)}">${esc(r.team)}</a><small>${esc(owner(r.owner).name)}</small></div></div></td>
-    <td class="rec num">${r.w}-${r.l}${r.t?'-'+r.t:''}</td>
+    <td class="rec num"><span data-sched="${esc(r.owner)}" data-season="${S.season}">${r.w}-${r.l}${r.t?'-'+r.t:''}</span></td>
     <td class="num dim">${r.h2h[0]}-${r.h2h[1]}${r.h2h[2]?'-'+r.h2h[2]:''}</td>
     <td class="num dim">${r.med[0]}-${r.med[1]}</td>
     <td class="num">${f1(r.pf)}</td><td class="num dim">${f1(r.pa)}</td>
