@@ -346,6 +346,25 @@ for (const S of seasons) {
 // all-time series between the two owners, and each side's two best starters by
 // season points. Team logos are saved into records/art/logos/ so the page works
 // offline and in the published preview.
+// Every team's Sleeper logo (its custom team avatar, else the owner's avatar), saved
+// locally. Logos dropped into records/art.js override these on the page.
+{
+  const logoDir = path.join(ROOT, 'records', 'art', 'logos');
+  fs.mkdirSync(logoDir, { recursive: true });
+  for (const u of cur.users) {
+    const src = u.metadata?.avatar || (u.avatar ? `https://sleepercdn.com/avatars/${u.avatar}` : null);
+    if (!src || !owners[u.user_id]) continue;
+    try {
+      const res = await fetch(src);
+      if (!res.ok) throw new Error(res.status);
+      const ext = (res.headers.get('content-type') || '').includes('png') ? 'png' : 'jpg';
+      const file = `${u.user_id}.${ext}`;
+      fs.writeFileSync(path.join(logoDir, file), Buffer.from(await res.arrayBuffer()));
+      owners[u.user_id].logo = `art/logos/${file}`;
+    } catch (e) { console.warn(`Logo for ${u.display_name}: ${e.message}`); }
+  }
+}
+
 async function weekPreview() {
   const lg = cur.league, s = lg.settings;
   if (cur.league.status === 'complete') return null;
@@ -357,24 +376,11 @@ async function weekPreview() {
   const seeded = [...cur.rosters].sort((a, b) => (b.settings.wins - a.settings.wins) ||
     ((b.settings.fpts + (b.settings.fpts_decimal || 0) / 100) - (a.settings.fpts + (a.settings.fpts_decimal || 0) / 100)));
   const seed = Object.fromEntries(seeded.map((r, i) => [r.roster_id, i + 1]));
-  const logoDir = path.join(ROOT, 'records', 'art', 'logos');
-  fs.mkdirSync(logoDir, { recursive: true });
   const pts = seasonPts[+lg.season] || {};
 
   async function side(r) {
     const ownerId = cur.rosterOwner[r.roster_id], u = um[ownerId] || {};
-    const src = u.metadata?.avatar || (u.avatar ? `https://sleepercdn.com/avatars/${u.avatar}` : null);
-    let logo = null;
-    if (src) {
-      try {
-        const res = await fetch(src);
-        if (!res.ok) throw new Error(res.status);
-        const ext = (res.headers.get('content-type') || '').includes('png') ? 'png' : 'jpg';
-        const file = `${ownerId}.${ext}`;
-        fs.writeFileSync(path.join(logoDir, file), Buffer.from(await res.arrayBuffer()));
-        logo = `art/logos/${file}`;
-      } catch (e) { console.warn(`Logo for ${u.display_name}: ${e.message}`); }
-    }
+    const logo = owners[ownerId]?.logo || null;
     const top = (r.starters || []).filter(id => id && id !== '0')
       .map(id => ({ ...player(id), season: r2(pts[id] || 0) }))
       .sort((a, b) => b.season - a.season).slice(0, 2);

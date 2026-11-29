@@ -42,6 +42,9 @@ h1,h2,h3{margin:0;text-wrap:balance}
 .top .wrap{display:flex;align-items:center;gap:16px;min-height:60px;padding-block:8px}
 .logo{font-family:var(--f-display);font-size:24px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;
   background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{text-decoration:none}
+.logo img{height:40px;display:block}
+nav a.hot{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .logo span{color:var(--green);-webkit-text-fill-color:var(--green)}
 nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
 nav::-webkit-scrollbar{display:none}
@@ -124,6 +127,8 @@ section{margin-top:44px}
 .av{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:2px solid var(--line);
   font-family:var(--f-head);font-weight:700;font-size:15px;color:#fff;background:#243049}
 .av img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.av.logo{background:#0A0F1C!important}
+.av.logo img{object-fit:contain;object-position:center}
 .nm{font-family:var(--f-head);font-weight:600;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
 .ds{color:var(--ink-2);font-size:12.5px;font-weight:600;line-height:1.35;letter-spacing:.2px;overflow-wrap:anywhere}
 .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:1px 6px;border-radius:4px;margin-left:4px;vertical-align:1px}
@@ -247,8 +252,9 @@ footer b{color:var(--ink-2)}
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="logo">City Boys <span>Dynasty</span></div>
+    <a class="logo" href="index.html" id="brand">City Boys <span>Dynasty</span></a>
     <nav aria-label="Sections">
+      <a href="week.html" class="hot">This week</a>
       <a href="#season">This season</a>
       <a href="#alltime">All-time</a>
       <a href="#shame">Shame</a>
@@ -284,10 +290,12 @@ function face(url,label,bg){
 }
 // Hand-made art (art.js) wins over generated art (art-auto.js); both are optional.
 const AUTO=window.RECORDS_ART_AUTO||{}, HAND=window.RECORDS_ART||{};
-const ART={mascot:HAND.mascot||AUTO.mascot||null,players:{...AUTO.players,...HAND.players},owners:{...AUTO.owners,...HAND.owners}};
+const ART={mascot:HAND.mascot||AUTO.mascot||null,players:{...AUTO.players,...HAND.players},owners:{...AUTO.owners,...HAND.owners},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null};
 const headshot=p=>(ART.players||{})[p.id]||`https://sleepercdn.com/content/nfl/players/thumb/${p.id}.jpg`;
 const playerFace=p=>face(p.pos==='D/ST'?`https://sleepercdn.com/images/team_logos/nfl/${String(p.nfl||'').toLowerCase()}.png`:headshot(p),p.name,TEAM_COLOR[p.nfl]||'#243049');
-const ownerFace=id=>{const o=owner(id);const art=(ART.owners||{})[o.name];return face(art?art:o.avatar?`https://sleepercdn.com/avatars/thumb/${o.avatar}`:null,o.name,`hsl(${hue(o.name)} 45% 32%)`);};
+// A team's icon: its logo (uploaded, else Sleeper's), else the owner's Sleeper avatar.
+const teamLogo=id=>{const o=owner(id);return ART.logos[o.name]||o.logo||(o.avatar?`https://sleepercdn.com/avatars/thumb/${o.avatar}`:null);};
+const ownerFace=id=>{const o=owner(id);return face(ART.owners[o.name]||teamLogo(id),o.name,`hsl(${hue(o.name)} 45% 32%)`).replace('class="av"','class="av logo"');};
 
 const when=x=>`Week ${x.week}, ${x.season}${x.kind&&x.kind!=='Regular'?`<span class="tag ${x.kind}">${x.kind}</span>`:''}`;
 const ownerOf=x=>owner(x.owner).name;
@@ -417,6 +425,7 @@ const owners=`
   </table></div></article>
 </section>`;
 
+if(ART.leagueLogo){const b=document.getElementById('brand');b.innerHTML=`<img src="${esc(ART.leagueLogo)}" alt="City Boys Dynasty">`;}
 const updated=new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 app.innerHTML=hero+champs+season+kings+alltime+shame+owners+
   `<footer><span><b>${esc(L.name)}</b> · Fantasy football since ${L.since}</span><span>Scores from Sleeper · Updated ${esc(updated)}</span></footer>`;

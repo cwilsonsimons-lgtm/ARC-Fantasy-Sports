@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>City Boys Fight Night</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Oswald:wght@500;600;700&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: a fighting-game "versus" screen for the week. The main event fills the
+   top: each team's logo is the backdrop and its two best starters stand in front,
+   facing each other across a VS. Every other matchup is a smaller versus card below.
+   Same scoreboard palette as the Record Book. */
+:root{
+  --night:#080B14; --panel:#0F1524; --panel-2:#0B101C; --line:#1F2A40;
+  --ink:#F2F5FA; --ink-2:#9AA6BA; --ink-3:#5F6B82;
+  --gold:#F7C948; --gold-2:#FF9F1C; --gold-glow:rgba(247,201,72,.35);
+  --green:#8CE04A; --red:#FF4D42; --red-2:#B3261E; --blue:#3B63D9;
+  --f-display:'Anton','Oswald','Arial Narrow',Impact,sans-serif;
+  --f-head:'Oswald','Arial Narrow',system-ui,sans-serif;
+  --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-pixel:'Press Start 2P',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.4;
+  background-image:radial-gradient(1200px 600px at 50% -200px,#16224A 0%,transparent 70%);background-repeat:no-repeat}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--night)}
+img{max-width:100%}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(8,11,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px;padding-block:8px}
+.logo{font-family:var(--f-display);font-size:24px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;text-decoration:none;
+  background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo span{color:var(--green);-webkit-text-fill-color:var(--green)}
+.logo img{height:40px;display:block}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
+nav::-webkit-scrollbar{display:none}
+nav a{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2);text-decoration:none;padding:8px 12px;border-radius:6px;white-space:nowrap;border:1px solid transparent}
+nav a:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
+nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
+
+.week-title{margin-top:28px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.week-title h1{font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(32px,5vw,48px);letter-spacing:1px;
+  background:linear-gradient(180deg,#FFF3B0,var(--gold) 50%,var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6B2A00)}
+.week-title p{margin:0;font-family:var(--f-head);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);font-size:13px}
+
+/* ---------- a fighter side: logo behind, two players in front ---------- */
+.stage{position:relative;overflow:hidden;isolation:isolate}
+.stage .crest{position:absolute;inset:6% 10% 22%;display:grid;place-items:center;z-index:0}
+.stage .crest img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6));opacity:.92}
+.stage .crest .mono{font-family:var(--f-display);font-size:clamp(48px,9vw,110px);color:rgba(255,255,255,.12)}
+.stage::after{content:"";position:absolute;inset:auto 0 0;height:38%;z-index:1;background:linear-gradient(transparent,rgba(5,7,13,.85))}
+.fighters{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center}
+.fighter{position:relative;height:86%;flex:0 0 auto;margin:0 -6%;text-decoration:none;color:inherit;display:block;transition:transform .2s}
+.fighter:hover{transform:translateY(-4px)}
+.fighter:first-child{z-index:2}
+.fighter img{height:100%;width:auto;display:block;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))}
+.fighter.sq{height:62%;align-self:flex-end;margin:0 1% 4%}
+.fighter.sq img{aspect-ratio:1;object-fit:cover;border-radius:14px;border:3px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.fighter .ini{height:100%;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font-family:var(--f-display);font-size:40px;border:3px solid var(--gold)}
+.right .fighter.cut img{transform:scaleX(-1)}
+.tagline{position:absolute;left:0;right:0;bottom:10px;z-index:3;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:0 10px}
+.tagline a{font-family:var(--f-head);font-weight:600;font-size:13px;color:var(--ink);text-decoration:none;text-shadow:0 2px 6px #000;white-space:nowrap}
+.tagline a b{font-family:var(--f-pixel);font-size:10px;color:var(--gold);font-weight:400;margin-left:4px}
+.tagline a:hover{color:var(--gold)}
+
+.plate{display:flex;flex-direction:column;border:2px solid var(--gold);background:linear-gradient(180deg,#141C33,#0A1020);border-radius:6px;overflow:hidden}
+.plate .bar{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;font-family:var(--f-pixel);font-size:11px;color:#1A1200;background:var(--gold)}
+.plate .nm{padding:8px 12px 2px;font-family:var(--f-head);font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.5px;line-height:1.15;overflow-wrap:anywhere}
+.plate .ow{padding:0 12px 9px;color:var(--ink-2);font-size:13px;font-weight:600}
+.right .plate{border-color:var(--green)}
+.right .plate .bar{background:var(--green)}
+
+/* ---------- main event ---------- */
+.main{margin-top:16px;border:2px solid var(--gold);border-radius:14px;overflow:hidden;position:relative;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),
+    linear-gradient(90deg,#3B1A08 0%,#1A1030 32%,#0B1B4A 68%,#0E3A1A 100%);
+  box-shadow:0 0 40px var(--gold-glow) inset;display:grid;grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr)}
+.main::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,.035) 0 4deg,transparent 4deg 12deg)}
+.main .side{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 18px 20px;min-width:0}
+.main .stage{height:400px}
+.center{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px 8px}
+.ribbon{font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:22px;letter-spacing:1px;padding:6px 22px;color:#FFE9A8;
+  background:linear-gradient(180deg,#E3341F,#8E1408);clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%);text-shadow:0 2px 0 #4A0B07}
+.vs{font-family:var(--f-display);font-style:italic;font-size:clamp(72px,9vw,120px);line-height:.9;
+  background:linear-gradient(180deg,#FFF3B0,var(--gold) 40%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 5px 0 #4A0B07) drop-shadow(0 0 24px rgba(255,120,40,.45))}
+.series{font-family:var(--f-head);font-weight:600;font-size:16px;text-transform:uppercase;letter-spacing:.5px;line-height:1.25;max-width:200px}
+.live{font-family:var(--f-pixel);font-size:12px;line-height:1.8;color:var(--ink-2)}
+.live b{display:block;color:var(--gold);font-size:16px;font-weight:400;text-shadow:0 0 12px var(--gold-glow)}
+
+/* ---------- undercard ---------- */
+.sec-head{display:flex;align-items:center;gap:16px;margin:40px 0 18px}
+.sec-head::before,.sec-head::after{content:"";height:2px;flex:1;background:linear-gradient(90deg,transparent,#2E4A9A)}
+.sec-head::after{background:linear-gradient(270deg,transparent,#2E4A9A)}
+.sec-head h2{font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(26px,4vw,36px);letter-spacing:1px;color:#DCE4F5;text-shadow:0 3px 0 #1B2C66,0 0 20px rgba(80,120,255,.35)}
+.under{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.bout{border:2px solid var(--blue);border-radius:12px;overflow:hidden;background:var(--panel-2);min-width:0}
+.bout .ring{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;
+  background:linear-gradient(90deg,#16224A,#0B1020 50%,#10301A)}
+.bout .stage{height:230px}
+.bout .stage .crest{inset:6% 6% 24%}
+.bout .tagline{bottom:6px;gap:8px}
+.bout .tagline a{font-size:12px}
+.bout .mini-vs{font-family:var(--f-display);font-style:italic;font-size:34px;text-align:center;color:var(--gold);text-shadow:0 3px 0 #4A0B07}
+.bout .rows{padding:6px 14px 4px}
+.bout .tr{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #161F33}
+.bout .tr:last-child{border-bottom:0}
+.bout .sd{font-family:var(--f-pixel);font-size:11px;color:var(--gold)}
+.bout .tr.r .sd{color:var(--green)}
+.bout .tn{font-family:var(--f-head);font-weight:700;font-size:17px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bout .rec{font-family:var(--f-head);font-weight:600;font-size:16px}
+.bout .lv{font-family:var(--f-pixel);font-size:11px;color:var(--ink-2);min-width:64px;text-align:right}
+.bout .foot{padding:8px 14px 12px;font-family:var(--f-head);font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-2)}
+
+footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer b{color:var(--ink-2)}
+
+@media (max-width:900px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .main .center{order:-1;padding:18px 8px 0;flex-direction:row;flex-wrap:wrap;gap:10px 16px}
+  .main .center .vs{font-size:56px}
+  .main .stage{height:300px}
+  .under{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .bout .stage{height:170px}
+  .bout .tagline{display:none}
+  .main .stage{height:260px}
+  .logo{font-size:20px}
+  nav a{padding:8px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" id="brand">City Boys <span>Dynasty</span></a>
+    <nav aria-label="Pages">
+      <a href="week.html" aria-current="page" id="nav-week">This week</a>
+      <a href="index.html">Record book</a>
+      <a href="index.html#owners">Owners</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <p style="padding:80px 0;text-align:center;color:var(--ink-2)">Loading this week…</p>
+</main>
+
+<script src="data.js"></script>
+<script src="art-auto.js"></script>
+<script src="art.js"></script>
+<script>
+(function(){
+const D=window.RECORDS, app=document.getElementById('app');
+const P=D&&D.preview;
+if(!P||!P.games.length){app.innerHTML='<p style="padding:80px 0;text-align:center;color:var(--ink-2)">No matchups this week. Run <code>npm run records</code> during the season to pull them from Sleeper.</p>';return;}
+
+const AUTO=window.RECORDS_ART_AUTO||{}, HAND=window.RECORDS_ART||{};
+const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null};
+const TEAM_COLOR={ARI:'#97233F',ATL:'#A71930',BAL:'#241773',BUF:'#00338D',CAR:'#0085CA',CHI:'#C83803',CIN:'#FB4F14',CLE:'#FF3C00',DAL:'#003594',DEN:'#FB4F14',DET:'#0076B6',GB:'#203731',HOU:'#03202F',IND:'#002C5F',JAX:'#006778',KC:'#E31837',LAR:'#003594',LA:'#003594',LAC:'#0080C6',LV:'#A5ACAF',MIA:'#008E97',MIN:'#4F2683',NE:'#002244',NO:'#D3BC8D',NYG:'#0B2265',NYJ:'#125740',PHI:'#004C54',PIT:'#FFB612',SEA:'#69BE28',SF:'#AA0000',TB:'#D50A0A',TEN:'#4B92DB',WAS:'#5A1414'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const owner=id=>D.owners[id]||{name:'?',team:'?'};
+const initials=s=>String(s).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+window.__imgFail=img=>{const p=img.parentNode;img.remove();if(p.dataset.fb)p.insertAdjacentHTML('beforeend',p.dataset.fb);};
+
+if(ART.leagueLogo) document.getElementById('brand').innerHTML=`<img src="${esc(ART.leagueLogo)}" alt="City Boys Dynasty">`;
+document.getElementById('nav-week').textContent=`Week ${P.week}`;
+
+const logoOf=sd=>ART.logos[owner(sd.owner).name]||sd.logo;
+const cardLink=p=>D.cards&&D.cards[p.id]?`index.html#p${p.id}`:null;
+
+// A player stands in front of the logo: a cutout if one was drawn, else the square
+// portrait, else the Sleeper headshot, else initials.
+function fighter(p){
+  const href=cardLink(p), tag=href?'a':'span', at=href?` href="${href}" aria-label="${esc(p.name)} player card"`:'';
+  const fb=`<span class="ini" style="background:${TEAM_COLOR[p.nfl]||'#243049'}">${esc(initials(p.name))}</span>`;
+  if(ART.cutouts[p.id]) return `<${tag} class="fighter cut"${at} data-fb='${fb}'><img src="${esc(ART.cutouts[p.id])}" alt="" onerror="__imgFail(this)"></${tag}>`;
+  const src=ART.players[p.id]||`https://sleepercdn.com/content/nfl/players/${p.id}.jpg`;
+  return `<${tag} class="fighter sq"${at} data-fb='${fb}'><img src="${esc(src)}" alt="" onerror="__imgFail(this)"></${tag}>`;
+}
+function stage(sd){
+  const logo=logoOf(sd);
+  return `<div class="stage">
+    <div class="crest">${logo?`<img src="${esc(logo)}" alt="${esc(sd.team)} logo" onerror="this.outerHTML='<span class=mono>${esc(initials(sd.team))}</span>'">`:`<span class="mono">${esc(initials(sd.team))}</span>`}</div>
+    <div class="fighters">${sd.top.map(fighter).join('')}</div>
+    <div class="tagline">${sd.top.map(p=>`<a href="${cardLink(p)||'#'}">${esc(p.name)}<b class="num">${Number(p.season).toFixed(1)}</b></a>`).join('')}</div>
+  </div>`;
+}
+const record=sd=>`${sd.w}-${sd.l}${sd.t?'-'+sd.t:''}`;
+function seriesText(g){
+  const [a,b]=g.series, A=g.left.team, B=g.right.team;
+  if(!a&&!b) return 'First ever meeting';
+  if(a===b) return `Series tied ${a}-${b}`;
+  return a>b?`${esc(A)} leads the series ${a}-${b}`:`${esc(B)} leads the series ${b}-${a}`;
+}
+const started=P.games.some(g=>g.left.live||g.right.live);
+
+const [main,...rest]=P.games;
+const plate=sd=>`<div class="plate"><div class="bar"><span>#${sd.seed}</span><span class="num">${record(sd)}</span></div>
+  <div class="nm">${esc(sd.team)}</div><div class="ow">${esc(owner(sd.owner).name)} · ${Number(sd.pf).toFixed(1)} PF</div></div>`;
+
+const hero=`
+<div class="week-title"><h1>Week ${P.week} fight card</h1><p>${P.season}${P.playoffs?' · Playoffs':''} · best seeds headline · players by season points</p></div>
+<section class="main" aria-label="Main event">
+  <div class="side left">${stage(main.left)}${plate(main.left)}</div>
+  <div class="center">
+    <div class="ribbon">Main event</div>
+    <div class="vs" aria-hidden="true">VS</div>
+    <div class="series">${seriesText(main)}</div>
+    ${started?`<div class="live">Live<b class="num">${main.left.live.toFixed(2)} – ${main.right.live.toFixed(2)}</b></div>`:''}
+  </div>
+  <div class="side right">${stage(main.right)}${plate(main.right)}</div>
+</section>`;
+
+const bouts=rest.map(g=>`
+<article class="bout">
+  <div class="ring"><div class="left">${stage(g.left)}</div><div class="mini-vs" aria-hidden="true">VS</div><div class="right">${stage(g.right)}</div></div>
+  <div class="rows">
+    ${[['l',g.left],['r',g.right]].map(([k,sd])=>`<div class="tr ${k}"><span class="sd">#${sd.seed}</span><span class="tn">${esc(sd.team)}</span><span class="rec num">${record(sd)}</span><span class="lv num">${started?sd.live.toFixed(2):''}</span></div>`).join('')}
+  </div>
+  <div class="foot">${seriesText(g)}</div>
+</article>`).join('');
+
+app.innerHTML=hero+`<div class="sec-head"><h2>Also this week</h2></div><div class="under">${bouts}</div>`+
+  `<footer><span><b>City Boys Dynasty</b> · Week ${P.week}, ${P.season}</span><span>Lineups and scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+})();
+</script>
+</body>
+</html>

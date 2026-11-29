@@ -10,6 +10,19 @@ window.RECORDS_ART = {
     // '7564': 'art/players/7564.png',   // Ja'Marr Chase
   },
 
+  // Team logos, keyed by the owner's Sleeper username (survives team renames).
+  // Teams not listed use their Sleeper logo.
+  logos: {
+    'JamalSeesYou': 'art/team-logos/JamalSeesYou.webp', // Saquon My Balls
+    'jgoldy9': 'art/team-logos/jgoldy9.webp',           // Dakyard Football
+    'llmanasll': 'art/team-logos/llmanasll.webp',       // Brady Bunch
+    'jatinkumar': 'art/team-logos/jatinkumar.webp',     // Twin bowers
+    'b3nt0n': 'art/team-logos/b3nt0n.webp',             // Romosexual
+  },
+
+  // League logo for the header and banner. Leave null to show the name in type.
+  leagueLogo: null,
+
   // Owner caricatures, keyed by Sleeper username.
   owners: {
     // 'Wilsonsimons12': 'art/owners/Wilsonsimons12.png',
