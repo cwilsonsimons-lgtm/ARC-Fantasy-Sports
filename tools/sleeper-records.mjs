@@ -267,6 +267,16 @@ const data = {
   closest: top([...margins].filter(m => m.margin > 0).sort(by('margin', 1)), 5, 'margin'),
   heartbreak: top([...games2].filter(g => g.pts < g.opp).sort(by('pts')).map(gm), 5),
   smallestGames: top([...games2].sort(by('pts', 1)).map(gm), 5),
+  highWeeks: top((() => {
+    const wk = {};
+    for (const g of games) if (g.kind === 'Regular') {
+      const k = g.season + ':' + g.week;
+      const x = (wk[k] ||= { season: g.season, week: g.week, pts: 0, teams: 0, best: null });
+      x.pts += g.pts; x.teams++;
+      if (!x.best || g.pts > x.best.pts) x.best = { owner: g.owner, team: g.team, pts: g.pts };
+    }
+    return Object.values(wk).map(x => ({ ...x, pts: r2(x.pts), avg: r2(x.pts / x.teams) })).sort(by('pts'));
+  })(), 5),
   worstStarts: top([...started].sort(by('pts', 1)).map(pw), 5),
 };
 

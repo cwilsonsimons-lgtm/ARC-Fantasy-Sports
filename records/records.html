@@ -143,6 +143,8 @@ section{margin-top:44px}
 .pts{font-family:var(--f-pixel);font-size:14px;color:var(--ink);text-align:right;white-space:nowrap}
 .r:first-child .pts{color:var(--gold);text-shadow:0 0 10px var(--gold-glow)}
 .card.red .r:first-child .pts{color:var(--red);text-shadow:0 0 10px rgba(255,77,66,.4)}
+.rowlink{color:var(--gold);text-decoration:none;font-weight:700;letter-spacing:.5px}
+.rowlink:hover{text-decoration:underline}
 .pts small{display:block;font-family:var(--f-body);font-size:11px;color:var(--ink-3);font-weight:600;margin-top:5px;letter-spacing:.3px}
 
 /* best by position */
@@ -334,6 +336,22 @@ const kings=`
   </table></div></article>
 </section>`;
 
+// League-wide weeks: every team's points added up.
+const weekRow=w=>row(w.rank,ART.leagueLogo?face(ART.leagueLogo,'City Boys','#0A0F1C').replace('class="av"','class="av logo"'):face(null,'CB','#243049'),
+  `Week ${w.week}, ${w.season}`,`${f2(w.avg)} per team · best: ${esc(w.best.team)} ${f2(w.best.pts)}<br><a class="rowlink" href="scores.html#s${w.season}-w${w.week}">See the week ▸</a>`,f2(w.pts),'league total');
+// Trade steals: the widest gaps in what each side has scored for its new team since the deal.
+function steals(){
+  const list=(D.trades||[]).filter(t=>t.sides.length>=2).map(t=>{
+    const s=[...t.sides].sort((a,b)=>b.total-a.total);
+    return {t,win:s[0],lose:s[s.length-1],margin:Math.round((s[0].total-s[s.length-1].total)*100)/100};
+  }).filter(x=>x.margin>0).sort((a,b)=>b.margin-a.margin).slice(0,5);
+  const names=sd=>sd.gets.filter(g=>g.type==='player'||(g.type==='pick'&&g.player)).sort((a,b)=>(b.pts||0)-(a.pts||0)).slice(0,2)
+    .map(g=>g.type==='pick'?`${esc(g.player.name)} (${g.season} pick)`:esc(g.name)).join(', ')||'picks';
+  return list.map((x,i)=>row(i+1,ownerFace(x.win.owner),`${x.win.team} over ${x.lose.team}`,
+    `Got ${names(x.win)} · ${f2(x.win.total)}–${f2(x.lose.total)} since · Week ${x.t.week}, ${x.t.season}<br><a class="rowlink" href="team.html#${esc(owner(x.win.owner).name)}~t${esc(x.t.id)}">See the trade ▸</a>`,
+    `+${f2(x.margin)}`,'pts since'));
+}
+
 // ---------- all-time ----------
 const alltime=`
 <section id="alltime">
@@ -348,6 +366,8 @@ const alltime=`
     </div>
     ${card({title:'Closest games',span:since,tone:'blue',rows:D.closest.map(mRow)})}
     ${card({title:'Highest score in a loss',span:since,tone:'blue',rows:D.heartbreak.map(gRow)})}
+    ${card({title:'Highest-scoring weeks',span:since,rows:(D.highWeeks||[]).map(weekRow)})}
+    ${card({title:'Biggest trade steals',span:'So far',tone:'blue',rows:steals()})}
   </div>
 </section>`;
 
