@@ -150,6 +150,13 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .top.open nav{display:flex}
   .top nav a{font-size:15px;padding:12px 14px;border-radius:6px}
 }
+
+/* Trades stays one tap away on every screen: a pinned button beside ☰ on phones */
+.pin-trades{display:none;margin-left:auto;padding:8px 12px;border-radius:6px;font-family:var(--f-head,'Oswald',sans-serif);font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;
+  color:#1A0500;background:linear-gradient(180deg,#F7C948,#C98A10);border:1px solid #FFE08A;white-space:nowrap}
+.pin-trades[aria-current="page"]{background:linear-gradient(180deg,#FF5A3C,#C9220F);border-color:#FF8A6B}
+@media (max-width:640px){.pin-trades{display:inline-block}.pin-trades+.menu-btn{margin-left:4px}}
+@media (min-width:641px) and (max-width:900px){nav a{padding:8px 7px;font-size:12px;letter-spacing:.5px}nav{gap:1px}}
 </style>
 </head>
 <body>
@@ -166,6 +173,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
       <a href="lottery.html">Lottery</a>
       <a href="records.html">Records</a>
     </nav>
+    <a class="pin-trades" href="trades.html">Trades</a>
     <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   </div>
 </header>
