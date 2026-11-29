@@ -277,6 +277,18 @@ const data = {
     }
     return Object.values(wk).map(x => ({ ...x, pts: r2(x.pts), avg: r2(x.pts / x.teams) })).sort(by('pts'));
   })(), 5),
+  // The week's median: the score every team had to beat for its second win.
+  highMedians: top((() => {
+    const wk = {};
+    for (const g of games) if (g.kind === 'Regular') (wk[g.season + ':' + g.week] ||= { season: g.season, week: g.week, rows: [] }).rows.push(g);
+    return Object.values(wk).map(x => {
+      const sc = x.rows.map(g => g.pts).sort((a, b) => a - b), n = sc.length;
+      const med = n % 2 ? sc[(n - 1) / 2] : (sc[n / 2 - 1] + sc[n / 2]) / 2;
+      const missed = x.rows.filter(g => g.pts < med).sort((a, b) => b.pts - a.pts)[0];
+      return { season: x.season, week: x.week, pts: r2(med), teams: n,
+        missed: missed && { owner: missed.owner, team: missed.team, pts: missed.pts } };
+    }).sort(by('pts'));
+  })(), 5),
   worstStarts: top([...started].sort(by('pts', 1)).map(pw), 5),
 };
 

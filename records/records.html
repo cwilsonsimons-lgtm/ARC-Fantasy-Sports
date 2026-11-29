@@ -339,6 +339,9 @@ const kings=`
 // League-wide weeks: every team's points added up.
 const weekRow=w=>row(w.rank,ART.leagueLogo?face(ART.leagueLogo,'City Boys','#0A0F1C').replace('class="av"','class="av logo"'):face(null,'CB','#243049'),
   `Week ${w.week}, ${w.season}`,`${f2(w.avg)} per team · best: ${esc(w.best.team)} ${f2(w.best.pts)}<br><a class="rowlink" href="scores.html#s${w.season}-w${w.week}">See the week ▸</a>`,f2(w.pts),'league total');
+// The score you needed to beat for the median win; the unluckiest team just under it.
+const medRow=w=>row(w.rank,ART.leagueLogo?face(ART.leagueLogo,'City Boys','#0A0F1C').replace('class="av"','class="av logo"'):face(null,'CB','#243049'),
+  `Week ${w.week}, ${w.season}`,`${w.missed?`${esc(w.missed.team)} scored ${f2(w.missed.pts)} and still lost to it`:''}<br><a class="rowlink" href="scores.html#s${w.season}-w${w.week}">See the week ▸</a>`,f2(w.pts),'median');
 // Trade steals: the widest gaps in what each side has scored for its new team since the deal.
 function steals(){
   const list=(D.trades||[]).filter(t=>t.sides.length>=2).map(t=>{
@@ -367,6 +370,7 @@ const alltime=`
     ${card({title:'Closest games',span:since,tone:'blue',rows:D.closest.map(mRow)})}
     ${card({title:'Highest score in a loss',span:since,tone:'blue',rows:D.heartbreak.map(gRow)})}
     ${card({title:'Highest-scoring weeks',span:since,rows:(D.highWeeks||[]).map(weekRow)})}
+    ${card({title:'Highest league medians',span:since,tone:'blue',rows:(D.highMedians||[]).map(medRow)})}
     ${card({title:'Biggest trade steals',span:'So far',tone:'blue',rows:steals()})}
   </div>
 </section>`;
