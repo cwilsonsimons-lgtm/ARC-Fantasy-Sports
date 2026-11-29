@@ -68,9 +68,10 @@ nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .fighter .ini{height:100%;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font-family:var(--f-display);font-size:40px;border:3px solid var(--gold)}
 .right .fighter.cut img{transform:scaleX(-1)}
 .tagline{position:absolute;left:0;right:0;bottom:10px;z-index:3;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:0 10px}
-.tagline a{font-family:var(--f-head);font-weight:600;font-size:13px;color:var(--ink);text-decoration:none;text-shadow:0 2px 6px #000;white-space:nowrap}
-.tagline a b{font-family:var(--f-pixel);font-size:10px;color:var(--gold);font-weight:400;margin-left:4px}
-.tagline a:hover{color:var(--gold)}
+.fighter{cursor:pointer}
+.tagline .nmtap{cursor:pointer;font-family:var(--f-head);font-weight:600;font-size:13px;color:var(--ink);text-decoration:none;text-shadow:0 2px 6px #000;white-space:nowrap}
+.tagline .nmtap b{font-family:var(--f-pixel);font-size:10px;color:var(--gold);font-weight:400;margin-left:4px}
+.tagline .nmtap:hover{color:var(--gold)}
 
 .plate{display:flex;flex-direction:column;border:2px solid var(--gold);background:linear-gradient(180deg,#141C33,#0A1020);border-radius:6px;overflow:hidden}
 .plate .bar{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;font-family:var(--f-pixel);font-size:11px;color:#1A1200;background:var(--gold)}
@@ -109,7 +110,7 @@ nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .bout .stage{height:230px}
 .bout .stage .crest{inset:6% 6% 24%}
 .bout .tagline{bottom:6px;gap:8px}
-.bout .tagline a{font-size:12px}
+.bout .tagline .nmtap{font-size:12px}
 .bout .mini-vs{font-family:var(--f-display);font-style:italic;font-size:34px;text-align:center;color:var(--gold);text-shadow:0 3px 0 #4A0B07}
 .bout .rows{padding:6px 14px 4px}
 .bout .tr{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #161F33}
@@ -159,6 +160,7 @@ footer b{color:var(--ink-2)}
 <script src="data.js"></script>
 <script src="art-auto.js"></script>
 <script src="art.js"></script>
+<script src="card.js"></script>
 <script>
 (function(){
 const D=window.RECORDS, app=document.getElementById('app');
@@ -177,12 +179,13 @@ if(ART.leagueLogo) document.getElementById('brand').innerHTML=`<img src="${esc(A
 document.getElementById('nav-week').textContent=`Week ${P.week}`;
 
 const logoOf=sd=>ART.logos[owner(sd.owner).name]||sd.logo;
-const cardLink=p=>D.cards&&D.cards[p.id]?`index.html#p${p.id}`:null;
+// Tapping a player opens his card right here (card.js).
+const tap=p=>D.cards&&D.cards[p.id]?` data-pid="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)} player card"`:'';
 
 // A player stands in front of the logo: a cutout if one was drawn, else the square
 // portrait, else the Sleeper headshot, else initials.
 function fighter(p){
-  const href=cardLink(p), tag=href?'a':'span', at=href?` href="${href}" aria-label="${esc(p.name)} player card"`:'';
+  const tag='span', at=tap(p);
   const fb=`<span class="ini" style="background:${TEAM_COLOR[p.nfl]||'#243049'}">${esc(initials(p.name))}</span>`;
   if(ART.cutouts[p.id]) return `<${tag} class="fighter cut"${at} data-fb='${fb}'><img src="${esc(ART.cutouts[p.id])}" alt="" onerror="__imgFail(this)"></${tag}>`;
   const src=ART.players[p.id]||`https://sleepercdn.com/content/nfl/players/${p.id}.jpg`;
@@ -193,7 +196,7 @@ function stage(sd){
   return `<div class="stage">
     <div class="crest">${logo?`<img src="${esc(logo)}" alt="${esc(sd.team)} logo" onerror="this.outerHTML='<span class=mono>${esc(initials(sd.team))}</span>'">`:`<span class="mono">${esc(initials(sd.team))}</span>`}</div>
     <div class="fighters">${sd.top.map(fighter).join('')}</div>
-    <div class="tagline">${sd.top.map(p=>`<a href="${cardLink(p)||'#'}">${esc(p.name)}<b class="num">${Number(p.season).toFixed(1)}</b></a>`).join('')}</div>
+    <div class="tagline">${sd.top.map(p=>`<span class="nmtap"${tap(p)}>${esc(p.name)}<b class="num">${Number(p.season).toFixed(1)}</b></span>`).join('')}</div>
   </div>`;
 }
 const record=sd=>`${sd.w}-${sd.l}${sd.t?'-'+sd.t:''}`;

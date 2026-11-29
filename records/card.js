@@ -1,0 +1,145 @@
+// Player cards, shared by every Record Book page (index.html, week.html).
+// Any element with data-pid="<Sleeper player id>" opens that player's card when
+// clicked or activated from the keyboard, and #p<id> in the address opens it on load.
+// Needs data.js and, optionally, art-auto.js / art.js loaded first.
+(function(){
+const D=window.RECORDS;
+if(!D||!D.cards) return;
+const L=D.league;
+const AUTO=window.RECORDS_ART_AUTO||{}, HAND=window.RECORDS_ART||{};
+const ART={players:{...AUTO.players,...HAND.players}};
+const TEAM_COLOR={ARI:'#97233F',ATL:'#A71930',BAL:'#241773',BUF:'#00338D',CAR:'#0085CA',CHI:'#C83803',CIN:'#FB4F14',CLE:'#FF3C00',DAL:'#003594',DEN:'#FB4F14',DET:'#0076B6',GB:'#203731',HOU:'#03202F',IND:'#002C5F',JAX:'#006778',KC:'#E31837',LAR:'#003594',LA:'#003594',LAC:'#0080C6',LV:'#A5ACAF',MIA:'#008E97',MIN:'#4F2683',NE:'#002244',NO:'#D3BC8D',NYG:'#0B2265',NYJ:'#125740',PHI:'#004C54',PIT:'#FFB612',SEA:'#69BE28',SF:'#AA0000',TB:'#D50A0A',TEN:'#4B92DB',WAS:'#5A1414'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const owner=id=>D.owners[id]||{name:'?',team:'?'};
+const initials=s=>String(s).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h;};
+const headshot=p=>ART.players[p.id]||`https://sleepercdn.com/content/nfl/players/thumb/${p.id}.jpg`;
+const imgFail="this.parentNode.textContent=this.parentNode.dataset.fb||''";
+
+const style=document.createElement('style');
+style.textContent=`/* ---------- player card ---------- */
+.tap{cursor:pointer}
+.r.tap:hover{background:rgba(255,255,255,.04)}
+.pos-top.tap:hover .nm,.kings td.tap:hover .nm,.who.tap:hover{color:var(--gold)}
+.veil{position:fixed;inset:0;z-index:50;background:rgba(3,5,10,.78);backdrop-filter:blur(4px);display:grid;place-items:start center;overflow-y:auto;
+  padding:max(24px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.pcard{width:100%;max-width:980px;border:2px solid #3B63D9;border-radius:14px;overflow:hidden;background:var(--panel-2);box-shadow:0 0 0 4px rgba(59,99,217,.12),0 30px 80px rgba(0,0,0,.6)}
+.pc-top{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);align-items:end;gap:20px;min-height:210px;padding:0 24px 0 0;
+  background:repeating-conic-gradient(from 0deg at 18% 100%,rgba(255,255,255,.04) 0 4deg,transparent 4deg 12deg),
+  linear-gradient(110deg,var(--tc,#243049) 0%,#0B1736 55%,#123A8A 100%);border-bottom:2px solid #05070D}
+.pc-pic{width:200px;height:210px;display:grid;place-items:center;font-family:var(--f-display);font-size:64px;align-self:stretch}
+.pc-pic img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;-webkit-mask-image:linear-gradient(90deg,#000 75%,transparent);mask-image:linear-gradient(90deg,#000 75%,transparent)}
+.pc-name{font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(32px,5vw,52px);line-height:.95;letter-spacing:1px;padding-bottom:6px;
+  background:linear-gradient(180deg,#FFF3B0,var(--gold) 50%,var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6B2A00)}
+.pc-sub{font-family:var(--f-head);font-weight:600;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);padding-bottom:22px}
+.pc-close{position:absolute;top:16px;right:16px;width:48px;height:48px;border-radius:8px;border:2px solid var(--gold);background:#05070D;color:var(--ink);font-size:22px;cursor:pointer;display:grid;place-items:center}
+.pc-close:hover{box-shadow:0 0 14px var(--gold-glow)}
+.pc-body{padding:20px 24px 22px}
+.pc-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.pc-tabs button{font-family:var(--f-pixel);font-size:10px;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);cursor:pointer}
+.pc-tabs button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px var(--gold-glow) inset}
+.tiles{display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr 1fr;gap:10px}
+.tile{border:1px solid var(--line);background:linear-gradient(180deg,#121B30,#0A1020);border-radius:8px;padding:14px 10px 12px;text-align:center;display:grid;gap:6px;align-content:center;min-width:0}
+.tile.hot{border:2px solid var(--gold)}
+.tile.blu{border:2px solid #3B63D9}
+.tile .v{font-family:var(--f-pixel);font-size:clamp(15px,2.4vw,22px);color:var(--gold);text-shadow:0 0 12px var(--gold-glow);line-height:1.3;overflow-wrap:anywhere}
+.tile .n{font-family:var(--f-head);font-size:14px;color:var(--ink-2);line-height:1.2}
+.tile .k{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--ink)}
+.log{margin-top:18px;overflow-x:auto}
+.log table{width:100%;border-collapse:collapse;min-width:640px}
+.log th{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.log td{padding:9px 10px;border-bottom:1px solid #161F33;text-align:right;font-weight:600;font-size:15px;white-space:nowrap}
+.log th:nth-child(-n+2),.log td:nth-child(-n+2),.log th:nth-child(4),.log td:nth-child(4),.log th:nth-child(5),.log td:nth-child(5){text-align:left}
+.log td.pp{font-family:var(--f-pixel);font-size:12px;color:var(--gold)}
+.log tr.off td{color:var(--ink-3)}
+.log tr.off td.pp{color:var(--ink-3)}
+.chip{display:inline-block;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:4px;color:#fff;max-width:140px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.fa{font-style:italic;color:var(--ink-2);font-weight:600;font-size:13px}
+.used{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1.5px}
+.used.S{color:var(--green)} .used.B{color:var(--gold-2)}
+.pc-foot{margin-top:12px;color:var(--ink-3);font-size:12.5px;line-height:1.5}
+@media (max-width:760px){
+  .pc-top{grid-template-columns:110px minmax(0,1fr);min-height:140px;gap:12px;padding-right:70px}
+  .pc-pic{width:110px;height:140px;font-size:40px}
+  .pc-sub{font-size:12px;letter-spacing:1px;padding-bottom:14px}
+  .pc-close{top:10px;right:10px;width:42px;height:42px}
+  .pc-body{padding:16px 14px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiles .tile:first-child{grid-column:1/-1}
+}`;
+document.head.appendChild(style);
+// ---------- player card ----------
+const ownerChip=id=>{const o=owner(id);return `<span class="chip" title="${esc(o.team)}" style="background:hsl(${hue(o.name)} 55% 38%)">${esc(o.name)}</span>`;};
+const COLS={
+  QB:[['C/A',s=>`${s.pass_cmp||0}/${s.pass_att||0}`],['Pass',s=>s.pass_yd||0],['TD',s=>(s.pass_td||0)+(s.rush_td||0)],['Int',s=>s.pass_int||0],['Rush',s=>s.rush_yd||0]],
+  RB:[['Att',s=>s.rush_att||0],['Rush',s=>s.rush_yd||0],['Rec',s=>s.rec||0],['Rec yd',s=>s.rec_yd||0],['TD',s=>(s.rush_td||0)+(s.rec_td||0)]],
+  WR:[['Tgt',s=>s.rec_tgt||0],['Rec',s=>s.rec||0],['Yds',s=>s.rec_yd||0],['TD',s=>(s.rec_td||0)+(s.rush_td||0)],['Rush',s=>s.rush_yd||0]],
+};
+COLS.TE=COLS.WR; COLS.K=[]; COLS['D/ST']=[];
+const ordinalPos=(pos,n)=>pos==='D/ST'?`DST${n}`:`${pos}${n}`;
+let lastFocus=null;
+
+function openCard(pid,season){
+  const c=D.cards&&D.cards[pid]; if(!c||!c.seasons.length) return;
+  const S=c.seasons.find(x=>x.season===season)||c.seasons[0];
+  const d=c.draft;
+  const acquired=d?`<div class="v num">${d.round}.${String(d.pick).padStart(2,'0')}</div><div class="n">${d.season} ${d.kind} draft · ${esc(owner(d.by).name)}</div>`
+                  :`<div class="v">Undrafted</div><div class="n">Waiver pickup</div>`;
+  const cols=COLS[c.pos]||COLS.WR;
+  const nflThen=(S.log.find(r=>r.nfl)||{}).nfl||c.nfl;
+  const rows=S.log.map(r=>{
+    const off=r.pts==null;
+    const opp=r.bye?'BYE':off?'—':`${r.away?'@':'vs'} ${esc(r.opp)}`;
+    const used=r.used&&!r.bye?`<span class="used ${r.used}">${r.used==='S'?'Started':'Bench'}</span>`:'<span class="dim">–</span>';
+    const stats=off?cols.map(()=>'<td>–</td>').join(''):cols.map(([,f])=>`<td class="num">${f(r.s||{})}</td>`).join('');
+    return `<tr class="${off?'off':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${off?(r.bye?'':'DNP'):Number(r.pts).toFixed(2)}</td>
+      <td>${r.owner?ownerChip(r.owner):'<span class="fa">Free agent</span>'}</td><td>${used}</td>${stats}</tr>`;
+  }).join('');
+  const posName={QB:'QBs',RB:'RBs',WR:'WRs',TE:'TEs',K:'kickers','D/ST':'defenses'}[c.pos]||'players';
+  const html=`<div class="veil" id="veil"><article class="pcard" role="dialog" aria-modal="true" aria-labelledby="pc-name">
+    <div class="pc-top" style="--tc:${TEAM_COLOR[nflThen]||'#243049'}">
+      <div class="pc-pic" data-fb="${esc(initials(c.name))}"><img src="${esc(headshot(c))}" alt="" onerror="${imgFail}"></div>
+      <div><h2 class="pc-name" id="pc-name">${esc(c.name)}</h2>
+        <div class="pc-sub">${esc(c.pos)} · ${esc(nflThen||'FA')} · ${S.owners} owner${S.owners===1?'':'s'} ${S.season===L.season?'this season':'in '+S.season}</div></div>
+      <button class="pc-close" id="pc-close" aria-label="Close player card">✕</button>
+    </div>
+    <div class="pc-body">
+      ${c.seasons.length>1?`<div class="pc-tabs" role="group" aria-label="Season">${c.seasons.map(x=>`<button type="button" data-season="${x.season}" aria-pressed="${x.season===S.season}">${x.season}</button>`).join('')}</div>`:''}
+      <div class="tiles">
+        <div class="tile hot">${S.rank?`<div class="v num">${ordinalPos(c.pos,S.rank)}</div><div class="n">of ${S.of} ${posName} rostered</div>`:'<div class="v">—</div><div class="n">Not rostered</div>'}<div class="k">League rank</div></div>
+        <div class="tile blu">${acquired}<div class="k">Acquired</div></div>
+        <div class="tile"><div class="v num">${Number(S.pts).toFixed(1)}</div><div class="k">Season pts</div></div>
+        <div class="tile"><div class="v num">${S.games?(S.pts/S.games).toFixed(1):'—'}</div><div class="k">Per game</div></div>
+        <div class="tile"><div class="v num">${S.games}/${S.weeks}</div><div class="k">Games</div></div>
+      </div>
+      <div class="log"><table>
+        <thead><tr><th>Wk</th><th>Opp</th><th>Pts</th><th>With</th><th>Used</th>${cols.map(([h])=>`<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>${rows}</tbody></table></div>
+      <p class="pc-foot">Points use City Boys scoring, whether or not anyone had him. WITH is whose roster he was on that week; USED is whether they started him. Rank is among ${posName} on a league roster in ${S.season}, by total points.</p>
+    </div></article></div>`;
+  closeCard(true);
+  document.body.insertAdjacentHTML('beforeend',html);
+  document.body.style.overflow='hidden';
+  const v=document.getElementById('veil');
+  v.addEventListener('click',e=>{
+    if(e.target===v||e.target.closest('#pc-close')) return closeCard();
+    const b=e.target.closest('[data-season]'); if(b) openCard(pid,+b.dataset.season);
+  });
+  document.getElementById('pc-close').focus();
+  if(location.hash!=='#p'+pid) history.replaceState(null,'','#p'+pid);
+}
+function closeCard(quiet){
+  const v=document.getElementById('veil'); if(!v) return;
+  v.remove(); document.body.style.overflow='';
+  if(!quiet){ if(location.hash.startsWith('#p')) history.replaceState(null,'',location.pathname+location.search); if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pid]'); if(t&&!t.closest('#veil')){lastFocus=t;openCard(t.dataset.pid);}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') return closeCard();
+  const t=e.target.closest&&e.target.closest('[data-pid]');
+  if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lastFocus=t;openCard(t.dataset.pid);}
+});
+const fromHash=()=>{const m=/^#p(\w+)$/.exec(location.hash); if(m) openCard(m[1]); else closeCard(true);};
+window.addEventListener('hashchange',fromHash); fromHash();
+window.openPlayerCard=openCard;
+})();
