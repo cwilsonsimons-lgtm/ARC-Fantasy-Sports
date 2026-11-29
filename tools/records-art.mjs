@@ -303,6 +303,8 @@ async function headline() {
   auto.headlines ||= [];
   if (!FORCE && auto.headlines.some(h => h.key === key)) return;
   if (ONLY && !ONLY.has('headline')) return;
+  // Headlines now come from the game-day runs (tools/gameday/PLAYBOOK.md).
+  if (args.includes('--no-headline')) return;
   const o = id => (D.owners[id] || {}).name;
   const g = r => r && `${r.winner.team} (${o(r.winner.owner)}) ${r.winner.pts} beat ${r.loser.team} (${o(r.loser.owner)}) ${r.loser.pts}`;
   const facts = {

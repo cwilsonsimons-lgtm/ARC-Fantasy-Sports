@@ -1,0 +1,31 @@
+# City Boys lessons
+
+Corrections from the league's owner (Wilson). **These override everything else**:
+the playbook, scripts, scheduled-task prompts and any default. Read this first on
+every run. Add each new correction to the bottom of its section, dated.
+
+## Spending and images
+- OpenAI money is tight. Draw only what was asked or what a playbook step needs, and say how many images a job will take before a big one.
+- **Never redraw or regenerate an existing image without asking first.** If one looks wrong, report it and ask. (2026-11-29)
+- If a run is going to waste images (wrong reference, filter not applied), stop it right away and say how many were spent.
+- Show the images when they're done (send them), don't just describe them.
+- Quarterbacks are bare-handed: no gloves on a QB in any image.
+- New portrait style (2026-11-29): 2000s Cartoon Network / reality-show cartoon, drawn from the player's **real headshot** (Sleeper for NFL players, ESPN for college players) plus `tools/art-refs/cartoon-style.png`, then a night-stadium background in team or school colors (`tools/stadium-bg.py`). Not a plain colored background.
+- Check every portrait against the real photo: face, skin tone, hair. (A prospect was once drawn as the wrong race.)
+- Headline art shows NFL players only, no manager characters.
+- George Kittle's portrait wears his gold-and-red lucha mask; keep it.
+
+## Site rules
+- 🔥 / ❄️ streaks: three straight games each higher (or lower) than the last; it stays until a game goes the other way. Show them only where the site shows the present (this week, current rosters and standings, this season's leaders), never in history (old box scores, trades, records, past seasons).
+- Tell bye weeks apart from games a player missed; byes never count against him.
+- Badges: Day One = drafted by the team and never cut or traded away, 2+ seasons (gold at 3+). Bench Mob = this season only, top 30 at his position with more points on benches than in lineups. No 40/50 Burger.
+- The first playoff round is called the "Play-in".
+- Mock draft team biases live in `docs/prospects.js` (Klondike Mike: Steelers, Florida Gators, Drew Mestemaker first; Texas Longhorns: Texas Longhorns; Barzal's Balls: Vikings; The Zesty Boyz: Bears; Twin Bowers and Saquon My Balls: Patriots). Use them in every mock draft.
+- Always check phone layouts (390px wide): nothing cut off, nothing oversized.
+- When told "do nothing, change nothing", stop and change nothing.
+
+## Headlines
+- Roast fantasy decisions, never people. Every number comes from the data. Never call a game that isn't decided. No emoji, no team abbreviations.
+
+## Never
+- Never ask for or accept API keys in chat; use the environment's secret settings.

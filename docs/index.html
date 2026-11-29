@@ -329,7 +329,7 @@ function lead(h){
     <div class="lead-copy"><h1>Week ${H.week} is in the books</h1><p>${esc(H.star?`${H.star.name} led the league with ${f1(H.star.pts)}.`:'')}</p></div></section>`;
   const past=ART.headlines.filter(x=>x.key!==h.key);
   return `<section class="lead" aria-label="Headline">
-    <div class="lead-art">${h.image?`<img src="${esc(h.image)}" alt="">`:''}<span class="wk">Week ${h.week} · ${h.season}</span></div>
+    <div class="lead-art${h.image?'':' lead-fallback'}">${h.image?`<img src="${esc(h.image)}" alt="">`:'<span class="mono">CITY BOYS</span>'}<span class="wk">Week ${h.week} · ${h.when?esc(h.when):h.season}</span></div>
     <div class="lead-copy"><h1>${esc(h.title)}</h1><p>${esc(h.blurb)}</p>
       ${past.length?`<button class="past-btn" id="past-btn" aria-expanded="false">Past headlines ▸</button><div class="past" id="past" hidden>${past.map(x=>`<button data-hl="${esc(x.key)}"><b>${esc(x.title)}</b><span>W${x.week} ${x.season}</span></button>`).join('')}</div>`:''}
     </div></section>`;
