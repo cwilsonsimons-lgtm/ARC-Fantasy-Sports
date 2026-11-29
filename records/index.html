@@ -12,7 +12,7 @@
 /* Layout: the league's front page, a sports-tabloid cover in the arcade look.
    1) this week's headline: hero art, fiery title, blurb, past headlines;
    2) last week's results as versus cards; 3) The Post Game: a big hot-streak
-   feature then four story cards; 4) Up next: this week's main event. */
+   feature then four story cards; 4) Up next: this week's Game of the Week. */
 :root{
   --night:#080B14; --panel:#0F1524; --panel-2:#0B101C; --line:#1F2A40;
   --ink:#F2F5FA; --ink-2:#9AA6BA; --ink-3:#5F6B82;
@@ -119,7 +119,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .mono{font-family:var(--f-display);font-size:64px;color:rgba(255,255,255,.12)}
 
 /* ---------- up next ---------- */
-.next{position:relative;border:2px solid var(--gold);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 230px minmax(0,1fr);
+.next{position:relative;border:2px solid var(--gold);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 240px minmax(0,1fr);
   background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,.035) 0 4deg,transparent 4deg 12deg),linear-gradient(90deg,#3B1A08 0%,#1A1030 32%,#0B1B4A 68%,#0E3A1A 100%)}
 .stage{position:relative;height:380px;overflow:hidden;isolation:isolate}
 .stage .crest{position:absolute;inset:6% 10% 18%;display:grid;place-items:center;z-index:0}
@@ -134,7 +134,8 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .right .fighter.sq img{transform:none}
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px 8px}
 .ribbon{font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:20px;letter-spacing:1px;padding:5px 20px;color:#FFE9A8;background:linear-gradient(180deg,#E3341F,#8E1408);clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%)}
-.bigvs{font-family:var(--f-display);font-style:italic;font-size:88px;line-height:.9;background:linear-gradient(180deg,#FFF3B0,var(--gold) 40%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #4A0B07)}
+.gotw{width:100%;max-width:200px;height:auto;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55))}
+.bigvs{font-family:var(--f-display);font-style:italic;font-size:56px;line-height:.9;background:linear-gradient(180deg,#FFF3B0,var(--gold) 40%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #4A0B07)}
 .center .who{font-family:var(--f-head);font-weight:700;font-size:16px;text-transform:uppercase;line-height:1.3}
 .center .ser{font-family:var(--f-head);font-weight:600;font-size:14px;text-transform:uppercase;color:var(--gold);line-height:1.3}
 .center .btn{border-color:var(--gold);background:var(--gold);color:#1A1200}
@@ -209,7 +210,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .feature{grid-template-columns:minmax(0,1fr)}
   .feature .art{order:-1;padding-bottom:0} .feature .art img{max-height:220px}
   .stories{grid-template-columns:minmax(0,1fr)}
-  .next{grid-template-columns:minmax(0,1fr)} .next .center{order:-1}
+  .next{grid-template-columns:minmax(0,1fr)} .next .center{order:-1} .next .gotw{max-width:150px}
   .stage{height:300px}
 }
 @media (max-width:560px){
@@ -249,7 +250,7 @@ const D=window.RECORDS, app=document.getElementById('app');
 if(!D||!D.home){app.innerHTML='<p style="padding:80px 0;text-align:center;color:var(--ink-2)">Nothing to show yet. Run <code>npm run records</code>.</p>';return;}
 const H=D.home, P=D.preview;
 const AUTO=window.RECORDS_ART_AUTO||{}, HAND=window.RECORDS_ART||{};
-const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,headlines:AUTO.headlines||[]};
+const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null,headlines:AUTO.headlines||[]};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const owner=id=>D.owners[id]||{name:'?',team:'?'};
 const initials=s=>String(s).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
@@ -320,8 +321,8 @@ function upNext(){
   const g=P.games[0], [a,b]=g.series;
   const ser=!a&&!b?'First ever meeting':a===b?`Series tied ${a}-${b}`:a>b?`${esc(g.left.team)} leads the series ${a}-${b}`:`${esc(g.right.team)} leads the series ${b}-${a}`;
   return `<div class="sh"><h2>Up next · Week ${P.week}</h2><a class="btn" href="week.html">Full preview</a></div>
-  <section class="next" aria-label="This week's main event">${stage(g.left,'left')}
-    <div class="center"><div class="ribbon">Main event</div><div class="bigvs" aria-hidden="true">VS</div>
+  <section class="next" aria-label="This week's Game of the Week">${stage(g.left,'left')}
+    <div class="center">${ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'}<div class="bigvs" aria-hidden="true">VS</div>
       <div class="who">#${g.left.seed} ${esc(g.left.team)}<br>#${g.right.seed} ${esc(g.right.team)}</div><div class="ser">${ser}</div><a class="btn" href="week.html">Preview ▸</a></div>
     ${stage(g.right,'right')}</section>`;
 }

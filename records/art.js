@@ -23,6 +23,9 @@ window.RECORDS_ART = {
   // League logo for the header and banner. Leave null to show the name in type.
   leagueLogo: 'art/league-logo.webp',
 
+  // Badge over the week's headline matchup on the fight card and the home page.
+  gameOfWeekLogo: 'art/game-of-the-week.webp',
+
   // Owner caricatures, keyed by Sleeper username.
   owners: {
     // 'Wilsonsimons12': 'art/owners/Wilsonsimons12.png',
