@@ -1,0 +1,44 @@
+"""Put cartoon NFL portraits on the site: each <id>.png from tools/cartoon-batch.mjs
+goes in front of a stadium in his team's colors (tools/stadium-bg.py) and replaces
+docs/art/players/<id>.webp (the old one is kept in docs/art/players-classic/), the
+transparent original is kept in tools/art-src/cartoon/<id>.webp, and art-auto.js
+lists the portrait. Only files named <digits>.png are used.
+
+  python3 tools/place-players.py <dir with <id>.png files> [id ...]
+"""
+import sys, os, glob, re, json, shutil, importlib.util, subprocess
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+spec = importlib.util.spec_from_file_location('bg', os.path.join(ROOT, 'tools', 'stadium-bg.py'))
+bg = importlib.util.module_from_spec(spec); spec.loader.exec_module(bg)
+
+team = json.loads(subprocess.check_output(['node', '-e', '''
+global.window={};require(process.argv[1]+'/docs/cards.js');const C=window.RECORDS.cards;
+console.log(JSON.stringify(Object.fromEntries(Object.values(C).map(c=>[c.id,c.nfl||'']))))''', ROOT]))
+
+only = set(sys.argv[2:])
+placed = []
+for f in sorted(glob.glob(os.path.join(sys.argv[1], '*.png'))):
+    pid = os.path.basename(f)[:-4]
+    if not pid.isdigit() or (only and pid not in only):
+        continue
+    dest = os.path.join(ROOT, 'docs', 'art', 'players', pid + '.webp')
+    keep = os.path.join(ROOT, 'docs', 'art', 'players-classic', pid + '.webp')
+    os.makedirs(os.path.dirname(keep), exist_ok=True)
+    if os.path.exists(dest) and not os.path.exists(keep):
+        shutil.copy(dest, keep)
+    bg.main(f, team.get(pid) or 'NE', dest)
+    Image.open(f).convert('RGBA').resize((768, 768), Image.LANCZOS).save(
+        os.path.join(ROOT, 'tools', 'art-src', 'cartoon', pid + '.webp'), 'WEBP', quality=90, method=6)
+    placed.append(pid)
+
+# Make sure the site knows about every portrait.
+path = os.path.join(ROOT, 'docs', 'art-auto.js')
+src = open(path).read()
+m = re.search(r'window\.RECORDS_ART_AUTO = (\{.*\});\s*$', src, re.S)
+auto = json.loads(m.group(1))
+for pid in placed:
+    auto.setdefault('players', {})[pid] = f'art/players/{pid}.webp'
+open(path, 'w').write(src[:m.start(1)] + json.dumps(auto, indent=2, ensure_ascii=False) + ';\n')
+print(f'Placed {len(placed)}: ' + ', '.join(placed))
