@@ -106,8 +106,9 @@ def background(team, size, seed):
     vig = vig.filter(ImageFilter.GaussianBlur(W / 8))
     return Image.composite(img, Image.new('RGB', (W, H), night), vig)
 
-def main(src, team, out, size=512):
-    fg = Image.open(src).convert('RGBA').resize((size, size), Image.LANCZOS)
+def main(src, team, out, size=512, img=None):
+    # img: the portrait already opened (and fixed) by the caller; src still picks the scene
+    fg = (img or Image.open(src)).convert('RGBA').resize((size, size), Image.LANCZOS)
     bg = background(team, size, zlib.crc32(src.encode()) & 0xffffffff).convert('RGBA')
     # soft rim light so the cutout sits in the scene
     a = fg.split()[3]

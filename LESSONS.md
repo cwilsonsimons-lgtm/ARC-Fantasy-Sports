@@ -12,6 +12,7 @@ every run. Add each new correction to the bottom of its section, dated.
 - Quarterbacks are bare-handed: no gloves on a QB in any image.
 - New portrait style (2026-11-29): 2000s Cartoon Network / reality-show cartoon, drawn from the player's **real headshot** (Sleeper for NFL players, ESPN for college players) plus `tools/art-refs/cartoon-style.png`, then a night-stadium background in team or school colors (`tools/stadium-bg.py`). Not a plain colored background.
 - Check every portrait against the real photo: face, skin tone, hair. (A prospect was once drawn as the wrong race.)
+- The image model's transparent background sometimes eats white areas inside the drawing (teeth, eye whites, white jersey stripes, collars, logos), so the stadium shows through. The placers fill them back in white with `tools/fill-holes.py`; gaps that really are background (between locs, beside ears, inside earrings) stay open. Calls per portrait live in `tools/art-refs/holes.json`; for new portraits, check the result over a bright color and add calls where the guess is wrong (2026-11-30).
 - Headline art shows NFL players only, no manager characters.
 - Matchup page (Week): each team's top two scorers with a fun-fact-or-roast caption under each name, written every Thursday before noon Central during the season (`.claude/skills/matchups/SKILL.md`). No manager characters.
 - Game-day headline runs: Thursday, Sunday and Monday nights (2026-11-29; Sunday re-added the same day).
