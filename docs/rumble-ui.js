@@ -39,6 +39,10 @@ function clean(o){
 }
 
 const team = k => TEAMS.find(t => t.owner === k);
+// Numbers belong to the lottery pick; show whoever owns that pick now.
+const via = t => (t.holder && t.holder !== t.owner);
+const tname = t => (t ? (via(t) ? `${t.holderTeam} (via ${t.team})` : t.team) : '');
+const tlogo = t => (t ? logoSrc(via(t) ? t.holder : t.owner) : null);
 const colorOf = k => COLORS[Math.max(0, TEAMS.findIndex(t => t.owner === k)) % COLORS.length];
 const numsFor = k => Object.keys(S.nums).map(Number).filter(n => S.nums[n] === k).sort((a, b) => a - b);
 const isOut = n => S.elims.includes(n);
@@ -78,7 +82,7 @@ function statusPill(name, declared){
   const t = team(S.nums[n]);
   return st.winner === n ? `<span class="pill won">Won from #${n}</span>`
     : isOut(n) ? `<span class="pill out">Out · #${n}</span>`
-    : `<span class="pill in">In at #${n} · ${esc(t ? t.team : '')}</span>`;
+    : `<span class="pill in">In at #${n} · ${esc(tname(t))}</span>`;
 }
 function cardFor(name){
   const k = norm(name); if (!k) return null;
@@ -105,10 +109,10 @@ function changed(){
 function tile(n){
   const k = S.nums[n], t = k && team(k), nm = entrant(n), st = standings();
   const cls = ['rt', k ? 'has' : 'open', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : ''].join(' ');
-  const src = k && logoSrc(k);
+  const src = k && tlogo(t);
   return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}"${editing ? '' : ' tabindex="-1"'}>
     <span class="rn num">${n}</span>
-    ${k ? `<span class="rtm">${src ? `<img src="${esc(src)}" alt="">` : ''}<span>${esc(t.team)}</span></span>` : '<span class="rtm none">Not drawn</span>'}
+    ${k ? `<span class="rtm">${src ? `<img src="${esc(src)}" alt="">` : ''}<span>${esc(via(t) ? t.holderTeam : t.team)}</span></span>${via(t) ? `<span class="rvia">via ${esc(t.team)}</span>` : ''}` : '<span class="rtm none">Not drawn</span>'}
     <span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span></button>`;
 }
 function editor(){
@@ -118,7 +122,7 @@ function editor(){
   const names = [...new Set([...S.declared, ...favList().map(f => f[0]), ...R.wrestlers.map(w => w[0])])];
   return `<div class="rb-ed" id="rb-ed">
     <div class="rb-edn num" style="--tc:${k ? colorOf(k) : '#2A3550'}">#${n}</div>
-    <label class="fld"><span>Team</span><select id="rb-team"><option value="">Not drawn yet</option>${TEAMS.map(t => `<option value="${esc(t.owner)}"${t.owner === k ? ' selected' : ''}${left(t) <= 0 ? ' disabled' : ''}>${esc(t.team)} (${Math.max(0, left(t) - (t.owner === k ? 1 : 0))} left)</option>`).join('')}</select></label>
+    <label class="fld"><span>Team</span><select id="rb-team"><option value="">Not drawn yet</option>${TEAMS.map(t => `<option value="${esc(t.owner)}"${t.owner === k ? ' selected' : ''}${left(t) <= 0 ? ' disabled' : ''}>${esc(tname(t))} (${Math.max(0, left(t) - (t.owner === k ? 1 : 0))} left)</option>`).join('')}</select></label>
     <label class="fld"><span>Wrestler</span><input id="rb-name" type="text" maxlength="60" value="${esc(nm)}" placeholder="Who came out?" list="rb-names" autocomplete="off" enterkeyhint="done"${k ? '' : ' disabled'}></label>
     <datalist id="rb-names">${names.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
     <div class="rb-edb">
@@ -130,15 +134,15 @@ function editor(){
 }
 function board(){
   if (view === 'team') return `<div class="rb-teams">${TEAMS.map(t => {
-    const ns = numsFor(t.owner), src = logoSrc(t.owner), st = standings(), pk = st.picks.indexOf(t.owner);
-    return `<div class="rb-trow" style="--tc:${colorOf(t.owner)}"><div class="rb-tl">${src ? `<img src="${esc(src)}" alt="">` : ''}<div><b>${esc(t.team)}</b><small>${t.balls} balls · ${ns.length} of ${t.balls} numbers</small></div><span class="rb-pk${pk === 0 ? ' first' : ''}">${pk >= 0 ? ordn(pk + 1) : '—'}</span></div>
+    const ns = numsFor(t.owner), src = tlogo(t), st = standings(), pk = st.picks.indexOf(t.owner);
+    return `<div class="rb-trow" style="--tc:${colorOf(t.owner)}"><div class="rb-tl">${src ? `<img src="${esc(src)}" alt="">` : ''}<div><b>${esc(tname(t))}</b><small>${t.balls} balls · ${ns.length} of ${t.balls} numbers</small></div><span class="rb-pk${pk === 0 ? ' first' : ''}">${pk >= 0 ? ordn(pk + 1) : '—'}</span></div>
       <div class="rb-tt">${ns.length ? ns.map(tile).join('') : '<p class="rb-none">No numbers yet</p>'}</div></div>`;
   }).join('')}</div>`;
   return `<div class="rb-board">${Array.from({ length: TOTAL }, (_, i) => tile(i + 1)).join('')}</div>`;
 }
 function order(){
   const st = standings();
-  return `<div class="rb-order">${st.picks.map((k, i) => `<span class="rb-chip${k ? ' set' : ''}${i === 0 && k ? ' first' : ''}"><b>${ordn(i + 1)}</b>${k ? esc(team(k).team) : 'TBD'}</span>`).join('')}</div>`;
+  return `<div class="rb-order">${st.picks.map((k, i) => `<span class="rb-chip${k ? ' set' : ''}${i === 0 && k ? ' first' : ''}"><b>${ordn(i + 1)}</b>${k ? esc(tname(team(k))) : 'TBD'}</span>`).join('')}</div>`;
 }
 function favs(){
   const F = favList(); if (!F.length) return '';
@@ -190,7 +194,7 @@ function html(){
   return `<div class="sh"><h2>Royal Rumble numbers</h2><span class="rb-hd">
       <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
       ${canWrite ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
-    <p class="srcs rb-stat">${done ? `${done} of ${TOTAL} numbers drawn · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(t.team)} ${t.balls}`).join(', ')} balls.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite ? ' · Last saved copy' : ''}</p>
+    <p class="srcs rb-stat">${done ? `${done} of ${TOTAL} numbers drawn · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(tname(t))} ${t.balls}`).join(', ')} balls.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite ? ' · Last saved copy' : ''}</p>
     ${order()}${tools}${editor()}${board()}
     ${favs()}${declared()}${oddsEditor()}${cardModal()}`;
 }
