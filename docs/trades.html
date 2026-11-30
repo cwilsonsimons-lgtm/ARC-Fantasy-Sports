@@ -145,27 +145,50 @@ const st={team:'',season:'',sort:'new'};
 const h=decodeURIComponent(location.hash.slice(1));
 if(h&&!h.startsWith('t')&&byName[h.toLowerCase()]) st.team=byName[h.toLowerCase()];
 
-function render(landId){
+// The page is built once; picking a team, season or sort only updates the list,
+// the count and the ledger. Rebuilding the dropdowns while one is open broke the
+// iPhone picker (it stayed attached to the old, removed dropdown).
+let built=false;
+function filtered(){
   let list=T.filter(t=>(!st.team||t.sides.some(s=>s.owner===st.team))&&(!st.season||t.season===+st.season));
-  list=[...list].sort(st.sort==='new'?(a,b)=>b.created-a.created:st.sort==='old'?(a,b)=>a.created-b.created:(a,b)=>lopsided(b)-lopsided(a));
+  return [...list].sort(st.sort==='new'?(a,b)=>b.created-a.created:st.sort==='old'?(a,b)=>a.created-b.created:(a,b)=>lopsided(b)-lopsided(a));
+}
+function build(){
   const teams=Object.keys(D.teams||{}).sort((a,b)=>owner(a).team.localeCompare(owner(b).team));
   app.innerHTML=`<div class="head"><h1>Trade history</h1><p><b class="num">${T.length}</b> trades since ${D.league.since}. Points are what each piece scored as a starter for its new team after the deal.</p></div>
-    <section class="ledger" aria-label="Every team's trade record">${ledger.map(x=>{const s=logoSrc(x.o);return `<button class="lg" data-team="${esc(x.o)}" aria-pressed="${st.team===x.o}"><span class="ic">${s?`<img src="${esc(s)}" alt="">`:esc(initials(owner(x.o).team))}</span>
+    <section class="ledger" aria-label="Every team's trade record">${ledger.map(x=>{const s=logoSrc(x.o);return `<button class="lg" data-team="${esc(x.o)}" aria-pressed="false"><span class="ic">${s?`<img src="${esc(s)}" alt="">`:esc(initials(owner(x.o).team))}</span>
       <span><b>${esc(owner(x.o).team)}</b><span>${x.n} trades · ${x.w}-${x.l}</span><br><span class="nt num ${x.net>=0?'up':'dn'}">${x.net>=0?'+':'−'}${f1(Math.abs(x.net))}</span></span></button>`;}).join('')}</section>
     <div class="filters">
-      <label>Team <select id="f-team"><option value="">All teams</option>${teams.map(o=>`<option value="${esc(o)}"${st.team===o?' selected':''}>${esc(owner(o).team)}</option>`).join('')}</select></label>
-      <label>Season <select id="f-season"><option value="">All</option>${seasons.map(y=>`<option${+st.season===y?' selected':''}>${y}</option>`).join('')}</select></label>
-      <label>Sort <select id="f-sort"><option value="new"${st.sort==='new'?' selected':''}>Newest</option><option value="old"${st.sort==='old'?' selected':''}>Oldest</option><option value="big"${st.sort==='big'?' selected':''}>Most lopsided</option></select></label>
-      <span class="count">${list.length} trade${list.length===1?'':'s'}</span></div>
-    <div class="list">${list.length?list.map(t=>TradeUI.card(t,st.team||null)).join(''):'<p class="empty">No trades match.</p>'}</div>
+      <label>Team <select id="f-team"><option value="">All teams</option>${teams.map(o=>`<option value="${esc(o)}">${esc(owner(o).team)}</option>`).join('')}</select></label>
+      <label>Season <select id="f-season"><option value="">All</option>${seasons.map(y=>`<option value="${y}">${y}</option>`).join('')}</select></label>
+      <label>Sort <select id="f-sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="big">Most lopsided</option></select></label>
+      <span class="count" id="f-count"></span></div>
+    <div class="list" id="t-list"></div>
     <footer><span><b>City Boys Dynasty</b> · trade history</span><span>Trades and points from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+  built=true;
+}
+function render(landId){
+  if(!built) build();
+  const list=filtered();
+  // Keep the controls in step without replacing them.
+  for(const [id,v] of [['f-team',st.team],['f-season',String(st.season||'')],['f-sort',st.sort]]){const el=document.getElementById(id);if(el.value!==v)el.value=v;}
+  app.querySelectorAll('.lg[data-team]').forEach(b=>b.setAttribute('aria-pressed',String(st.team===b.dataset.team)));
+  document.getElementById('f-count').textContent=`${list.length} trade${list.length===1?'':'s'}`;
+  document.getElementById('t-list').innerHTML=list.length?list.map(t=>TradeUI.card(t,st.team||null)).join(''):'<p class="empty">No trades match.</p>';
   const land=landId&&document.getElementById('t'+landId);
   if(land){land.style.boxShadow='0 0 0 3px var(--gold),0 0 40px var(--gold-glow)';land.scrollIntoView({block:'center'});}
 }
-app.addEventListener('change',e=>{
-  if(e.target.id==='f-team') st.team=e.target.value; else if(e.target.id==='f-season') st.season=e.target.value; else if(e.target.id==='f-sort') st.sort=e.target.value; else return;
+// Picks arrive as "change" (and "input" on some phones); apply each only once.
+function onPick(e){
+  const t=e.target, v=t.value;
+  if(t.id==='f-team'){if(st.team===v)return;st.team=v;}
+  else if(t.id==='f-season'){if(String(st.season||'')===v)return;st.season=v;}
+  else if(t.id==='f-sort'){if(st.sort===v)return;st.sort=v;}
+  else return;
   render();
-});
+}
+app.addEventListener('change',onPick);
+app.addEventListener('input',onPick);
 app.addEventListener('click',e=>{const b=e.target.closest('.lg[data-team]');if(!b)return;st.team=st.team===b.dataset.team?'':b.dataset.team;render();});
 const landHash=()=>{const m=/^#t(\w+)$/.exec(location.hash);if(m){st.team='';st.season='';render(m[1]);}};
 window.addEventListener('hashchange',landHash);

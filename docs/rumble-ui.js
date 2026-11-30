@@ -267,7 +267,7 @@ function onClick(e){
 }
 function onChangeEvt(e){
   if (!canWrite || !editing || !sel) return;
-  if (e.target.id === 'rb-team') { setTeam(sel, e.target.value); setTimeout(() => { const f = document.getElementById('rb-name'); f && !f.disabled && f.focus(); }); }
+  if (e.target.id === 'rb-team') { const v = e.target.value; e.target.blur(); setTeam(sel, v); setTimeout(() => { const f = document.getElementById('rb-name'); f && !f.disabled && f.focus(); }); }
   else if (e.target.id === 'rb-name') { const v = e.target.value.trim().slice(0, 60); if (v) S.entrants[sel] = v; else delete S.entrants[sel]; changed(); }
 }
 function onSubmit(e){

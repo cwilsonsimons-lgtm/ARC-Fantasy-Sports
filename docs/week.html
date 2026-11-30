@@ -375,7 +375,7 @@ function render(){
     hero(g,i)+preview(g)+
     `<div class="sec-head"><h2>Also this week</h2></div><div class="under">${P.games.map((x,j)=>j===i?'':bout(x,j)).join('')}</div>`+
     `<footer><span><b>City Boys Dynasty</b> · Week ${P.week}, ${P.season}</span><span>Lineups and scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
-  document.getElementById('mpick').addEventListener('change',e=>{location.hash='m'+e.target.value;});
+  document.getElementById('mpick').addEventListener('change',e=>{const v=e.target.value;e.target.blur();setTimeout(()=>{location.hash='m'+v;});});
 }
 app.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||e.target.closest('[data-pid],[data-sched],a'))return;location.hash='m'+b.dataset.pick;window.scrollTo(0,0);});
 app.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-pick]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='m'+b.dataset.pick;window.scrollTo(0,0);}});

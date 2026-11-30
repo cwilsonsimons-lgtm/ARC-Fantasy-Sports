@@ -441,7 +441,7 @@ function render(){
   const T=id&&D.teams[id];
   document.title=T?`${T.team} · City Boys Dynasty`:'City Boys Teams';
   app.innerHTML=(T?teamPage(T):picker())+`<footer><span><b>City Boys Dynasty</b> · since ${D.league.since}</span><span>Rosters and scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
-  const sel=document.getElementById('teamsel'); if(sel) sel.addEventListener('change',()=>{location.hash=sel.value;});
+  const sel=document.getElementById('teamsel'); if(sel) sel.addEventListener('change',()=>{const v=sel.value;sel.blur();setTimeout(()=>{location.hash=v;});});
   if(tradeId&&!tradesAll){const at=document.getElementById('alltrades');if(at&&at.querySelector('#t'+CSS.escape(tradeId))){tradesAll=true;at.hidden=false;const mb=document.getElementById('tradesmore');if(mb)mb.textContent='Hide the rest';}}
   const land=tradeId&&document.getElementById('t'+tradeId);
   if(land){land.classList.add('landed');land.scrollIntoView({block:'center'});}else window.scrollTo(0,0);
