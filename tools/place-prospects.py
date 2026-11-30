@@ -15,10 +15,11 @@ bg = importlib.util.module_from_spec(spec); spec.loader.exec_module(bg)
 SCHOOL = {  # primary, secondary
     'Ohio State': '#BB0000,#666666', 'Indiana': '#990000,#EEEDEB', 'Oklahoma State': '#FF7300,#000000',
     'Texas': '#BF5700,#FFFFFF', 'Florida': '#0021A5,#FA4616', 'Oregon': '#154733,#FEE123', 'Ole Miss': '#CE1126,#14213D',
+    'Missouri': '#F1B82D,#000000', 'Miami': '#F47321,#005030', 'Rutgers': '#CC0033,#111111', 'LSU': '#461D7C,#FDD023', 'Notre Dame': '#0C2340,#C99700',
 }
 import re
 src = open(os.path.join(ROOT, 'docs', 'prospects.js')).read()
-school = dict(re.findall(r"id: '([^']+)', name: '[^']+', pos: '[^']+', school: '([^']+)'", src))
+school = dict(re.findall(r"id: '([^']+)', name: (?:'[^']+'|\"[^\"]+\"), pos: '[^']+', school: '([^']+)'", src))
 
 os.makedirs(os.path.join(ROOT, 'tools', 'art-src', 'cartoon', 'prospects'), exist_ok=True)
 for f in sorted(glob.glob(os.path.join(sys.argv[1], '*.png'))):

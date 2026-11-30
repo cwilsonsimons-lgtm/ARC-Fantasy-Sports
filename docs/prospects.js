@@ -26,6 +26,11 @@ window.PROSPECTS = {
     { id: 'julian-sayin', name: 'Julian Sayin', pos: 'QB', school: 'Ohio State', colors: 'scarlet and gray', line: 'Elite efficiency', note: 'Season totals vary by source; 93.1 PFF grade in Week 1' },
     { id: 'nick-marsh', name: 'Nick Marsh', pos: 'WR', school: 'Indiana', colors: 'crimson and cream', look: 'a young Black man with a dark complexion and short dark hair', line: '44 rec · 791 yds · 9 TD', note: '11 games; transferred from Michigan State' },
     { id: 'kewan-lacy', name: 'Kewan Lacy', pos: 'RB', school: 'Ole Miss', colors: 'powder blue, red and navy', line: '391 rush yds · 5 TD', note: '6 games before a season-ending injury; 1,567 yds, 24 TD in 2025' },
+    { id: 'ahmad-hardy', name: 'Ahmad Hardy', pos: 'RB', school: 'Missouri', colors: 'black and old gold', line: '1,649 rush yds · 16 TD (2025)', note: 'SEC rushing leader in 2025; missed most of 2026 recovering from a gunshot wound, back Nov 1' },
+    { id: 'darian-mensah', name: 'Darian Mensah', pos: 'QB', school: 'Miami', colors: 'orange, green and white', line: '1,768 pass yds · 18 TD · 1 INT', note: 'PFF through Oct 22; opened with 401 yds, 5 TD at Stanford' },
+    { id: 'kj-duff', name: 'KJ Duff', pos: 'WR', school: 'Rutgers', colors: 'scarlet and black', line: '33 rec · 628 yds · 7 TD', note: 'Through 5 games; season ended with ankle surgery' },
+    { id: 'treydez-green', name: "Trey'Dez Green", pos: 'TE', school: 'LSU', colors: 'purple and gold', line: '19 rec · 272 yds · 2 TD', note: 'Partial 2026 line (Rotowire); 7 TD in 2025, an LSU tight end record' },
+    { id: 'cj-carr', name: 'CJ Carr', pos: 'QB', school: 'Notre Dame', colors: 'navy blue and gold', line: '4,380 pass yds · 48 TD · 8 INT', note: 'Through week 12' },
   ],
   // Team biases for the mock draft, by Sleeper username. When a team is on the
   // clock it takes its favorite still on the board: named players first (in that
@@ -40,5 +45,5 @@ window.PROSPECTS = {
     jatinkumar:     { nfl: ['NE'], why: 'Patriots' },                               // Twin Bowers
     JamalSeesYou:   { nfl: ['NE'], why: 'Patriots' },                               // Saquon My Balls
   },
-  sources: ['Ohio State Athletics', 'CBS Sports', 'PFF', 'ESPN', 'Sports-Reference', 'Rotowire', 'DraftSharks', 'The Big Board', 'Dynasty Owl', 'Clutch Dynasty Co.', 'NFL Mock Draft Database', 'Yahoo Sports'],
+  sources: ['Ohio State Athletics', 'CBS Sports', 'PFF', 'ESPN', 'Sports-Reference', 'Rotowire', 'DraftSharks', 'The Big Board', 'Dynasty Owl', 'Clutch Dynasty Co.', 'NFL Mock Draft Database', 'Yahoo Sports', 'Wikipedia', 'theScore', 'AP'],
 };
