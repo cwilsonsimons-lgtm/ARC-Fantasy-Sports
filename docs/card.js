@@ -57,6 +57,9 @@ style.textContent=`/* ---------- player card ---------- */
 .fa{font-style:italic;color:var(--ink-2);font-weight:600;font-size:13px}
 .used{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1.5px}
 .log td .out{color:#FF6A5E}
+.log td .wip{font-family:var(--f-head);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3)}
+.log td .wip.on{color:#FF6A5E}
+.log tr.wk-now td{background:rgba(247,201,72,.06)}
 .lgst{margin-right:4px;font-family:initial}
 .used.S{color:var(--green)} .used.B{color:var(--gold-2)}
 .pc-txt{min-width:0;padding-top:22px}
@@ -137,10 +140,10 @@ function openCard(pid,season){
   const nflThen=(S.log.find(r=>r.nfl)||{}).nfl||c.nfl;
   const rows=S.log.map(r=>{
     const off=r.pts==null;
-    const opp=r.bye?'BYE':off?'—':`${r.away?'@':'vs'} ${esc(r.opp)}`;
+    const opp=r.bye?'BYE':(off&&!r.pending)?'—':`${r.away?'@':'vs'} ${esc(r.opp)}`;
     const used=r.used&&!r.bye?`<span class="used ${r.used}">${r.used==='S'?'Started':'Bench'}</span>`:'<span class="dim">–</span>';
     const stats=off?cols.map(()=>'<td>–</td>').join(''):cols.map(([,f])=>`<td class="num">${f(r.s||{})}</td>`).join('');
-    return `<tr class="${off?'off':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${r.st?`<span class="lgst" title="${r.st==='hot'?'On Fire: third straight week up':'Ice Cold: third straight week down'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)}</td>
+    return `<tr class="${off&&!r.pending?'off':''}${r.wip?' wk-now':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${r.st?`<span class="lgst" title="${r.st==='hot'?'On Fire: third straight week up':'Ice Cold: third straight week down'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${r.pending?'<span class="wip">Upcoming</span>':off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)+(r.wip==='live'?' <span class="wip on">Live</span>':'')}</td>
       <td>${r.owner?ownerChip(r.owner):'<span class="fa">Free agent</span>'}</td><td>${used}</td>${stats}</tr>`;
   }).join('');
   const posName={QB:'QBs',RB:'RBs',WR:'WRs',TE:'TEs',K:'kickers','D/ST':'defenses'}[c.pos]||'players';
@@ -160,7 +163,7 @@ function openCard(pid,season){
         <div class="tile blu">${acquired}<div class="k">Acquired</div></div>
         <div class="tile"><div class="v num">${Number(S.pts).toFixed(1)}</div><div class="k">Season pts</div></div>
         <div class="tile"><div class="v num">${S.games?(S.pts/S.games).toFixed(1):'—'}</div><div class="k">Per game</div></div>
-        <div class="tile"><div class="v num">${S.games}/${S.weeks-S.log.filter(r=>r.bye).length}</div><div class="n">${(()=>{const o=S.log.filter(r=>r.out).length;return o?`missed ${o} · bye not counted`:'bye not counted';})()}</div><div class="k">Games</div></div>
+        <div class="tile"><div class="v num">${S.games}/${S.log.filter(r=>!r.bye&&!r.pending).length}</div><div class="n">${(()=>{const o=S.log.filter(r=>r.out).length;return o?`missed ${o} · bye not counted`:'bye not counted';})()}</div><div class="k">Games</div></div>
       </div>
       <div class="log"><table>
         <thead><tr><th>Wk</th><th>Opp</th><th>Pts</th><th>With</th><th>Used</th>${cols.map(([h])=>`<th>${h}</th>`).join('')}</tr></thead>

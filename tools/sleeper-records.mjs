@@ -1083,9 +1083,21 @@ const logCache = {};
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (i < jobs.length) {
       const [pid, y] = jobs[i++];
-      logCache[pid + ':' + y] = await get(`${SLEEPER_COM}/stats/nfl/player/${pid}?season_type=regular&season=${y}&grouping=week`).catch(() => ({}));
+      logCache[pid + ':' + y] = await get(`${SLEEPER_COM}/stats/nfl/player/${pid}?season_type=regular&season=${y}&grouping=week`, { fresh: y === curSeason }).catch(() => ({}));
     }
   }));
+}
+// The week in progress: who has whom and whether each NFL game has started, so
+// player cards show this week's points as the games are played.
+const liveW = cur.league.status === 'in_season' && +nfl.week > cur.lastWeek ? +nfl.week : null;
+const liveRost = {}, liveGame = {}, liveOpp = {};
+if (liveW) {
+  for (const r of await get(`/league/${cur.league.league_id}/matchups/${liveW}`, { fresh: true }).catch(() => []) || []) {
+    const st = new Set(r.starters || []);
+    for (const pid of r.players || []) liveRost[pid] = { owner: cur.rosterOwner[r.roster_id], team: cur.teamName[r.roster_id], started: st.has(pid) };
+  }
+  for (const g of await get(`${SLEEPER_COM}/schedule/nfl/regular/${cur.league.season}`, { fresh: true }).catch(() => []) || [])
+    if (+g.week === liveW) { liveGame[g.home] = liveGame[g.away] = g.status; liveOpp[g.home] = { opp: g.away, away: false }; liveOpp[g.away] = { opp: g.home, away: true }; }
 }
 const cards = {};
 let checked = 0, mismatched = 0;
@@ -1098,17 +1110,26 @@ for (const pid of cardIds) {
     const log = [];
     let pts = 0, games = 0;
     const owners = new Set();
-    for (let w = 1; w <= S.lastWeek; w++) {
-      const g = weeks[w], had = S.rost[w]?.[pid];
+    const wEnd = S === cur && liveW ? liveW : S.lastWeek;
+    for (let w = 1; w <= wEnd; w++) {
+      const isLive = S === cur && w === liveW;
+      const g = weeks[w];
+      const had = isLive ? liveRost[pid] : S.rost[w]?.[pid];
       if (had) owners.add(had.owner);
       const row = { w, owner: had?.owner || null, team: had?.team || null, used: had ? (had.started ? 'S' : 'B') : null };
+      if (isLive) {
+        // This week, still being played: his NFL team's game is upcoming, on, or final.
+        const tm = g?.team || info.nfl, gs = tm ? liveGame[tm] : null;
+        row.wip = gs === 'complete' ? 'final' : gs === 'in_progress' ? 'live' : gs ? 'pre' : null;
+        if (row.wip === 'pre') { Object.assign(row, { pending: true, nfl: tm, opp: liveOpp[tm]?.opp, away: liveOpp[tm]?.away }); log.push(row); continue; }
+      }
       if (g && g.stats && g.stats.gp) {
         const p = score(g.stats, sc);
         Object.assign(row, { opp: g.opponent, away: !!g.is_away_team, nfl: g.team, pts: p, s: {} });
         for (const k of STAT_KEYS) if (g.stats[k]) row.s[k] = g.stats[k];
         pts += p; games++;
         // Check our scoring against Sleeper's own number for any week he was rostered.
-        const row2 = S.weeks.find(x => x.week === w)?.rows.find(r => (r.players || []).includes(pid));
+        const row2 = isLive ? null : S.weeks.find(x => x.week === w)?.rows.find(r => (r.players || []).includes(pid));
         if (row2 && row2.players_points?.[pid] != null) { checked++; if (Math.abs(row2.players_points[pid] - p) > 0.06) mismatched++; }
       } else if (g?.team) row.nfl = g.team; // listed on a team but didn't play
       log.push(row);
@@ -1118,7 +1139,7 @@ for (const pid of cardIds) {
     // one he played for nearest to it that season, so a mid-season trade or an
     // old season after a move doesn't mix them up.
     for (const row of log) {
-      if (row.pts != null) continue;
+      if (row.pts != null || row.pending) continue;
       const near = log.filter(r => r.nfl).sort((a, b) => Math.abs(a.w - row.w) - Math.abs(b.w - row.w))[0];
       const team = near?.nfl || (season === curSeason ? info.nfl : null);
       const sch = schedules[season]?.[row.w];
@@ -1127,7 +1148,7 @@ for (const pid of cardIds) {
       if (row.nfl && row.pts == null) delete row.nfl;
     }
     if (!games && !owners.size) continue; // not in the league or the NFL that season
-    out.seasons.push({ season, pts: r2(pts), games, weeks: S.lastWeek, owners: owners.size, ...(seasonRank[season][pid] || {}), log });
+    out.seasons.push({ season, pts: r2(pts), games, weeks: wEnd, owners: owners.size, ...(seasonRank[season][pid] || {}), log });
   }
   cards[pid] = out;
 }
@@ -1183,8 +1204,8 @@ for (const pid of cardIds) {
     const mob = [];
     for (const cs of card.seasons) {
       if (cs.season !== curSeason || !cs.rank || cs.rank > 30) continue;
-      const bench = cs.log.filter(r => r.used === 'B' && r.pts != null).reduce((t, r) => t + r.pts, 0);
-      const start = cs.log.filter(r => r.used === 'S' && r.pts != null).reduce((t, r) => t + r.pts, 0);
+      const bench = cs.log.filter(r => r.used === 'B' && r.pts != null && !r.wip).reduce((t, r) => t + r.pts, 0);
+      const start = cs.log.filter(r => r.used === 'S' && r.pts != null && !r.wip).reduce((t, r) => t + r.pts, 0);
       if (bench > start) mob.push(`${cs.season}${cs.season === curSeason && cur.league.status !== 'complete' ? ' (so far)' : ''}: ${pos}${cs.rank}, ${f(bench)} pts on the bench vs ${f(start)} in lineups`);
     }
     if (mob.length) b.push({ k: 'bench', icon: '🪑', name: 'Bench Mob', text: mob.join(' · ') });
