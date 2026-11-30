@@ -87,7 +87,12 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .res .sc{margin-top:10px;text-align:center;font-family:var(--f-pixel);font-size:clamp(13px,1.6vw,17px);padding:8px 4px;border-radius:4px;background:#05070D;border:1px solid #223050;color:var(--ink-2)}
 .res .sc.w{color:var(--gold);text-shadow:0 0 10px var(--gold-glow)}
 .res .tn{margin-top:8px;text-align:center;font-family:var(--f-head);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.5px;line-height:1.15;overflow-wrap:anywhere}
-.res .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res .cols{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+/* compact, like a fight card: the score sits on the bottom edge of the logo */
+.res{padding:10px 10px 8px}
+.res .cvs{font-family:var(--f-display);font-style:italic;font-size:22px;color:#DCE4F5;text-shadow:0 2px 0 #1B2C66;padding-bottom:22px}
+.res .sc{position:relative;width:74%;margin:-14px auto 0;padding:5px 4px;border:1px solid #2A3A60;background:rgba(5,7,13,.92)}
+.res .tn{margin-top:5px;font-size:11.5px;letter-spacing:.3px;line-height:1.2}
 .sh h2.sm{font-size:clamp(22px,3vw,30px)}
 .sh:has(.med){flex-wrap:nowrap;align-items:center}
 @media (max-width:560px){.sh:has(.med) .btn{padding:8px 10px;font-size:11px;letter-spacing:1px}.med{font-size:12px;letter-spacing:.5px}.med b{font-size:12px;margin:0 4px 0 2px}.med span{font-size:11px}}
@@ -343,7 +348,7 @@ function results(){
     const isFeat=feat&&r.winner.owner===feat.winner.owner;
     const side=(sd,w)=>`<div><div class="crest">${crest(sd.owner,sd.team)}</div><div class="sc num${w?' w':''}">${f1(sd.pts)}</div><div class="tn" data-owner="${esc(sd.owner)}">${H.median!=null&&sd.pts>H.median?'<i class="mck" title="Beat the league median">✓</i>':''}${esc(sd.team)}</div></div>`;
     return `<a class="res${isFeat?' feat':''}" href="${scoresLink(r.winner.owner)}" aria-label="${esc(r.winner.team)} ${f1(r.winner.pts)}, ${esc(r.loser.team)} ${f1(r.loser.pts)}">
-      <div class="cols">${side(r.winner,true)}${side(r.loser,false)}</div></a>`;}).join('')}</div>`;
+      <div class="cols">${side(r.winner,true)}<div class="cvs" aria-hidden="true">VS</div>${side(r.loser,false)}</div></a>`;}).join('')}</div>`;
 }
 
 // ---------- the post game ----------
