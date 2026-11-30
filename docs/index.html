@@ -90,6 +90,10 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .res .cols{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
 /* compact, like a fight card: the score sits on the bottom edge of the logo */
 .res{padding:10px 10px 8px}
+.res .left{margin-top:3px;text-align:center;font-family:var(--f-head);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:#FF6A5E}
+.res .cvs .lv{display:block;font-family:var(--f-head);font-style:normal;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#FF6A5E;text-shadow:none;text-align:center}
+.res .fin{margin-top:6px;text-align:center;font-family:var(--f-head);font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-3)}
+.res.wip{border-color:#8E2A22}
 .res .cvs{font-family:var(--f-display);font-style:italic;font-size:22px;color:#DCE4F5;text-shadow:0 2px 0 #1B2C66;padding-bottom:22px}
 .res .sc{position:relative;width:74%;margin:-14px auto 0;padding:5px 4px;border:1px solid #2A3A60;background:rgba(5,7,13,.92)}
 .res .tn{margin-top:5px;font-size:11.5px;letter-spacing:.3px;line-height:1.2}
@@ -341,7 +345,22 @@ function lead(h){
 }
 
 // ---------- results ----------
+// The week being played: its scores as they stand (final games marked final), until
+// the Wednesday refresh makes it the finished week below.
+function liveResults(){
+  const P=D.preview; if(!P||P.season!==H.season||P.week<=H.week||!P.games.some(g=>g.left.live||g.right.live)) return null;
+  const done=g=>!g.left.toPlay&&!g.right.toPlay, allDone=P.games.every(done);
+  const pts=P.games.flatMap(g=>[g.left.live,g.right.live]).sort((a,b)=>a-b), n=pts.length;
+  const med=allDone&&n?(pts[n/2-1]+pts[n/2])/2:null;
+  const side=(sd,lead,fin)=>`<div><div class="crest">${crest(sd.owner,sd.team)}</div><div class="sc num${lead?' w':''}"><span data-live="${esc(sd.owner)}">${f1(sd.live)}</span></div><div class="tn" data-owner="${esc(sd.owner)}">${med!=null&&sd.live>med?'<i class="mck" title="Beat the league median">✓</i>':''}${esc(sd.team)}</div>${!fin&&sd.toPlay?`<div class="left">${sd.toPlay} left to play</div>`:''}</div>`;
+  return `<div class="sh"><div><h2 class="sm">Week ${P.week} ${allDone?'results':'scores'}</h2><div class="med">${allDone?`League median <b class="num">${f1(med)}</b> <span><i class="mck">✓</i> beat it</span>`:`${P.games.filter(done).length} of ${P.games.length} final · the rest finish ${P.playoffs?'this week':'Monday night'}`}</div></div><a class="btn" href="scores.html#s${P.season}-w${P.week}">All scores</a></div>
+  <div class="results">${P.games.map(g=>{
+    const fin=done(g), [a,b]=g.left.live>=g.right.live?[g.left,g.right]:[g.right,g.left];
+    return `<a class="res${fin?'':' wip'}" href="scores.html#s${P.season}-w${P.week}-o${esc(a.owner)}" aria-label="${esc(a.team)} ${f1(a.live)}, ${esc(b.team)} ${f1(b.live)}${fin?', final':', still playing'}">
+      <div class="cols">${side(a,a.live>b.live,fin)}<div class="cvs" aria-hidden="true">${fin?'VS':'<span class="lv">Live</span>VS'}</div>${side(b,false,fin)}</div>${fin?'<div class="fin">Final</div>':''}</a>`;}).join('')}</div>`;
+}
 function results(){
+  const live=liveResults(); if(live) return live;
   const feat=H.close;
   return `<div class="sh"><div><h2 class="sm">Week ${H.week} results</h2>${H.median!=null?`<div class="med">League median <b class="num">${f1(H.median)}</b> <span><i class="mck">✓</i> beat it</span></div>`:''}</div><a class="btn" href="scores.html#s${H.season}-w${H.week}">All results</a></div>
   <div class="results">${H.results.map(r=>{

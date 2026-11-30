@@ -450,7 +450,11 @@ async function weekPreview() {
   const lg = cur.league, s = lg.settings;
   if (cur.league.status === 'complete') return null;
   const week = nfl.season === lg.season ? Math.max(1, nfl.week) : 1;
-  const rows = await get(`/league/${lg.league_id}/matchups/${week}`);
+  const rows = await get(`/league/${lg.league_id}/matchups/${week}`, { fresh: true });
+  // Which NFL games this week are over, to tell a final fantasy score from one still moving.
+  const gameState = {};
+  for (const g of await get(`${SLEEPER_COM}/schedule/nfl/regular/${lg.season}`, { fresh: true }).catch(() => []) || [])
+    if (+g.week === week) gameState[g.home] = gameState[g.away] = g.status;
   if (!rows?.length) return null;
   const um = Object.fromEntries(cur.users.map(u => [u.user_id, u]));
   // Seeds: Sleeper's order — wins, then points for.
@@ -481,6 +485,8 @@ async function weekPreview() {
     const scorers = Object.entries(tally).sort((a, b) => b[1].pts - a[1].pts).slice(0, 3).map(([pid, x]) => (cardIds.add(pid), { ...player(pid), pts: r2(x.pts), starts: x.starts }));
     return { owner: ownerId, team: cur.teamName[r.roster_id], logo, seed: seed[r.roster_id],
       w: st.wins, l: st.losses, t: st.ties, pf: r2(st.fpts + (st.fpts_decimal || 0) / 100), live: r2(r.points || 0), top,
+      // Starters whose NFL game hasn't finished yet (0 = this side's score is final).
+      toPlay: (r.starters || []).filter(id => id && id !== '0' && player(id).nfl && gameState[player(id).nfl] && gameState[player(id).nfl] !== 'complete').length,
       avg: r2(avg), sd: r2(sd), best: hi && { week: hi.week, pts: hi.pts }, worst: lo && { week: lo.week, pts: lo.pts }, streak, last3, scorers };
   }
 
