@@ -1258,7 +1258,7 @@ for (const pid of cardIds) {
     // earned is marked on that season's game log.
     for (const cs of card.seasons) {
       const maxW = cs.season === curSeason ? (latestWeek || 0) : cs.weeks;
-      const games = cs.log.filter(r => r.w <= maxW && r.pts != null);
+      const games = cs.log.filter(r => (r.w <= maxW || r.wip === 'final') && r.pts != null); // a game that's over counts right away, even mid-week
       let state = null, up = 0, down = 0, since = null;
       games.forEach((r, i) => {
         const prev = games[i - 1];
