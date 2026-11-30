@@ -527,6 +527,10 @@ for (const g of data.preview?.games || []) for (const sd of [g.left, g.right]) f
 // player was actually on that roster). Traded draft picks are traced through the
 // draft they belong to (slot_to_roster_id) to the player taken with them.
 const pickups = []; // waiver and free-agent adds, for the Waiver Wire Gem badge
+// Every move of every player (waiver claims with the winning and losing bids,
+// free-agent pickups, drops, trades), so his card can say why his team changed.
+const playerMoves = {}; // pid -> [{ s: season, l: leg, c: created, k: 'w'|'f'|'d'|'t', to, from, bid, o: [[owner, bid, note]], g: [what the other side got] }]
+const addMove = (pid, m) => (playerMoves[pid] ||= []).push(m);
 async function tradeHistory() {
   const pickOwner = {}; // `${season}:${round}:${origRoster}` -> { player, pickNo, by }
   for (const S of seasons) {
@@ -551,7 +555,19 @@ async function tradeHistory() {
     const season = +S.league.season;
     for (let leg = 0; leg <= 18; leg++) {
       const txs = await get(`/league/${S.league.league_id}/transactions/${leg}`).catch(() => []);
+      // Losing waiver bids: claims on the same player settled in the same waiver run.
+      const lost = {};
+      for (const t of txs || []) if (t.type === 'waiver' && t.status === 'failed')
+        for (const [pid, rid] of Object.entries(t.adds || {}))
+          (lost[pid + ':' + t.status_updated] ||= []).push([S.rosterOwner[rid], t.settings?.waiver_bid ?? 0,
+            /claimed by another/i.test(t.metadata?.notes || '') ? null : (t.metadata?.notes || 'claim failed')]);
       for (const t of txs || []) {
+        if ((t.type === 'waiver' || t.type === 'free_agent') && t.status === 'complete') {
+          const base = { s: season, l: Math.max(0, t.leg ?? leg), c: t.created };
+          for (const [pid, rid] of Object.entries(t.drops || {})) addMove(pid, { ...base, k: 'd', from: S.rosterOwner[rid] });
+          for (const [pid, rid] of Object.entries(t.adds || {})) addMove(pid, { ...base, k: t.type === 'waiver' ? 'w' : 'f', to: S.rosterOwner[rid],
+            ...(t.type === 'waiver' ? { bid: t.settings?.waiver_bid ?? 0, o: (lost[pid + ':' + t.status_updated] || []).sort((a, b) => b[1] - a[1]) } : {}) });
+        }
         if ((t.type === 'waiver' || t.type === 'free_agent') && t.status === 'complete')
           for (const [pid, rid] of Object.entries(t.adds || {}))
             pickups.push({ pid, owner: S.rosterOwner[rid], team: S.teamName[rid], season, week: Math.max(1, t.leg || leg || 1), pre: (t.leg || leg) <= 0, created: t.created });
@@ -579,6 +595,13 @@ async function tradeHistory() {
           for (const wb of t.waiver_budget || []) if (wb.receiver === rid) gets.push({ type: 'faab', amount: wb.amount });
           return { owner: o, team: S.teamName[rid], gets, total: r2(gets.reduce((x, g) => x + (g.pts || 0), 0)) };
         });
+        const label = g => g.type === 'player' ? g.name : g.type === 'pick' ? `${g.season} round ${g.round} pick${g.pickNo ? ` (${g.pickNo})` : ''}` : g.type === 'faab' ? `$${g.amount} FAAB` : '';
+        for (const sd of sides) for (const g of sd.gets) if (g.type === 'player') {
+          const dropRid = (t.drops || {})[g.id];
+          const from = dropRid != null ? S.rosterOwner[dropRid] : sides.find(x => x.owner !== sd.owner)?.owner;
+          const back = sides.filter(x => x.owner !== sd.owner).flatMap(x => x.gets.map(label)).filter(Boolean);
+          addMove(g.id, { s: season, l: Math.max(0, t.leg ?? leg), c: t.created, k: 't', to: sd.owner, from, g: back });
+        }
         out.push({ id: t.transaction_id, season, week, offseason: S.league.status !== 'in_season' && S.league.status !== 'complete' ? true : (t.leg || 0) <= 0,
           created: t.created, sides });
       }
@@ -1153,6 +1176,18 @@ for (const pid of cardIds) {
       row.bye = !!(team && sch && !sch.has(team));
       if (!row.bye && team && sch) row.out = true;
       if (row.nfl && row.pts == null) delete row.nfl;
+    }
+    // Why his team changed: each move goes on the week the change shows up (the
+    // move's week or the next one), else on its own week.
+    const prevOwner = w => (log.find(x => x.w === w - 1) || {}).owner ?? null;
+    const mv = (playerMoves[pid] || []).filter(m => m.s === season).sort((a, b) => a.c - b.c);
+    for (const m of mv) {
+      const w0 = Math.max(1, m.l);
+      const changed = log.find(r => (r.w === w0 || r.w === w0 + 1) && r.owner !== prevOwner(r.w) && (m.k === 'd' ? r.owner !== m.from : r.owner === m.to));
+      const row = changed || log.find(r => r.w === w0) || log[log.length - 1];
+      if (!row) continue;
+      const { s: _s, c: _c, ...keep } = m;
+      (row.mv ||= []).push(keep);
     }
     if (!games && !owners.size) continue; // not in the league or the NFL that season
     out.seasons.push({ season, pts: r2(pts), games, weeks: wEnd, owners: owners.size, ...(seasonRank[season][pid] || {}), log });

@@ -60,6 +60,12 @@ style.textContent=`/* ---------- player card ---------- */
 .log td .wip{font-family:var(--f-head);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3)}
 .log td .wip.on{color:#FF6A5E}
 .log tr.wk-now td{background:rgba(247,201,72,.06)}
+.log tr.mvrow td{padding:6px 10px 8px;border-top:0;text-align:left;white-space:normal;font-size:12.5px;line-height:1.45;color:var(--ink-2);background:rgba(59,99,217,.08)}
+.log tr.mvrow .mk{display:inline-block;font-family:var(--f-head);font-weight:700;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;padding:1px 6px;margin-right:6px;border-radius:3px;background:#1B2C66;color:#C9D6FF}
+.log tr.mvrow .mk.w{background:#14532D;color:#B7F7C4} .log tr.mvrow .mk.t{background:#5B3A0A;color:#FFE08A} .log tr.mvrow .mk.d{background:#5A1A14;color:#FFB4A8}
+.log tr.mvrow b{color:var(--ink)} .log tr.mvrow .bids{display:block;margin-top:2px}
+.log tr.mvrow + tr.mvrow td{padding-top:0}
+.log tr.mvrow .mvt{position:sticky;left:10px;max-width:min(620px,calc(100vw - 72px))}  /* stays in view when the table scrolls sideways */
 .lgst{margin-right:4px;font-family:initial}
 .used.S{color:var(--green)} .used.B{color:var(--gold-2)}
 .pc-txt{min-width:0;padding-top:22px}
@@ -90,6 +96,20 @@ style.textContent=`/* ---------- player card ---------- */
 }`;
 document.head.appendChild(style);
 // ---------- player card ----------
+// Why his team changed that week: a waiver claim (with every bid), a free-agent
+// pickup, a drop or a trade (with what went the other way).
+const tn=id=>`<b>${esc(owner(id).team)}</b>`;
+function moveText(m){
+  const wk=m.l<=0?'Before week 1':`Week ${m.l}`;
+  if(m.k==='w'){
+    const seen=new Set(), others=(m.o||[]).filter(([o])=>o!==m.to&&!seen.has(o)&&seen.add(o)).map(([o,b,note])=>`${esc(owner(o).team)} $${b}${note?` (${esc(note.replace(/\.$/,''))})`:''}`);
+    return `<span class="mk w">Waiver claim</span>${wk}: ${tn(m.to)} won him for <b>$${m.bid}</b>.<span class="bids">${others.length?`Also bid: ${others.join(', ')}.`:'No other bids.'}</span>`;
+  }
+  if(m.k==='f') return `<span class="mk">Free agent</span>${wk}: ${tn(m.to)} picked him up (no waiver bid).`;
+  if(m.k==='d') return `<span class="mk d">Dropped</span>${wk}: ${tn(m.from)} let him go.`;
+  if(m.k==='t') return `<span class="mk t">Trade</span>${wk}: ${m.from?tn(m.from):'A team'} traded him to ${tn(m.to)}${m.g&&m.g.length?` for ${m.g.map(esc).join(', ')}`:''}.`;
+  return '';
+}
 const ownerChip=id=>{const o=owner(id);return `<span class="chip" title="${esc(o.team)}" style="background:hsl(${hue(o.name)} 55% 38%)">${esc(o.name)}</span>`;};
 const COLS={
   QB:[['C/A',s=>`${s.pass_cmp||0}/${s.pass_att||0}`],['Pass',s=>s.pass_yd||0],['TD',s=>(s.pass_td||0)+(s.rush_td||0)],['Int',s=>s.pass_int||0],['Rush',s=>s.rush_yd||0]],
@@ -144,7 +164,7 @@ function openCard(pid,season){
     const used=r.used&&!r.bye?`<span class="used ${r.used}">${r.used==='S'?'Started':'Bench'}</span>`:'<span class="dim">–</span>';
     const stats=off?cols.map(()=>'<td>–</td>').join(''):cols.map(([,f])=>`<td class="num">${f(r.s||{})}</td>`).join('');
     return `<tr class="${off&&!r.pending?'off':''}${r.wip?' wk-now':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${r.st?`<span class="lgst" title="${r.st==='hot'?'On Fire: third straight week up':'Ice Cold: third straight week down'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${r.pending?'<span class="wip">Upcoming</span>':off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)+(r.wip==='live'?' <span class="wip on">Live</span>':'')}</td>
-      <td>${r.owner?ownerChip(r.owner):'<span class="fa">Free agent</span>'}</td><td>${used}</td>${stats}</tr>`;
+      <td>${r.owner?ownerChip(r.owner):'<span class="fa">Free agent</span>'}</td><td>${used}</td>${stats}</tr>`+(r.mv||[]).map(m=>`<tr class="mvrow"><td colspan="${5+cols.length}"><div class="mvt">${moveText(m)}</div></td></tr>`).join('');
   }).join('');
   const posName={QB:'QBs',RB:'RBs',WR:'WRs',TE:'TEs',K:'kickers','D/ST':'defenses'}[c.pos]||'players';
   const html=`<div class="veil" id="veil"><article class="pcard" role="dialog" aria-modal="true" aria-labelledby="pc-name">
