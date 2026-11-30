@@ -163,7 +163,7 @@ function openCard(pid,season){
     const opp=r.bye?'BYE':(off&&!r.pending)?'—':`${r.away?'@':'vs'} ${esc(r.opp)}`;
     const used=r.used&&!r.bye?`<span class="used ${r.used}">${r.used==='S'?'Started':'Bench'}</span>`:'<span class="dim">–</span>';
     const stats=off?cols.map(()=>'<td>–</td>').join(''):cols.map(([,f])=>`<td class="num">${f(r.s||{})}</td>`).join('');
-    return `<tr class="${off&&!r.pending?'off':''}${r.wip?' wk-now':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${r.st?`<span class="lgst" title="${r.st==='hot'?'On Fire: third straight week up':'Ice Cold: third straight week down'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${r.pending?'<span class="wip">Upcoming</span>':off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)+(r.wip==='live'?' <span class="wip on">Live</span>':'')}</td>
+    return `<tr class="${off&&!r.pending?'off':''}${r.wip?' wk-now':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${r.st?`<span class="lgst" title="${r.st==='hot'?'Hot Streak: third straight week up':'Cold Streak: third straight week down'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${r.pending?'<span class="wip">Upcoming</span>':off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)+(r.wip==='live'?' <span class="wip on">Live</span>':'')}</td>
       <td>${r.owner?ownerChip(r.owner):'<span class="fa">Free agent</span>'}</td><td>${used}</td>${stats}</tr>`+(r.mv||[]).map(m=>`<tr class="mvrow"><td colspan="${5+cols.length}"><div class="mvt">${moveText(m)}</div></td></tr>`).join('');
   }).join('');
   const posName={QB:'QBs',RB:'RBs',WR:'WRs',TE:'TEs',K:'kickers','D/ST':'defenses'}[c.pos]||'players';
@@ -171,7 +171,7 @@ function openCard(pid,season){
     <div class="pc-top" style="--tc:${TEAM_COLOR[nflThen]||'#243049'}">
       <div class="pc-pic" data-fb="${esc(initials(c.name))}"><img src="${esc(headshot(c))}" alt="" onerror="${imgFail}"></div>
       <div class="pc-txt"><h2 class="pc-name" id="pc-name">${esc(c.name)}${streakOf(c)?`<span class="pc-streak" title="${esc(streakOf(c).text)}"> ${streakOf(c).icon}</span>`:''}</h2>
-        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='record'||b.k==='dayone3'||b.k==='hot'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
+        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='record'||b.k==='dayone'||b.k==='hot'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
         <div class="pc-sub">${esc(c.pos)} · ${esc(nflThen||'FA')} · ${S.owners} owner${S.owners===1?'':'s'} ${S.season===L.season?'this season':'in '+S.season}</div></div>
       <button class="pc-close" id="pc-close" aria-label="Close player card">✕</button>
     </div>

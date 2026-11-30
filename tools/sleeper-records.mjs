@@ -1021,7 +1021,7 @@ function powerRankings() {
 data.power = powerRankings();
 
 // ---------- team streaks ----------
-// Same rules as the players' On Fire / Ice Cold: three games in a row each
+// Same rules as the players' Hot Streak / Cold Streak: three games in a row each
 // scoring more (or less) than the one before; it stays until a game goes the
 // other way. This season only.
 data.teamStreaks = {};
@@ -1044,8 +1044,8 @@ data.teamStreaks = {};
     if (!state) continue;
     const run = list.slice(since), span = `${run.map(g => f(g.pts)).join(' → ')} (Weeks ${run.map(g => g.week).join(', ')})`;
     data.teamStreaks[o] = state === 'hot'
-      ? { k: 'hot', icon: '🔥', name: 'On Fire', text: `Earned Week ${run[2].week}, no lower score since: ${span}` }
-      : { k: 'cold', icon: '❄️', name: 'Ice Cold', text: `Earned Week ${run[2].week}, no higher score since: ${span}` };
+      ? { k: 'hot', icon: '🔥', name: 'Hot Streak', text: `Earned Week ${run[2].week}, no lower score since: ${span}` }
+      : { k: 'cold', icon: '❄️', name: 'Cold Streak', text: `Earned Week ${run[2].week}, no higher score since: ${span}` };
   }
 }
 
@@ -1224,8 +1224,8 @@ for (const pid of cardIds) {
     const logs = card.seasons.flatMap(S => S.log.map(r => ({ ...r, season: S.season })));
     const pos = card.pos;
 
-    // Day One: drafted by this team (startup or rookie draft) and never cut or
-    // traded away since, for 2+ seasons; gold at 3+.
+    // Day One: drafted by this team (startup or rookie draft), never cut or
+    // traded away since, and now in his 3rd season (or more) with them.
     const d = draftOf[pid];
     if (d && nowRoster[pid] === d.by) {
       let loyal = !pickups.some(x => x.pid === pid && x.season >= d.season)
@@ -1233,7 +1233,7 @@ for (const pid of cardIds) {
       for (const S of seasons) if (+S.league.season >= d.season)
         for (const m of Object.values(S.rost)) if (m[pid]?.owner !== d.by) loyal = false;
       const yrs = curSeason - d.season + 1;
-      if (loyal && yrs >= 2) b.push({ k: yrs >= 3 ? 'dayone3' : 'dayone', icon: '🏠', name: 'Day One',
+      if (loyal && yrs >= 3) b.push({ k: 'dayone', icon: '🏠', name: 'Day One',
         text: `Drafted by ${teamNow(d.by)} in the ${d.season} ${d.kind.toLowerCase()} draft (pick ${d.round}.${String(d.pick).padStart(2, '0')}) and never left: ${yrs} seasons` });
     }
 
@@ -1265,7 +1265,7 @@ for (const pid of cardIds) {
       if (o && reg.length === lastReg && reg.every(r => r.owner === o) && !missed && played.every(r => r.used === 'S') && played.length >= (done ? 12 : 8))
         iron.push(`${season}${done ? '' : ' (so far)'}: started all ${played.length} games for ${reg[0].team}, never missed one`);
     }
-    if (iron.length) b.push({ k: 'iron', icon: '🛡️', name: 'Iron Man', text: iron.join(' · ') });
+    // (Iron Man badge retired at the owner's request, 2026-11-30.)
 
     // Homie Hopper: traded 4+ times.
     const hops = data.trades.filter(t => t.sides.some(sd => sd.gets.some(g => g.type === 'player' && g.id === pid)))
@@ -1275,10 +1275,11 @@ for (const pid of cardIds) {
       b.push({ k: 'hopper', icon: '🦘', name: 'Homie Hopper', text: `Traded ${hops.length} times: ${to.join(' → ')}` });
     }
 
-    // Waiver Wire Gem: picked up off waivers/free agency, then a top-24 finish at his position.
-    const adds = pickups.filter(x => x.pid === pid).sort((a, c) => c.created - a.created);
+    // Waiver Wire Gem: this season only. Picked up off waivers/free agency this
+    // season and top-24 at his position this season.
+    const adds = pickups.filter(x => x.pid === pid && x.season === curSeason).sort((a, c) => c.created - a.created);
     for (const a of adds) {
-      const fin = Object.keys(seasonRank).map(Number).filter(y => y >= a.season && seasonRank[y][pid]?.rank <= 24)
+      const fin = Object.keys(seasonRank).map(Number).filter(y => y === curSeason && seasonRank[y][pid]?.rank <= 24)
         .map(y => ({ y, rank: seasonRank[y][pid].rank })).sort((x, z) => x.rank - z.rank)[0];
       if (!fin) continue;
       b.push({ k: 'gem', icon: '💎', name: 'Waiver Wire Gem',
@@ -1293,9 +1294,9 @@ for (const pid of cardIds) {
     if (seasonRec[pos]?.pid === pid) recs.push(`Most started points by a ${POSN[pos] || pos} in one season: ${f(seasonRec[pos].pts)} in ${seasonRec[pos].season}`);
     if (recs.length) b.push({ k: 'record', icon: '📜', name: 'Record Breaker', text: recs.join(' · ') });
 
-    // On Fire / Ice Cold. Earned by three games in a row each scoring more (or
+    // Hot Streak / Cold Streak. Earned by three games in a row each scoring more (or
     // less) than the one before, e.g. 10 → 12 → 15. Once lit it stays until a
-    // game goes the other way: On Fire ends on a lower game, Ice Cold on a higher
+    // game goes the other way: Hot Streak ends on a lower game, Cold Streak on a higher
     // one. Weeks he didn't play (byes, injuries) are skipped. The week each was
     // earned is marked on that season's game log.
     for (const cs of card.seasons) {
@@ -1318,8 +1319,8 @@ for (const pid of cardIds) {
       if (cs.season === curSeason && state && lastG && lastG.w >= maxW - 2) {
         const run = games.slice(since), span = `${run.map(r => f(r.pts)).join(' → ')} (Weeks ${run.map(r => r.w).join(', ')})`;
         b.unshift(state === 'hot'
-          ? { k: 'hot', icon: '🔥', name: 'On Fire', text: `Earned Week ${run[2].w}, no lower game since: ${span}` }
-          : { k: 'cold', icon: '❄️', name: 'Ice Cold', text: `Earned Week ${run[2].w}, no higher game since: ${span}` });
+          ? { k: 'hot', icon: '🔥', name: 'Hot Streak', text: `Earned Week ${run[2].w}, no lower game since: ${span}` }
+          : { k: 'cold', icon: '❄️', name: 'Cold Streak', text: `Earned Week ${run[2].w}, no higher game since: ${span}` });
       }
     }
     if (b.length) card.badges = b;

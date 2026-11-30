@@ -5,8 +5,8 @@ window.MATCHUP_CAPTIONS = {
  "written": "2026-11-29T22:59:28.770Z",
  "captions": {
   "1373": "A 14th-round startup pick, still Day One loyal. QB15 and proud.",
-  "3163": "On Fire now, but 35.8 of his points came off the bench.",
-  "3294": "On Fire: 23.5, 45.4, 45.9. The ceiling keeps moving up.",
+  "3163": "Hot Streak now, but 35.8 of his points came off the bench.",
+  "3294": "Hot Streak: 23.5, 45.4, 45.9. The ceiling keeps moving up.",
   "4034": "Holds the RB season record, 424.3. A 50.5 is always loading.",
   "4984": "Holds the QB record at 60.9. Last week he handed over 12.2.",
   "6770": "QB1 of 58 rostered, averaging 30.9 a game like it's a cheat code.",
@@ -20,9 +20,9 @@ window.MATCHUP_CAPTIONS = {
   "9488": "WR1 in the league. Started all 10 games and never blinked.",
   "9509": "Three straight seasons of starts for the Longhorns. Never missed.",
   "9758": "QB5, and still 28.0 of his points watched from the Bunch bench.",
-  "11563": "Ice Cold four straight, 29.2 down to 12.5. Barzal's Balls shrug.",
+  "11563": "Cold Streak four straight, 29.2 down to 12.5. Barzal's Balls shrug.",
   "11566": "22.9 a game when he suits up. Barzal's Balls have seen eight.",
-  "11604": "Ice Cold: 36.0, 31.8, 7.0. Twin Bowers need the old Bowers.",
+  "11604": "Cold Streak: 36.0, 31.8, 7.0. Twin Bowers need the old Bowers.",
   "12501": "An ex-Longhorn on the Longhorns. WR7 as a 2025 rookie 1.06."
  }
 };
