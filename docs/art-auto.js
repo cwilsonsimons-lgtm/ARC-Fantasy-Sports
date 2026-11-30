@@ -327,6 +327,16 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w12-monday-main-event",
+      "season": 2026,
+      "week": 12,
+      "when": "Sunday night",
+      "title": "Monday Night Main Event",
+      "blurb": "Rhamondre Stevenson's 43.0 has Twin Bowers 5.8 back with Egbuka left. Brady Bunch leads Saquon My Balls 161.6-155.7. Irving vs Hubbard, one game, two matchups on the line.",
+      "image": "art/headlines/2026-w12-monday-main-event.webp",
+      "alt": "Rhamondre Stevenson and Emeka Egbuka clasp hands for the tag at the ropes of a packed wrestling ring."
+    },
+    {
       "key": "2026-w12-thu",
       "season": 2026,
       "week": 12,
