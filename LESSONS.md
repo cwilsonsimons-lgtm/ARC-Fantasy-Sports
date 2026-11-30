@@ -17,6 +17,7 @@ every run. Add each new correction to the bottom of its section, dated.
 - Game-day headline runs: Thursday, Sunday and Monday nights (2026-11-29; Sunday re-added the same day).
 - Scores refresh on the site: every game-day night run, Sunday 3:37pm Central (scores only, no images), and the Wednesday refresh (2026-11-29). The user is saving tokens: keep scheduled runs lean and don't add runs without asking.
 - George Kittle's portrait wears his gold-and-red lucha mask; keep it.
+- Matchup-screen fighters (the cut-off-below-the-hips ones): keep the old ones. A cartoon redraw of Burrow's (head to feet) was rejected; ask before trying any fighter redraw again (2026-11-30).
 
 ## Site rules
 - 🔥 / ❄️ streaks: three straight games each higher (or lower) than the last; it stays until a game goes the other way. Show them only where the site shows the present (this week, current rosters and standings, this season's leaders), never in history (old box scores, trades, records, past seasons).
