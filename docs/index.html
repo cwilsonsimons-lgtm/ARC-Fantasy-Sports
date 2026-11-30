@@ -43,6 +43,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
   background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .logo span{color:var(--green);-webkit-text-fill-color:var(--green)}
 .logo img{height:52px;display:block;margin-block:-4px}
+.logo{display:flex;align-items:center;gap:10px} .logo .lt{line-height:1;background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+@media (min-width:641px) and (max-width:790px){.logo .lt{display:none}}  /* tablets: room for the tabs */
 nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
 nav::-webkit-scrollbar{display:none}
 nav a{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2);text-decoration:none;padding:8px 12px;border-radius:6px;white-space:nowrap;border:1px solid transparent}
@@ -329,7 +331,7 @@ const f1=n=>Number(n).toFixed(1);
 const logoSrc=id=>{const o=owner(id);return ART.logos[o.name]||o.logo||null;};
 const crest=(id,team)=>{const s=logoSrc(id);return s?`<img src="${esc(s)}" alt="${esc(team)} logo" onerror="this.outerHTML='<span class=mono>${esc(initials(team))}</span>'">`:`<span class="mono">${esc(initials(team))}</span>`;};
 const scoresLink=(owner,week=H.week,season=H.season)=>`scores.html#s${season}-w${week}-o${owner}`;
-if(ART.leagueLogo) document.getElementById('brand').innerHTML=`<img src="${esc(ART.leagueLogo)}" alt="City Boys Dynasty">`;
+if(ART.leagueLogo) document.getElementById('brand').innerHTML=`<img src="${esc(ART.leagueLogo)}" alt=""><span class="lt">City Boys <span>Dynasty</span></span>`;
 if(P) document.getElementById('nav-week').textContent=`Week ${P.week}`;
 
 // ---------- headline ----------

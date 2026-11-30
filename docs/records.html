@@ -44,6 +44,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
   background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .logo{text-decoration:none}
 .logo img{height:52px;display:block;margin-block:-4px}
+.logo{display:flex;align-items:center;gap:10px} .logo .lt{line-height:1;background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+@media (min-width:641px) and (max-width:790px){.logo .lt{display:none}}  /* tablets: room for the tabs */
 nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .jump a{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:6px}
@@ -486,7 +488,7 @@ const owners=`
   </table></div></article>
 </section>`;
 
-if(ART.leagueLogo){const b=document.getElementById('brand');b.innerHTML=`<img src="${esc(ART.leagueLogo)}" alt="City Boys Dynasty">`;}
+if(ART.leagueLogo){const b=document.getElementById('brand');b.innerHTML=`<img src="${esc(ART.leagueLogo)}" alt=""><span class="lt">City Boys <span>Dynasty</span></span>`;}
 const updated=new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 app.innerHTML=hero+`<nav class="jump" aria-label="Sections">${L.complete?'<a href="#season">'+curYr+' season</a>':''}<a href="#alltime">All-time</a><a href="#shame">Hall of shame</a><a href="#owners">Owners</a></nav>`+champs+season+kings+alltime+shame+owners+
   `<footer><span><b>${esc(L.name)}</b> · Fantasy football since ${L.since}</span><span>Scores from Sleeper · Updated ${esc(updated)}</span></footer>`;
