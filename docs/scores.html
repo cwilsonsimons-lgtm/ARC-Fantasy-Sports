@@ -106,6 +106,13 @@ nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .chart text{font-family:var(--f-head);font-size:11px;fill:var(--ink-3);letter-spacing:.5px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:6px 0 4px}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:999px;padding:2px 8px;margin:-3px -8px;cursor:pointer}
+.legend button:hover,.legend button:focus-visible{border-color:#2A3550;color:var(--ink);outline:none}
+.legend button[aria-pressed="true"]{border-color:var(--cf,#E6ECF5);color:var(--ink);background:#0F1830}
+.legend .cf-both{margin:-3px 0;border-color:#2A3550;font-family:var(--f-head);font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:11.5px}
+.legend .cf-hint{color:var(--ink-3)}
+.chart .hit{cursor:pointer}
+.readout .who{font-family:var(--f-head);font-weight:600;color:var(--ink)}
 
 .lineups{padding:16px}
 .lu{width:100%;border-collapse:collapse;margin-top:10px}
@@ -297,7 +304,7 @@ function detail(S,W,g){
   return `<article class="detail" aria-label="${esc(g.a.team)} vs ${esc(g.b.team)}">
     <div class="dhead">${side(g.a,'a')}<div class="dmid"><b>VS</b>${esc(label)} · ${W.final?'Final':'Live'}</div>${side(g.b,'b')}</div>
     <div class="chartbox"><h3>The score through the week</h3>
-      <div class="legend"><span><i style="background:var(--gold)"></i>${esc(g.a.team)}</span><span><i style="background:var(--green)"></i>${esc(g.b.team)}</span><span>● touchdowns and 5+ point plays</span></div>
+      <div class="legend"><button type="button" data-cf="a" aria-pressed="false" style="--cf:var(--gold)"><i style="background:var(--gold)"></i>${esc(g.a.team)}</button><button type="button" data-cf="b" aria-pressed="false" style="--cf:var(--green)"><i style="background:var(--green)"></i>${esc(g.b.team)}</button><span>● touchdowns and 5+ point plays</span><button type="button" class="cf-both" data-cf="" hidden>Show both</button><span class="cf-hint">Tap a line to see one team</span></div>
       <div class="readout" id="readout"></div><div class="chart" id="chart"></div></div>
     <div class="lineups"><h3>Starting lineups</h3><table class="lu"><tbody>${rows}</tbody></table>
       <details class="bench"><summary>Bench</summary><div class="benchgrid"><div>${bench(g.a)}</div><div>${bench(g.b)}</div></div></details></div>
@@ -309,8 +316,18 @@ const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const clock=(ms,withDay=true)=>{const d=new Date(ms);let h=d.getHours(),m=d.getMinutes(),ap=h>=12?'PM':'AM';h=h%12||12;
   return `${withDay?DAYS[d.getDay()]+' ':''}${h}${m?':'+String(m).padStart(2,'0'):''} ${ap}`;};
 
+// Tap a line (or a team's name in the key) to show just that team: the other
+// line fades, its big plays drop off and the readout follows only this team.
+// Tap it again, or Show both, to bring both back.
+let chartFocus={key:null,side:null}, lastChart=null;
 function drawChart(S,W,g){
   const box=document.getElementById('chart'), out=document.getElementById('readout');
+  lastChart=[S,W,g];
+  const ckey=`${S.season}-${W.week}-${g.a.owner}-${g.b.owner}`;
+  if(chartFocus.key!==ckey) chartFocus={key:ckey,side:null};
+  const F=chartFocus.side;
+  document.querySelectorAll('.legend [data-cf]').forEach(b=>{if(b.dataset.cf) b.setAttribute('aria-pressed',String(b.dataset.cf===F)); else b.hidden=!F;});
+  const hint=document.querySelector('.legend .cf-hint'); if(hint) hint.hidden=!!F;
   const wins=W.windows.length?W.windows:[[0,1]];
   const GAP=18, Wd=Math.max(300,box.clientWidth), H=Wd<560?220:280, P={l:40,r:12,t:14,b:30};
   const span=wins.reduce((t,[a,b])=>t+(b-a),0), plotW=Wd-P.l-P.r-GAP*(wins.length-1);
@@ -327,22 +344,30 @@ function drawChart(S,W,g){
   for(let v=0;v<=maxY;v+=step){const y=yOf(v).toFixed(1);svg+=`<line x1="${P.l}" x2="${Wd-P.r}" y1="${y}" y2="${y}" stroke="#1B2538"/><text x="${P.l-6}" y="${+y+4}" text-anchor="end">${v}</text>`;}
   wins.forEach(([a,b],i)=>{const x0=xOf(a),x1=xOf(b);
     if(i) svg+=`<line x1="${x0-GAP/2}" x2="${x0-GAP/2}" y1="${P.t}" y2="${H-P.b}" stroke="#2A3550" stroke-dasharray="2 3"/>`;
-    if(x1-x0>34||i===0) svg+=`<text x="${x0+2}" y="${H-10}">${esc(clock(W.base+a*60e3))}</text>`;});
-  svg+=`<path d="${path(B)}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/>`;
-  svg+=`<path d="${path(A)}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>`;
-  // markers: touchdowns and 5+ point plays only
+    if(x1-x0>34||i===0) svg+=`<text class="tl" x="${x0+2}" y="${H-10}">${esc(clock(W.base+a*60e3))}</text>`;});
+  // the shown team's line goes on top; the other one fades when a team is picked
+  const lines=[['b',B,'var(--green)'],['a',A,'var(--gold)']].sort((x,y)=>(x[0]===F)-(y[0]===F));
+  for(const [sd,pts,col] of lines) svg+=`<path d="${path(pts)}" fill="none" stroke="${col}" stroke-width="${F===sd?3:2.5}" stroke-linejoin="round"${F&&F!==sd?' stroke-opacity=".14"':''}/>`;
+  // markers: touchdowns and 5+ point plays only (just the shown team's when one is picked)
   const marks=[];
-  for(const [pts,sd,col] of [[A,g.a,'var(--gold)'],[B,g.b,'var(--green)']])
+  for(const [pts,sd,col,side] of [[A,g.a,'var(--gold)','a'],[B,g.b,'var(--green)','b']].filter(x=>!F||x[3]===F))
     for(const p of pts) if(p[2]&&p[2][3]){const id=sd.starters[p[2][2]];marks.push({x:xOf(p[0]),y:yOf(p[1]),m:p[0],e:p[2],id,col,team:sd.team});
       svg+=`<circle cx="${xOf(p[0]).toFixed(1)}" cy="${yOf(p[1]).toFixed(1)}" r="4.5" fill="${col}" stroke="#05070D" stroke-width="1.5"/>`;}
-  svg+=`<line id="scrub" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="#E6ECF5" stroke-opacity=".5" visibility="hidden"/><circle id="hot" r="7" fill="none" stroke="#fff" stroke-width="2" visibility="hidden"/></svg>`;
+  // wide invisible strokes so a line is easy to tap
+  for(const [sd,pts] of [['b',B],['a',A]].sort((x,y)=>(x[0]===F)-(y[0]===F))) svg+=`<path class="hit" data-cf="${sd}" d="${path(pts)}" fill="none" stroke="transparent" stroke-width="16" pointer-events="stroke"><title>${esc(sd==='a'?g.a.team:g.b.team)}: show just this team</title></path>`;
+  svg+=`<line id="scrub" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="#E6ECF5" stroke-opacity=".5" visibility="hidden" pointer-events="none"/><circle id="hot" r="7" fill="none" stroke="#fff" stroke-width="2" visibility="hidden" pointer-events="none"/></svg>`;
   box.innerHTML=svg;
+  // drop a time label that would run into the one before it (or off the edge)
+  let labEnd=-1e9;
+  for(const t of box.querySelectorAll('text.tl')){const x=+t.getAttribute('x'),w=t.getComputedTextLength?t.getComputedTextLength():0;
+    if(x<labEnd+3||(labEnd>-1e9&&x+w>Wd)) t.remove(); else labEnd=x+w;}
 
   const valAt=(pts,m)=>{let v=0;for(const p of pts){if(p[0]<=m)v=p[1];else break;}return v;};
   const show=(m,mark)=>{
     const a=valAt(A,m),b=valAt(B,m);
     const play=mark?`<span class="play">${esc((S.players[mark.id]||[''])[0])} · ${esc(mark.e[3])} <b class="num">+${f2(mark.e[1])}</b></span>`:'';
-    out.innerHTML=`<span class="when">${esc(clock(W.base+m*60e3))}</span><span class="sa num">${f2(a)}</span><span class="sb num">${f2(b)}</span>${play}`;
+    const one=F==='a'?`<span class="who">${esc(g.a.team)}</span><span class="sa num">${f2(a)}</span>`:F==='b'?`<span class="who">${esc(g.b.team)}</span><span class="sb num">${f2(b)}</span>`:`<span class="sa num">${f2(a)}</span><span class="sb num">${f2(b)}</span>`;
+    out.innerHTML=`<span class="when">${esc(clock(W.base+m*60e3))}</span>${one}${play}`;
   };
   const finalM=Math.max(endM,...[...A,...B].map(p=>p[0]));
   show(finalM,null);
@@ -401,6 +426,12 @@ document.addEventListener('click',async e=>{
   const wb=e.target.closest('[data-week]'); if(wb){go(state.season,+wb.dataset.week,null);return;}
   const gb=e.target.closest('[data-game]'); if(gb){const i=+gb.dataset.game;go(state.season,state.week,state.game===i?null:i);return;}
   const st=e.target.closest('[data-stat]'); if(st){const S=await loadSeason(state.season);const W=S.weeks.find(w=>w.week===state.week);openSheet(S,W,st.dataset.stat,+st.dataset.pts);}
+});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-cf]'); if(!c||!lastChart) return;
+  const side=c.dataset.cf||null;
+  chartFocus.side=side&&chartFocus.side!==side?side:null;
+  drawChart(...lastChart);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const v=document.getElementById('sheet');if(v)v.remove();}});
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(async()=>{if(state.game==null)return;const S=await loadSeason(state.season);const W=S.weeks.find(w=>w.week===state.week);drawChart(S,W,W.games[state.game]);},150);});
