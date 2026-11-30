@@ -26,6 +26,7 @@ every run. Add each new correction to the bottom of its section, dated.
 - Mock draft team biases live in `docs/prospects.js` (Klondike Mike: Steelers, Florida Gators, Drew Mestemaker first; Texas Longhorns: Texas Longhorns; Barzal's Balls: Vikings; The Zesty Boyz: Bears; Twin Bowers and Saquon My Balls: Patriots). Use them in every mock draft.
 - Always check phone layouts (390px wide): nothing cut off, nothing oversized.
 - When told "do nothing, change nothing", stop and change nothing.
+- The Rumble lottery (numbers, wrestlers, eliminations, odds, declared, bios) is edited by the owner on the site's Lottery page and saved in the preview's database (`lottery/live`). The live cage draw isn't needed. Never pass `capabilities` when republishing the preview: the stored database declaration must carry forward (2026-11-30).
 
 ## Headlines
 - Roast fantasy decisions, never people. Every number comes from the data. Never call a game that isn't decided. No emoji, no team abbreviations.
