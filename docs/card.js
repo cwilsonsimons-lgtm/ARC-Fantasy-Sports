@@ -163,7 +163,7 @@ function openCard(pid,season){
         <div class="tile blu">${acquired}<div class="k">Acquired</div></div>
         <div class="tile"><div class="v num">${Number(S.pts).toFixed(1)}</div><div class="k">Season pts</div></div>
         <div class="tile"><div class="v num">${S.games?(S.pts/S.games).toFixed(1):'—'}</div><div class="k">Per game</div></div>
-        <div class="tile"><div class="v num">${S.games}/${S.log.filter(r=>!r.bye&&!r.pending).length}</div><div class="n">${(()=>{const o=S.log.filter(r=>r.out).length;return o?`missed ${o} · bye not counted`:'bye not counted';})()}</div><div class="k">Games</div></div>
+        <div class="tile"><div class="v num">${S.games}/${S.log.filter(r=>!r.bye&&!r.pending).length}</div><div class="k">Games</div></div>
       </div>
       <div class="log"><table>
         <thead><tr><th>Wk</th><th>Opp</th><th>Pts</th><th>With</th><th>Used</th>${cols.map(([h])=>`<th>${h}</th>`).join('')}</tr></thead>
