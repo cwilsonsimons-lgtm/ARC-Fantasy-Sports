@@ -13,6 +13,8 @@
 (function(){
 const R = window.RUMBLE || { wins: [], favorites: [], wrestlers: [], favAsOf: '' };
 const norm = x => String(x || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
+const PIC = Object.fromEntries(Object.entries(R.portraits || {}).map(([n, f]) => [norm(n), f]));
+const picOf = name => PIC[norm(name)] || null;
 const CARD = Object.fromEntries(R.wrestlers.map(([n, about, move]) => [norm(n), { n, about, move }]));
 const COLORS = ['#F7C948', '#4C8DFF', '#FF6A5E', '#8CE04A', '#C77DFF', '#5AE6B5'];
 let L, owner, logoSrc, esc, onChange;
@@ -130,7 +132,7 @@ function tile(n){
   return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}" aria-label="Number ${n}${winsAt(n).length ? `, ${winsAt(n).length} past Rumble win${winsAt(n).length > 1 ? 's' : ''}` : ''}">
     <span class="rn num">${n}</span>
     ${k ? `<span class="rtm">${src ? `<img src="${esc(src)}" alt="">` : ''}<span>${esc(via(t) ? t.holderTeam : t.team)}</span></span>${via(t) ? `<span class="rvia">via ${esc(t.team)}</span>` : ''}` : '<span class="rtm none">Not drawn</span>'}
-    <span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}</button>`;
+    ${nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}</button>`;
 }
 function editor(){
   if (!editing || !sel) return '';
@@ -166,7 +168,7 @@ function favs(){
   const F = favList(); if (!F.length) return '';
   const top = 1 / F[0][1], dec = new Set(S.declared.map(norm));
   return `<div class="sh"><h2>Favorites to win · ${S.season} Royal Rumble</h2>${canWrite ? '<button type="button" class="rbtn" data-act="odds">Update odds</button>' : ''}</div>
-  <ol class="rb-favs">${F.map(([name, d], i) => { const p = 1 / d; return `<li><span class="rk">${i + 1}</span><span class="who">${wlink(name)} ${statusPill(name, dec.has(norm(name)))}</span>
+  <ol class="rb-favs">${F.map(([name, d], i) => { const p = 1 / d; return `<li class="${picOf(name) ? 'hp' : ''}"><span class="rk">${i + 1}</span>${picOf(name) ? `<span class="wpic" data-wr="${esc(name)}"><img src="${esc(picOf(name))}" alt="" loading="lazy"></span>` : ''}<span class="who">${wlink(name)} ${statusPill(name, dec.has(norm(name)))}</span>
     <span class="od num"><b>${american(d)}</b> · ${Math.round(p * 100)}%</span><span class="bar"><i style="width:${(p / top * 100).toFixed(1)}%"></i></span></li>`; }).join('')}</ol>
   <p class="srcs">${esc(favNote())}. The percentage is the bookmaker's implied chance (1 ÷ decimal odds); odds this far out move a lot.</p>`;
 }
@@ -187,14 +189,15 @@ function declared(){
   return `<div class="sh"><h2>Declared for the Rumble</h2><span>${rows.length ? `${rows.length} declared · ${rows.length - inN - outN} yet to enter · ${inN} in · ${outN} out` : ''}</span></div>
   ${canWrite ? '<form class="rb-dadd" data-form="declare" autocomplete="off"><input type="text" id="rb-dname" maxlength="60" placeholder="Wrestler who declared" list="rb-names2"><button type="submit" class="rbtn">Add</button></form>' : ''}
   <datalist id="rb-names2">${[...new Set([...favList().map(f => f[0]), ...R.wrestlers.map(w => w[0])])].map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
-  ${rows.length ? `<ul class="rb-dec">${rows.sort((a, b) => order(a) - order(b) || a.i - b.i).map(r => `<li class="${r.n && isOut(r.n) ? 'out' : ''}"><span class="who">${favRank(r.name) ? `<span class="star" title="Betting favorite #${favRank(r.name)}">★</span>` : ''}${wlink(r.name)}</span>${r.n ? statusPill(r.name, true) : '<span class="pill yet">Yet to enter</span>'}${canWrite ? `<button type="button" class="rbtn x" data-undeclare="${r.i}" aria-label="Remove ${esc(r.name)}">×</button>` : ''}</li>`).join('')}</ul>`
+  ${rows.length ? `<ul class="rb-dec">${rows.sort((a, b) => order(a) - order(b) || a.i - b.i).map(r => `<li class="${r.n && isOut(r.n) ? 'out' : ''}">${picOf(r.name) ? `<span class="wpic sm" data-wr="${esc(r.name)}"><img src="${esc(picOf(r.name))}" alt="" loading="lazy"></span>` : ''}<span class="who">${favRank(r.name) ? `<span class="star" title="Betting favorite #${favRank(r.name)}">★</span>` : ''}${wlink(r.name)}</span>${r.n ? statusPill(r.name, true) : '<span class="pill yet">Yet to enter</span>'}${canWrite ? `<button type="button" class="rbtn x" data-undeclare="${r.i}" aria-label="Remove ${esc(r.name)}">×</button>` : ''}</li>`).join('')}</ul>`
     : `<p class="srcs">${canWrite ? 'Nobody has declared yet. Add wrestlers here as they officially declare.' : 'Nobody has officially declared yet. Names show up here as they do.'}</p>`}`;
 }
 function cardModal(){
   if (!cardOpen) return '';
   const c = cardFor(cardOpen); if (!c) return '';
   const n = whereIs(c.n);
-  return `<div class="rb-modal" id="rb-card"><div class="rb-box"><h3>${c.fav ? '<span class="star">★</span>' : ''}${esc(c.n)}${c.fav ? ` <small>#${c.fav} favorite</small>` : ''}</h3>
+  const pic = picOf(c.n);
+  return `<div class="rb-modal" id="rb-card"><div class="rb-box">${pic ? `<img class="rb-cpic" src="${esc(pic)}" alt="${esc(c.n)}">` : ''}<h3>${c.fav ? '<span class="star">★</span>' : ''}${esc(c.n)}${c.fav ? ` <small>#${c.fav} favorite</small>` : ''}</h3>
     ${n ? `<p>${statusPill(c.n, false)}</p>` : ''}
     ${c.about ? `<p class="rb-about">${esc(c.about)}</p>` : '<p class="srcs">No bio yet.</p>'}
     ${c.move ? `<p class="rb-meta"><span>Finisher</span>${esc(c.move)}</p>` : ''}

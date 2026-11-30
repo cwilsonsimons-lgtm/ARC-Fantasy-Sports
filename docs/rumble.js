@@ -56,5 +56,10 @@ const WRESTLERS = [
   ['Matt Cardona', '"Indy God", formerly Zack Ryder in WWE.', 'Radio Silence'],
   ['El Grande Americano', 'Masked "luchador" with a suspiciously American accent. Played for laughs.', 'Diving headbutt'],
 ];
-window.RUMBLE = { wins: RUMBLE_WINS, favorites: FAVORITES, favAsOf: FAV_ASOF, wrestlers: WRESTLERS };
+// Cartoon portraits (tools/cartoon-wrestlers.mjs + tools/ring-bg.py), by wrestler name.
+const PORTRAITS = {
+  'Oba Femi': 'art/wrestlers/oba-femi.webp',
+  'Bron Breakker': 'art/wrestlers/bron-breakker.webp',
+};
+window.RUMBLE = { wins: RUMBLE_WINS, favorites: FAVORITES, favAsOf: FAV_ASOF, wrestlers: WRESTLERS, portraits: PORTRAITS };
 })();
