@@ -232,6 +232,14 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .rt .rtm img{width:18px;height:18px;object-fit:contain;flex:none}
 .rt .rtm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rt .rtm.none{color:var(--ink-3)}
+.rt .rwins{position:absolute;top:7px;right:8px;font-size:10px;letter-spacing:1px;color:var(--gold)}
+.rt.win .rwins{display:none}
+.rb-tip{position:fixed;z-index:70;width:max-content;max-width:min(280px,calc(100vw - 16px));padding:10px 12px;border-radius:10px;background:#111826;border:1px solid var(--gold);box-shadow:0 12px 30px rgba(0,0,0,.55);font-size:13px;color:var(--ink-2);pointer-events:none}
+.rb-tip .th{font:700 15px var(--f-head);letter-spacing:.5px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.rb-tip ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rb-tip li{display:flex;gap:10px} .rb-tip li span{font-family:var(--f-pixel);font-size:10px;color:var(--ink-3);padding-top:2px} .rb-tip li em{font-style:normal;color:var(--ink)}
+.rb-tip p{margin:0}
+.rumble .rt{cursor:pointer}
 .rt .rvia{margin-top:-2px;font-size:11px;font-weight:600;color:var(--gold);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rt .rw{font-weight:700;font-size:13px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
 .rt .rw.empty{color:var(--ink-3);font-weight:500;font-size:12px}
@@ -368,7 +376,7 @@ function pickRows(){
       <div class="ball" aria-label="${e.odds}% chance at the 1st pick"><div><b class="num">${e.odds}%</b><small>#1 pick</small></div></div>
       ${crest(e.owner)}
       <div class="who"><div class="tn"><a href="${teamLink(e.owner)}">${esc(e.team)}</a></div><div class="tm">${esc(owner(e.owner).name)} · <span data-sched="${esc(e.owner)}">${e.w}-${e.l}</span> · ${ord(e.seed)} place</div>
-        ${ns.length?`<div class="nums" aria-label="Royal Rumble numbers">${ns.map(n=>`<span class="${el.includes(n)?'out':''}" title="${esc(RU.entrant(n)||'')}">#${n}</span>`).join('')}</div>`:`<div class="nums wait">${e.balls} balls · numbers drawn at the lottery</div>`}</div>
+        ${ns.length?`<div class="nums" aria-label="Royal Rumble numbers">${ns.map(n=>`<span class="${el.includes(n)?'out':''}" title="${esc(RU.entrant(n)||'')}">#${n}</span>`).join('')}</div>`:`<div class="nums wait">${e.balls} entries · numbers drawn at the lottery</div>`}</div>
       <div class="stat"><b class="num">${f1(e.mpf)}</b><span>Max points for</span><div class="bar"><i style="width:${(100*e.mpf/maxM).toFixed(1)}%"></i></div></div>
       <div class="held">Pick held by<b data-owner-plain>${esc(e.holderTeam)}</b>${traded?`<span class="via">via trade from ${esc(e.team)}</span>`:'Their own pick'}</div>
     </article>`;}).join('');
@@ -381,8 +389,8 @@ function current(){
   <div class="picks" id="lot-picks">${pickRows()}</div>
   <div class="rule">
     <div><b>Who's in</b>Every team outside the top ${L.playoffSpots} of the standings. Until the regular season ends, this is who would be in if it ended today.</div>
-    <div><b>The odds</b>Ranked by Max Points For, lowest first: 40%, 30%, 20%, 10% at the #1 pick. Those are ${L.entries.map(e=>e.balls).join(', ')} balls in the machine.</div>
-    <div><b>The draw</b>Each ball is a Royal Rumble entry number, 30 in all. The team whose entrant wins the Rumble gets the 1st pick.</div>
+    <div><b>The odds</b>Ranked by Max Points For, lowest first: 40%, 30%, 20%, 10% at the #1 pick. That's ${L.entries.map(e=>e.balls).join(', ')} entries in the lottery.</div>
+    <div><b>The draw</b>Each entry is a Royal Rumble entry number, 30 in all. The team whose entrant wins the Rumble gets the 1st pick.</div>
   </div>`;
 }
 
@@ -459,7 +467,7 @@ function past(){
     const ns=Object.keys(se.nums).map(Number).filter(n=>se.nums[n]===i).sort((a,b)=>a-b);
     // The Rumble winner is only known when the eliminations were recorded.
     const winNum=p===0&&se.elims.length?ns.find(n=>!se.elims.includes(n)):null;
-    return `<article class="pt${p===0?' first':''}" style="--c:${esc(t.c)}"><div class="ph"><div><b>${esc(t.name)}</b><small>${t.mgr?esc(t.mgr)+' · ':''}${t.balls?t.balls+' ball'+(t.balls===1?'':'s'):''}</small></div>${p>=0?`<span class="pick">${ord(p+1)} pick</span>`:''}</div>
+    return `<article class="pt${p===0?' first':''}" style="--c:${esc(t.c)}"><div class="ph"><div><b>${esc(t.name)}</b><small>${t.mgr?esc(t.mgr)+' · ':''}${t.balls?t.balls+' entr'+(t.balls===1?'y':'ies'):''}</small></div>${p>=0?`<span class="pick">${ord(p+1)} pick</span>`:''}</div>
       <ul>${ns.map(n=>`<li class="${se.elims.includes(n)?'out':n===winNum&&se.entrants[n]?'won':''}"><b>#${n}</b><span>${esc(se.entrants[n]||'—')}</span></li>`).join('')}</ul></article>`;}).join('');
   return `<div class="sh"><h2>Past lotteries</h2><span>From the Royal Rumble Lottery</span></div>
     <div class="tabs" role="group" aria-label="Season">${S.map(s=>`<button data-year="${s.year}" aria-pressed="${s.year===se.year}">${s.year}</button>`).join('')}</div>

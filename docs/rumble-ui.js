@@ -90,6 +90,23 @@ function cardFor(name){
   return { n: base ? base.n : String(name).trim(), about: custom || (base && base.about) || '', move: base ? base.move : '', custom: !!custom,
     wins: R.wins.filter(w => norm(w[2]) === k).map(w => w[0]), fav: favRank(name) };
 }
+// Past Rumble winners who entered at a number (shown on hover or tap).
+const histHTML = n => {
+  const w = winsAt(n);
+  return `<div class="th">#${n}: ${w.length ? `${w.length} Rumble win${w.length > 1 ? 's' : ''}` : 'never won'}</div>` +
+    (w.length ? `<ol>${w.map(x => `<li><span>${x[0]}</span><em>${esc(x[2])}</em></li>`).join('')}</ol>`
+      : '<p>Nobody has won the Rumble from this number yet.</p>');
+};
+let tipFor = null;
+function showTip(el){
+  const tip = document.getElementById('rb-tip'); if (!tip) return;
+  tipFor = +el.dataset.rn; tip.innerHTML = histHTML(tipFor); tip.hidden = false;
+  const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.left + r.width / 2 - tw / 2; x = Math.max(8, Math.min(x, innerWidth - tw - 8));
+  let y = r.top - th - 8; if (y < 70) y = r.bottom + 8;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip(){ const tip = document.getElementById('rb-tip'); if (tip) tip.hidden = true; tipFor = null; }
 const wlink = name => `<span class="wlink" data-wr="${esc(name)}" tabindex="0" role="button">${esc(name)}</span>`;
 
 // ---------- saving ----------
@@ -110,10 +127,10 @@ function tile(n){
   const k = S.nums[n], t = k && team(k), nm = entrant(n), st = standings();
   const cls = ['rt', k ? 'has' : 'open', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : ''].join(' ');
   const src = k && tlogo(t);
-  return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}"${editing ? '' : ' tabindex="-1"'}>
+  return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}" aria-label="Number ${n}${winsAt(n).length ? `, ${winsAt(n).length} past Rumble win${winsAt(n).length > 1 ? 's' : ''}` : ''}">
     <span class="rn num">${n}</span>
     ${k ? `<span class="rtm">${src ? `<img src="${esc(src)}" alt="">` : ''}<span>${esc(via(t) ? t.holderTeam : t.team)}</span></span>${via(t) ? `<span class="rvia">via ${esc(t.team)}</span>` : ''}` : '<span class="rtm none">Not drawn</span>'}
-    <span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span></button>`;
+    <span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}</button>`;
 }
 function editor(){
   if (!editing || !sel) return '';
@@ -129,13 +146,14 @@ function editor(){
       <button type="button" class="rbtn${isOut(n) ? '' : ' red'}" data-act="elim"${k ? '' : ' disabled'}>${isOut(n) ? 'Bring back' : 'Eliminate'}</button>
       <button type="button" class="rbtn" data-act="prev">◀</button><button type="button" class="rbtn" data-act="next">▶</button>
       <button type="button" class="rbtn gold" data-act="done">Done</button></div>
+    <p class="rb-edc rb-edh">${winsAt(n).length ? `<b>Won from #${n}:</b> ${winsAt(n).map(x => `${x[2]} (${x[0]})`).map(esc).join(', ')}` : `Nobody has won the Rumble from #${n} yet.`}</p>
     ${nm && cardFor(nm) && cardFor(nm).about ? `<p class="rb-edc"><b>${esc(cardFor(nm).n)}:</b> ${esc(cardFor(nm).about)}</p>` : ''}
   </div>`;
 }
 function board(){
   if (view === 'team') return `<div class="rb-teams">${TEAMS.map(t => {
     const ns = numsFor(t.owner), src = tlogo(t), st = standings(), pk = st.picks.indexOf(t.owner);
-    return `<div class="rb-trow" style="--tc:${colorOf(t.owner)}"><div class="rb-tl">${src ? `<img src="${esc(src)}" alt="">` : ''}<div><b>${esc(tname(t))}</b><small>${t.balls} balls · ${ns.length} of ${t.balls} numbers</small></div><span class="rb-pk${pk === 0 ? ' first' : ''}">${pk >= 0 ? ordn(pk + 1) : '—'}</span></div>
+    return `<div class="rb-trow" style="--tc:${colorOf(t.owner)}"><div class="rb-tl">${src ? `<img src="${esc(src)}" alt="">` : ''}<div><b>${esc(tname(t))}</b><small>${t.balls} entries · ${ns.length} of ${t.balls} numbers drawn</small></div><span class="rb-pk${pk === 0 ? ' first' : ''}">${pk >= 0 ? ordn(pk + 1) : '—'}</span></div>
       <div class="rb-tt">${ns.length ? ns.map(tile).join('') : '<p class="rb-none">No numbers yet</p>'}</div></div>`;
   }).join('')}</div>`;
   return `<div class="rb-board">${Array.from({ length: TOTAL }, (_, i) => tile(i + 1)).join('')}</div>`;
@@ -194,9 +212,9 @@ function html(){
   return `<div class="sh"><h2>Royal Rumble numbers</h2><span class="rb-hd">
       <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
       ${canWrite ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
-    <p class="srcs rb-stat">${done ? `${done} of ${TOTAL} numbers drawn · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(tname(t))} ${t.balls}`).join(', ')} balls.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite ? ' · Last saved copy' : ''}</p>
+    <p class="srcs rb-stat">${editing ? '' : 'Hover or tap a number to see who has won the Rumble from it. ★ = past wins. '}${done ? `${done} of ${TOTAL} numbers drawn · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(tname(t))} ${t.balls}`).join(', ')} entries.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite ? ' · Last saved copy' : ''}</p>
     ${order()}${tools}${editor()}${board()}
-    ${favs()}${declared()}${oddsEditor()}${cardModal()}`;
+    ${favs()}${declared()}${oddsEditor()}${cardModal()}<div class="rb-tip" id="rb-tip" role="tooltip" hidden></div>`;
 }
 
 // ---------- actions ----------
@@ -222,6 +240,7 @@ function onClick(e){
   const root = e.currentTarget, t = e.target;
   const wl = t.closest('[data-wr]'); if (wl) { cardOpen = wl.dataset.wr; onChange(); return; }
   const v = t.closest('[data-view]'); if (v) { view = v.dataset.view; onChange(); return; }
+  const tl0 = t.closest('[data-rn]'); if (tl0 && !editing) { if (tipFor === +tl0.dataset.rn) hideTip(); else showTip(tl0); return; }
   const tl = t.closest('[data-rn]'); if (tl && editing) { sel = +tl.dataset.rn; onChange(); const f = document.getElementById(S.nums[sel] ? 'rb-name' : 'rb-team'); f && f.focus(); return; }
   const ud = t.closest('[data-undeclare]'); if (ud && canWrite) { S.declared.splice(+ud.dataset.undeclare, 1); changed(); return; }
   if (t.closest('.rb-modal') && t.classList.contains('rb-modal')) { oddsOpen = false; cardOpen = null; onChange(); return; }
@@ -300,6 +319,14 @@ function init(o){
 }
 function bind(root){
   if (root.dataset.rumble) return; root.dataset.rumble = '1';
+  // Mouse hover shows it; a tap (touch or pen) toggles it in onClick instead.
+  root.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const tl = e.target.closest('[data-rn]'); if (tl && tipFor !== +tl.dataset.rn) showTip(tl); });
+  root.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse') return; const tl = e.target.closest('[data-rn]'); if (tl && !tl.contains(e.relatedTarget)) hideTip(); });
+  root.addEventListener('focusin', e => { const tl = e.target.closest('[data-rn]'); if (tl && tl.matches(':focus-visible')) showTip(tl); });
+  root.addEventListener('focusout', e => { if (e.target.closest('[data-rn]')) hideTip(); });
+  // Keep the tip next to its number when the page scrolls.
+  if (!window.__rbTipScroll) { window.__rbTipScroll = 1; addEventListener('scroll', () => { if (tipFor) { const el = document.querySelector(`[data-rn="${tipFor}"]`); el ? showTip(el) : hideTip(); } }, { passive: true }); }
+  document.addEventListener('click', e => { if (tipFor && !e.target.closest('[data-rn]')) hideTip(); });
   root.addEventListener('click', onClick); root.addEventListener('change', onChangeEvt);
   root.addEventListener('submit', onSubmit); root.addEventListener('keydown', onKey);
 }
