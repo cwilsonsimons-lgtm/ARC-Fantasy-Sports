@@ -63,7 +63,7 @@ style.textContent=`/* ---------- player card ---------- */
 .log tr.mvrow td{padding:6px 10px 8px;border-top:0;text-align:left;white-space:normal;font-size:12.5px;line-height:1.45;color:var(--ink-2);background:rgba(59,99,217,.08)}
 .log tr.mvrow .mk{display:inline-block;font-family:var(--f-head);font-weight:700;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;padding:1px 6px;margin-right:6px;border-radius:3px;background:#1B2C66;color:#C9D6FF}
 .log tr.mvrow .mk.w{background:#14532D;color:#B7F7C4} .log tr.mvrow .mk.t{background:#5B3A0A;color:#FFE08A} .log tr.mvrow .mk.d{background:#5A1A14;color:#FFB4A8}
-.log tr.mvrow b{color:var(--ink)} .log tr.mvrow .bids{display:block;margin-top:2px}
+.log tr.mvrow b{color:var(--ink)} .log tr.mvrow .tlink{color:var(--gold);font-weight:700;white-space:nowrap} .log tr.mvrow .bids{display:block;margin-top:2px}
 .log tr.mvrow + tr.mvrow td{padding-top:0}
 .log tr.mvrow .mvt{position:sticky;left:10px;max-width:min(620px,calc(100vw - 72px))}  /* stays in view when the table scrolls sideways */
 .lgst{margin-right:4px;font-family:initial}
@@ -107,7 +107,7 @@ function moveText(m){
   }
   if(m.k==='f') return `<span class="mk">Free agent</span>${wk}: ${tn(m.to)} picked him up (no waiver bid).`;
   if(m.k==='d') return `<span class="mk d">Dropped</span>${wk}: ${tn(m.from)} let him go.`;
-  if(m.k==='t') return `<span class="mk t">Trade</span>${wk}: ${m.from?tn(m.from):'A team'} traded him to ${tn(m.to)}${m.g&&m.g.length?` for ${m.g.map(esc).join(', ')}`:''}.`;
+  if(m.k==='t') return `<span class="mk t">Trade</span>${wk}: ${m.from?tn(m.from):'A team'} traded him to ${tn(m.to)}${m.g&&m.g.length?` for ${m.g.map(esc).join(', ')}`:''}.${m.id?` <a class="tlink" href="trades.html#t${esc(m.id)}">See the trade</a>`:''}`;
   return '';
 }
 const ownerChip=id=>{const o=owner(id);return `<span class="chip" title="${esc(o.team)}" style="background:hsl(${hue(o.name)} 55% 38%)">${esc(o.name)}</span>`;};

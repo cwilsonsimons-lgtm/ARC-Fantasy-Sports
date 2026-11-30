@@ -600,7 +600,7 @@ async function tradeHistory() {
           const dropRid = (t.drops || {})[g.id];
           const from = dropRid != null ? S.rosterOwner[dropRid] : sides.find(x => x.owner !== sd.owner)?.owner;
           const back = sides.filter(x => x.owner !== sd.owner).flatMap(x => x.gets.map(label)).filter(Boolean);
-          addMove(g.id, { s: season, l: Math.max(0, t.leg ?? leg), c: t.created, k: 't', to: sd.owner, from, g: back });
+          addMove(g.id, { s: season, l: Math.max(0, t.leg ?? leg), c: t.created, k: 't', to: sd.owner, from, g: back, id: t.transaction_id });
         }
         out.push({ id: t.transaction_id, season, week, offseason: S.league.status !== 'in_season' && S.league.status !== 'complete' ? true : (t.leg || 0) <= 0,
           created: t.created, sides });

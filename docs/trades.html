@@ -178,7 +178,9 @@ function render(landId){
   document.getElementById('f-count').textContent=`${list.length} trade${list.length===1?'':'s'}`;
   document.getElementById('t-list').innerHTML=list.length?list.map(t=>TradeUI.card(t,st.team||null)).join(''):'<p class="empty">No trades match.</p>';
   const land=landId&&document.getElementById('t'+landId);
-  if(land){land.style.boxShadow='0 0 0 3px var(--gold),0 0 40px var(--gold-glow)';land.scrollIntoView({block:'center'});}
+  if(land){land.style.boxShadow='0 0 0 3px var(--gold),0 0 40px var(--gold-glow)';land.scrollIntoView({block:'center'});
+    // pictures above it can load and push it down: scroll again once they settle
+    const again=()=>land.isConnected&&land.scrollIntoView({block:'center'});setTimeout(again,350);setTimeout(again,1200);window.addEventListener('load',again,{once:true});}
 }
 // Picks arrive as "change" (and "input" on some phones); apply each only once.
 function onPick(e){
