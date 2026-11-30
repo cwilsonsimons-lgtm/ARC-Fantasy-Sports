@@ -45,6 +45,12 @@ const team = k => TEAMS.find(t => t.owner === k);
 const via = t => (t.holder && t.holder !== t.owner);
 const tname = t => (t ? (via(t) ? `${t.holderTeam} (via ${t.team})` : t.team) : '');
 const tlogo = t => (t ? logoSrc(via(t) ? t.holder : t.owner) : null);
+// The holder's logo, with the original team's logo tucked in the corner when the pick was traded.
+const tcrest = t => {
+  const s = tlogo(t); if (!s) return '';
+  const o = via(t) && logoSrc(t.owner);
+  return `<span class="tlg"><img src="${esc(s)}" alt="">${o ? `<img class="tlv" src="${esc(o)}" alt="" title="Originally ${esc(t.team)}'s pick">` : ''}</span>`;
+};
 const colorOf = k => COLORS[Math.max(0, TEAMS.findIndex(t => t.owner === k)) % COLORS.length];
 const numsFor = k => Object.keys(S.nums).map(Number).filter(n => S.nums[n] === k).sort((a, b) => a - b);
 const isOut = n => S.elims.includes(n);
@@ -128,10 +134,9 @@ function changed(){
 function tile(n){
   const k = S.nums[n], t = k && team(k), nm = entrant(n), st = standings();
   const cls = ['rt', k ? 'has' : 'open', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : ''].join(' ');
-  const src = k && tlogo(t);
   return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}" aria-label="Number ${n}${winsAt(n).length ? `, ${winsAt(n).length} past Rumble win${winsAt(n).length > 1 ? 's' : ''}` : ''}">
     <span class="rn num">${n}</span>
-    ${k ? `<span class="rtm">${src ? `<img src="${esc(src)}" alt="">` : ''}<span>${esc(via(t) ? t.holderTeam : t.team)}</span></span>${via(t) ? `<span class="rvia">via ${esc(t.team)}</span>` : ''}` : '<span class="rtm none">Not drawn</span>'}
+    ${k ? `<span class="rtm">${tcrest(t)}<span>${esc(via(t) ? t.holderTeam : t.team)}</span></span>${via(t) ? `<span class="rvia">via ${esc(t.team)}</span>` : ''}` : '<span class="rtm none">Not drawn</span>'}
     ${nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}</button>`;
 }
 function editor(){
@@ -154,8 +159,8 @@ function editor(){
 }
 function board(){
   if (view === 'team') return `<div class="rb-teams">${TEAMS.map(t => {
-    const ns = numsFor(t.owner), src = tlogo(t), st = standings(), pk = st.picks.indexOf(t.owner);
-    return `<div class="rb-trow" style="--tc:${colorOf(t.owner)}"><div class="rb-tl">${src ? `<img src="${esc(src)}" alt="">` : ''}<div><b>${esc(tname(t))}</b><small>${t.balls} entries · ${ns.length} of ${t.balls} numbers drawn</small></div><span class="rb-pk${pk === 0 ? ' first' : ''}">${pk >= 0 ? ordn(pk + 1) : '—'}</span></div>
+    const ns = numsFor(t.owner), st = standings(), pk = st.picks.indexOf(t.owner);
+    return `<div class="rb-trow" style="--tc:${colorOf(t.owner)}"><div class="rb-tl">${tcrest(t)}<div><b>${esc(tname(t))}</b><small>${t.balls} entries · ${ns.length} of ${t.balls} numbers drawn</small></div><span class="rb-pk${pk === 0 ? ' first' : ''}">${pk >= 0 ? ordn(pk + 1) : '—'}</span></div>
       <div class="rb-tt">${ns.length ? ns.map(tile).join('') : '<p class="rb-none">No numbers yet</p>'}</div></div>`;
   }).join('')}</div>`;
   return `<div class="rb-board">${Array.from({ length: TOTAL }, (_, i) => tile(i + 1)).join('')}</div>`;

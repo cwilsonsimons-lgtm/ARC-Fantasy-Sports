@@ -258,6 +258,12 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .rb-trow{border:1px solid #1B2540;border-left:4px solid var(--tc);border-radius:12px;padding:10px 12px;background:#0B1020}
 .rb-tl{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .rb-tl img{width:36px;height:36px;object-fit:contain}
+.tlg{position:relative;display:inline-flex;flex:none}
+.tlg .tlv{position:absolute;right:-5px;bottom:-5px;object-fit:contain;filter:drop-shadow(0 0 1.5px #0B1020) drop-shadow(0 0 1px #0B1020)}
+.rb-tl .tlg .tlv{width:20px;height:20px}
+.rt .rtm .tlg .tlv{width:12px;height:12px;right:-4px;bottom:-4px}
+.mk .ow .tlg .tlv{width:13px;height:13px;right:-4px;bottom:-4px}
+.rt .rtm .tlg{margin-right:3px} .mk .ow .tlg{margin-right:3px}
 .rb-tl div{flex:1;min-width:0} .rb-tl b{display:block;font:700 16px var(--f-head);text-transform:uppercase} .rb-tl small{color:var(--ink-3);font-size:12px}
 .rb-pk{font-family:var(--f-pixel);font-size:14px;color:var(--ink-3)} .rb-pk.first{color:var(--gold)}
 .rb-tt{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
@@ -459,7 +465,7 @@ function mockDraft(){
     return `<article class="mk${x.lottery?' lot':''}"><div class="mtop"><b>${x.label}</b><span>${x.lottery?'Lottery':'Playoff team'}</span></div>
       <div class="pic">${p?`<img src="${esc(proPic(p.id))}" alt="" loading="lazy">`:'?'}</div>
       <div class="bd"><div class="pn">${p?esc(p.name):'Best available'}</div><div class="ps">${p?`${esc(p.pos)} · ${esc(p.school)}`:'&nbsp;'}</div>${fav?`<div class="homer">Homer pick</div>`:''}
-        <div class="ow">${s?`<img src="${esc(s)}" alt="">`:''}<a href="${teamLink(x.holder)}" style="text-decoration:none">${esc(h.team)}</a></div>
+        <div class="ow">${s?`<span class="tlg"><img src="${esc(s)}" alt="">${x.holder!==x.original&&logoSrc(x.original)?`<img class="tlv" src="${esc(logoSrc(x.original))}" alt="" title="Originally ${esc(owner(x.original).team)}'s pick">`:''}</span>`:''}<a href="${teamLink(x.holder)}" style="text-decoration:none">${esc(h.team)}</a></div>
         ${x.holder!==x.original?`<div class="via">via ${esc(owner(x.original).team)}</div>`:''}</div></article>`;}).join('');
   return `<div class="sh"><h2>${L.season} mock draft</h2><span>${L.final?'Lottery order by odds':'If the season ended today'}</span></div>
     <div class="mock">${cards}</div>
