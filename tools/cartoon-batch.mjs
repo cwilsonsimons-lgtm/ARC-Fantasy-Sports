@@ -14,7 +14,8 @@ const out = args.shift();
 const ctx = { window: {} }; vm.createContext(ctx);
 for (const f of ['data.js', 'cards.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'docs', f), 'utf8'), ctx);
 const D = ctx.window.RECORDS, C = D.cards || {};
-const has = id => fs.existsSync(path.join(ROOT, 'tools', 'art-src', 'cartoon', `${id}.webp`)) || fs.existsSync(path.join(out, `${id}.png`));
+const FORCE = args.includes('--redo');   // redraw ids that already have one (only when the owner asked)
+const has = id => !FORCE && ( fs.existsSync(path.join(ROOT, 'tools', 'art-src', 'cartoon', `${id}.webp`)) || fs.existsSync(path.join(out, `${id}.png`)));
 
 let ids = args.filter(a => /^\d+$/.test(a));
 const topAt = args.indexOf('--top');
@@ -35,11 +36,12 @@ const COLORS = { ARI: 'cardinal red, white and black', ATL: 'red, black and silv
   MIN: 'purple, gold and white', NE: 'navy blue, red and silver', NO: 'black and old gold', NYG: 'royal blue, red and white',
   NYJ: 'green and white', PHI: 'midnight green, silver and white', PIT: 'black and gold', SEA: 'navy blue, action green and wolf gray',
   SF: 'scarlet red and gold', TB: 'red, pewter and black', TEN: 'navy, titans blue and red', WAS: 'burgundy and gold' };
+const HAIR = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'art-refs', 'hair.json'), 'utf8')); } catch { return {}; } })();
 const POS = { QB: 'quarterback', RB: 'running back', WR: 'wide receiver', TE: 'tight end' };
 
 const prompt = p => `You are given two images.
 IMAGE 1 = STYLE REFERENCE ONLY. Frames of cartoon NFL players in a 2000s Cartoon Network / reality-show cartoon look. Copy its art style exactly: linework, shading, eye style, proportions, color treatment and attitude. Do NOT copy any face, identity, jersey, number, logo or watermark from Image 1.
-IMAGE 2 = IDENTITY AND CURRENT APPEARANCE. This is the only source for who the player is: NFL ${POS[p.pos] || 'player'} ${p.name}. Preserve his facial structure, skin tone, hair (style, length, texture: locs, fade, braids, etc.) and facial hair closely, so a fan would recognize him instantly.
+IMAGE 2 = IDENTITY AND CURRENT APPEARANCE. This is the only source for who the player is: NFL ${POS[p.pos] || 'player'} ${p.name}. Preserve his facial structure, skin tone, hair (style, length, texture: locs, fade, braids, etc.) and facial hair closely, so a fan would recognize him instantly. Draw only the hair you can see in Image 2: never add locs, twists or braids he doesn't have.${HAIR[p.id] ? ' HIS HAIR: ' + HAIR[p.id].replace(/^[^:]*:\s*/, '') + '.' : ''}
 STYLE (match Image 1): thick, clean, uniform black outlines; flat cel shading with one base tone plus one hard-edged shadow tone, no gradients, no texture, no painterly rendering; slightly exaggerated angular features: strong jaw, defined cheekbones, bold expressive eyebrows; simple eyes with white sclera, small dark pupils and heavy brow lines; hair drawn as big chunky shapes with a few inner line details; bright saturated colors; confident, slightly smug or sarcastic expression, like a reality-show contestant giving a confessional. Keep enough facial detail for recognition; stylize, don't genericize.
 ${p.pos === 'QB' ? 'He is a quarterback: bare hands, no gloves.\n' : ''}FORMAT: square image, head-and-shoulders bust, centered, facing mostly forward. Transparent background. Generic football jersey in ${COLORS[p.nfl] || 'his team colors'}. No text, numbers, logos, watermarks, captions or frames. One character only.`;
 
