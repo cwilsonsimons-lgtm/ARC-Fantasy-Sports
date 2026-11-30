@@ -45,14 +45,18 @@ IMAGE 2 = IDENTITY AND CURRENT APPEARANCE. This is the only source for who the p
 STYLE (match Image 1): thick, clean, uniform black outlines; flat cel shading with one base tone plus one hard-edged shadow tone, no gradients, no texture, no painterly rendering; slightly exaggerated angular features: strong jaw, defined cheekbones, bold expressive eyebrows; simple eyes with white sclera, small dark pupils and heavy brow lines; hair drawn as big chunky shapes with a few inner line details; bright saturated colors; confident, slightly smug or sarcastic expression, like a reality-show contestant giving a confessional. Keep enough facial detail for recognition; stylize, don't genericize.
 ${p.pos === 'QB' ? 'He is a quarterback: bare hands, no gloves.\n' : ''}FORMAT: square image, head-and-shoulders bust, centered, facing mostly forward. Transparent background. Generic football jersey in ${COLORS[p.nfl] || 'his team colors'}. No text, numbers, logos, watermarks, captions or frames. One character only.`;
 
+// The likeness photo: his ESPN headshot (via the ESPN id Sleeper keeps), else Sleeper's.
+const SLEEPER = await (await fetch('https://api.sleeper.app/v1/players/nfl')).json();
 async function headshot(id) {
-  const f = path.join(ROOT, '.cache', 'headshots', `${id}.jpg`);
+  const dir = path.join(ROOT, '.cache', 'espn-nfl'); fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, `${id}.png`);
   if (fs.existsSync(f)) return f;
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  const r = await fetch(`https://sleepercdn.com/content/nfl/players/${id}.jpg`);
-  if (!r.ok) return null;
-  fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
-  return f;
+  const espn = SLEEPER[id]?.espn_id;
+  for (const url of [espn && `https://a.espncdn.com/i/headshots/nfl/players/full/${espn}.png`, `https://sleepercdn.com/content/nfl/players/${id}.jpg`].filter(Boolean)) {
+    const r = await fetch(url).catch(() => null);
+    if (r && r.ok) { fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); return f; }
+  }
+  return null;
 }
 async function drawOne(id) {
   const p = C[id]; const ref = await headshot(id);
@@ -62,7 +66,7 @@ async function drawOne(id) {
     form.append('model', 'gpt-image-1.5'); form.append('prompt', prompt(p)); form.append('size', '1024x1024');
     form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent'); form.append('input_fidelity', 'high');
     form.append('image[]', new Blob([fs.readFileSync(path.join(ROOT, 'tools', 'art-refs', 'cartoon-style.png'))], { type: 'image/png' }), 'style.png');
-    form.append('image[]', new Blob([fs.readFileSync(ref)], { type: 'image/jpeg' }), 'identity.jpg');
+    form.append('image[]', new Blob([fs.readFileSync(ref)], { type: ref.endsWith('.jpg') ? 'image/jpeg' : 'image/png' }), path.basename(ref));
     const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form }).catch(e => ({ ok: false, status: 0, json: async () => ({ error: { message: e.message } }) }));
     const body = await res.json().catch(() => ({}));
     if (res.ok && body.data?.[0]?.b64_json) { fs.writeFileSync(path.join(out, `${id}.png`), Buffer.from(body.data[0].b64_json, 'base64')); console.log(`${p.name} (${p.pos}, ${p.nfl}) done`); return; }
