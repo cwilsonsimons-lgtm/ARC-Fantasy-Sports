@@ -205,6 +205,82 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 @media (max-width:1000px){.mock{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.mock{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* ---------- Royal Rumble numbers, favorites, declared (rumble-ui.js) ---------- */
+.rumble .sh{flex-wrap:wrap;gap:10px}
+.rb-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rb-flow{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rb-flow button{border:0;background:transparent;color:var(--ink-3);font:600 12px var(--f-head);letter-spacing:1px;text-transform:uppercase;padding:7px 10px;cursor:pointer}
+.rb-flow button[aria-pressed="true"]{background:var(--line);color:var(--ink)}
+.rbtn{border:1px solid var(--line);background:#0B1020;color:var(--ink-2);border-radius:8px;padding:8px 12px;font:700 12px var(--f-head);letter-spacing:1px;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.rbtn:hover:not(:disabled){color:var(--ink);border-color:var(--ink-3)}
+.rbtn.gold{background:var(--gold);border-color:var(--gold);color:#1A1200}
+.rbtn.red{border-color:#F0453E;color:#FF6A5E}
+.rbtn:disabled{opacity:.4;cursor:default}
+.rbtn.x{padding:4px 9px;font-size:15px}
+.rb-stat b{color:var(--gold)}
+.rb-order{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.rb-chip{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:10px;background:#0B1020;border:1px solid var(--line);font:600 13px var(--f-head);text-transform:uppercase;color:var(--ink-3)}
+.rb-chip b{font-family:var(--f-pixel);font-size:11px}
+.rb-chip.set{color:var(--ink)} .rb-chip.first{border-color:var(--gold);color:var(--gold)}
+.rb-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.rb-board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.rt{position:relative;display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;min-width:0;min-height:86px;padding:8px 9px;border-radius:10px;background:#0B1020;border:1px solid #1B2540;border-left:4px solid var(--tc);color:var(--ink);font:inherit;cursor:default}
+.rumble .rt[data-rn]{cursor:pointer}
+.rt.open{border-style:dashed;border-left-style:solid;opacity:.75}
+.rt .rn{font-family:var(--f-pixel);font-size:15px;color:var(--tc)}
+.rt .rtm{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;font:600 11px var(--f-head);letter-spacing:.5px;text-transform:uppercase;color:var(--ink-2)}
+.rt .rtm img{width:18px;height:18px;object-fit:contain;flex:none}
+.rt .rtm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt .rtm.none{color:var(--ink-3)}
+.rt .rw{font-weight:700;font-size:13px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.rt .rw.empty{color:var(--ink-3);font-weight:500;font-size:12px}
+.rt.out{opacity:.55} .rt.out .rw,.rt.out .rn{text-decoration:line-through;text-decoration-thickness:2px}
+.rt.win{border-color:var(--gold);box-shadow:0 0 18px rgba(247,201,72,.3)} .rt.win::after{content:'★';position:absolute;top:6px;right:8px;color:var(--gold)}
+.rt.sel{outline:2px solid var(--gold);outline-offset:1px}
+.rb-ed{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:end;padding:12px;margin-bottom:12px;border:1px solid var(--gold);border-radius:12px;background:#0B1020}
+.rb-edn{font-family:var(--f-pixel);font-size:22px;color:var(--tc);align-self:center;padding-right:4px}
+.rumble .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rumble .fld>span{font:600 11px var(--f-head);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3)}
+.rumble input[type=text],.rumble select,.rumble textarea{width:100%;min-width:0;background:#05070D;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);font:15px var(--f-body)}
+.rumble input:focus,.rumble select:focus,.rumble textarea:focus{border-color:var(--gold);outline:none}
+.rb-edb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.rb-edc{grid-column:1/-1;margin:0;font-size:13px;color:var(--ink-2)} .rb-edc b{color:var(--ink)}
+.rb-teams{display:grid;gap:12px}
+.rb-trow{border:1px solid #1B2540;border-left:4px solid var(--tc);border-radius:12px;padding:10px 12px;background:#0B1020}
+.rb-tl{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.rb-tl img{width:36px;height:36px;object-fit:contain}
+.rb-tl div{flex:1;min-width:0} .rb-tl b{display:block;font:700 16px var(--f-head);text-transform:uppercase} .rb-tl small{color:var(--ink-3);font-size:12px}
+.rb-pk{font-family:var(--f-pixel);font-size:14px;color:var(--ink-3)} .rb-pk.first{color:var(--gold)}
+.rb-tt{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.rb-tt .rt .rtm{display:none}
+.rb-none{margin:0;color:var(--ink-3);font-size:13px}
+.rb-favs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rb-favs li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 12px;border-radius:10px;background:#0B1020;border:1px solid #1B2540}
+.rb-favs .rk{font-family:var(--f-pixel);font-size:13px;color:var(--ink-3);text-align:center} .rb-favs li:first-child .rk{color:var(--gold)}
+.rb-favs .who{font-weight:700;min-width:0}
+.rb-favs .od{font-size:13px;color:var(--ink-2);white-space:nowrap} .rb-favs .od b{color:var(--ink)}
+.rb-favs .bar{grid-column:2/4;height:6px;border-radius:3px;background:#161F33;overflow:hidden} .rb-favs .bar i{display:block;height:100%;background:var(--ink-3)}
+.rb-favs li:first-child .bar i{background:var(--gold)}
+.wlink{cursor:pointer;border-bottom:1px dotted var(--ink-3)} .wlink:hover,.wlink:focus-visible{color:var(--gold);outline:none}
+.pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font:700 11px var(--f-head);letter-spacing:.5px;text-transform:uppercase;vertical-align:1px;white-space:nowrap}
+.pill.dec,.pill.yet{background:#1B2540;color:var(--ink-2)} .pill.in{background:rgba(247,201,72,.16);color:var(--gold)} .pill.won{background:var(--gold);color:#1A1200} .pill.out{background:rgba(240,69,62,.14);color:#FF6A5E}
+.star{color:var(--gold);margin-right:4px}
+.rb-dadd{display:flex;gap:8px;margin-bottom:10px} .rb-dadd input{flex:1}
+.rb-dec{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rb-dec li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#0B1020;border:1px solid #1B2540}
+.rb-dec .who{flex:1;font-weight:700;min-width:0} .rb-dec li.out .who{color:var(--ink-3);text-decoration:line-through}
+.rb-modal{position:fixed;inset:0;z-index:60;background:rgba(3,5,10,.78);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.rb-box{width:min(520px,100%);background:#0B1020;border:2px solid #3B63D9;border-radius:14px;padding:18px;display:grid;gap:12px}
+.rb-box h3{margin:0;font:700 22px var(--f-head);text-transform:uppercase} .rb-box h3 small{font-size:12px;color:var(--gold);letter-spacing:1px}
+.rb-box p{margin:0}
+.rb-about{line-height:1.45}
+.rb-meta{font-size:13px;color:var(--ink-2)} .rb-meta span{display:inline-block;min-width:96px;font:700 11px var(--f-head);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3)}
+.rb-ors{display:grid;gap:8px}
+.rb-or{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:8px}
+.rb-err{color:#FF6A5E;font-size:13px}
+@media (max-width:900px){.rb-board{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:560px){.rb-board{grid-template-columns:repeat(3,minmax(0,1fr))}.rt{min-height:78px;padding:7px}.rb-ed{grid-template-columns:auto minmax(0,1fr)}.rb-ed .fld:last-of-type{grid-column:1/-1}}
+
 footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 
 @media (max-width:900px){
@@ -260,6 +336,9 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="lottery-history.js"></script>
 <script src="prospects.js"></script>
 <script src="art-auto.js"></script>
+<script src="rumble.js"></script>
+<script src="lottery-live.js"></script>
+<script src="rumble-ui.js"></script>
 <script>
 (function(){
 const D=window.RECORDS, H=window.LOTTERY||{seasons:[],current:null}, app=document.getElementById('app');
@@ -277,34 +356,28 @@ const logoSrc=id=>{const o=owner(id);return (HAND.logos||{})[o.name]||o.logo||nu
 const crest=id=>{const s=logoSrc(id),t=owner(id).team;return `<span class="crest">${s?`<img src="${esc(s)}" alt="">`:esc(initials(t))}</span>`;};
 const teamLink=id=>`team.html#${esc(owner(id).name)}`;
 
-// This year's Rumble numbers, once the draw has handed them out: matched to a
-// lottery pick by the team named on the ball (the lottery app's team names).
-const C=H.current, drawn=C&&C.drawn>0;
-const numsFor=e=>{
-  if(!drawn) return null;
-  const k=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
-  const i=C.teams.findIndex(t=>k(t.name).includes(k(e.team))||k(t.name).includes(k(e.holderTeam)));
-  if(i<0) return null;
-  return Object.keys(C.nums).map(Number).filter(n=>C.nums[n]===i).sort((a,b)=>a-b);
-};
-
-function current(){
-  const maxM=Math.max(...L.entries.map(e=>e.mpf));
-  const rows=L.entries.map((e,i)=>{
-    const ns=numsFor(e), traded=e.holder!==e.owner;
+// This year's Rumble numbers and wrestlers live in rumble-ui.js (editable by the
+// site's owner); the picks below show each team's numbers from it.
+const RU=window.RumbleUI;
+function pickRows(){
+  const maxM=Math.max(...L.entries.map(e=>e.mpf)), el=RU.elims();
+  return L.entries.map((e,i)=>{
+    const ns=RU.numsFor(e.owner), traded=e.holder!==e.owner;
     return `<article class="pk${i===0?' top1':''}">
       <div class="ball" aria-label="${e.odds}% chance at the 1st pick"><div><b class="num">${e.odds}%</b><small>#1 pick</small></div></div>
       ${crest(e.owner)}
       <div class="who"><div class="tn"><a href="${teamLink(e.owner)}">${esc(e.team)}</a></div><div class="tm">${esc(owner(e.owner).name)} · <span data-sched="${esc(e.owner)}">${e.w}-${e.l}</span> · ${ord(e.seed)} place</div>
-        ${ns?`<div class="nums" aria-label="Royal Rumble numbers">${ns.map(n=>`<span class="${C.elims.includes(n)?'out':''}" title="${esc(C.entrants[n]||'')}">#${n}</span>`).join('')}</div>`:`<div class="nums wait">${e.balls} balls · numbers drawn at the lottery</div>`}</div>
+        ${ns.length?`<div class="nums" aria-label="Royal Rumble numbers">${ns.map(n=>`<span class="${el.includes(n)?'out':''}" title="${esc(RU.entrant(n)||'')}">#${n}</span>`).join('')}</div>`:`<div class="nums wait">${e.balls} balls · numbers drawn at the lottery</div>`}</div>
       <div class="stat"><b class="num">${f1(e.mpf)}</b><span>Max points for</span><div class="bar"><i style="width:${(100*e.mpf/maxM).toFixed(1)}%"></i></div></div>
       <div class="held">Pick held by<b data-owner-plain>${esc(e.holderTeam)}</b>${traded?`<span class="via">via trade from ${esc(e.team)}</span>`:'Their own pick'}</div>
     </article>`;}).join('');
+}
+function current(){
   return `<section class="title" id="picks"><h1>The Lottery</h1>
     <p>The four teams outside the playoffs fight for the <b>#1 pick</b>. Lowest <b>Max Points For</b> (every point scored all season, starters and bench) gets the best odds: <b>40%</b>, then 30, 20 and 10. The odds go with the 1st-round pick, so a traded pick takes its odds with it.</p>
     <span class="status">${L.final?'Final standings':`Projected · through week ${L.weeksCounted}`}</span></section>
   <div class="sh"><h2>The lottery picks</h2><span>Worst MPF first</span></div>
-  <div class="picks">${rows}</div>
+  <div class="picks" id="lot-picks">${pickRows()}</div>
   <div class="rule">
     <div><b>Who's in</b>Every team outside the top ${L.playoffSpots} of the standings. Until the regular season ends, this is who would be in if it ended today.</div>
     <div><b>The odds</b>Ranked by Max Points For, lowest first: 40%, 30%, 20%, 10% at the #1 pick. Those are ${L.entries.map(e=>e.balls).join(', ')} balls in the machine.</div>
@@ -393,9 +466,17 @@ function past(){
 }
 
 function render(){
-  app.innerHTML=bowl()+meet()+current()+mockDraft()+classBoard()+past()+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+  app.innerHTML=bowl()+meet()+current()+`<div id="rumble" class="rumble">${RU.html()}</div>`+mockDraft()+classBoard()+past()+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+  RU.bind(document.getElementById('rumble'));
 }
 app.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if(b){year=+b.dataset.year;const y=scrollY;render();scrollTo(0,y);}});
+// The Rumble section re-renders on its own (edits, live updates) without touching the rest.
+function refreshRumble(){
+  const pk=document.getElementById('lot-picks'), ru=document.getElementById('rumble');
+  if(pk) pk.innerHTML=pickRows();
+  if(ru){const y=scrollY;ru.innerHTML=RU.html();RU.bind(ru);scrollTo(0,y);}
+}
+RU.init({L,owner,logoSrc,esc,onChange:refreshRumble});
 render();
 })();
 </script>

@@ -1,0 +1,303 @@
+// The Royal Rumble half of the Lottery page: who holds each entry number (1-30),
+// the wrestler who came out at it, eliminations (which set the draft order),
+// the betting favorites and the declared list, with a wrestler card on tap.
+//
+// The record lives in this site's claude.ai database (doc lottery/live). Everyone
+// who can read it sees changes live; only the site's owner sees the edit
+// controls and can write. Anyone else (signed out, or the site on GitHub Pages)
+// sees the last saved copy, docs/lottery-live.js, refreshed by the Wednesday run.
+//
+//   RumbleUI.init({ L, owner, logoSrc, esc, onChange })   L = RECORDS.lottery
+//   RumbleUI.numsFor(ownerId) -> the entry numbers that team holds
+//   RumbleUI.html()           -> the section's markup (re-render on onChange)
+(function(){
+const R = window.RUMBLE || { wins: [], favorites: [], wrestlers: [], favAsOf: '' };
+const norm = x => String(x || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
+const CARD = Object.fromEntries(R.wrestlers.map(([n, about, move]) => [norm(n), { n, about, move }]));
+const COLORS = ['#F7C948', '#4C8DFF', '#FF6A5E', '#8CE04A', '#C77DFF', '#5AE6B5'];
+let L, owner, logoSrc, esc, onChange;
+let S, TEAMS = [], TOTAL = 30;
+let canWrite = false, editing = false, view = 'number', sel = null, dbRef = null, live = false, oddsOpen = false, cardOpen = null;
+let saveTimer = null, saving = Promise.resolve(), status = '';
+
+const blank = () => ({ season: +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {} });
+function cleanOdds(o){
+  if (!o || !Array.isArray(o.list)) return null;
+  const list = o.list.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[0].trim() && +x[1] > 1).map(x => [x[0].trim(), +x[1]]);
+  return list.length ? { list, src: String(o.src || ''), date: String(o.date || '') } : null;
+}
+function clean(o){
+  const s = blank(); if (!o || typeof o !== 'object') return s;
+  const keys = new Set(TEAMS.map(t => t.owner));
+  for (const [n, k] of Object.entries(o.nums || {})) if (+n >= 1 && +n <= TOTAL && keys.has(k)) s.nums[+n] = k;
+  for (const [n, v] of Object.entries(o.entrants || {})) if (+n >= 1 && +n <= TOTAL && typeof v === 'string' && v.trim()) s.entrants[+n] = v.trim().slice(0, 60);
+  s.elims = (Array.isArray(o.elims) ? o.elims : []).map(Number).filter((n, i, a) => s.nums[n] && a.indexOf(n) === i);
+  s.odds = cleanOdds(o.odds);
+  s.declared = (Array.isArray(o.declared) ? o.declared : []).filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 60));
+  for (const [k, v] of Object.entries(o.cards || {})) if (typeof v === 'string' && v.trim()) s.cards[norm(k)] = v.trim().slice(0, 400);
+  return s;
+}
+
+const team = k => TEAMS.find(t => t.owner === k);
+const colorOf = k => COLORS[Math.max(0, TEAMS.findIndex(t => t.owner === k)) % COLORS.length];
+const numsFor = k => Object.keys(S.nums).map(Number).filter(n => S.nums[n] === k).sort((a, b) => a - b);
+const isOut = n => S.elims.includes(n);
+const entrant = n => (S.entrants[n] || '').trim();
+const assigned = () => Object.keys(S.nums).length;
+const winsAt = n => R.wins.filter(w => w[1] === n);
+const ordn = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+
+// Draft order from the Rumble: a team is out once every one of its entrants is
+// eliminated. First team out picks last; the last team standing picks 1st.
+function standings(){
+  const N = TEAMS.length, picks = Array(N).fill(null), out = [];
+  TEAMS.forEach(t => {
+    const ns = numsFor(t.owner);
+    if (ns.length && ns.every(isOut)) { const at = Math.max(...ns.map(n => S.elims.indexOf(n))); out.push({ k: t.owner, at }); }
+  });
+  out.sort((a, b) => a.at - b.at).forEach((o, i) => (picks[N - 1 - i] = o.k));
+  if (out.length === N - 1) picks[0] = TEAMS.find(t => !out.some(o => o.k === t.owner)).owner;
+  const alive = Object.keys(S.nums).map(Number).filter(n => !isOut(n));
+  return { picks, winner: assigned() === TOTAL && alive.length === 1 ? alive[0] : null };
+}
+
+// Betting favorites: the owner's own list, else the built-in one.
+const favList = () => (S.odds && S.odds.list.length ? S.odds.list : R.favorites);
+const favNote = () => (S.odds ? `${S.odds.src || 'Sportsbook'} odds, updated ${S.odds.date}` : R.favAsOf);
+const american = d => (d >= 2 ? '+' + Math.round((d - 1) * 100) : '−' + Math.round(100 / (d - 1)));
+const favRank = name => { const k = norm(name); if (!k) return 0; return favList().findIndex(f => norm(f[0]) === k) + 1; };
+function parseOdds(v){   // "+250" or "-150" (American) or "3.5" (decimal) -> decimal odds
+  const t = String(v || '').trim().replace('−', '-'); if (!t) return null;
+  if (/^[+-]\d+$/.test(t)) { const a = +t; return a > 0 ? 1 + a / 100 : 1 + 100 / -a; }
+  const d = +t; return d > 1 ? d : null;
+}
+function whereIs(name){ const k = norm(name); if (!k) return null; for (const n of Object.keys(S.nums).map(Number)) if (norm(entrant(n)) === k) return n; return null; }
+function statusPill(name, declared){
+  const n = whereIs(name), st = standings();
+  if (!n) return declared ? '<span class="pill dec">Declared</span>' : '';
+  const t = team(S.nums[n]);
+  return st.winner === n ? `<span class="pill won">Won from #${n}</span>`
+    : isOut(n) ? `<span class="pill out">Out · #${n}</span>`
+    : `<span class="pill in">In at #${n} · ${esc(t ? t.team : '')}</span>`;
+}
+function cardFor(name){
+  const k = norm(name); if (!k) return null;
+  const base = CARD[k] || null, custom = S.cards[k];
+  return { n: base ? base.n : String(name).trim(), about: custom || (base && base.about) || '', move: base ? base.move : '', custom: !!custom,
+    wins: R.wins.filter(w => norm(w[2]) === k).map(w => w[0]), fav: favRank(name) };
+}
+const wlink = name => `<span class="wlink" data-wr="${esc(name)}" tabindex="0" role="button">${esc(name)}</span>`;
+
+// ---------- saving ----------
+function changed(){
+  S.updated = new Date().toISOString();
+  onChange();
+  if (!dbRef || !canWrite) return;
+  status = 'Saving…'; clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const body = JSON.parse(JSON.stringify(S));
+    saving = saving.then(() => dbRef.set(body)).then(() => { status = 'Saved'; onChange(); },
+      e => { status = e && e.code === 'invalid_argument' ? 'Only the site owner can save changes.' : 'Not saved. Try again in a moment.'; if (e && e.code === 'invalid_argument') canWrite = false; onChange(); });
+  }, 350);
+}
+
+// ---------- markup ----------
+function tile(n){
+  const k = S.nums[n], t = k && team(k), nm = entrant(n), st = standings();
+  const cls = ['rt', k ? 'has' : 'open', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : ''].join(' ');
+  const src = k && logoSrc(k);
+  return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}"${editing ? '' : ' tabindex="-1"'}>
+    <span class="rn num">${n}</span>
+    ${k ? `<span class="rtm">${src ? `<img src="${esc(src)}" alt="">` : ''}<span>${esc(t.team)}</span></span>` : '<span class="rtm none">Not drawn</span>'}
+    <span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span></button>`;
+}
+function editor(){
+  if (!editing || !sel) return '';
+  const n = sel, k = S.nums[n] || '', nm = entrant(n);
+  const left = t => t.balls - numsFor(t.owner).length + (k === t.owner ? 1 : 0);
+  const names = [...new Set([...S.declared, ...favList().map(f => f[0]), ...R.wrestlers.map(w => w[0])])];
+  return `<div class="rb-ed" id="rb-ed">
+    <div class="rb-edn num" style="--tc:${k ? colorOf(k) : '#2A3550'}">#${n}</div>
+    <label class="fld"><span>Team</span><select id="rb-team"><option value="">Not drawn yet</option>${TEAMS.map(t => `<option value="${esc(t.owner)}"${t.owner === k ? ' selected' : ''}${left(t) <= 0 ? ' disabled' : ''}>${esc(t.team)} (${Math.max(0, left(t) - (t.owner === k ? 1 : 0))} left)</option>`).join('')}</select></label>
+    <label class="fld"><span>Wrestler</span><input id="rb-name" type="text" maxlength="60" value="${esc(nm)}" placeholder="Who came out?" list="rb-names" autocomplete="off" enterkeyhint="done"${k ? '' : ' disabled'}></label>
+    <datalist id="rb-names">${names.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
+    <div class="rb-edb">
+      <button type="button" class="rbtn${isOut(n) ? '' : ' red'}" data-act="elim"${k ? '' : ' disabled'}>${isOut(n) ? 'Bring back' : 'Eliminate'}</button>
+      <button type="button" class="rbtn" data-act="prev">◀</button><button type="button" class="rbtn" data-act="next">▶</button>
+      <button type="button" class="rbtn gold" data-act="done">Done</button></div>
+    ${nm && cardFor(nm) && cardFor(nm).about ? `<p class="rb-edc"><b>${esc(cardFor(nm).n)}:</b> ${esc(cardFor(nm).about)}</p>` : ''}
+  </div>`;
+}
+function board(){
+  if (view === 'team') return `<div class="rb-teams">${TEAMS.map(t => {
+    const ns = numsFor(t.owner), src = logoSrc(t.owner), st = standings(), pk = st.picks.indexOf(t.owner);
+    return `<div class="rb-trow" style="--tc:${colorOf(t.owner)}"><div class="rb-tl">${src ? `<img src="${esc(src)}" alt="">` : ''}<div><b>${esc(t.team)}</b><small>${t.balls} balls · ${ns.length} of ${t.balls} numbers</small></div><span class="rb-pk${pk === 0 ? ' first' : ''}">${pk >= 0 ? ordn(pk + 1) : '—'}</span></div>
+      <div class="rb-tt">${ns.length ? ns.map(tile).join('') : '<p class="rb-none">No numbers yet</p>'}</div></div>`;
+  }).join('')}</div>`;
+  return `<div class="rb-board">${Array.from({ length: TOTAL }, (_, i) => tile(i + 1)).join('')}</div>`;
+}
+function order(){
+  const st = standings();
+  return `<div class="rb-order">${st.picks.map((k, i) => `<span class="rb-chip${k ? ' set' : ''}${i === 0 && k ? ' first' : ''}"><b>${ordn(i + 1)}</b>${k ? esc(team(k).team) : 'TBD'}</span>`).join('')}</div>`;
+}
+function favs(){
+  const F = favList(); if (!F.length) return '';
+  const top = 1 / F[0][1], dec = new Set(S.declared.map(norm));
+  return `<div class="sh"><h2>Favorites to win · ${S.season} Royal Rumble</h2>${canWrite ? '<button type="button" class="rbtn" data-act="odds">Update odds</button>' : ''}</div>
+  <ol class="rb-favs">${F.map(([name, d], i) => { const p = 1 / d; return `<li><span class="rk">${i + 1}</span><span class="who">${wlink(name)} ${statusPill(name, dec.has(norm(name)))}</span>
+    <span class="od num"><b>${american(d)}</b> · ${Math.round(p * 100)}%</span><span class="bar"><i style="width:${(p / top * 100).toFixed(1)}%"></i></span></li>`; }).join('')}</ol>
+  <p class="srcs">${esc(favNote())}. The percentage is the bookmaker's implied chance (1 ÷ decimal odds); odds this far out move a lot.</p>`;
+}
+function oddsEditor(){
+  if (!oddsOpen) return '';
+  const rows = (favList().length ? favList() : [['', 0]]).map(([n, d]) => `<div class="rb-or"><input type="text" class="on" maxlength="60" value="${esc(n)}" placeholder="Wrestler"><input type="text" class="oo num" maxlength="8" value="${d ? esc(american(d)) : ''}" placeholder="+250"><button type="button" class="rbtn" data-act="odel" aria-label="Remove">×</button></div>`).join('');
+  return `<div class="rb-modal" id="rb-odds"><form class="rb-box" data-form="odds" autocomplete="off"><h3>Update the odds</h3>
+    <p class="srcs">Type each wrestler's odds the way the sportsbook shows them, like <b>+250</b> or <b>-150</b>. The list sorts itself, favorite first.</p>
+    <div class="rb-ors">${rows}</div><button type="button" class="rbtn" data-act="oadd">+ Add a wrestler</button>
+    <label class="fld"><span>Sportsbook</span><input type="text" id="rb-osrc" maxlength="40" value="${esc(S.odds ? S.odds.src : '')}" placeholder="Sportsbet"></label>
+    <p class="rb-err" id="rb-oerr" hidden></p>
+    <div class="rb-edb"><button type="submit" class="rbtn gold">Save odds</button><button type="button" class="rbtn" data-act="oreset">Use the built-in odds</button><button type="button" class="rbtn" data-act="oclose">Cancel</button></div></form></div>`;
+}
+function declared(){
+  const rows = S.declared.map((name, i) => ({ name, i, n: whereIs(name) }));
+  const order = r => (!r.n ? 1 : isOut(r.n) ? 2 : 0);
+  const inN = rows.filter(r => r.n && !isOut(r.n)).length, outN = rows.filter(r => r.n && isOut(r.n)).length;
+  return `<div class="sh"><h2>Declared for the Rumble</h2><span>${rows.length ? `${rows.length} declared · ${rows.length - inN - outN} yet to enter · ${inN} in · ${outN} out` : ''}</span></div>
+  ${canWrite ? '<form class="rb-dadd" data-form="declare" autocomplete="off"><input type="text" id="rb-dname" maxlength="60" placeholder="Wrestler who declared" list="rb-names2"><button type="submit" class="rbtn">Add</button></form>' : ''}
+  <datalist id="rb-names2">${[...new Set([...favList().map(f => f[0]), ...R.wrestlers.map(w => w[0])])].map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
+  ${rows.length ? `<ul class="rb-dec">${rows.sort((a, b) => order(a) - order(b) || a.i - b.i).map(r => `<li class="${r.n && isOut(r.n) ? 'out' : ''}"><span class="who">${favRank(r.name) ? `<span class="star" title="Betting favorite #${favRank(r.name)}">★</span>` : ''}${wlink(r.name)}</span>${r.n ? statusPill(r.name, true) : '<span class="pill yet">Yet to enter</span>'}${canWrite ? `<button type="button" class="rbtn x" data-undeclare="${r.i}" aria-label="Remove ${esc(r.name)}">×</button>` : ''}</li>`).join('')}</ul>`
+    : `<p class="srcs">${canWrite ? 'Nobody has declared yet. Add wrestlers here as they officially declare.' : 'Nobody has officially declared yet. Names show up here as they do.'}</p>`}`;
+}
+function cardModal(){
+  if (!cardOpen) return '';
+  const c = cardFor(cardOpen); if (!c) return '';
+  const n = whereIs(c.n);
+  return `<div class="rb-modal" id="rb-card"><div class="rb-box"><h3>${c.fav ? '<span class="star">★</span>' : ''}${esc(c.n)}${c.fav ? ` <small>#${c.fav} favorite</small>` : ''}</h3>
+    ${n ? `<p>${statusPill(c.n, false)}</p>` : ''}
+    ${c.about ? `<p class="rb-about">${esc(c.about)}</p>` : '<p class="srcs">No bio yet.</p>'}
+    ${c.move ? `<p class="rb-meta"><span>Finisher</span>${esc(c.move)}</p>` : ''}
+    <p class="rb-meta"><span>Rumble wins</span>${c.wins.length ? c.wins.join(', ') : 'none yet'}</p>
+    ${canWrite ? `<form data-form="bio" autocomplete="off"><label class="fld"><span>Bio (everyone sees this)</span><textarea id="rb-bio" rows="3" maxlength="400" placeholder="Who are they? A line or two for people who don't watch.">${esc(c.custom ? c.about : '')}</textarea></label>
+      <div class="rb-edb"><button type="submit" class="rbtn gold">Save bio</button>${c.custom ? '<button type="button" class="rbtn" data-act="bioreset">Use the built-in bio</button>' : ''}<button type="button" class="rbtn" data-act="cardclose">Close</button></div></form>`
+      : '<div class="rb-edb"><button type="button" class="rbtn" data-act="cardclose">Close</button></div>'}</div></div>`;
+}
+function html(){
+  const done = assigned(), st = standings();
+  const tools = editing ? `<div class="rb-tools">
+      <button type="button" class="rbtn" data-act="undo"${S.elims.length ? '' : ' disabled'}>Undo last elimination</button>
+      <button type="button" class="rbtn" data-act="fill"${done < TOTAL ? '' : ' disabled'}>Draw the rest at random</button>
+      <button type="button" class="rbtn" data-act="clearall">Reset numbers</button></div>` : '';
+  return `<div class="sh"><h2>Royal Rumble numbers</h2><span class="rb-hd">
+      <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
+      ${canWrite ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
+    <p class="srcs rb-stat">${done ? `${done} of ${TOTAL} numbers drawn · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(t.team)} ${t.balls}`).join(', ')} balls.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite ? ' · Last saved copy' : ''}</p>
+    ${order()}${tools}${editor()}${board()}
+    ${favs()}${declared()}${oddsEditor()}${cardModal()}`;
+}
+
+// ---------- actions ----------
+function setTeam(n, k){
+  if (!k) { delete S.nums[n]; delete S.entrants[n]; S.elims = S.elims.filter(x => x !== n); }
+  else S.nums[n] = k;
+  changed();
+}
+function fillRandom(){
+  const pool = [];
+  for (const t of TEAMS) for (let i = numsFor(t.owner).length; i < t.balls; i++) pool.push(t.owner);
+  const open = Array.from({ length: TOTAL }, (_, i) => i + 1).filter(n => !S.nums[n]);
+  for (const n of open) { if (!pool.length) break; const r = crypto.getRandomValues(new Uint32Array(1))[0] % pool.length; S.nums[n] = pool.splice(r, 1)[0]; }
+  changed();
+}
+let armed = null;
+function confirmTwice(btn, act, fn){
+  if (armed === act) { armed = null; fn(); return; }
+  armed = act; btn.textContent = 'Tap again to confirm'; btn.classList.add('red');
+  setTimeout(() => { if (armed === act) { armed = null; onChange(); } }, 3000);
+}
+function onClick(e){
+  const root = e.currentTarget, t = e.target;
+  const wl = t.closest('[data-wr]'); if (wl) { cardOpen = wl.dataset.wr; onChange(); return; }
+  const v = t.closest('[data-view]'); if (v) { view = v.dataset.view; onChange(); return; }
+  const tl = t.closest('[data-rn]'); if (tl && editing) { sel = +tl.dataset.rn; onChange(); const f = document.getElementById(S.nums[sel] ? 'rb-name' : 'rb-team'); f && f.focus(); return; }
+  const ud = t.closest('[data-undeclare]'); if (ud && canWrite) { S.declared.splice(+ud.dataset.undeclare, 1); changed(); return; }
+  if (t.closest('.rb-modal') && t.classList.contains('rb-modal')) { oddsOpen = false; cardOpen = null; onChange(); return; }
+  const a = t.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'cardclose') { cardOpen = null; onChange(); return; }
+  if (!canWrite) return;
+  if (act === 'edit') { editing = !editing; sel = null; onChange(); }
+  else if (act === 'done') { sel = null; onChange(); }
+  else if (act === 'prev' || act === 'next') { sel = ((sel - 1 + (act === 'next' ? 1 : -1) + TOTAL) % TOTAL) + 1; onChange(); }
+  else if (act === 'elim') { if (isOut(sel)) S.elims = S.elims.filter(x => x !== sel); else S.elims.push(sel); changed(); }
+  else if (act === 'undo') { S.elims.pop(); changed(); }
+  else if (act === 'fill') confirmTwice(a, act, fillRandom);
+  else if (act === 'clearall') confirmTwice(a, act, () => { S.nums = {}; S.entrants = {}; S.elims = []; sel = null; changed(); });
+  else if (act === 'odds') { oddsOpen = true; onChange(); }
+  else if (act === 'oclose') { oddsOpen = false; onChange(); }
+  else if (act === 'oadd') { const box = root.querySelector('.rb-ors'); box.insertAdjacentHTML('beforeend', '<div class="rb-or"><input type="text" class="on" maxlength="60" placeholder="Wrestler"><input type="text" class="oo num" maxlength="8" placeholder="+250"><button type="button" class="rbtn" data-act="odel" aria-label="Remove">×</button></div>'); box.lastElementChild.querySelector('input').focus(); }
+  else if (act === 'odel') a.closest('.rb-or').remove();
+  else if (act === 'oreset') { S.odds = null; oddsOpen = false; changed(); }
+  else if (act === 'bioreset') { delete S.cards[norm(cardOpen)]; changed(); }
+}
+function onChangeEvt(e){
+  if (!canWrite || !editing || !sel) return;
+  if (e.target.id === 'rb-team') { setTeam(sel, e.target.value); setTimeout(() => { const f = document.getElementById('rb-name'); f && !f.disabled && f.focus(); }); }
+  else if (e.target.id === 'rb-name') { const v = e.target.value.trim().slice(0, 60); if (v) S.entrants[sel] = v; else delete S.entrants[sel]; changed(); }
+}
+function onSubmit(e){
+  const f = e.target.closest('[data-form]'); if (!f || !canWrite) return;
+  e.preventDefault();
+  if (f.dataset.form === 'declare') {
+    const v = document.getElementById('rb-dname').value.trim().slice(0, 60);
+    if (v && !S.declared.some(x => norm(x) === norm(v))) { S.declared.push(v); changed(); }
+  } else if (f.dataset.form === 'bio') {
+    const v = document.getElementById('rb-bio').value.trim().slice(0, 400);
+    if (v) S.cards[norm(cardOpen)] = v; else delete S.cards[norm(cardOpen)];
+    changed();
+  } else if (f.dataset.form === 'odds') {
+    const list = [], err = document.getElementById('rb-oerr');
+    for (const r of f.querySelectorAll('.rb-or')) {
+      const n = r.querySelector('.on').value.trim(), o = r.querySelector('.oo').value.trim();
+      if (!n && !o) continue;
+      const d = parseOdds(o);
+      if (!n || !d) { err.textContent = `Check ${n || 'the row with ' + o}: odds look like +250 or -150.`; err.hidden = false; return; }
+      list.push([n, Math.round(d * 1000) / 1000]);
+    }
+    if (!list.length) { err.textContent = 'Add at least one wrestler.'; err.hidden = false; return; }
+    list.sort((a, b) => a[1] - b[1]);
+    S.odds = { list, src: document.getElementById('rb-osrc').value.trim().slice(0, 40), date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) };
+    oddsOpen = false; changed();
+  }
+}
+function onKey(e){
+  if (e.key === 'Escape' && (oddsOpen || cardOpen)) { oddsOpen = false; cardOpen = null; onChange(); return; }
+  const wl = e.target.closest && e.target.closest('[data-wr]');
+  if (wl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); cardOpen = wl.dataset.wr; onChange(); }
+  if (e.target.id === 'rb-name' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+}
+
+function init(o){
+  ({ L, owner, logoSrc, esc, onChange } = o);
+  TEAMS = L.entries; TOTAL = TEAMS.reduce((t, e) => t + e.balls, 0) || 30;
+  S = clean(window.LOTTERY_LIVE && String(window.LOTTERY_LIVE.season) === String(L.season) ? window.LOTTERY_LIVE : null);
+  // The live record, when this view can reach the site's database.
+  (async () => {
+    if (!window.claude || typeof window.claude.use !== 'function') return;
+    const db = await window.claude.use('db'); if (!db) return;
+    dbRef = db.doc('lottery/live');
+    dbRef.onSnapshot(snap => {
+      live = true;
+      if (snap.exists && !snap.metadata.hasPendingWrites) { const d = snap.data(); if (String(d.season) === String(L.season)) { S = clean(d); onChange(); } }
+    }, () => {});
+    const user = await window.claude.use('user');
+    canWrite = !!(user && await user.isOwner());
+    onChange();
+  })();
+}
+function bind(root){
+  if (root.dataset.rumble) return; root.dataset.rumble = '1';
+  root.addEventListener('click', onClick); root.addEventListener('change', onChangeEvt);
+  root.addEventListener('submit', onSubmit); root.addEventListener('keydown', onKey);
+}
+window.RumbleUI = { init, bind, html, numsFor: k => numsFor(k), elims: () => S.elims, entrant: n => entrant(n), standings: () => standings() };
+})();
