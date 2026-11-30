@@ -99,6 +99,51 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .rc .st b{display:block;margin-top:4px;font-family:var(--f-pixel);font-size:14px}
 .rc .st b.pos{color:#8CE04A} .rc .st b.neg{color:#FF6A5E}
 
+/* grade breakdown (tap a team's grade) */
+button.hex{border:0;padding:0;cursor:pointer}
+button.hex:hover,button.hex:focus-visible{filter:brightness(1.2) drop-shadow(0 0 6px rgba(255,255,255,.35))}
+.colh[data-gb]{cursor:pointer} .colh[data-gb]:hover,.colh[data-gb]:focus-visible{background:#16244A;outline:none}
+.gtip{margin:-6px 0 14px;font-family:var(--f-head);font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2)}
+.gbx{position:fixed;inset:0;z-index:40;background:rgba(3,5,10,.78);backdrop-filter:blur(4px);display:grid;place-items:start center;overflow-y:auto;padding:max(28px,env(safe-area-inset-top,0px)) 16px 32px}
+.gbx-box{position:relative;width:min(660px,100%);border:2px solid var(--blue);border-radius:12px;background:linear-gradient(135deg,#0F1830,#0A0F1C);padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.gbx-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:2px solid #2A3550;background:#05070D;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.gbx-x:hover,.gbx-x:focus-visible{border-color:var(--gold);color:var(--gold);outline:none}
+.gbx-top{display:grid;grid-template-columns:64px minmax(0,1fr) 58px;gap:14px;align-items:center;padding-right:40px}
+.gbx-top .lg{width:64px;height:64px;border-radius:6px;overflow:hidden;background:#05070D;display:grid;place-items:center;font-family:var(--f-display);font-size:24px}
+.gbx-top .lg img{width:100%;height:100%;object-fit:contain}
+.gbx-top .tn{font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:24px;line-height:1.05;overflow-wrap:anywhere}
+.gbx-top .ow{color:var(--ink-2);font-family:var(--f-head);font-size:14px;margin-top:3px}
+.gbx .st{display:grid;grid-template-columns:1.4fr 1.2fr .8fr .9fr 1fr;margin-top:14px;border:1px solid #1B2540;border-radius:6px;background:#05070D}
+.gbx .st div{padding:8px 4px;text-align:center;border-left:1px solid #1B2540} .gbx .st div:first-child{border-left:0}
+.gbx .st span{display:block;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:1.5px;color:var(--ink-2)}
+.gbx .st b{display:block;margin-top:4px;font-family:var(--f-pixel);font-size:14px}
+.gbx .st b.pos{color:#8CE04A} .gbx .st b.neg{color:#FF6A5E}
+.gbx-why{margin:12px 0 4px;font-size:13px;line-height:1.5;color:var(--ink-2)} .gbx-why b{color:var(--ink)}
+.gbx-scale{display:flex;flex-wrap:wrap;gap:4px 10px;margin:8px 0 2px;font-family:var(--f-head);font-size:12px;color:var(--ink-2)}
+.gbx-scale span{display:inline-flex;align-items:center;gap:4px} .gbx-scale .me{color:var(--gold);font-weight:700}
+.gbx-list{margin-top:14px;border:1px solid #1B2540;border-radius:8px;overflow:hidden;background:#070B16}
+.gr{display:grid;grid-template-columns:42px 44px minmax(0,1fr) 44px 30px 64px;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid #1B2540}
+.gr.h{border-top:0;padding-block:6px;background:#0F1830;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:1.5px;color:var(--ink-2)}
+.gr.h span:nth-child(n+4){text-align:right} .gr.h span:nth-child(5){text-align:center}
+.gr[data-pid]{cursor:pointer} .gr[data-pid]:hover{background:#0F1830}
+.gr .no{font-family:var(--f-pixel);font-size:11px;color:#C9D3EA}
+.gr .ph{width:44px;height:44px;border-radius:4px;overflow:hidden;display:grid;place-items:center;font-family:var(--f-display);font-size:16px}
+.gr .ph img{width:100%;height:100%;object-fit:cover;object-position:top}
+.gr .n{font-family:var(--f-head);font-weight:700;font-size:15px;text-transform:uppercase;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr .m{font-size:12px;color:var(--ink-2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr .tag{display:inline-block;font-family:var(--f-head);font-size:10px;letter-spacing:1px;padding:1px 5px;margin-left:6px;border-radius:3px;vertical-align:2px}
+.gr .tag.best{background:rgba(63,191,74,.2);color:#8CE04A} .gr .tag.worst{background:rgba(227,52,31,.2);color:#FF8A7A} .gr .tag.gone{background:#1B2540;color:var(--ink-2)}
+.gr .pts{font-family:var(--f-pixel);font-size:13px;text-align:right}
+.gr .gb{justify-self:center}
+.gr .v{font-family:var(--f-pixel);font-size:12px;text-align:right;color:#8CE04A} .gr .v.neg{color:#FF6A5E}
+@media (max-width:520px){
+  .gbx-box{padding:14px} .gbx-top{grid-template-columns:48px minmax(0,1fr) 46px;gap:10px} .gbx-top .lg{width:48px;height:48px} .gbx-top .tn{font-size:19px}
+  .gbx-top .hex{width:46px;height:51px;font-size:19px} .gbx .st div{padding:7px 2px} .gbx .st b{font-size:11px} .gbx .st span{font-size:10px;letter-spacing:.5px}
+  .gr .m{white-space:normal;line-height:1.3}
+  .gr{grid-template-columns:32px 36px minmax(0,1fr) 40px 24px 60px;gap:5px;padding:6px 8px} .gr .ph{width:36px;height:36px}
+  .gr .n{font-size:13px} .gr .m{font-size:11px} .gr .no{font-size:9px} .gr .pts{font-size:11px} .gr .v{font-size:10px} .gr.h{font-size:9px;letter-spacing:.5px}
+}
+
 /* the board */
 .board-wrap{margin-top:6px;overflow-x:auto;border:2px solid var(--blue);border-radius:10px;background:#070B16;padding:10px}
 .board{display:grid;gap:6px;min-width:max-content}
@@ -221,11 +266,11 @@ function render(){
   const awards=`<section class="awards" aria-label="Awards">${award('best','Best pick',A.best,d)}${award('steal','Late steal',A.steal,d)}${award('bust','Biggest bust',A.bust,d)}${award('last','Mr. Irrelevant',A.last,d)}</section>`;
   const cards=d.cards.map((c,i)=>`<article class="rc${i===0?' n1':''}"><div class="top1"><span class="lg">${logo(c.owner)}<span class="rk">#${i+1}${i===0?' ♛':''}</span></span>
       <div><div class="tn" data-owner="${esc(c.owner)}"><a href="team.html#${esc(owner(c.owner).name)}">${esc(owner(c.owner).team)}</a></div><div class="ow">${esc(owner(c.owner).name)}</div></div>
-      <span class="hex ${gcls(c.grade)}">${esc(c.grade)}</span></div>
+      <button type="button" class="hex ${gcls(c.grade)}" data-gb="${esc(c.owner)}" aria-label="${esc(owner(c.owner).team)}: grade ${esc(c.grade)}. See the breakdown">${esc(c.grade)}</button></div>
     <div class="st"><div><span>VALUE</span><b class="num ${c.value>=0?'pos':'neg'}">${c.value>=0?'+':''}${f1(c.value)}</b></div><div><span>PTS</span><b class="num">${Math.round(c.pts)}</b></div>
       <div><span>HITS</span><b class="num">${c.hits}</b></div><div><span>BUSTS</span><b class="num">${c.busts}</b></div><div><span>KEPT</span><b class="num">${c.kept}/${c.picks}</b></div></div></article>`).join('');
   const gradeOf=o=>(d.cards.find(c=>c.owner===o)||{}).grade;
-  const head=d.columns.map(c=>`<div class="colh"><span class="lg">${logo(c.owner)}${gradeOf(c.owner)?`<span class="hex ${gcls(gradeOf(c.owner))}">${esc(gradeOf(c.owner))}</span>`:''}</span><b>${esc(c.team)}</b></div>`).join('');
+  const head=d.columns.map(c=>`<div class="colh"${gradeOf(c.owner)?` data-gb="${esc(c.owner)}" tabindex="0" role="button" aria-label="${esc(c.team)}: grade ${esc(gradeOf(c.owner))}. See the breakdown"`:''}><span class="lg">${logo(c.owner)}${gradeOf(c.owner)?`<span class="hex ${gcls(gradeOf(c.owner))}">${esc(gradeOf(c.owner))}</span>`:''}</span><b>${esc(c.team)}</b></div>`).join('');
   const bySlot={};for(const p of d.picks)bySlot[p.round+':'+p.slot]=p;
   let grid=`<div></div>${head}`;
   for(let r=1;r<=d.rounds;r++){
@@ -241,7 +286,7 @@ function render(){
   }
   app.innerHTML=`<div class="head"><h1>Draft recap</h1><span class="sub">${esc(d.title)} · graded through week ${D.league.latestWeek}, ${D.league.season}</span><div class="tabs" role="group" aria-label="Draft">${tabs}</div></div>
     ${awards}
-    <h2 class="big">Report cards</h2><div class="cards">${cards}</div>
+    <h2 class="big">Report cards</h2><p class="gtip">Tap a grade to see how it was figured</p><div class="cards">${cards}</div>
     <h2 class="big">The board</h2>
     <div class="board-wrap"><div class="board" style="grid-template-columns:44px repeat(${d.columns.length},124px)">${grid}</div></div>
     <div class="legend"><span><b>Color</b> total points vs. position</span><span>Low</span><span class="grad"></span><span>High</span>
@@ -250,6 +295,55 @@ function render(){
     <footer><span><b>City Boys Dynasty</b> · draft recap</span><span>Drafts and stats from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
 }
 app.addEventListener('click',e=>{const b=e.target.closest('[data-draft]');if(!b)return;cur=D.drafts.find(x=>key(x)===b.dataset.draft);history.replaceState(null,'','#'+b.dataset.draft);render();});
+
+// ---------- grade breakdown ----------
+// Tap a team's grade (report card or board column) for how that draft was graded:
+// every pick it made, what he's scored, his grade and how far he beat or trailed
+// the picks a round either side of his slot. Those add up to the team's value,
+// and the grade is where that value sits against the rest of the draft.
+let gbFrom=null;
+const sgn=v=>(v>=0?'+':'−')+f1(Math.abs(v));
+function breakdown(o){
+  const d=cur, c=d.cards.find(x=>x.owner===o); if(!c) return '';
+  const n=d.cards.length, rank=[...d.cards].sort((a,b)=>b.value-a.value).indexOf(c)+1;
+  const mean=d.cards.reduce((t,x)=>t+x.value,0)/n, sd=Math.sqrt(d.cards.reduce((t,x)=>t+(x.value-mean)**2,0)/n)||1;
+  const picks=d.picks.filter(p=>p.owner===o).sort((a,b)=>a.no-b.no);
+  const rated=picks.filter(p=>p.val!=null).sort((a,b)=>b.val-a.val);
+  const best=rated[0], worst=rated.length>1?rated[rated.length-1]:null;
+  const from=p=>{const col=d.columns.find(x=>x.slot===p.slot);return col&&col.owner&&col.owner!==o?col.owner:null;};
+  const steps=[['A+',mean+sd],['A',mean+sd/2],['B',mean],['C',mean-sd/2],['D',mean-sd],['F',null]];
+  const scale=steps.map(([g,cut],i)=>`<span class="${g===c.grade?'me':''}"><span class="gb ${gcls(g)}">${g}</span>${cut==null?'under '+sgn(steps[i-1][1]):'over '+sgn(cut)}</span>`).join('');
+  const rows=picks.map(p=>{const f=from(p);return `<div class="gr"${tap(p)}>
+    <span class="no num">${esc(p.label)}</span><span class="ph" style="background:${TEAM_COLOR[p.nfl]||'#243049'}">${portrait(p)}</span>
+    <div><div class="n">${esc(short(p.name))}${p===best?'<span class="tag best">Best</span>':p===worst?'<span class="tag worst">Worst</span>':''}${p.kept?'':'<span class="tag gone">Gone</span>'}</div>
+      <div class="m">${esc(p.pos)} · ${esc(p.nfl||'FA')}${p.posDrafted?` · ${esc(p.posDrafted)} → ${esc(p.posFinish)}`:''}${f?` · pick from ${esc(owner(f).team)}`:''}</div></div>
+    <span class="pts num">${Math.round(p.pts)}</span>${gbadge(p.grade)}<span class="v num${p.val<0?' neg':''}">${p.val==null?'—':sgn(p.val)}</span></div>`;}).join('');
+  return `<div class="gbx" id="gbx" role="dialog" aria-modal="true" aria-label="${esc(owner(o).team)} ${esc(d.title)} grade"><div class="gbx-box">
+    <button type="button" class="gbx-x" data-gbclose aria-label="Close">×</button>
+    <div class="gbx-top"><span class="lg">${logo(o)}</span><div><div class="tn">${esc(owner(o).team)}</div><div class="ow">${esc(d.title)} · #${rank} of ${n}</div></div><span class="hex ${gcls(c.grade)}">${esc(c.grade)}</span></div>
+    <div class="st"><div><span>VALUE</span><b class="num ${c.value>=0?'pos':'neg'}">${sgn(c.value)}</b></div><div><span>PTS</span><b class="num">${Math.round(c.pts)}</b></div>
+      <div><span>HITS</span><b class="num">${c.hits}</b></div><div><span>BUSTS</span><b class="num">${c.busts}</b></div><div><span>KEPT</span><b class="num">${c.kept}/${c.picks}</b></div></div>
+    <p class="gbx-why">Each pick is graded on what he's scored since the draft for his position, against the picks a round either side of his slot. <b>VS SLOT</b> is how far ahead or behind them he is, in points. Add those up and you get the team's <b>value: ${sgn(c.value)}</b>, #${rank} of ${n}. The draft average is ${sgn(mean)}, and the grade is how far above or below that a team lands:</p>
+    <div class="gbx-scale">${scale}</div>
+    <div class="gbx-list"><div class="gr h"><span>PICK</span><span></span><span>PLAYER</span><span>PTS</span><span>GR</span><span>VS SLOT</span></div>${rows}</div>
+  </div></div>`;
+}
+function openGrade(o,el){
+  closeGrade(true); const html=breakdown(o); if(!html) return;
+  gbFrom=el||null; document.body.insertAdjacentHTML('beforeend',html); document.body.style.overflow='hidden';
+  const v=document.getElementById('gbx');
+  v.addEventListener('click',e=>{if(e.target===v||e.target.closest('[data-gbclose]')) closeGrade();});
+  v.querySelector('.gbx-x').focus();
+}
+function closeGrade(quiet){
+  const v=document.getElementById('gbx'); if(!v) return;
+  v.remove(); document.body.style.overflow='';
+  if(!quiet&&gbFrom&&gbFrom.isConnected) gbFrom.focus();
+}
+app.addEventListener('click',e=>{const g=e.target.closest('[data-gb]'); if(g) openGrade(g.dataset.gb,g);});
+app.addEventListener('keydown',e=>{const g=e.target.closest('.colh[data-gb]'); if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openGrade(g.dataset.gb,g);}});
+// Esc closes a player card first (card.js), then the breakdown.
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('veil')&&document.getElementById('gbx')) closeGrade();},true);
 render();
 })();
 </script>

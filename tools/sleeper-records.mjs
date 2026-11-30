@@ -846,7 +846,8 @@ async function draftRecaps() {
       const last = rows[rows.length - 1];
       out.push({ id: d.draft_id, year, kind: startup ? 'Startup' : 'Rookie', title: `${year} ${startup ? 'Startup' : 'Rookie'} Draft`, type: d.type,
         teams, rounds, columns, picks: rows.map(r => ({ no: r.no, round: r.round, slot: r.slot, label: r.label, id: r.id, name: r.name, pos: r.pos, nfl: r.nfl,
-          owner: r.owner, pts: r.pts, ppg: r.ppg, gp: r.gp, grade: r.grade || null, heat: r.heat, kept: r.kept })),
+          owner: r.owner, pts: r.pts, ppg: r.ppg, gp: r.gp, grade: r.grade || null, heat: r.heat, kept: r.kept,
+          val: r.delta, forTeam: r.forTeam, posDrafted: r.posDrafted, posFinish: r.posFinish })),
         cards, awards: { best: pickFields(best), steal: pickFields(steal), bust: pickFields(early), last: pickFields(last) } });
     }
   }

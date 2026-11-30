@@ -202,6 +202,35 @@ table.hist td.f{font-family:var(--f-head);letter-spacing:1px;text-transform:uppe
 .ever .gone{color:#FF8A7A;font-weight:700}
 .ever .here{color:#8CE04A;font-weight:700}
 .everwrap{overflow-x:auto;border:1px solid #1B2540;border-radius:8px}
+/* draft picks: best and worst */
+.dps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:620px;margin:16px auto 0}
+.dp{position:relative;border:3px solid var(--green);border-radius:10px;overflow:hidden;background:#0B1020;cursor:pointer;display:flex;flex-direction:column}
+.dp.worst{border-color:var(--red)}
+.dp .k{position:absolute;top:12px;left:12px;z-index:2;font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:4px 8px;background:var(--green);color:#04150A}
+.dp.worst .k{background:var(--red);color:#fff}
+.dp .pk{position:absolute;top:10px;right:12px;z-index:2;font-family:var(--f-pixel);font-size:14px;color:#fff;text-shadow:0 2px 0 #000}
+.dp .pic{aspect-ratio:1/.9;display:grid;place-items:center;overflow:hidden;font-family:var(--f-display);font-size:56px}
+.dp .pic img{width:100%;height:100%;object-fit:cover;object-position:top}
+.dp.worst .pic img{filter:grayscale(1) contrast(1.1)}
+.dp .plate{margin:-2px 10px 10px;border:2px solid var(--green);background:#05070D;padding:8px 10px}
+.dp.worst .plate{border-color:var(--red)}
+.dp .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.dp .nm{font-family:var(--f-pixel);font-size:13px;line-height:1.4;text-transform:uppercase;overflow-wrap:anywhere;min-width:0}
+.dp .pp{font-family:var(--f-pixel);font-size:15px;color:#8CE04A;white-space:nowrap} .dp.worst .pp{color:#FF6A5E}
+.dp .pp small{font-family:var(--f-head);font-size:10px;color:var(--ink-2);margin-left:3px}
+.dp .r2{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-family:var(--f-head);font-size:13px;color:var(--ink-2)}
+.dp .r2 b{color:var(--ink);font-weight:700;white-space:nowrap}
+.dp .r3{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:6px;font-family:var(--f-head);font-size:13px;color:var(--ink-2)}
+.dp .r3 .v{font-family:var(--f-pixel);font-size:12px;color:#8CE04A} .dp .r3 .v.neg{color:#FF6A5E}
+.dp .r3 .gonetag{margin-left:0;vertical-align:0}
+.gb{font-family:var(--f-display);font-size:12px;padding:1px 5px;border-radius:2px;color:#04150A}
+.g-Ap,.g-A{background:linear-gradient(180deg,#5FE06A,#22912C)} .g-B{background:linear-gradient(180deg,#B7E85A,#6FA51F)}
+.g-C{background:linear-gradient(180deg,#F7D046,#C99A10)} .g-D{background:linear-gradient(180deg,#FFA94D,#D2691E)} .g-F{background:linear-gradient(180deg,#FF6A5E,#B3261E);color:#fff}
+.dp-note{max-width:620px;margin:12px auto 0;text-align:center;font-size:13px;color:var(--ink-3)}
+@media (max-width:520px){.dps{gap:10px}.dp .plate{margin:-2px 6px 6px;padding:7px 8px}
+  .dp .r1{flex-direction:column;align-items:flex-start;gap:3px}.dp .nm{font-size:10px;white-space:normal;overflow-wrap:anywhere}.dp .pp{font-size:12px}
+  .dp .r2{font-size:11px;flex-direction:column;gap:2px}.dp .r3{font-size:11px}.dp .r3 .v{font-size:10px}
+  .dp .k{font-size:10px;letter-spacing:.5px;padding:3px 6px;top:7px;left:7px}.dp .pk{font-size:10px;top:8px;right:7px}}
 .morebtn{display:block;margin:12px auto 0;padding:10px 18px;border:2px solid var(--blue);border-radius:6px;background:#0A1020;font-family:var(--f-head);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
 .morebtn:hover{border-color:var(--gold);color:var(--gold)}
 @media (max-width:1000px){.away{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -368,6 +397,7 @@ function teamPage(T){
     `<div class="ribbon"><h2>Bench</h2></div><div class="panel" data-now><div class="cards">${bench}</div></div>`+taxi+
     `<div class="ribbon"><h2>Who scored</h2></div><div class="panel" data-now>${who}</div>`+
     `<div class="ribbon"><h2>Trades</h2></div><div class="panel">${tradesSection(T)}</div>`+
+    `<div class="ribbon"><h2>Draft picks</h2></div><div class="panel">${draftSection(T)}</div>`+
     `<div class="ribbon"><h2>What could've been</h2></div><div class="panel">${couldSection(T)}</div>`+
     `<div class="ribbon"><h2>Team record book</h2></div><div class="panel">${recs}<h3 class="lineup-h" style="margin-top:30px;font-family:var(--f-display);font-style:italic;font-size:30px;text-transform:uppercase;color:#DCE4F5">Top lineup ever</h3>${lineup}${lists}</div>`;
 }
@@ -398,6 +428,31 @@ document.addEventListener('click',e=>{
   tradesAll=!tradesAll; document.getElementById('alltrades').hidden=!tradesAll;
   b.textContent=tradesAll?'Hide the rest':`See all ${b.dataset.n} trades`;
 });
+
+// ---------- draft picks ----------
+// The best and worst pick this team has made in any league draft: how far the
+// player has beaten (or trailed) the picks a round either side of his slot, in
+// points, the same measure the draft recap grades on.
+const gcls=g=>g?'g-'+g.replace('+','p'):'';
+const dkey=d=>`${d.year}-${d.kind.toLowerCase()}`;
+function draftSection(T){
+  const mine=(D.drafts||[]).flatMap(d=>d.picks.filter(p=>p.owner===T.owner&&p.val!=null).map(p=>({...p,draft:d})));
+  if(!mine.length) return `<p class="notrades">No draft picks yet.</p>`;
+  const ranked=[...mine].sort((a,b)=>b.val-a.val);
+  const best=ranked[0], worst=ranked.length>1&&ranked[ranked.length-1].val<best.val?ranked[ranked.length-1]:null;
+  const drafts=new Set(mine.map(p=>p.draft.id)).size, kept=mine.filter(p=>p.kept).length;
+  const hits=mine.filter(p=>p.grade==='A+'||p.grade==='A').length, busts=mine.filter(p=>p.grade==='F').length;
+  const card=(p,cls,label)=>{const ph=pic(p);return `<article class="dp ${cls}"${tap(p)}><span class="k">${label}</span><span class="pk num">${esc(p.label)}</span>
+    <div class="pic" style="background:${ph.bg}">${ph.html}</div>
+    <div class="plate"><div class="r1"><span class="nm">${esc(short(p.name))}</span><span class="pp num">${Math.round(p.pts)}<small>PTS</small></span></div>
+      <div class="r2"><span>${p.draft.year} ${esc(p.draft.kind)}</span><b class="num">${esc(p.posDrafted)} → ${esc(p.posFinish)}</b></div>
+      <div class="r3">${p.grade?`<span class="gb ${gcls(p.grade)}">${esc(p.grade)}</span>`:''}<span class="v num${p.val<0?' neg':''}">${p.val>=0?'+':'−'}${f1(Math.abs(p.val))}</span><span>vs. his slot</span>${p.kept?'':'<span class="gonetag">Gone</span>'}</div></div></article>`;};
+  const latest=[...new Set(mine.map(p=>p.draft))].sort((a,b)=>b.year-a.year)[0];
+  return `<p class="cwb-lede"><b class="num">${mine.length}</b> picks in ${drafts} draft${drafts===1?'':'s'} · <b class="num">${hits}</b> hit${hits===1?'':'s'} · <b class="num">${busts}</b> bust${busts===1?'':'s'} · <b class="num">${kept}</b> still here</p>
+    <div class="dps">${card(best,'best','Best pick')}${worst?card(worst,'worst','Worst pick'):''}</div>
+    <p class="dp-note">Points are everything he's scored since the draft, for any team. "vs. his slot" is how far that beats or trails the picks a round either side of his, in points; the grade ranks it within that draft.</p>
+    <div class="tr-actions"><a href="draft.html#${esc(dkey(latest))}">Draft recaps</a></div>`;
+}
 
 // ---------- what could've been ----------
 // Everyone who has ever been on this roster: the lineup they could field if they'd

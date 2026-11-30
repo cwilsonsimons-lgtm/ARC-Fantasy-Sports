@@ -189,7 +189,7 @@ function openCard(pid,season){
 }
 function closeCard(quiet){
   const v=document.getElementById('veil'); if(!v) return;
-  v.remove(); document.body.style.overflow='';
+  v.remove(); document.body.style.overflow=document.querySelector('[aria-modal="true"]')?'hidden':'';  // another pop-up still open underneath
   if(!quiet){ if(location.hash.startsWith('#p')) history.replaceState(null,'',location.pathname+location.search+pageHash); if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pid]'); if(t&&!t.closest('#veil')){lastFocus=t;openCard(t.dataset.pid);}});
