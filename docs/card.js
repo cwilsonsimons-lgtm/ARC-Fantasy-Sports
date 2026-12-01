@@ -70,6 +70,7 @@ style.textContent=`/* ---------- player card ---------- */
 .used.S{color:var(--green)} .used.B{color:var(--gold-2)}
 .pc-txt{min-width:0;padding-top:22px}
 .pc-streak{-webkit-text-fill-color:initial;color:initial;filter:none;font-style:normal;font-size:.7em;vertical-align:.15em}
+.bdgi{white-space:nowrap} .bdgi .streak+.streak{margin-left:.08em}
 .streak{-webkit-text-fill-color:initial;color:initial;filter:none;text-shadow:none;font-style:normal;margin-left:.25em;font-size:.95em;line-height:1;text-decoration:none;display:inline-block}
 .pc-name{overflow-wrap:anywhere}
 .bdgs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
@@ -120,6 +121,11 @@ COLS.TE=COLS.WR; COLS.K=[]; COLS['D/ST']=[];
 const ordinalPos=(pos,n)=>pos==='D/ST'?`DST${n}`:`${pos}${n}`;
 let lastFocus=null, pageHash='';
 const streakOf=c=>(c&&c.badges||[]).find(b=>b.k==='hot'||b.k==='cold')||null;
+// The owner's order for badges, next to names and on the card: the streak first,
+// then Record Breaker, Ring Bearer, Bench Mob, Waiver Wire Gem, Homie Hopper, Day One.
+const BADGE_ORDER=['hot','cold','record','ring','bench','gem','hopper','dayone'];
+const bRank=k=>{const i=BADGE_ORDER.indexOf(k);return i<0?99:i;};
+const badgesOf=c=>[...(c&&c.badges||[])].sort((a,b)=>bRank(a.k)-bRank(b.k));
 
 // 🔥 / ❄️ after a player's name where the page shows him now (sections marked
 // data-now: this week, current rosters, this season's leaders), never in history
@@ -138,13 +144,14 @@ function markStreaks(root){
   (root.querySelectorAll?root:document).querySelectorAll('[data-now] [data-pid],[data-now][data-pid]').forEach(el=>{
     if(el.closest('#veil')||el.dataset.streak) return;
     el.dataset.streak='1';
-    const s=streakOf(D.cards&&D.cards[el.dataset.pid]); if(!s) return;
+    const bs=badgesOf(D.cards&&D.cards[el.dataset.pid]); if(!bs.length) return;
     const name=D.cards[el.dataset.pid].name, sp=name.indexOf(' ');
     const names=[name]; if(sp>0) names.push(name[0]+'. '+name.slice(sp+1)); // "J. Allen" style too
     const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
     let t; while((t=w.nextNode())){ if(t.nodeValue.trim()&&names.some(n=>t.nodeValue.includes(n))){
-      const i=document.createElement('i'); i.className='streak'; i.textContent=s.icon; i.title=s.text; i.setAttribute('aria-label',s.name);
-      t.parentNode.insertBefore(i,t.nextSibling); break; } }
+      const box=document.createElement('span'); box.className='bdgi';
+      for(const s of bs){const i=document.createElement('i'); i.className='streak'; i.textContent=s.icon; i.title=`${s.name}: ${s.text}`; i.setAttribute('aria-label',s.name); box.appendChild(i);}
+      t.parentNode.insertBefore(box,t.nextSibling); break; } }
   });
 }
 markStreaks(document);
@@ -152,6 +159,7 @@ new MutationObserver(ms=>{ if(ms.some(m=>m.addedNodes.length)) markStreaks(docum
 
 function openCard(pid,season){
   const c=D.cards&&D.cards[pid]; if(!c||!c.seasons.length) return;
+  if(c.badges) c.badges=badgesOf(c);   // the owner's badge order on the card too
   const S=c.seasons.find(x=>x.season===season)||c.seasons[0];
   const d=c.draft;
   const acquired=d?`<div class="v num">${d.round}.${String(d.pick).padStart(2,'0')}</div><div class="n">${d.season} ${d.kind} draft · ${esc(owner(d.by).name)}</div>`
