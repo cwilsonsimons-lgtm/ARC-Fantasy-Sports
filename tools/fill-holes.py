@@ -38,7 +38,16 @@ def holes(img):
     im = np.array(img).astype(np.int32); a = im[..., 3]
     low = a < 250
     lab, _ = ndimage.label(low)
-    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])).tolist())
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])).tolist()) - {0}
+    # The real background is the biggest region touching the frame. Small ones that
+    # touch the frame low in the picture are sleeve stripes the bust's crop cut
+    # open: treat them as holes too.
+    sizes = ndimage.sum(low, lab, list(border)) if border else []
+    main = max(zip(sizes, border))[1] if border else None
+    for i, n in zip(list(border), sizes):
+        if i == main or n > 0.04 * SIZE * SIZE: continue
+        ys = np.where(lab == i)[0]
+        if ys.mean() > 0.55 * SIZE: border.discard(i)
     out = []
     for i, sl in enumerate(ndimage.find_objects(lab), 1):
         if i in border or sl is None:
