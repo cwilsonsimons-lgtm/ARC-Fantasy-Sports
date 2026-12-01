@@ -122,8 +122,8 @@ const ordinalPos=(pos,n)=>pos==='D/ST'?`DST${n}`:`${pos}${n}`;
 let lastFocus=null, pageHash='';
 const streakOf=c=>(c&&c.badges||[]).find(b=>b.k==='hot'||b.k==='cold')||null;
 // The owner's order for badges on the card: the streak first,
-// then Record Breaker, Ring Bearer, Bench Mob, Waiver Wire Gem, Homie Hopper, Day One.
-const BADGE_ORDER=['hot','cold','record','ring','bench','gem','hopper','dayone'];
+// then Title MVP, Record Breaker, Ring Bearer, Bench Mob, Waiver Wire Gem, Homie Hopper, Day One.
+const BADGE_ORDER=['hot','cold','mvp','record','ring','bench','gem','hopper','dayone'];
 const bRank=k=>{const i=BADGE_ORDER.indexOf(k);return i<0?99:i;};
 const badgesOf=c=>[...(c&&c.badges||[])].sort((a,b)=>bRank(a.k)-bRank(b.k));
 
@@ -180,7 +180,7 @@ function openCard(pid,season){
     <div class="pc-top" style="--tc:${TEAM_COLOR[nflThen]||'#243049'}">
       <div class="pc-pic" data-fb="${esc(initials(c.name))}"><img src="${esc(headshot(c))}" alt="" onerror="${imgFail}"></div>
       <div class="pc-txt"><h2 class="pc-name" id="pc-name">${esc(c.name)}${streakOf(c)?`<span class="pc-streak" title="${esc(streakOf(c).text)}"> ${streakOf(c).icon}</span>`:''}</h2>
-        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='record'||b.k==='dayone'||b.k==='hot'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
+        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='mvp'||b.k==='record'||b.k==='dayone'||b.k==='hot'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
         <div class="pc-sub">${esc(c.pos)} · ${esc(nflThen||'FA')} · ${S.owners} owner${S.owners===1?'':'s'} ${S.season===L.season?'this season':'in '+S.season}</div></div>
       <button class="pc-close" id="pc-close" aria-label="Close player card">✕</button>
     </div>

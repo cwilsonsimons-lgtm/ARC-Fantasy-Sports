@@ -1298,6 +1298,11 @@ for (const pid of cardIds) {
   const allTime = best[0];
 
   const counts = {};
+  // Championship team MVPs, as named by the league owner. Add one each title.
+  const TITLE_MVPS = [
+    { pid: '6770', season: 2024, team: 'Starvin Marvin' },   // Joe Burrow
+    { pid: '9493', season: 2025, team: 'Brady Bunch' },      // Puka Nacua
+  ];
   for (const [pid, card] of Object.entries(cards)) {
     const b = [];
     const logs = card.seasons.flatMap(S => S.log.map(r => ({ ...r, season: S.season })));
@@ -1365,6 +1370,11 @@ for (const pid of cardIds) {
         text: `Picked up by ${a.team} ${a.pre ? `before the ${a.season} season` : `in Week ${a.week}, ${a.season}`} · ${pos}${fin.rank} in ${fin.y}${fin.y === curSeason && cur.league.status !== 'complete' ? ' so far' : ''}` });
       break;
     }
+
+    // Title MVP: named by the owner as his title team's MVP (TITLE_MVPS, top of this block).
+    const mvps = TITLE_MVPS.filter(m => m.pid === pid);
+    if (mvps.length) b.push({ k: 'mvp', icon: '🏆', name: 'Title MVP',
+      text: mvps.map(m => `MVP of ${m.team}'s ${m.season} championship team`).join(' · ') });
 
     // Record Breaker: holds a league record.
     const recs = [];
