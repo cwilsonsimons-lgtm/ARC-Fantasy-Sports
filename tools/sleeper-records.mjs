@@ -1330,6 +1330,12 @@ for (const pid of cardIds) {
     const r = cards[c.started]?.seasons.find(x => x.season === c.season)?.log.find(x => x.w === c.week);
     c.startedWhy = r?.bye ? 'bye' : r?.out ? 'out' : null;
   }
+  // Draft recap rings: a pick who started in a title game for the team that
+  // drafted him, and that team won it.
+  for (const d of data.drafts || []) for (const pk of d.picks) {
+    const yrs = started.filter(r => r.pid === pk.id && r.owner === pk.owner && r.kind === 'Championship' && champOf[r.season] === r.owner).map(r => r.season);
+    if (yrs.length) pk.ring = [...new Set(yrs)].sort();
+  }
   console.log('Badges:', Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', '));
 }
 

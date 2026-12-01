@@ -143,9 +143,10 @@ button.hex:hover,button.hex:focus-visible{filter:brightness(1.2) drop-shadow(0 0
   .gbx-top .hex{width:46px;height:51px;font-size:19px} .gbx .st div{padding:7px 2px} .gbx .st b{font-size:11px} .gbx .st span{font-size:10px;letter-spacing:.5px}
   .gr .m{white-space:normal;line-height:1.3}
   .gr{grid-template-columns:32px 36px minmax(0,1fr) 40px 24px 60px;gap:5px;padding:6px 8px} .gr .ph{width:36px;height:36px}
-  .gr .n{font-size:13px} .gr .m{font-size:11px} .gr .no{font-size:9px} .gr .pts{font-size:11px} .gr .v{font-size:10px} .gr.h{font-size:9px;letter-spacing:.5px}
+  .gr .n{font-size:13px;white-space:normal;overflow:visible} .gr .n .tag{margin-left:4px} .gr .m{font-size:11px} .gr .no{font-size:9px} .gr .pts{font-size:11px} .gr .v{font-size:10px} .gr.h{font-size:9px;letter-spacing:.5px}
 }
 
+.ring{font-family:system-ui,sans-serif;font-size:.95em;margin-left:4px;letter-spacing:0;white-space:nowrap}
 /* the board */
 .board-wrap{margin-top:6px;overflow-x:auto;border:2px solid var(--blue);border-radius:10px;background:#070B16;padding:10px}
 .board{display:grid;gap:6px;min-width:max-content}
@@ -246,6 +247,8 @@ const logo=id=>{const s=logoSrc(id);return s?`<img src="${esc(s)}" alt="">`:esc(
 const portrait=p=>{const src=ART.players[p.id]||`https://sleepercdn.com/content/nfl/players/${p.id}.jpg`;return `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.parentNode.insertAdjacentText('beforeend','${esc(initials(p.name))}');this.remove()">`;};
 const tap=p=>D.cards&&D.cards[p.id]?` data-pid="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)} player card"`:'';
 const gcls=g=>g?'g-'+g.replace('+','p'):'';
+// 💍 after a pick who started in a title game the drafting team won.
+const ring=p=>p.ring&&p.ring.length?`<span class="ring" title="Started in ${p.ring.length>1?'title wins in ':'the '}${p.ring.join(', ')}${p.ring.length>1?'':' title win'} for ${esc(owner(p.owner).team)}" aria-label="Championship starter">💍${p.ring.length>1?'×'+p.ring.length:''}</span>`:'';
 const gbadge=g=>g?`<span class="gb ${gcls(g)}">${esc(g)}</span>`:'<span class="gb na" title="Fewer than 3 games">—</span>';
 // Production against his position, low to high: red, orange, yellow, green.
 const heat=h=>{if(h==null) return '#3A4157';const stops=[[0,[179,38,30]],[.3,[232,116,59]],[.55,[242,193,78]],[.78,[158,211,79]],[1,[47,158,68]]];
@@ -259,7 +262,7 @@ function award(cls,label,p,d){
   if(!p) return `<div class="aw ${cls} empty"><span class="k">${label}</span><div class="pic"></div><div class="plate"><div class="nm">None yet</div></div></div>`;
   return `<article class="aw ${cls}"${tap(p)}><span class="k">${label}</span><span class="pk">${esc(p.label)}</span>
     <div class="pic" style="background:${TEAM_COLOR[p.nfl]||'#243049'}">${portrait(p)}</div>
-    <div class="plate"><div class="r1"><span class="nm">${esc(short(p.name))}</span><span class="pp num">${Math.round(p.pts)}<small>PTS</small></span></div>
+    <div class="plate"><div class="r1"><span class="nm">${esc(short(p.name))}${ring(p)}</span><span class="pp num">${Math.round(p.pts)}<small>PTS</small></span></div>
       <div class="r2"><span>${esc(owner(p.owner).team)}</span><b class="num">${esc(p.posDrafted)} → ${esc(p.posFinish)}</b></div></div></article>`;
 }
 function render(){
@@ -283,7 +286,7 @@ function render(){
       const via=p.owner!==c.owner?`<span class="via" title="Picked by ${esc(owner(p.owner).team)}">${logoSrc(p.owner)?`<img src="${esc(logoSrc(p.owner))}" alt="">`:''}</span>`:'';
       grid+=`<div class="cell" style="--heat:${heat(p.heat)}"${tap(p)} title="${esc(p.name)} · ${p.gp} games · ${f1(p.pts)} pts">
         <div class="ph">${portrait(p)}<span class="no">${esc(p.label)}</span><span class="ps">${esc(p.pos)}</span>${via}</div>
-        <div class="bt"><div class="nm">${esc(short(p.name))}</div><div class="r"><b class="num">${Math.round(p.pts)}</b>${gbadge(p.grade)}</div></div></div>`;
+        <div class="bt"><div class="nm">${esc(short(p.name))}${ring(p)}</div><div class="r"><b class="num">${Math.round(p.pts)}</b>${gbadge(p.grade)}</div></div></div>`;
     }
   }
   app.innerHTML=`<div class="head"><h1>Draft recap</h1><span class="sub">${esc(d.title)} · graded through week ${D.league.latestWeek}, ${D.league.season}</span><div class="tabs" role="group" aria-label="Draft">${tabs}</div></div>
@@ -317,7 +320,7 @@ function breakdown(o){
   const scale=steps.map(([g,cut],i)=>`<span class="${g===c.grade?'me':''}"><span class="gb ${gcls(g)}">${g}</span>${cut==null?'under '+sgn(steps[i-1][1]):'over '+sgn(cut)}</span>`).join('');
   const rows=picks.map(p=>{const f=from(p);return `<div class="gr"${tap(p)}>
     <span class="no num">${esc(p.label)}</span><span class="ph" style="background:${TEAM_COLOR[p.nfl]||'#243049'}">${portrait(p)}</span>
-    <div><div class="n">${esc(short(p.name))}${p===best?'<span class="tag best">Best</span>':p===worst?'<span class="tag worst">Worst</span>':''}${p.kept?'':'<span class="tag gone">Gone</span>'}</div>
+    <div><div class="n">${esc(short(p.name))}${ring(p)}${p===best?'<span class="tag best">Best</span>':p===worst?'<span class="tag worst">Worst</span>':''}${p.kept?'':'<span class="tag gone">Gone</span>'}</div>
       <div class="m">${esc(p.pos)} · ${esc(p.nfl||'FA')}${p.posDrafted?` · ${esc(p.posDrafted)} → ${esc(p.posFinish)}`:''}${f?` · pick from ${esc(owner(f).team)}`:''}</div></div>
     <span class="pts num">${Math.round(p.pts)}</span>${gbadge(p.grade)}<span class="v num${p.val<0?' neg':''}">${p.val==null?'—':sgn(p.val)}</span></div>`;}).join('');
   return `<div class="gbx" id="gbx" role="dialog" aria-modal="true" aria-label="${esc(owner(o).team)} ${esc(d.title)} grade"><div class="gbx-box">
