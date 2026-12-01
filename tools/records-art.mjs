@@ -110,6 +110,7 @@ const likenessPrompt = p => {
     'fists up, body turned three-quarters toward the right. ' +
     `The person is NFL ${POS[p.pos] || 'player'} ${p.name} from image 2: keep his face shape, eyes, nose, mouth, skin tone, hair and ` +
     'facial hair so he is clearly recognizable, but drawn as a cartoon with ink lines, never photographic or painted. ' +
+    'Keep it clearly cartoon, not realistic: simplified features, no skin texture or pores, no photographic lighting or soft airbrushed shading. ' +
     `${c} football uniform with no logos, no numbers, no text, no helmet.` + HANDS(p) +
     ' Fully transparent background, no floor, no shadow, nothing else in the frame. Tall composition, figure filling the frame.';
 };
