@@ -471,7 +471,7 @@ function mockDraft(){
         ${x.holder!==x.original?`<div class="via">via ${esc(owner(x.original).team)}</div>`:''}</div></article>`;}).join('');
   return `<div class="sh"><h2>${L.season} mock draft</h2><span>${L.final?'Lottery order by odds':'If the season ended today'}</span></div>
     <div class="mock">${cards}</div>
-    <p class="srcs">Picks 1-4 go to the lottery teams in order of their odds; the draw decides the real order. Picks 5-10 are the playoff teams, worst seed first. Players are the top of the class above, in board order, except homer picks: a team takes its favorites whenever one is still on the board (${Object.entries(bias).map(([u,b])=>`${esc(Object.values(D.owners).find(o=>o.name===u)?.team||u)}: ${esc(b.why||'')}`).join(' · ')}). NFL-team favorites kick in once the NFL draft in April gives the prospects teams.</p>`;
+    <p class="srcs">Picks 1-4 go to the lottery teams in order of their odds; the draw decides the real order. Picks 5-10 are the playoff teams in the order they're knocked out, the champion last; teams out in the same round pick lowest regular-season MPF first. Until a playoff game is played, the higher seed is projected to win it. Players are the top of the class above, in board order, except homer picks: a team takes its favorites whenever one is still on the board (${Object.entries(bias).map(([u,b])=>`${esc(Object.values(D.owners).find(o=>o.name===u)?.team||u)}: ${esc(b.why||'')}`).join(' · ')}). NFL-team favorites kick in once the NFL draft in April gives the prospects teams.</p>`;
 }
 
 let year=null;

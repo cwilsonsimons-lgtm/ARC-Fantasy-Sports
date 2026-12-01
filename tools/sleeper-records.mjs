@@ -754,10 +754,26 @@ async function draftLottery() {
       return { ...e, odds: ODDS[i], balls: BALLS[i], holder, holderTeam: owners[holder]?.team || e.team };
     });
   // The whole projected draft order: picks 1-4 by lottery odds (best odds first),
-  // 5-10 the playoff teams in reverse order of seed (the champion's spot last),
-  // the same order every round; each pick shows who owns it today.
+  // then the playoff teams by the round they went out, earliest first (the
+  // champion last); teams out in the same round go lowest MPF first. Before a
+  // playoff game is played, the higher seed is projected to win it. The same order
+  // every round; each pick shows who owns it today.
   const seededTeams = Object.values(data.teams).sort((a, b) => a.seed - b.seed);
-  const slotOrder = [...entries.map(e => e.owner), ...seededTeams.filter(t => t.seed <= nPO).reverse().map(t => t.owner)];
+  const poTeams = seededTeams.filter(t => t.seed <= nPO);
+  // tier: 0 = champion, 1 = lost the final, 2 = lost the semis, ... (bigger = out earlier)
+  const seedTier = seed => Math.ceil(Math.log2(seed));
+  const wbMain = (cur.wb || []).filter(g => !g.p || g.p === 1);
+  const lastR = wbMain.length ? Math.max(...wbMain.map(g => g.r)) : 0;
+  const tierOf = o => {
+    const r = rid(o), t = poTeams.find(x => x.owner === o);
+    const lost = wbMain.find(g => g.l === r);
+    if (lost) return lastR - lost.r + 1;
+    if (wbMain.some(g => g.r === lastR && g.w === r)) return 0;
+    return seedTier(t.seed);
+  };
+  const poOrder = poTeams.map(t => ({ o: t.owner, tier: tierOf(t.owner), mpf: mpf[rid(t.owner)] || 0 }))
+    .sort((a, b) => b.tier - a.tier || a.mpf - b.mpf).map(x => x.o);
+  const slotOrder = [...entries.map(e => e.owner), ...poOrder];
   const rounds = lg.settings.draft_rounds || 4;
   const order = [];
   for (let r = 1; r <= rounds; r++) slotOrder.forEach((o, i) => {

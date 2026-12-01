@@ -25,6 +25,7 @@ every run. Add each new correction to the bottom of its section, dated.
 - Tell bye weeks apart from games a player missed; byes never count against him.
 - Badges: Day One = drafted by the team, never cut or traded away, and in at least his 3rd season with them. Bench Mob and Waiver Wire Gem = this season only. No Iron Man badge. The streak badges are named Hot Streak and Cold Streak (2026-11-30). Only the 🔥/❄️ streak goes next to player names; all badges next to names was tried and rejected (2026-12-01). On the card, badges go in this order: Hot/Cold Streak, Record Breaker, Ring Bearer, Bench Mob, Waiver Wire Gem, Homie Hopper, Day One. Bench Mob = this season only, top 30 at his position with more points on benches than in lineups. No 40/50 Burger.
 - The first playoff round is called the "Play-in".
+- Draft order after the lottery picks: playoff teams by the round they were eliminated, earliest first, champion last; teams out in the same round pick lowest MPF first. MPF counts the regular season only, never playoff weeks (2026-12-01).
 - Mock draft team biases live in `docs/prospects.js` (Klondike Mike: Steelers, Florida Gators, Drew Mestemaker first; Texas Longhorns: Texas Longhorns; Barzal's Balls: Vikings; The Zesty Boyz: Bears; Twin Bowers and Saquon My Balls: Patriots). Use them in every mock draft.
 - Always check phone layouts (390px wide): nothing cut off, nothing oversized.
 - When told "do nothing, change nothing", stop and change nothing.
