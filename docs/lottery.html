@@ -162,6 +162,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .one th:first-child,.one td:first-child{text-align:left}
 .one tr:last-child td{color:var(--gold);font-weight:700}
 
+.mocksel{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--ink);background:#0A1020;border:2px solid var(--blue);border-radius:6px;padding:6px 10px;max-width:100%}
 /* ---------- prospect board ---------- */
 .pros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .pro{border:2px solid var(--blue);border-radius:10px;overflow:hidden;background:#0B1020;display:flex;flex-direction:column}
@@ -368,6 +369,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="sched.js"></script>
 <script src="lottery-history.js"></script>
 <script src="prospects.js"></script>
+<script src="mock-history.js"></script>
 <script src="art-auto.js"></script>
 <script src="rumble.js"></script>
 <script src="lottery-live.js"></script>
@@ -487,10 +489,15 @@ function classBoard(){
 // Round 1: each team takes its favorite still on the board if it has one
 // (prospects.js biases), otherwise the best available in board order. First round only.
 // Picks 1-4 follow the lottery odds.
+// Saved mocks (mock-history.js): one each time the projected order changed. The
+// newest is the live one; older ones use the order and board they were made with.
+const MOCKS=((window.RECORDS_MOCKS||{})[L&&L.season])||[];
+let mockAt=null;   // index into MOCKS, or null for the current one
 function mockDraft(){
   const O=L.order; if(!O||!O.length) return '';
-  const board=(PR&&PR.board)||[];
-  const r1=O.filter(x=>x.round===1);
+  const old=mockAt!=null&&mockAt<MOCKS.length-1?MOCKS[mockAt]:null;
+  const board=old?old.board:((PR&&PR.board)||[]);
+  const r1=old?old.order:O.filter(x=>x.round===1);
   const taken=new Set(), bias=(PR&&PR.biases)||{};
   const picks=r1.map(x=>{
     const B=bias[owner(x.holder).name]||{}, left=board.filter(b=>!taken.has(b.id));
@@ -506,7 +513,9 @@ function mockDraft(){
       <div class="bd"><div class="pn">${p?esc(p.name):'Best available'}</div><div class="ps">${p?`${esc(p.pos)} · ${esc(p.school)}`:'&nbsp;'}</div>${fav?`<div class="homer">Homer pick</div>`:''}
         <div class="ow">${s?`<span class="tlg"><img src="${esc(s)}" alt="">${x.holder!==x.original&&logoSrc(x.original)?`<img class="tlv" src="${esc(logoSrc(x.original))}" alt="" title="Originally ${esc(owner(x.original).team)}'s pick">`:''}</span>`:''}<a href="${teamLink(x.holder)}" style="text-decoration:none">${esc(h.team)}</a></div>
         ${x.holder!==x.original?`<div class="via">via ${esc(owner(x.original).team)}</div>`:''}</div></article>`;}).join('');
-  return `<div class="sh"><h2>${L.season} mock draft</h2><span>${L.final?'Lottery order by odds':'If the season ended today'}</span></div>
+  const sel=MOCKS.length>1?`<label for="mocksel" style="position:absolute;left:-9999px">Mock draft version</label><select id="mocksel" class="mocksel">${MOCKS.map((m,i)=>[m,i]).reverse().map(([m,i])=>`<option value="${i}"${(mockAt==null?MOCKS.length-1:mockAt)===i?' selected':''}>${i===MOCKS.length-1?'Current · ':''}After week ${m.week}${i<MOCKS.length-1?` (${m.date.slice(5).replace('-','/')})`:''}</option>`).join('')}</select>`
+    :`<span>${L.final?'Lottery order by odds':'If the season ended today'}</span>`;
+  return `<div class="sh" id="mock"><h2>${L.season} mock draft</h2>${sel}</div>${old?`<p class="srcs" style="margin:-6px 0 12px">An earlier mock, from when the projected order looked like this after week ${old.week}.</p>`:''}
     <div class="mock">${cards}</div>
     <p class="srcs">Picks 1-4 go to the lottery teams in order of their odds; the draw decides the real order. Picks 5-10 are the playoff teams in the order they're knocked out, the champion last; teams out in the same round pick lowest regular-season MPF first. Until a playoff game is played, the higher seed is projected to win it. Players are the top of the class above, in board order, except homer picks: a team takes its favorites whenever one is still on the board (${Object.entries(bias).map(([u,b])=>`${esc(Object.values(D.owners).find(o=>o.name===u)?.team||u)}: ${esc(b.why||'')}`).join(' · ')}). NFL-team favorites kick in once the NFL draft in April gives the prospects teams.</p>`;
 }
@@ -531,6 +540,12 @@ function render(){
   app.innerHTML=bowl()+meet()+current()+`<div id="rumble" class="rumble">${RU.html()}</div>`+mockDraft()+classBoard()+past()+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
   RU.bind(document.getElementById('rumble'));
 }
+// Mock version picker: blur and redraw once the picker closes (iOS).
+app.addEventListener('change',e=>{
+  if(e.target.id!=='mocksel') return;
+  const v=+e.target.value; e.target.blur();
+  setTimeout(()=>{mockAt=v===MOCKS.length-1?null:v;const s=document.getElementById('mock'),top=s?s.getBoundingClientRect().top:0;render();const s2=document.getElementById('mock');if(s2)scrollBy(0,s2.getBoundingClientRect().top-top);},0);
+});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if(b){year=+b.dataset.year;const y=scrollY;render();scrollTo(0,y);}});
 // The Rumble section re-renders on its own (edits, live updates) without touching the rest.
 function refreshRumble(){
