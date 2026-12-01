@@ -68,7 +68,10 @@ for (let id = LEAGUE; id && id !== '0';) {
   const s = league.settings;
   const lastWeek = league.status === 'complete'
     ? (s.last_scored_leg || 17)
-    : Math.min(s.last_scored_leg || 0, nfl.season === league.season ? nfl.week - 1 : 18);
+    // Once the NFL has moved on to the next week, the last one counts as played even
+    // before Sleeper marks it scored (that waits on stat corrections; the Wednesday
+    // refresh picks up any change).
+    : nfl.season === league.season ? Math.min(18, Math.max(s.last_scored_leg || 0, nfl.week - 1)) : Math.min(s.last_scored_leg || 0, 18);
   const weeks = [];
   for (let w = 1; w <= lastWeek; w++) weeks.push({ week: w, rows: await get(`/league/${id}/matchups/${w}`) });
   seasons.push({ league, users, rosters, wb: wb || [], lb: lb || [], weeks, lastWeek });
