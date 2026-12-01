@@ -175,8 +175,12 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .pro .sc{font-size:12px;color:var(--ink-2);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
 .pro .ln{margin-top:4px;font-family:var(--f-head);font-weight:600;font-size:15px;color:var(--gold)}
 .pro .nt{font-size:12px;color:var(--ink-3);line-height:1.35}
-.pro .int{display:flex;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #1B2540}
-.pro .il{width:34px;height:34px;display:grid;place-items:center;font-family:var(--f-head);font-weight:700;font-size:12px;color:var(--ink-2)} .pro .il img{width:34px;height:34px;object-fit:contain}
+.pro .int{margin-top:8px;padding-top:8px;border-top:1px solid #1B2540}
+.pro .ih{font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);margin-bottom:4px}
+.pro .ir{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:6px;align-items:center;padding:3px 0}
+.pro .il{grid-row:span 2;width:22px;height:22px;display:grid;place-items:center} .pro .il img{width:22px;height:22px;object-fit:contain}
+.pro .it{font-family:var(--f-head);font-weight:700;font-size:12.5px;text-transform:uppercase;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pro .iw{font-size:11px;color:var(--ink-3);line-height:1.2}
 .srcs{margin-top:12px;font-size:12px;color:var(--ink-3)}
 @media (max-width:1000px){.pros{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){
@@ -450,20 +454,26 @@ const posRank=(()=>{const T=Object.values(D.teams||{}),out={};
       .sort((a,b)=>b.v-a.v);
     out[pos]=Object.fromEntries(str.map((x,i)=>[x.o,i+1]));}
   return out;})();
+// Overall pick numbers each team holds (its own or traded for), from the projected order.
+const myPicks=(()=>{const out={},O=(L&&L.order)||[],per=Math.max(1,O.filter(x=>x.round===1).length);
+  for(const x of O)(out[x.holder]||=[]).push({no:(x.round-1)*per+x.pick,label:x.label});return out;})();
 function interest(p){
   const T=Object.values(D.teams||{}); if(!T.length) return '';
   const bias=(PR&&PR.biases)||{}, n=T.length, word={QB:'QB',RB:'RB',WR:'WR',TE:'TE'}[p.pos]||p.pos;
+  const rank=PR.board.indexOf(p)+1;
   const scored=T.map(t=>{const B=bias[owner(t.owner).name]||{}, why=[]; let sc=0;
     if((B.players||[]).includes(p.id)){sc+=3;why.push('Homer: his guy');}
     else if((B.schools||[]).includes(p.school)){sc+=2;why.push(`Homer: ${p.school} fan`);}
     if(p.nfl&&(B.nfl||[]).includes(p.nfl)){sc+=2;why.push(`Homer: ${p.nfl} fan`);}
     const rk=(posRank[p.pos]||{})[t.owner];
     if(rk){const need=(rk-1)/Math.max(1,n-1); sc+=2*need; if(need>=.5) why.push(`Needs ${/^[RF]/.test(word)?'an':'a'} ${word} (${ord(rk)} of ${n})`);}
-    return {o:t.owner,sc,why,rk};})
+    // Draft position: he fits a team picking near his rank on the board.
+    const near=(myPicks[t.owner]||[]).map(x=>({...x,d:Math.abs(x.no-rank)})).sort((a,b)=>a.d-b.d)[0];
+    if(near){const fit=Math.max(0,1-near.d/4); sc+=2.5*fit; if(fit>=.5) why.push(`Picks near him (${near.label})`);}
+    return {o:t.owner,sc,why,rk,near};})
     .sort((a,b)=>b.sc-a.sc||(b.rk||0)-(a.rk||0)).slice(0,3);
-  // Just the logos in a row; the team and reason show on hover (title) and to screen readers.
-  return `<div class="int" role="list" aria-label="Most interested teams">${scored.map(x=>{const s=logoSrc(x.o), tip=`${owner(x.o).team}: ${x.why[0]||`${ord(x.rk)} of ${n} at ${word}`}`;
-    return `<span class="il" role="listitem" title="${esc(tip)}" aria-label="${esc(tip)}">${s?`<img src="${esc(s)}" alt="">`:esc(initials(owner(x.o).team))}</span>`;}).join('')}</div>`;
+  return `<div class="int"><div class="ih">Most interested</div>${scored.map(x=>{const s=logoSrc(x.o);
+    return `<div class="ir"><span class="il">${s?`<img src="${esc(s)}" alt="">`:''}</span><span class="it">${esc(owner(x.o).team)}</span><span class="iw">${esc(x.why.slice(0,2).join(' · ')||`${ord(x.rk)} of ${n} at ${word}`)}</span></div>`;}).join('')}</div>`;
 }
 function classBoard(){
   if(!PR||!PR.board) return '';
