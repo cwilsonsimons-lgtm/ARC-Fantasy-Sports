@@ -108,6 +108,9 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .mck{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:50%;background:var(--gold);color:#1A1200;font-style:normal;font-family:var(--f-head);font-weight:700;font-size:12px;vertical-align:2px}
 .med .mck{width:15px;height:15px;font-size:10px;margin-right:3px}
 
+/* power rankings: week picker and why line */
+.pwsel{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);background:#0A1020;border:2px solid var(--blue);border-radius:6px;padding:6px 10px}
+.prr .why{margin-top:3px;font-size:12.5px;font-weight:600;color:var(--gold)}
 /* ---------- post game ---------- */
 .feature{position:relative;overflow:hidden;border:2px solid var(--violet);border-radius:12px;min-height:400px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;
   background:repeating-conic-gradient(from 0deg at 75% 60%,rgba(255,255,255,.04) 0 4deg,transparent 4deg 12deg),linear-gradient(120deg,#0B1030,#1D0F3A 60%,#2A1050)}
@@ -330,6 +333,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="data.js"></script>
 <script src="cards.js"></script>
 <script src="art-auto.js"></script>
+<script src="power-blurbs.js"></script>
 <script src="art.js"></script>
 <script src="sched.js"></script>
 <script src="card.js"></script>
@@ -460,15 +464,29 @@ function thisSeason(){
 }
 
 // ---------- power rankings ----------
+// Every week's rankings are kept (D.power.weeks); the picker shows any of them,
+// each team with a "why" line from the formula (scoring 40%, last three 30%,
+// record 30%) and that week's blurb (power-blurbs.js).
+let pwWeek=null;
+const pord=n=>n===1?'best':ord(n);
+function whyLine(p,n){
+  const parts=[[p.ppgR,'in scoring'],[p.l3R,'over the last three'],[p.wpR,'record']].filter(([r])=>r);
+  return parts.map(([r,k])=>k==='record'?(r===1?'best record':r===n?'worst record':`${ord(r)}-best record`):(r===1?`1st ${k}`:r===n?`last ${k}`:`${ord(r)} ${k}`)).join(' · ');
+}
 function power(){
   const P=D.power; if(!P||!P.list) return '';
-  const B=(AUTO.power&&AUTO.power.key===`${P.season}-w${P.week}`)?AUTO.power.blurbs:{};
-  return `<div class="sh"><h2>Power rankings</h2><span style="font-family:var(--f-head);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)">After week ${P.week}</span></div>
-  <section class="pr" data-now aria-label="Power rankings">${P.list.map(p=>{
+  const W=(P.weeks||[]), wk=pwWeek||P.week, cur=W.find(x=>x.week===wk)||{week:P.week,list:P.list};
+  const ARCH=window.RECORDS_POWER_BLURBS||{}, key=`${P.season}-w${cur.week}`;
+  const B=ARCH[key]||((AUTO.power&&AUTO.power.key===key)?AUTO.power.blurbs:{});
+  const isNow=cur.week===P.week, n=cur.list.length;
+  const pick=W.length>1?`<label class="sr" for="pwsel" style="position:absolute;left:-9999px">Week</label><select id="pwsel" class="pwsel">${[...W].reverse().map(x=>`<option value="${x.week}"${x.week===cur.week?' selected':''}>After week ${x.week}</option>`).join('')}</select>`
+    :`<span style="font-family:var(--f-head);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)">After week ${cur.week}</span>`;
+  return `<div class="sh" id="power"><h2>Power rankings</h2>${pick}</div>
+  <section class="pr"${isNow?' data-now':''} aria-label="Power rankings after week ${cur.week}">${cur.list.map(p=>{
     const d=p.prev==null?0:p.prev-p.rank, mv=d>0?`<span class="mv up">▲${d}</span>`:d<0?`<span class="mv dn">▼${-d}</span>`:'<span class="mv eq">—</span>';
     return `<article class="prr${p.rank===1?' n1':''}"><div class="rk"><b>${p.rank}</b>${mv}</div><span class="lg">${crest(p.owner,p.team)}</span>
       <div><div class="tn" data-owner="${esc(p.owner)}"><a href="team.html#${esc(owner(p.owner).name)}">${esc(p.team)}</a></div>
-      <div class="ms"><span data-sched="${esc(p.owner)}">${p.w}-${p.l}</span> · ${f1(p.ppg)} per week · ${f1(p.last3)} last three</div>${B[p.owner]?`<p>${esc(B[p.owner])}</p>`:''}</div>
+      <div class="ms">${isNow?`<span data-sched="${esc(p.owner)}">${p.w}-${p.l}</span>`:`${p.w}-${p.l}`} · ${f1(p.ppg)} per week · ${f1(p.last3)} last three</div>${p.ppgR?`<div class="why">Why: ${esc(whyLine(p,n))}</div>`:''}${B[p.owner]?`<p>${esc(B[p.owner])}</p>`:''}</div>
       <div class="sc"><b class="num">${Math.round(p.score)}</b><span>Power</span></div></article>`;}).join('')}</section>`;
 }
 
@@ -477,6 +495,12 @@ function render(hlKey){
   app.innerHTML=lead(h)+results()+postGame()+power()+upNext()+thisSeason()+
     `<footer><span><b>City Boys Dynasty</b> · fantasy football since ${D.league.since}</span><span>Scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
 }
+// Week picker: blur and redraw after the picker closes (rebuilding it mid-change breaks the iOS picker).
+app.addEventListener('change',e=>{
+  if(e.target.id!=='pwsel') return;
+  const v=+e.target.value; e.target.blur();
+  setTimeout(()=>{pwWeek=v;const s=document.getElementById('power');const top=s?s.getBoundingClientRect().top:0;render();const s2=document.getElementById('power');if(s2)window.scrollBy(0,s2.getBoundingClientRect().top-top);},0);
+});
 app.addEventListener('click',e=>{
   const pb=e.target.closest('#past-btn'); if(pb){const p=document.getElementById('past');p.hidden=!p.hidden;pb.setAttribute('aria-expanded',String(!p.hidden));pb.textContent=p.hidden?'Past headlines ▸':'Past headlines ▾';return;}
   const hl=e.target.closest('[data-hl]'); if(hl){render(hl.dataset.hl);window.scrollTo({top:0,behavior:'smooth'});}

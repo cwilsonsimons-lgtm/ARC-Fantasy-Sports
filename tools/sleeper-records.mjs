@@ -1037,15 +1037,30 @@ function powerRankings() {
       list.sort((a, b) => a.week - b.week);
       const w = list.reduce((t, g) => t + (g.pts > g.opp) + (g.vsMedian === 1), 0), n = list.length * 2;
       const last3 = list.slice(-3);
-      return { owner: o, ppg: list.reduce((t, g) => t + g.pts, 0) / list.length, l3: last3.reduce((t, g) => t + g.pts, 0) / last3.length, wp: w / n };
+      const lg = list[list.length - 1];
+      return { owner: o, ppg: list.reduce((t, g) => t + g.pts, 0) / list.length, l3: last3.reduce((t, g) => t + g.pts, 0) / last3.length, wp: w / n,
+        w, l: n - w, strip: last3.map(g => (g.pts > g.opp ? 'W' : 'L')).join(''),
+        last: lg && { week: lg.week, pts: r2(lg.pts), opp: r2(lg.opp), oppOwner: lg.oppOwner, won: lg.pts > lg.opp } };
     });
     const norm = k => { const v = rows.map(r => r[k]), lo = Math.min(...v), hi = Math.max(...v); rows.forEach(r => (r[k + 'N'] = hi > lo ? (r[k] - lo) / (hi - lo) : 0.5)); };
     ['ppg', 'l3', 'wp'].forEach(norm);
     rows.forEach(r => (r.score = 0.4 * r.ppgN + 0.3 * r.l3N + 0.3 * r.wpN));
+    // Where each team stands on each part of the formula, for the "why" line.
+    for (const k of ['ppg', 'l3', 'wp']) [...rows].sort((a, b) => b[k] - a[k]).forEach((r, i) => (r[k + 'R'] = i + 1));
     return rows.sort((a, b) => b.score - a.score).map((r, i) => ({ ...r, rank: i + 1 }));
   };
   const last = weeksPlayed[weeksPlayed.length - 1], now = rank(last), prev = weeksPlayed.length > 1 ? rank(weeksPlayed[weeksPlayed.length - 2]) : [];
-  return { season: curSeason, week: last, list: now.map(r => {
+  // Every week's rankings, saved so the page can show any week and why.
+  const weeks = [];
+  let before = [];
+  for (const wk of weeksPlayed) {
+    const cur_ = rank(wk);
+    weeks.push({ week: wk, list: cur_.map(r => ({ owner: r.owner, team: data.teams[r.owner]?.team, rank: r.rank,
+      prev: before.find(x => x.owner === r.owner)?.rank ?? null, score: r2(r.score * 100), ppg: r2(r.ppg), last3: r2(r.l3),
+      w: r.w, l: r.l, strip: r.strip, ppgR: r.ppgR, l3R: r.l3R, wpR: r.wpR, last: r.last })) });
+    before = cur_;
+  }
+  return { season: curSeason, week: last, weeks, list: now.map(r => {
     const t = data.teams[r.owner], p = prev.find(x => x.owner === r.owner);
     return { owner: r.owner, team: t?.team, rank: r.rank, prev: p ? p.rank : null, score: r2(r.score * 100), ppg: r2(r.ppg), last3: r2(r.l3),
       w: t?.w, l: t?.l, seed: t?.seed, strip: (t?.strip || []).slice(-3).map(x => x.res).join('') };
