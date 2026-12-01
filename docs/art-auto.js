@@ -309,10 +309,12 @@ window.RECORDS_ART_AUTO = {
     "3294": "art/cutouts/3294.webp",
     "4034": "art/cutouts/4034.webp",
     "4984": "art/cutouts/4984.webp",
+    "5844": "art/cutouts/5844.webp",
     "6770": "art/cutouts/6770.webp",
     "6804": "art/cutouts/6804.webp",
     "6813": "art/cutouts/6813.webp",
     "7564": "art/cutouts/7564.webp",
+    "7588": "art/cutouts/7588.webp",
     "8137": "art/cutouts/8137.webp",
     "8138": "art/cutouts/8138.webp",
     "9221": "art/cutouts/9221.webp",
@@ -323,7 +325,8 @@ window.RECORDS_ART_AUTO = {
     "11563": "art/cutouts/11563.webp",
     "11566": "art/cutouts/11566.webp",
     "11604": "art/cutouts/11604.webp",
-    "12501": "art/cutouts/12501.webp"
+    "12501": "art/cutouts/12501.webp",
+    "6790": "art/cutouts/6790.webp"
   },
   "headlines": [
     {
