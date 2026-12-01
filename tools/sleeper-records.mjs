@@ -1205,7 +1205,10 @@ for (const pid of cardIds) {
       const changed = log.find(r => (r.w === w0 || r.w === w0 + 1) && r.owner !== prevOwner(r.w) && (m.k === 'd' ? r.owner !== m.from : r.owner === m.to));
       const row = changed || log.find(r => r.w === w0) || log[log.length - 1];
       if (!row) continue;
-      const { s: _s, c: _c, ...keep } = m;
+      const { s: _s, ...keep } = m;
+      // Made before the season started (offseason, or week 1's leg before September):
+      // the card shows it above week 1, not after it.
+      if (m.l <= 1 && (m.l <= 0 || new Date(m.c).getMonth() < 8)) keep.pre = true;
       (row.mv ||= []).push(keep);
     }
     if (!games && !owners.size) continue; // not in the league or the NFL that season

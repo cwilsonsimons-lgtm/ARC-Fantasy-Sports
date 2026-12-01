@@ -100,7 +100,8 @@ document.head.appendChild(style);
 // pickup, a drop or a trade (with what went the other way).
 const tn=id=>`<b>${esc(owner(id).team)}</b>`;
 function moveText(m){
-  const wk=m.l<=0?'Before week 1':`Week ${m.l}`;
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], d=m.c?new Date(m.c):null;
+  const wk=m.pre?`Offseason${d?` (${MON[d.getMonth()]} ${d.getDate()})`:''}`:`Week ${m.l}`;
   if(m.k==='w'){
     const seen=new Set(), others=(m.o||[]).filter(([o])=>o!==m.to&&!seen.has(o)&&seen.add(o)).map(([o,b,note])=>`${esc(owner(o).team)} $${b}${note?` (${esc(note.replace(/\.$/,''))})`:''}`);
     return `<span class="mk w">Waiver claim</span>${wk}: ${tn(m.to)} won him for <b>$${m.bid}</b>.<span class="bids">${others.length?`Also bid: ${others.join(', ')}.`:'No other bids.'}</span>`;
@@ -164,13 +165,15 @@ function openCard(pid,season){
                   :`<div class="v">Undrafted</div><div class="n">Waiver pickup</div>`;
   const cols=COLS[c.pos]||COLS.WR;
   const nflThen=(S.log.find(r=>r.nfl)||{}).nfl||c.nfl;
+  const mvRow=m=>`<tr class="mvrow"><td colspan="${5+cols.length}"><div class="mvt">${moveText(m)}</div></td></tr>`;
   const rows=S.log.map(r=>{
+    const pre=(r.mv||[]).filter(m=>m.pre), post=(r.mv||[]).filter(m=>!m.pre);  // offseason moves go above week 1
     const off=r.pts==null;
     const opp=r.bye?'BYE':(off&&!r.pending)?'—':`${r.away?'@':'vs'} ${esc(r.opp)}`;
     const used=r.used&&!r.bye?`<span class="used ${r.used}">${r.used==='S'?'Started':'Bench'}</span>`:'<span class="dim">–</span>';
     const stats=off?cols.map(()=>'<td>–</td>').join(''):cols.map(([,f])=>`<td class="num">${f(r.s||{})}</td>`).join('');
-    return `<tr class="${off&&!r.pending?'off':''}${r.wip?' wk-now':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${r.st?`<span class="lgst" title="${r.st==='hot'?'Hot Streak: third straight week up':'Cold Streak: third straight week down'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${r.pending?'<span class="wip">Upcoming</span>':off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)+(r.wip==='live'?' <span class="wip on">Live</span>':'')}</td>
-      <td>${r.owner?ownerChip(r.owner):'<span class="fa">Free agent</span>'}</td><td>${used}</td>${stats}</tr>`+(r.mv||[]).map(m=>`<tr class="mvrow"><td colspan="${5+cols.length}"><div class="mvt">${moveText(m)}</div></td></tr>`).join('');
+    return pre.map(mvRow).join('')+`<tr class="${off&&!r.pending?'off':''}${r.wip?' wk-now':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${r.st?`<span class="lgst" title="${r.st==='hot'?'Hot Streak: third straight week up':'Cold Streak: third straight week down'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${r.pending?'<span class="wip">Upcoming</span>':off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)+(r.wip==='live'?' <span class="wip on">Live</span>':'')}</td>
+      <td>${r.owner?ownerChip(r.owner):'<span class="fa">Free agent</span>'}</td><td>${used}</td>${stats}</tr>`+post.map(mvRow).join('');
   }).join('');
   const posName={QB:'QBs',RB:'RBs',WR:'WRs',TE:'TEs',K:'kickers','D/ST':'defenses'}[c.pos]||'players';
   const html=`<div class="veil" id="veil"><article class="pcard" role="dialog" aria-modal="true" aria-labelledby="pc-name">
