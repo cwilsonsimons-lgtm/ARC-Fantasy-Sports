@@ -43,6 +43,7 @@ style.textContent=`/* ---------- player card ---------- */
 .tile.hot{border:2px solid var(--gold)}
 .tile.blu{border:2px solid #3B63D9}
 .tile .v{font-family:var(--f-pixel);font-size:clamp(15px,2.4vw,22px);color:var(--gold);text-shadow:0 0 12px var(--gold-glow);line-height:1.3;overflow-wrap:anywhere}
+.tile .v.word{font-size:clamp(10px,1.45vw,15px);overflow-wrap:normal;white-space:nowrap;letter-spacing:-.5px}  /* one long word: smaller so it never breaks */
 .tile .n{font-family:var(--f-head);font-size:14px;color:var(--ink-2);line-height:1.2}
 .tile .k{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--ink)}
 .log{margin-top:18px;overflow-x:auto}
@@ -162,7 +163,7 @@ function openCard(pid,season){
   const S=c.seasons.find(x=>x.season===season)||c.seasons[0];
   const d=c.draft;
   const acquired=d?`<div class="v num">${d.round}.${String(d.pick).padStart(2,'0')}</div><div class="n">${d.season} ${d.kind} draft · ${esc(owner(d.by).name)}</div>`
-                  :`<div class="v">Undrafted</div><div class="n">Waiver pickup</div>`;
+                  :`<div class="v word">Undrafted</div><div class="n">Waiver pickup</div>`;
   const cols=COLS[c.pos]||COLS.WR;
   const nflThen=(S.log.find(r=>r.nfl)||{}).nfl||c.nfl;
   const mvRow=m=>`<tr class="mvrow"><td colspan="${5+cols.length}"><div class="mvt">${moveText(m)}</div></td></tr>`;
