@@ -175,6 +175,12 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .pro .sc{font-size:12px;color:var(--ink-2);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
 .pro .ln{margin-top:4px;font-family:var(--f-head);font-weight:600;font-size:15px;color:var(--gold)}
 .pro .nt{font-size:12px;color:var(--ink-3);line-height:1.35}
+.pro .int{margin-top:8px;padding-top:8px;border-top:1px solid #1B2540}
+.pro .ih{font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);margin-bottom:4px}
+.pro .ir{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:6px;align-items:center;padding:3px 0}
+.pro .il{grid-row:span 2;width:22px;height:22px;display:grid;place-items:center} .pro .il img{width:22px;height:22px;object-fit:contain}
+.pro .it{font-family:var(--f-head);font-weight:700;font-size:12.5px;text-transform:uppercase;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pro .iw{font-size:11px;color:var(--ink-3);line-height:1.2}
 .srcs{margin-top:12px;font-size:12px;color:var(--ink-3)}
 @media (max-width:1000px){.pros{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){
@@ -438,11 +444,35 @@ function meet(){
       <table><thead><tr><th>Season</th><th>Rec</th><th>Yds</th><th>TD</th></tr></thead><tbody>${J.career.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
     </div></section>`;
 }
+// The three teams most interested in a prospect: homer love (the team's favorite
+// player, school or NFL team, from prospects.js) plus positional need (how weak
+// its roster is at his position, by this season's points from its best players there).
+const NEED_N={QB:2,RB:2,WR:3,TE:1};
+const posRank=(()=>{const T=Object.values(D.teams||{}),out={};
+  for(const pos of Object.keys(NEED_N)){
+    const str=T.map(t=>({o:t.owner,v:[...t.starters,...t.bench,...t.taxi].filter(x=>x&&x.pos===pos).map(x=>x.season||0).sort((a,b)=>b-a).slice(0,NEED_N[pos]).reduce((a,b)=>a+b,0)}))
+      .sort((a,b)=>b.v-a.v);
+    out[pos]=Object.fromEntries(str.map((x,i)=>[x.o,i+1]));}
+  return out;})();
+function interest(p){
+  const T=Object.values(D.teams||{}); if(!T.length) return '';
+  const bias=(PR&&PR.biases)||{}, n=T.length, word={QB:'QB',RB:'RB',WR:'WR',TE:'TE'}[p.pos]||p.pos;
+  const scored=T.map(t=>{const B=bias[owner(t.owner).name]||{}, why=[]; let sc=0;
+    if((B.players||[]).includes(p.id)){sc+=3;why.push('Homer: his guy');}
+    else if((B.schools||[]).includes(p.school)){sc+=2;why.push(`Homer: ${p.school} fan`);}
+    if(p.nfl&&(B.nfl||[]).includes(p.nfl)){sc+=2;why.push(`Homer: ${p.nfl} fan`);}
+    const rk=(posRank[p.pos]||{})[t.owner];
+    if(rk){const need=(rk-1)/Math.max(1,n-1); sc+=2*need; if(need>=.5) why.push(`Needs ${/^[RF]/.test(word)?'an':'a'} ${word} (${ord(rk)} of ${n})`);}
+    return {o:t.owner,sc,why,rk};})
+    .sort((a,b)=>b.sc-a.sc||(b.rk||0)-(a.rk||0)).slice(0,3);
+  return `<div class="int"><div class="ih">Most interested</div>${scored.map(x=>{const s=logoSrc(x.o);
+    return `<div class="ir"><span class="il">${s?`<img src="${esc(s)}" alt="">`:''}</span><span class="it">${esc(owner(x.o).team)}</span><span class="iw">${esc(x.why[0]||`${ord(x.rk)} of ${n} at ${word}`)}</span></div>`;}).join('')}</div>`;
+}
 function classBoard(){
   if(!PR||!PR.board) return '';
   return `<div class="sh"><h2>Top of the class</h2><span>Superflex · as of ${esc(PR.asOf)}</span></div>
     <div class="pros">${PR.board.map((p,i)=>`<article class="pro${i===0?' n1':''}"><div class="pic"><img src="${esc(proPic(p.id))}" alt="" loading="lazy"><span class="rk">${i===0?'1.01':i+1}</span><span class="pos">${esc(p.pos)}</span></div>
-      <div class="bd"><div class="nm">${esc(p.name)}</div><div class="sc">${esc(p.school)}</div><div class="ln">${esc(p.line)}</div><div class="nt">${esc(p.note)}</div></div></article>`).join('')}</div>
+      <div class="bd"><div class="nm">${esc(p.name)}</div><div class="sc">${esc(p.school)}</div><div class="ln">${esc(p.line)}</div><div class="nt">${esc(p.note)}</div>${interest(p)}</div></article>`).join('')}</div>
     <p class="srcs">2026 college stats and rankings from ${PR.sources.map(esc).join(', ')}. Stats marked "to date" were the latest available and may lag a game.</p>`;
 }
 
