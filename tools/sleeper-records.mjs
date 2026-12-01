@@ -335,6 +335,20 @@ function homePage() {
   const blowout = [...res].sort((a, b) => b.margin - a.margin)[0];
   const close = [...res].sort((a, b) => a.margin - b.margin)[0];
   const lucky = [...res].sort((a, b) => allPlay[a.winner.owner][0] - allPlay[b.winner.owner][0])[0];
+  // Benched: the loser who left the most points on his bench, preferring one whose
+  // best possible lineup would have won.
+  const FITS = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], K: ['K'], DEF: ['D/ST'], FLEX: ['RB', 'WR', 'TE'],
+    SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'], REC_FLEX: ['WR', 'TE'], WRRB_FLEX: ['WR', 'RB'] };
+  const slots = cur.league.roster_positions.filter(p => p !== 'BN');
+  const order = slots.map((s, i) => [s, i]).sort((a, b) => (FITS[a[0]]?.length || 9) - (FITS[b[0]]?.length || 9));
+  const wkRows = cur.weeks.find(x => x.week === wk)?.rows || [];
+  const benched = res.map(g => {
+    const r = wkRows.find(x => cur.rosterOwner[x.roster_id] === g.loser.owner); if (!r) return null;
+    const left = (r.players || []).map(id => ({ pos: player(id).pos, pts: r.players_points?.[id] || 0 })).sort((a, b) => b.pts - a.pts);
+    let best = 0;
+    for (const [sl] of order) { const k = left.findIndex(p => (FITS[sl] || [sl]).includes(p.pos)); if (k >= 0) best += left.splice(k, 1)[0].pts; }
+    return { ...g, sat: r2(best - g.loser.pts), optimal: r2(best), cost: best > g.winner.pts };
+  }).filter(Boolean).sort((a, b) => (b.cost - a.cost) || b.sat - a.sat)[0];
   const badBeat = [...res].sort((a, b) => allPlay[b.loser.owner][0] - allPlay[a.loser.owner][0])[0];
   const best = started.filter(p => p.season === curSeason && p.week === wk).sort((a, b) => b.pts - a.pts)[0];
   const bestBefore = started.filter(p => p.season === curSeason && p.week < wk && p.pid === best.pid).sort((a, b) => b.pts - a.pts)[0];
@@ -344,7 +358,7 @@ function homePage() {
     season: curSeason, week: wk, results: res, allPlay, rank,
     median: (() => { const s = [...scores].sort((a, b) => a - b), n = s.length; return n ? r2(n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; })(),
     streak: hot && { owner: hot[0], team: owners[hot[0]].team, ...hot[1], game: hotGame || null },
-    blowout, close,
+    blowout, close, benched: benched && benched.sat > 0 ? benched : null,
     lucky: lucky && { ...lucky, allPlay: allPlay[lucky.winner.owner], rank: rank[lucky.winner.owner] },
     badBeat: badBeat && { ...badBeat, allPlay: allPlay[badBeat.loser.owner], rank: rank[badBeat.loser.owner] },
     star: best && { ...player(best.pid), pts: best.pts, owner: best.owner, team: best.team, seasonHigh,

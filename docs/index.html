@@ -124,6 +124,20 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .feature .art{align-self:stretch;display:grid;place-items:center;padding:20px}
 .feature .art img{max-height:340px;width:auto;object-fit:contain;filter:drop-shadow(0 16px 30px rgba(0,0,0,.6))}
 .stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+/* Feature on the left, two rows tall; the four stories in a 2x2 grid beside it. */
+.pg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pg .feature{grid-row:span 2;margin:0;min-height:0;grid-template-columns:minmax(0,1fr)}
+.pg .feature .copy{position:relative;z-index:2;align-self:end}
+.pg .feature .art{position:absolute;inset:0 -6% 0 32%;padding:0;opacity:.9;z-index:1}
+.pg .feature .art img{max-height:none;height:100%;width:100%;object-fit:contain;object-position:right center}
+.pg .stories{display:contents}
+.pg .story{min-height:0;padding:16px 16px 18px}
+.pg .story .k{font-size:17px}
+.pg .story .n{font-size:clamp(34px,3.6vw,50px)}
+.pg .story p{font-size:15px}
+.pg .story .copy{max-width:62%}
+.pg .story .art{width:40%}
+.pg .story.orange{border-color:#E8743B} .pg .story.orange .k{color:#FFA94D}
 .story{position:relative;overflow:hidden;border:2px solid var(--blue);border-radius:12px;padding:20px 20px 22px;min-height:250px;display:flex;flex-direction:column;
   background:repeating-conic-gradient(from 0deg at 85% 45%,rgba(255,255,255,.035) 0 4deg,transparent 4deg 12deg),linear-gradient(135deg,#0B1226,#0E1838)}
 .story.red{border-color:var(--red-2)} .story.green{border-color:#2F8F3A}
@@ -251,6 +265,8 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .feature{grid-template-columns:minmax(0,1fr)}
   .feature .art{order:-1;padding-bottom:0} .feature .art img{max-height:220px}
   .stories{grid-template-columns:minmax(0,1fr)}
+  .pg{grid-template-columns:minmax(0,1fr)} .pg .feature{grid-row:auto;min-height:420px} .pg .stories{display:grid;grid-template-columns:minmax(0,1fr)}
+  .pg .feature .art{inset:0 -10% 30% 30%}
   /* phones: badge across the top, then the two teams face off with VS between them */
   .next{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)} .next .center{order:-1;grid-column:1/-1;padding:14px 8px 0} .next .gotw{max-width:130px}
   .next .bigvs{display:none} .next .midvs{display:block}
@@ -387,14 +403,15 @@ function postGame(){
       <div class="art">${crest(s.owner,s.team)}</div></article>`);
   }
   const story=(cls,k,n,unit,text,o,team,link)=>`<article class="story ${cls}"><div class="k">${k}</div><div class="copy"><div class="n num">${n}<small>${unit}</small></div><p>${text}</p><a class="more" href="${link}">View ▸</a></div><div class="art">${crest(o,team)}</div></article>`;
-  const b=H.blowout,l=H.lucky,bb=H.badBeat,c=H.close;
+  const b=H.blowout,l=H.lucky,bb=H.badBeat,c=H.close,bn=H.benched;
   const cards=[
     b&&story('red','Biggest blowout','+'+f1(b.margin),'pts',`<b>${esc(b.winner.team)}</b> beat ${esc(b.loser.team)} ${f1(b.winner.pts)}–${f1(b.loser.pts)}.`,b.winner.owner,b.winner.team,scoresLink(b.winner.owner)),
     l&&story('green','Luckiest win',`${l.allPlay[0]}-${l.allPlay[1]}`,'all-play',`<b>${esc(l.winner.team)}</b> won with ${f1(l.winner.pts)}, only the ${ord(l.rank)}-best score of the week. ${esc(l.loser.team)} scored ${f1(l.loser.pts)}.`,l.winner.owner,l.winner.team,scoresLink(l.winner.owner)),
     bb&&story('','Bad beat',`${bb.allPlay[0]}-${bb.allPlay[1]}`,'all-play',`<b>${esc(bb.loser.team)}</b> put up ${f1(bb.loser.pts)}, ${ord(bb.rank)}-best in the league, and ran into ${esc(bb.winner.team)}'s ${f1(bb.winner.pts)}.`,bb.loser.owner,bb.loser.team,scoresLink(bb.loser.owner)),
-    c&&story('','Close call',f1(c.margin),'pts',`<b>${esc(c.loser.team)}</b> fell to ${esc(c.winner.team)}, ${f1(c.winner.pts)}–${f1(c.loser.pts)}.`,c.loser.owner,c.loser.team,scoresLink(c.loser.owner)),
+    bn?story('orange','Benched',f1(bn.sat),'pts sat',`<b>${esc(bn.loser.team)}</b> ${bn.cost?`left the win on the bench and lost by ${f1(bn.margin)}`:`left ${f1(bn.sat)} on the bench in a ${f1(bn.margin)}-point loss`}.`,bn.loser.owner,bn.loser.team,scoresLink(bn.loser.owner))
+      :c&&story('','Close call',f1(c.margin),'pts',`<b>${esc(c.loser.team)}</b> fell to ${esc(c.winner.team)}, ${f1(c.winner.pts)}–${f1(c.loser.pts)}.`,c.loser.owner,c.loser.team,scoresLink(c.loser.owner)),
   ].filter(Boolean);
-  return `<h2 class="big-title">The post game</h2>${out.join('')}<div class="stories">${cards.join('')}</div>`;
+  return `<h2 class="big-title">The post game</h2><div class="${out.length?'pg':''}">${out.join('')}<div class="stories">${cards.join('')}</div></div>`;
 }
 
 // ---------- up next ----------
