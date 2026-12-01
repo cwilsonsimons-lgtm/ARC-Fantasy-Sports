@@ -327,6 +327,16 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w12-hubbard-ten-straight",
+      "season": 2026,
+      "week": 12,
+      "when": "Monday night",
+      "title": "Chuba Slams the Door",
+      "blurb": "Chuba Hubbard drops 49.5 and Saquon My Balls make it 10 straight, 205.2-195.0. Bucky Irving's 33.5 kept Brady Bunch swinging to the final bell, but the three count was coming.",
+      "image": "art/headlines/2026-w12-hubbard-ten-straight.webp",
+      "alt": "A referee raises Chuba Hubbard's arm in the ring while Bucky Irving slumps against the ropes, out of breath."
+    },
+    {
       "key": "2026-w12-monday-main-event",
       "season": 2026,
       "week": 12,
