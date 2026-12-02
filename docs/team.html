@@ -233,6 +233,11 @@ table.hist td.f{font-family:var(--f-head);letter-spacing:1px;text-transform:uppe
   .dp .r1{flex-direction:column;align-items:flex-start;gap:3px}.dp .nm{font-size:10px;white-space:normal;overflow-wrap:anywhere}.dp .pp{font-size:12px}
   .dp .r2{font-size:11px;flex-direction:column;gap:2px}.dp .r3{font-size:11px}.dp .r3 .v{font-size:10px}
   .dp .k{font-size:10px;letter-spacing:.5px;padding:3px 6px;top:7px;left:7px}.dp .pk{font-size:10px;top:8px;right:7px}}
+.whomore{margin-top:12px}
+.whomore>summary{list-style:none;display:block;width:max-content;margin:0 auto 12px;padding:10px 18px;border:2px solid var(--blue);border-radius:6px;background:#0A1020;font-family:var(--f-head);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:14px;cursor:pointer}
+.whomore>summary::-webkit-details-marker{display:none}
+.whomore>summary::after{content:' ▾'} .whomore[open]>summary::after{content:' ▴'}
+.whomore>summary:hover{border-color:var(--gold);color:var(--gold)}
 .morebtn{display:block;margin:12px auto 0;padding:10px 18px;border:2px solid var(--blue);border-radius:6px;background:#0A1020;font-family:var(--f-head);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
 .morebtn:hover{border-color:var(--gold);color:var(--gold)}
 @media (max-width:1000px){.away{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -369,12 +374,12 @@ function teamPage(T){
   const top3=T.scored.slice(0,3).reduce((t,p)=>t+p.pts,0);
   const startedCount=T.scored.filter(p=>p.starts).length;
   const who=`<p class="lede"><b class="num">${f1(T.teamPts)}</b> points this season from <b>${startedCount}</b> different starters (${T.playersUsed} players have been on the roster). The top three carried <b>${Math.round(100*top3/Math.max(1,T.teamPts))}%</b> of it.</p>
-  <div class="who">${T.scored.map((p,i)=>{const ph=pic(p);return `<div class="wr${p.gone?' gone':''}"${tap(p)}><span class="rk">${i+1}</span>
+  <div class="who">${T.scored.map((p,i)=>{const ph=pic(p);return `${i===5?`</div><details class="whomore"><summary>Show the other ${T.scored.length-5}</summary><div class="who">`:''}<div class="wr${p.gone?' gone':''}"${tap(p)}><span class="rk">${i+1}</span>
     <div class="ph" style="background:${ph.bg}">${ph.html}</div>
     <div><div class="n">${esc(short(p.name))}${p.gone?'<span class="gonetag">Gone</span>':''}</div>
       <div class="m">${esc(p.pos)} · ${esc(p.nfl||'FA')} · ${p.starts} start${p.starts===1?'':'s'} · ${p.weeks} wk${p.weeks===1?'':'s'} rostered</div>
       <div class="ss"><div class="p"><b class="num">${f1(p.pts)}</b><span>Points</span></div><div class="bn"><b class="num">${p.bench?f1(p.bench):'—'}</b><span>On bench</span></div><div><b class="num">${Math.round(p.share*100)}%</b><span>Share</span></div></div>
-      <div class="bar"><i style="width:${(100*p.pts/max).toFixed(1)}%"></i></div></div></div>`;}).join('')}</div>`;
+      <div class="bar"><i style="width:${(100*p.pts/max).toFixed(1)}%"></i></div></div></div>`;}).join('')}</div>${T.scored.length>5?'</details>':''}`;
 
   const rec=(k,g,val,bad,extra)=>g?`<a class="rec${bad?' bad':''}" href="${gameLink(g,T.owner)}"><div class="k">${k}</div><b class="num">${val}</b><span>${extra||''}Week ${g.week}, ${g.season}</span></a>`:'';
   const recs=`<div class="recs">
