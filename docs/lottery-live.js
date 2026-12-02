@@ -7,6 +7,7 @@ window.LOTTERY_LIVE = {
  "entrants": {},
  "elims": [],
  "odds": {
+  "date": "Nov 30, 2026",
   "list": [
    [
     "Oba Femi",
@@ -17,7 +18,7 @@ window.LOTTERY_LIVE = {
     5
    ],
    [
-    "Cody Rhodes",
+    "Jacob Fatu",
     7
    ],
    [
@@ -27,16 +28,11 @@ window.LOTTERY_LIVE = {
    [
     "Kevin Owens",
     7
-   ],
-   [
-    "Trick Williams",
-    9
    ]
   ],
-  "src": "Me!!!",
-  "date": "Nov 18, 2026"
+  "src": "Me!!!"
  },
  "declared": [],
  "cards": {},
- "updated": null
+ "updated": "2026-11-30T19:47:34.307Z"
 };
