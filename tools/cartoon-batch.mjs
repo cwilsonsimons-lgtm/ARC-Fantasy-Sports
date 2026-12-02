@@ -36,6 +36,9 @@ const COLORS = { ARI: 'cardinal red, white and black', ATL: 'red, black and silv
   MIN: 'purple, gold and white', NE: 'navy blue, red and silver', NO: 'black and old gold', NYG: 'royal blue, red and white',
   NYJ: 'green and white', PHI: 'midnight green, silver and white', PIT: 'black and gold', SEA: 'navy blue, action green and wolf gray',
   SF: 'scarlet red and gold', TB: 'red, pewter and black', TEN: 'navy, titans blue and red', WAS: 'burgundy and gold' };
+// Style sheet: the league's own finished portraits, so new ones match the rest (gpt-image-2.6
+// drew the old cartoon-style.png sheet flatter and wider than the set).
+const STYLE = path.join(ROOT, 'tools', 'art-refs', fs.existsSync(path.join(ROOT, 'tools', 'art-refs', 'player-style.png')) ? 'player-style.png' : 'cartoon-style.png');
 const HAIR = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'art-refs', 'hair.json'), 'utf8')); } catch { return {}; } })();
 const POS = { QB: 'quarterback', RB: 'running back', WR: 'wide receiver', TE: 'tight end' };
 
@@ -65,7 +68,7 @@ async function drawOne(id) {
     const form = new FormData();
     form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', prompt(p)); form.append('size', '1024x1024');
     form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent');
-    form.append('image[]', new Blob([fs.readFileSync(path.join(ROOT, 'tools', 'art-refs', 'cartoon-style.png'))], { type: 'image/png' }), 'style.png');
+    form.append('image[]', new Blob([fs.readFileSync(STYLE)], { type: 'image/png' }), 'style.png');
     form.append('image[]', new Blob([fs.readFileSync(ref)], { type: ref.endsWith('.jpg') ? 'image/jpeg' : 'image/png' }), path.basename(ref));
     const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form }).catch(e => ({ ok: false, status: 0, json: async () => ({ error: { message: e.message } }) }));
     const body = await res.json().catch(() => ({}));
