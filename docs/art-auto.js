@@ -318,6 +318,7 @@ window.RECORDS_ART_AUTO = {
     "7588": "art/cutouts/7588.webp",
     "8137": "art/cutouts/8137.webp",
     "8138": "art/cutouts/8138.webp",
+    "8183": "art/cutouts/8183.webp",
     "9221": "art/cutouts/9221.webp",
     "9228": "art/cutouts/9228.webp",
     "9488": "art/cutouts/9488.webp",
