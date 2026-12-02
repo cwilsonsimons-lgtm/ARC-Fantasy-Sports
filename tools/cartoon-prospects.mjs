@@ -12,7 +12,8 @@ const [out, ...only] = process.argv.slice(2);
 const ctx = { window: {} }; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'docs', 'prospects.js'), 'utf8'), ctx);
 const board = ctx.window.PROSPECTS.board.filter(p => !only.length || only.includes(p.id));
-const sheet = path.join(ROOT, 'tools', 'art-refs', 'cartoon-style.png');
+// The rookies' own portraits are the style sheet, so new ones match the board.
+const sheet = path.join(ROOT, 'tools', 'art-refs', fs.existsSync(path.join(ROOT, 'tools', 'art-refs', 'prospect-style.png')) ? 'prospect-style.png' : 'cartoon-style.png');
 const POS = { QB: 'quarterback', RB: 'running back', WR: 'wide receiver', TE: 'tight end' };
 
 const prompt = p => `You are given two images.
