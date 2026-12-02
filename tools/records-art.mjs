@@ -28,8 +28,8 @@ const REC = path.join(ROOT, 'docs');
 const ART = path.join(REC, 'art');
 const MODEL = process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2';
 const KEY = process.env.OPENAI_API_KEY;
-// Cutouts need a transparent background, which gpt-image-2 does not support.
-const CUTOUT_MODEL = process.env.OPENAI_CUTOUT_MODEL || 'gpt-image-1.5';
+// Cutouts need a transparent background, which gpt-image-2 does not support (2.6 does; 1.5 was retired Dec 2026).
+const CUTOUT_MODEL = process.env.OPENAI_CUTOUT_MODEL || process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst';
 
 const args = process.argv.slice(2);
 const ALL = args.includes('--all');
@@ -139,7 +139,7 @@ async function drawFromRefs(prompt, size, refs, extra = {}) {
   for (let attempt = 1; ; attempt++) {
     const form = new FormData();
     form.append('model', CUTOUT_MODEL); form.append('prompt', prompt); form.append('size', size);
-    form.append('quality', 'medium'); form.append('output_format', 'webp'); form.append('input_fidelity', 'high');
+    form.append('quality', 'medium'); form.append('output_format', 'webp');
     for (const [k, v] of Object.entries(extra)) form.append(k, v);
     for (const r of refs) form.append('image[]', new Blob([fs.readFileSync(r)], { type: r.endsWith('.png') ? 'image/png' : 'image/jpeg' }), path.basename(r));
     let res;

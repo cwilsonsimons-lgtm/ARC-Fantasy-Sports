@@ -35,8 +35,8 @@ for (const name of names) {
   const p = Object.values(C).find(c => c.name === name);
   if (!p) { console.log('not found', name); continue; }
   const form = new FormData();
-  form.append('model', 'gpt-image-1.5'); form.append('prompt', prompt(p)); form.append('size', '1024x1024');
-  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent'); form.append('input_fidelity', 'high');
+  form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', prompt(p)); form.append('size', '1024x1024');
+  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent');
   for (const r of [sheet, await headshot(p.id), ...(process.env.COSTUME_REF ? [process.env.COSTUME_REF] : [])]) form.append('image[]', new Blob([fs.readFileSync(r)], { type: r.endsWith('.png') ? 'image/png' : 'image/jpeg' }), path.basename(r));
   const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form });
   const body = await res.json().catch(() => ({}));

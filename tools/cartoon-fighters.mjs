@@ -34,8 +34,8 @@ for (const id of ids) {
   const file = path.join(out, `${id}.png`);
   if (fs.existsSync(file)) { console.log(p.name, `${file} exists, not redrawn`); continue; }
   const form = new FormData();
-  form.append('model', 'gpt-image-1.5'); form.append('prompt', prompt(p)); form.append('size', '1024x1536');
-  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent'); form.append('input_fidelity', 'high');
+  form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', prompt(p)); form.append('size', '1024x1536');
+  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent');
   for (const [f, t] of [[path.join(ROOT, 'tools', 'art-refs', 'cartoon-style.png'), 'image/png'], [face, 'image/webp'], [poseRef, 'image/webp']])
     form.append('image[]', new Blob([fs.readFileSync(f)], { type: t }), path.basename(f));
   const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form });

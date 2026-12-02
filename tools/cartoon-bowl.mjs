@@ -46,8 +46,8 @@ for (const [name, j] of Object.entries(jobs)) {
   if (which && which !== name) continue;
   const faces = j.lineup.map((id, i) => `IMAGE ${i + 3} = ${P[id].name.toUpperCase()}'S FACE AND HAIR (his cartoon portrait). Draw him with exactly this face, skin tone, hair and facial hair.`).join('\n');
   const form = new FormData();
-  form.append('model', 'gpt-image-1.5'); form.append('prompt', j.prompt(faces)); form.append('size', j.size);
-  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('input_fidelity', 'high');
+  form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', j.prompt(faces)); form.append('size', j.size);
+  form.append('quality', 'medium'); form.append('output_format', 'png');
   const add = (f, t) => form.append('image[]', new Blob([fs.readFileSync(f)], { type: t }), path.basename(f));
   add(STYLE, 'image/png'); add(j.layout, 'image/webp');
   for (const id of j.lineup) add(face(id), 'image/webp');

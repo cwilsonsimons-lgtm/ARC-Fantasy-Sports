@@ -63,8 +63,8 @@ ${cast.join('\n')}
 SCENE (a fantasy football league's front page, played for laughs): ${h.scene}
 Wide landscape composition, characters large and centered, a packed stadium or fitting setting behind them. Generic uniforms in team colors with no logos or numbers. Absolutely no text, letters, numbers, scoreboards, signs, banners or captions anywhere in the image.`;
   const form = new FormData();
-  form.append('model', 'gpt-image-1.5'); form.append('prompt', prompt); form.append('size', '1536x1024');
-  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('input_fidelity', 'high');
+  form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', prompt); form.append('size', '1536x1024');
+  form.append('quality', 'medium'); form.append('output_format', 'png');
   for (const r of refs) form.append('image[]', new Blob([fs.readFileSync(r)], { type: r.endsWith('.png') ? 'image/png' : r.endsWith('.webp') ? 'image/webp' : 'image/jpeg' }), path.basename(r));
   const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form });
   const body = await res.json().catch(() => ({}));

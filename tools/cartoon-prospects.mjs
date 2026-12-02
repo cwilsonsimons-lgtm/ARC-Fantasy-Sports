@@ -26,8 +26,8 @@ for (const p of board) {
   const src = path.join(ROOT, '.cache', 'espn', `${p.id}.png`);
   if (!fs.existsSync(src)) { console.log(p.name, 'skipped: no ESPN headshot (run tools/espn-headshots.mjs)'); continue; }
   const form = new FormData();
-  form.append('model', 'gpt-image-1.5'); form.append('prompt', prompt(p)); form.append('size', '1024x1024');
-  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent'); form.append('input_fidelity', 'high');
+  form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', prompt(p)); form.append('size', '1024x1024');
+  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent');
   form.append('image[]', new Blob([fs.readFileSync(sheet)], { type: 'image/png' }), 'style.png');
   form.append('image[]', new Blob([fs.readFileSync(src)], { type: 'image/png' }), 'identity.png');
   const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form });

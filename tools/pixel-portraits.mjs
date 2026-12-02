@@ -38,7 +38,7 @@ async function api(url, form) {
 if (args[0] === '--style') {
   if (fs.existsSync(REF('pixel-style.png'))) { console.log('tools/art-refs/pixel-style.png already exists; not redrawn'); process.exit(0); }
   const img = await api('https://api.openai.com/v1/images/generations', {
-    model: 'gpt-image-1.5', size: '1536x1024', quality: 'medium', output_format: 'png',
+    model: process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst', size: '1536x1024', quality: 'medium', output_format: 'png',
     prompt: 'A character-select sheet of six 16-bit arcade pixel-art portraits of fictional American football players (invented faces, not real people), ' +
       'arranged in a 3 by 2 grid on a plain dark navy background. Each is a square head-and-shoulders bust facing mostly forward, in the style of a ' +
       'classic 1990s arcade fighting game character select screen: chunky visible pixels, crisp 1-pixel dark outlines, a limited palette of about 24 colors, ' +
@@ -99,8 +99,8 @@ async function drawOne(id) {
   if (!ref) { console.log(`${name}: no headshot, skipped`); return; }
   const mask = id === '4217' && fs.existsSync(REF('kittle-mask.png'));
   const form = new FormData();
-  form.append('model', 'gpt-image-1.5'); form.append('prompt', prompt(p, id, mask)); form.append('size', '1024x1024');
-  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent'); form.append('input_fidelity', 'high');
+  form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', prompt(p, id, mask)); form.append('size', '1024x1024');
+  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent');
   for (const f of [REF('pixel-style.png'), ref, ...(mask ? [REF('kittle-mask.png')] : [])])
     form.append('image[]', new Blob([fs.readFileSync(f)], { type: f.endsWith('.jpg') ? 'image/jpeg' : 'image/png' }), path.basename(f));
   try {

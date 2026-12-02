@@ -19,7 +19,7 @@ fh = importlib.util.module_from_spec(spec); spec.loader.exec_module(fh)
 SCHOOL = {  # primary, secondary
     'Ohio State': '#BB0000,#666666', 'Indiana': '#990000,#EEEDEB', 'Oklahoma State': '#FF7300,#000000',
     'Texas': '#BF5700,#FFFFFF', 'Florida': '#0021A5,#FA4616', 'Oregon': '#154733,#FEE123', 'Ole Miss': '#CE1126,#14213D',
-    'Missouri': '#F1B82D,#000000', 'Miami': '#F47321,#005030', 'Rutgers': '#CC0033,#111111', 'LSU': '#461D7C,#FDD023', 'Notre Dame': '#0C2340,#C99700',
+    'Missouri': '#F1B82D,#000000', 'Utah': '#CC0000,#FFFFFF', 'Miami': '#F47321,#005030', 'Rutgers': '#CC0033,#111111', 'LSU': '#461D7C,#FDD023', 'Notre Dame': '#0C2340,#C99700',
 }
 import re
 src = open(os.path.join(ROOT, 'docs', 'prospects.js')).read()

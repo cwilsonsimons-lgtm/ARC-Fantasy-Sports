@@ -24,8 +24,8 @@ for (const name of names) {
   const ref = path.join(ROOT, '.cache', 'wwe', `${slug(name)}.png`);
   if (!fs.existsSync(ref)) { console.log(`${name}: no photo at .cache/wwe/${slug(name)}.png, skipped`); continue; }
   const form = new FormData();
-  form.append('model', 'gpt-image-1.5'); form.append('prompt', prompt(name)); form.append('size', '1024x1024');
-  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent'); form.append('input_fidelity', 'high');
+  form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', prompt(name)); form.append('size', '1024x1024');
+  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent');
   form.append('image[]', new Blob([fs.readFileSync(sheet)], { type: 'image/png' }), 'style.png');
   form.append('image[]', new Blob([fs.readFileSync(ref)], { type: 'image/png' }), 'identity.png');
   const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form });

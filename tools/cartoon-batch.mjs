@@ -63,8 +63,8 @@ async function drawOne(id) {
   if (!ref) { console.log(`${p.name}: no Sleeper headshot, skipped`); return; }
   for (let attempt = 1; attempt <= 4; attempt++) {
     const form = new FormData();
-    form.append('model', 'gpt-image-1.5'); form.append('prompt', prompt(p)); form.append('size', '1024x1024');
-    form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent'); form.append('input_fidelity', 'high');
+    form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', prompt(p)); form.append('size', '1024x1024');
+    form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent');
     form.append('image[]', new Blob([fs.readFileSync(path.join(ROOT, 'tools', 'art-refs', 'cartoon-style.png'))], { type: 'image/png' }), 'style.png');
     form.append('image[]', new Blob([fs.readFileSync(ref)], { type: ref.endsWith('.jpg') ? 'image/jpeg' : 'image/png' }), path.basename(ref));
     const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form }).catch(e => ({ ok: false, status: 0, json: async () => ({ error: { message: e.message } }) }));
