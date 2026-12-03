@@ -1,5 +1,7 @@
 // Weekly preview articles for the matchup page (week.html), keyed "<season>-w<week>".
-// Hand-written from the league data; each shows only during its own week.
+// Hand-written from the league data; each shows only during its own week. The owner
+// can edit an article on the page itself (saved to the site's database, articles/<key>);
+// tools/articles-live.mjs copies those edits back here for the public site.
 // Records count the weekly median game, so a team plays two games a week.
 window.RECORDS_ARTICLES = {
   '2026-w13': {
@@ -9,11 +11,12 @@ window.RECORDS_ARTICLES = {
     byline: 'City Boys Dynasty desk',
     sections: [
       { h: null, p: [
-        'Twelve weeks down, two to go, and the City Boys playoff picture has never been this crowded at the bottom or this settled at the top. Three teams have punched their tickets. The other seven are fighting over two chairs, and nobody below the cut line has been mathematically eliminated.',
+        'Twelve weeks down, two to go, and the City Boys playoff picture has never been this crowded at the bottom or this settled at the top. Four teams have punched their tickets. The other six are fighting over two chairs, and nobody below the cut line has been mathematically eliminated.',
       ] },
       { h: 'The clinched club', p: [
         'Saquon My Balls have locked up a first-round bye. At 23-1 they are eight wins clear of third place with only four games left for anyone to make it up. They have won ten straight head-to-head games, are scoring 206.1 a week, and have averaged 225.5 over their last three.',
-        'Last year\'s champions are back. Brady Bunch (15-9) are officially in, and so are Twin Bowers (15-9). Fifth place can reach 13 wins at most, so both are safe no matter what happens over the next two weeks. The only question left for them is seeding.',
+        'Dakyard Football (19-5) are in too, and they still have a shot at the top seed.',
+        'Last year\'s champions are back. Brady Bunch (15-9) are officially in, and so are Twin Bowers (15-9). Fifth place can reach 13 wins at most, so all four are safe no matter what happens over the next two weeks. The only question left for them is seeding.',
       ] },
       { h: 'History on the line', p: [
         'Dakyard Football set the league record with 23 wins in 2025. Saquon My Balls are already sitting on 23 with two weeks to spare, and one more win breaks it. They get two cracks at it this week, the head-to-head game and the median game, and the head-to-head opponent is Dakyard Football itself.',

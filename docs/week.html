@@ -181,6 +181,18 @@ footer b{color:var(--ink-2)}
 .feat-art .abody p,.feat-art .abody li{font-size:16px;line-height:1.6;color:var(--ink)}
 .feat-art .abody p{margin:0 0 12px}
 .feat-art .abody ul{margin:0;padding-left:20px} .feat-art .abody li{margin-bottom:8px}
+.feat-art{position:relative}
+.abtn{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:9px 14px;border:2px solid var(--blue);border-radius:6px;background:#0A1020;color:var(--ink);cursor:pointer}
+.abtn:hover{border-color:var(--gold);color:var(--gold)} .abtn.gold{background:var(--gold);border-color:var(--gold);color:#1A1200} .abtn.red{border-color:#8E1408;color:#FF8A7A}
+.aeb{position:absolute;top:14px;right:14px}
+.aempty{margin:6px 0 20px;text-align:center}
+.aedit label{display:block;margin-top:12px;font-family:var(--f-head);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
+.aedit input,.aedit textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #2A3550;border-radius:6px;background:#05070D;color:var(--ink);font:16px/1.5 var(--f-body,system-ui);text-transform:none;letter-spacing:0}
+.aedit textarea[name=body]{min-height:420px}
+.ahelp{margin:8px 0 0;font-size:13px;color:var(--ink-3)} .ahelp b{color:var(--ink)}
+.abtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.amsg{margin:10px 0 0;font-size:14px;color:var(--gold)}
+@media (max-width:520px){.aeb{position:static;display:block;margin:0 0 10px auto}}
 .race{position:sticky;top:90px;border:1px solid #1B2540;border-radius:10px;background:#070B16;padding:14px}
 .race .rh{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
 .race table{width:100%;border-collapse:collapse;font-size:14px}
@@ -397,13 +409,59 @@ const bout=(g,j)=>`
 
 const pickFromHash=()=>{const m=/^#m(\d+)$/.exec(location.hash);const i=m?+m[1]:0;return i<P.games.length?i:0;};
 // This week's preview article (articles.js), with a live standings box for the race.
+// The owner edits the article right here (signed in on the preview); the edit is
+// saved to the site's database (articles/<season>-w<week>) and everyone sees it.
+// Body text: a line starting "## " is a heading, "- " a bullet, a blank line ends a paragraph.
+const AKEY=`${P.season}-w${P.week}`;
+let artLive=null, artOwner=false, artEditing=false, artRef=null, artMsg='';
+const toText=A=>A.body!=null?A.body:(A.sections||[]).map(s=>[s.h?'## '+s.h:'',...(s.p||[]),...(s.list||[]).map(x=>'- '+x)].filter(Boolean).join('\n\n')).join('\n\n');
+function parseBody(t){
+  const out=[];let cur={h:null,p:[],list:[]};
+  const push=()=>{if(cur.h||cur.p.length||cur.list.length)out.push(cur);};
+  for(const blk of String(t||'').replace(/\r/g,'').split(/\n\s*\n/)){
+    let para=[];
+    const flush=()=>{if(para.length){cur.p.push(para.join(' '));para=[];}};
+    for(const line of blk.split('\n')){
+      const l=line.trim(); if(!l) continue;
+      if(l.startsWith('## ')){flush();push();cur={h:l.slice(3).trim(),p:[],list:[]};}
+      else if(/^[-*•] /.test(l)){flush();cur.list.push(l.slice(2).trim());}
+      else para.push(l);
+    }
+    flush();
+  }
+  push(); return out;
+}
+function curArticle(){
+  let base=(window.RECORDS_ARTICLES||{})[AKEY]||null;
+  if(base&&base.removed) base=null;
+  if(base&&base.body!=null) base={...base,sections:parseBody(base.body)};
+  if(artLive&&artLive.removed) return null;
+  if(artLive) return {kicker:artLive.kicker||'',title:artLive.title||'',dek:artLive.dek||'',byline:artLive.byline||'',sections:parseBody(artLive.body),body:artLive.body};
+  return base;
+}
+function artEditor(A){
+  const v=A||{kicker:`Week ${P.week} preview`,title:'',dek:'',byline:'City Boys Dynasty desk',sections:[]};
+  return `<form class="feat-art aedit" id="aedit" autocomplete="off"><div class="ak">Editing · only you can see this</div>
+    <label>Kicker<input name="kicker" maxlength="60" value="${esc(v.kicker)}"></label>
+    <label>Headline<input name="title" maxlength="120" value="${esc(v.title)}"></label>
+    <label>Subheadline<textarea name="dek" rows="2" maxlength="400">${esc(v.dek)}</textarea></label>
+    <label>Byline<input name="byline" maxlength="80" value="${esc(v.byline)}"></label>
+    <label>Article<textarea name="body" rows="22">${esc(toText(v))}</textarea></label>
+    <p class="ahelp">Start a line with <b>## </b> for a section heading and <b>- </b> for a bullet. Leave a blank line between paragraphs.</p>
+    <div class="abtns"><button type="submit" class="abtn gold">Save</button><button type="button" class="abtn" data-art="cancel">Cancel</button>
+      ${artLive?'<button type="button" class="abtn" data-art="reset">Go back to the original</button>':''}<button type="button" class="abtn red" data-art="hide">${A?'Hide the article':'Keep it hidden'}</button></div>
+    ${artMsg?`<p class="amsg">${esc(artMsg)}</p>`:''}</form>`;
+}
 function article(){
-  const A=(window.RECORDS_ARTICLES||{})[`${P.season}-w${P.week}`]; if(!A) return '';
+  const A=curArticle();
+  if(artOwner&&artEditing) return artEditor(A);
+  const editBtn=artOwner?`<button type="button" class="abtn aeb" data-art="edit">${A?'Edit article':'Write this week\'s article'}</button>`:'';
+  if(!A) return editBtn?`<div class="aempty">${editBtn}</div>`:'';
   const T=Object.values(D.teams||{}).sort((a,b)=>a.seed-b.seed), cut=T[5]||{w:0};
   const left=Math.max(0,(14-(D.league.latestWeek||0))*2);  // regular season ends week 14
   const race=`<aside class="race"><div class="rh">The race · ${left} games left</div><table><thead><tr><th>Seed</th><th>Team</th><th>W-L</th><th>Back</th></tr></thead><tbody>${T.map(t=>{const gb=t.seed<=6?'':`${Math.max(0,cut.w-t.w)}`;return `<tr class="${t.seed===6?'cut':''}${t.seed<=6?' in':''}"><td class="num">${t.seed}</td><td data-owner="${esc(t.owner)}">${esc(t.team)}</td><td class="num"><span data-sched="${esc(t.owner)}">${t.w}-${t.l}</span></td><td class="num">${t.seed<=6?'—':gb}</td></tr>`;}).join('')}</tbody></table><p>Top six make the playoffs; the top two get byes. Records count the weekly median game.</p></aside>`;
   const body=A.sections.map(s=>`${s.h?`<h3>${esc(s.h)}</h3>`:''}${(s.p||[]).map(x=>`<p>${esc(x)}</p>`).join('')}${s.list?`<ul>${s.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`).join('');
-  return `<article class="feat-art"><div class="ak">${esc(A.kicker)}</div><h2>${esc(A.title)}</h2><p class="dek">${esc(A.dek)}</p><div class="by">${esc(A.byline)} · Week ${P.week}, ${P.season}</div><div class="acols"><div class="abody">${body}</div>${race}</div></article>`;
+  return `<article class="feat-art">${editBtn}<div class="ak">${esc(A.kicker)}</div><h2>${esc(A.title)}</h2><p class="dek">${esc(A.dek)}</p><div class="by">${esc(A.byline)} · Week ${P.week}, ${P.season}</div><div class="acols"><div class="abody">${body}</div>${race}</div></article>`;
 }
 function render(){
   const i=pickFromHash(), g=P.games[i];
@@ -413,6 +471,36 @@ function render(){
     `<footer><span><b>City Boys Dynasty</b> · Week ${P.week}, ${P.season}</span><span>Lineups and scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
   document.getElementById('mpick').addEventListener('change',e=>{const v=e.target.value;e.target.blur();setTimeout(()=>{location.hash='m'+v;});});
 }
+// Article editing (owner only).
+(async()=>{
+  if(!window.claude||typeof window.claude.use!=='function') return;
+  const db=await window.claude.use('db'); if(!db) return;
+  artRef=db.doc('articles/'+AKEY);
+  artRef.onSnapshot(s=>{if(s.metadata&&s.metadata.hasPendingWrites) return;artLive=s.exists?s.data():null;if(!artEditing){const y=scrollY;render();scrollTo(0,y);}},()=>{});
+  const user=await window.claude.use('user'); artOwner=!!(user&&await user.isOwner());
+  if(artOwner){const y=scrollY;render();scrollTo(0,y);}
+})();
+const artSave=async body=>{
+  if(!artRef||!artOwner) return;
+  artMsg='Saving…';
+  try{await artRef.set({...body,season:P.season,week:P.week,updated:new Date().toISOString()});artLive=body;artEditing=false;artMsg='';}
+  catch(err){artMsg='Could not save: '+(err&&err.message||err);}
+  const y=scrollY;render();scrollTo(0,y);
+};
+app.addEventListener('submit',e=>{
+  if(e.target.id!=='aedit') return; e.preventDefault();
+  const f=new FormData(e.target), g=k=>String(f.get(k)||'').trim();
+  artSave({kicker:g('kicker'),title:g('title'),dek:g('dek'),byline:g('byline'),body:String(f.get('body')||'')});
+});
+app.addEventListener('click',e=>{
+  const a=e.target.closest('[data-art]'); if(!a) return; e.stopPropagation();
+  const k=a.dataset.art, y=scrollY;
+  if(k==='edit'){artEditing=true;artMsg='';}
+  else if(k==='cancel'){artEditing=false;artMsg='';}
+  else if(k==='hide'){if(confirm('Hide this week\'s article for everyone?')) artSave({removed:true});return;}
+  else if(k==='reset'){if(confirm('Throw away your edits and show the original article?')){artMsg='Saving…';artRef.delete().then(()=>{artLive=null;artEditing=false;artMsg='';render();scrollTo(0,y);},err=>{artMsg='Could not save: '+(err&&err.message||err);render();});}return;}
+  render();scrollTo(0,y);
+},true);
 app.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||e.target.closest('[data-pid],[data-sched],a'))return;location.hash='m'+b.dataset.pick;window.scrollTo(0,0);});
 app.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[data-pick]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='m'+b.dataset.pick;window.scrollTo(0,0);}});
 window.addEventListener('hashchange',()=>{if(/^#m\d+$/.test(location.hash))render();});
