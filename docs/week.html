@@ -234,6 +234,8 @@ footer b{color:var(--ink-2)}
 .cap .cn{font-family:var(--f-head);font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.5px}
 .cap .cn b{font-family:var(--f-pixel);font-size:10px;color:var(--gold);font-weight:400;margin-left:6px}
 .cap .nmtap{cursor:pointer} .cap .nmtap:hover{color:var(--gold)}
+.tcap{padding:10px 12px;border:1px solid #2A3550;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:rgba(5,7,13,.8);font-family:var(--f-head);font-weight:600;font-size:15.5px;line-height:1.3;color:#F2F5FB}
+.right .tcap{border-left:1px solid #2A3550;border-right:3px solid var(--green);border-radius:8px 0 0 8px;text-align:right}
 .cap p{margin:3px 0 0;font-size:13.5px;line-height:1.35;color:#C9D3E3;font-style:italic}
 .main .tagline{display:none}
 .tape{display:grid;gap:10px}
@@ -255,7 +257,7 @@ footer b{color:var(--ink-2)}
 .bout[data-pick]{cursor:pointer} .bout[data-pick]:hover{border-color:var(--gold)}
 @media (max-width:640px){
   .odds{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:8px} .wkb{width:52px;height:52px} .oc span{font-size:10px;letter-spacing:.5px} .wbar{height:18px}
-  .cap{padding:6px 7px} .cap .cn{font-size:12px} .cap .cn b{display:block;margin:2px 0 0} .cap p{font-size:12px}
+  .tcap{font-size:13px;padding:8px 9px} .cap{padding:6px 7px} .cap .cn{font-size:12px} .cap .cn b{display:block;margin:2px 0 0} .cap p{font-size:12px}
   .two{grid-template-columns:minmax(0,1fr)} .two li.r{flex-direction:row;text-align:left} .two li.who{display:block}
   .mpick{font-size:12px;gap:8px} .mpick select{font-size:13px;padding:8px}
   .pv{padding:12px}
@@ -343,12 +345,13 @@ function seriesText(g){
 }
 const started=P.games.some(g=>g.left.live||g.right.live);
 
-const CAP=(window.MATCHUP_CAPTIONS&&window.MATCHUP_CAPTIONS.week===P.week&&window.MATCHUP_CAPTIONS.season===P.season)?window.MATCHUP_CAPTIONS.captions:{};
+const MC=(window.MATCHUP_CAPTIONS&&window.MATCHUP_CAPTIONS.week===P.week&&window.MATCHUP_CAPTIONS.season===P.season)?window.MATCHUP_CAPTIONS:{};
+const CAP=MC.captions||{}, TCAP=MC.teams||{};   // older weeks captioned players; now one caption per team
 const f1=n=>Number(n).toFixed(1), pct=n=>(n*100).toFixed(1)+'%';
 const plate=sd=>`<div class="plate"><div class="bar"><span>#${sd.seed}</span><span class="num" data-sched="${esc(sd.owner)}">${record(sd)}</span></div>
   <div class="nm" data-owner="${esc(sd.owner)}"><a href="team.html#${esc(owner(sd.owner).name)}" style="text-decoration:none">${esc(sd.team)}</a></div><div class="ow">${esc(owner(sd.owner).name)} · ${Number(sd.pf).toFixed(1)} PF</div></div>`;
 // Each fighter's name, season points and this week's caption (written Thursdays).
-const caps=sd=>`<div class="caps">${sd.top.map(p=>`<div class="cap"><div class="cn"><span class="nmtap"${tap(p)}>${esc(p.name)}</span><b class="num">${f1(p.season)}</b></div>${CAP[p.id]?`<p>${esc(CAP[p.id])}</p>`:''}</div>`).join('')}</div>`;
+const caps=sd=>`<div class="caps">${sd.top.map(p=>`<div class="cap"><div class="cn"><span class="nmtap"${tap(p)}>${esc(p.name)}</span><b class="num">${f1(p.season)}</b></div>${CAP[p.id]?`<p>${esc(CAP[p.id])}</p>`:''}</div>`).join('')}${TCAP[sd.owner]?`<div class="tcap">${esc(TCAP[sd.owner])}</div>`:''}</div>`;
 const lastMet=g=>{const m=g.lastMet;if(!m)return 'First ever meeting';const w=m.winner===g.left.owner?g.left:m.winner===g.right.owner?g.right:null;
   return `<b>${m.season===P.season?'':m.season+' '}Wk ${m.week}</b> ${w?`${esc(w.team)} ${f1(Math.max(m.left,m.right))}–${f1(Math.min(m.left,m.right))}`:`tied ${f1(m.left)}`}`;};
 
