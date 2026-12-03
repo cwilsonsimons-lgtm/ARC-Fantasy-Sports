@@ -492,7 +492,7 @@ function power(){
 
 function render(hlKey){
   const h=ART.headlines.find(x=>x.key===hlKey)||ART.headlines[0];
-  app.innerHTML=lead(h)+results()+postGame()+power()+upNext()+thisSeason()+
+  app.innerHTML=lead(h)+results()+postGame()+upNext()+power()+thisSeason()+
     `<footer><span><b>City Boys Dynasty</b> · fantasy football since ${D.league.since}</span><span>Scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
 }
 // Week picker: blur and redraw after the picker closes (rebuilding it mid-change breaks the iOS picker).
