@@ -169,6 +169,30 @@ footer b{color:var(--ink-2)}
 /* between phone and desktop, tighten the tabs so all of them fit */
 @media (min-width:641px) and (max-width:1000px){nav a{padding:8px 5px;font-size:11px;letter-spacing:.3px}nav{gap:0}}
 [hidden]{display:none!important}
+/* ---------- weekly preview article ---------- */
+.feat-art{margin:6px 0 28px;border:2px solid var(--gold);border-radius:14px;padding:22px 24px 24px;background:linear-gradient(135deg,#121a33,#0a0f1c)}
+.feat-art .ak{font-family:var(--f-pixel);font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1px}
+.feat-art h2{margin:8px 0 6px;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(30px,4.6vw,52px);line-height:1;color:#fff;text-shadow:0 3px 0 #1B2C66}
+.feat-art .dek{margin:0;font-family:var(--f-head);font-size:19px;line-height:1.35;color:#DCE4F5}
+.feat-art .by{margin-top:10px;font-family:var(--f-head);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3)}
+.feat-art .acols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;margin-top:18px;align-items:start}
+.feat-art .abody h3{margin:20px 0 6px;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:22px;color:var(--gold)}
+.feat-art .abody h3:first-child{margin-top:0}
+.feat-art .abody p,.feat-art .abody li{font-size:16px;line-height:1.6;color:var(--ink)}
+.feat-art .abody p{margin:0 0 12px}
+.feat-art .abody ul{margin:0;padding-left:20px} .feat-art .abody li{margin-bottom:8px}
+.race{position:sticky;top:90px;border:1px solid #1B2540;border-radius:10px;background:#070B16;padding:14px}
+.race .rh{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.race table{width:100%;border-collapse:collapse;font-size:14px}
+.race th{font-family:var(--f-head);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:4px 4px;border-bottom:1px solid #1B2540}
+.race td{padding:6px 4px;border-bottom:1px solid #121a2c;font-family:var(--f-head);font-weight:600}
+.race th:nth-child(n+3),.race td:nth-child(n+3){text-align:right}
+.race tr.in td{color:#fff} .race tr:not(.in) td{color:var(--ink-2)}
+.race tr.cut td{border-bottom:2px dashed var(--gold)}
+.race p{margin:8px 0 0;font-size:12px;color:var(--ink-3)}
+@media (max-width:860px){.feat-art .acols{grid-template-columns:minmax(0,1fr)}.race{position:static}}
+@media (max-width:520px){.feat-art{padding:16px 14px 18px}.feat-art .dek{font-size:17px}}
+
 /* ---------- matchup picker, odds, averages, captions, tale of the tape ---------- */
 .mpick{display:flex;align-items:center;gap:10px;margin-top:18px;font-family:var(--f-head);font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2)}
 .mpick select{font:700 15px var(--f-head);text-transform:uppercase;letter-spacing:.5px;color:var(--ink);background:#0B1020;border:2px solid var(--blue);border-radius:8px;padding:9px 12px;max-width:100%;min-width:0;flex:1 1 auto}
@@ -257,6 +281,7 @@ footer b{color:var(--ink-2)}
 <script src="art-auto.js"></script>
 <script src="art.js"></script>
 <script src="captions.js"></script>
+<script src="articles.js"></script>
 <script src="sched.js"></script>
 <script src="card.js"></script>
 <script>
@@ -371,10 +396,19 @@ const bout=(g,j)=>`
 </article>`;
 
 const pickFromHash=()=>{const m=/^#m(\d+)$/.exec(location.hash);const i=m?+m[1]:0;return i<P.games.length?i:0;};
+// This week's preview article (articles.js), with a live standings box for the race.
+function article(){
+  const A=(window.RECORDS_ARTICLES||{})[`${P.season}-w${P.week}`]; if(!A) return '';
+  const T=Object.values(D.teams||{}).sort((a,b)=>a.seed-b.seed), cut=T[5]||{w:0};
+  const left=Math.max(0,(14-(D.league.latestWeek||0))*2);  // regular season ends week 14
+  const race=`<aside class="race"><div class="rh">The race · ${left} games left</div><table><thead><tr><th>Seed</th><th>Team</th><th>W-L</th><th>Back</th></tr></thead><tbody>${T.map(t=>{const gb=t.seed<=6?'':`${Math.max(0,cut.w-t.w)}`;return `<tr class="${t.seed===6?'cut':''}${t.seed<=6?' in':''}"><td class="num">${t.seed}</td><td data-owner="${esc(t.owner)}">${esc(t.team)}</td><td class="num"><span data-sched="${esc(t.owner)}">${t.w}-${t.l}</span></td><td class="num">${t.seed<=6?'—':gb}</td></tr>`;}).join('')}</tbody></table><p>Top six make the playoffs; the top two get byes. Records count the weekly median game.</p></aside>`;
+  const body=A.sections.map(s=>`${s.h?`<h3>${esc(s.h)}</h3>`:''}${(s.p||[]).map(x=>`<p>${esc(x)}</p>`).join('')}${s.list?`<ul>${s.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`).join('');
+  return `<article class="feat-art"><div class="ak">${esc(A.kicker)}</div><h2>${esc(A.title)}</h2><p class="dek">${esc(A.dek)}</p><div class="by">${esc(A.byline)} · Week ${P.week}, ${P.season}</div><div class="acols"><div class="abody">${body}</div>${race}</div></article>`;
+}
 function render(){
   const i=pickFromHash(), g=P.games[i];
   app.innerHTML=`<div class="week-title"><h1>Week ${P.week} matchups</h1><p>${P.season}${P.playoffs?' · Playoffs':''} · top two scorers on each side · captions updated Thursdays</p></div>`+
-    hero(g,i)+preview(g)+
+    article()+hero(g,i)+preview(g)+
     `<div class="sec-head"><h2>Also this week</h2></div><div class="under">${P.games.map((x,j)=>j===i?'':bout(x,j)).join('')}</div>`+
     `<footer><span><b>City Boys Dynasty</b> · Week ${P.week}, ${P.season}</span><span>Lineups and scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
   document.getElementById('mpick').addEventListener('change',e=>{const v=e.target.value;e.target.blur();setTimeout(()=>{location.hash='m'+v;});});
