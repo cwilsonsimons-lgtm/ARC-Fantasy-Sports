@@ -389,7 +389,7 @@ function preview(g){
   const row=(k,a,b)=>`<div class="pv"><b class="num">${a}</b><span>${k}</span><b class="num">${b}</b></div>`;
   const res=(x,r)=>`<li class="${r?'r':''}"><i class="${x.res}">${x.res}</i><span>Wk ${x.week} · ${f1(x.pts)}–${f1(x.opp)} ${x.res==='W'?'over':x.res==='L'?'to':'with'} ${esc(x.oppTeam||'')}</span></li>`;
   const pic=p=>{const src=ART.players[p.id]||`https://sleepercdn.com/content/nfl/players/thumb/${p.id}.jpg`;return `<span class="ph" style="background:${TEAM_COLOR[p.nfl]||'#243049'}"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()"></span>`;};
-  const sc=(p,r)=>`<li class="${r?'r':''}"${tap(p)}>${pic(p)}<div><b>${esc(p.name)}</b><span>${esc(p.pos)} · ${f1(p.pts)} pts started</span></div></li>`;
+  const sc=(p,r)=>`<li class="${r?'r':''}"${tap(p)}>${pic(p)}<div><b>${esc(p.name)}</b><span>${esc(p.pos)} · ${f1(p.pts)} ${p.basis==='week'?`pts in week ${P.week}`:'pts this season'}</span></div></li>`;
   return `<div class="sec-head"><h2>Matchup preview</h2></div>
 <section class="tape">
   ${row('Average',f1(L.avg),f1(R.avg))}
@@ -397,7 +397,7 @@ function preview(g){
   ${row('Worst week',L.worst?f1(L.worst.pts):'—',R.worst?f1(R.worst.pts):'—')}
   ${row('Streak',L.streak||'—',R.streak||'—')}
   <div class="pv2"><div class="k">Last three</div><div class="two"><ul><li class="who">${esc(L.team)}</li>${L.last3.map(x=>res(x,false)).join('')}</ul><ul><li class="who r">${esc(R.team)}</li>${R.last3.map(x=>res(x,true)).join('')}</ul></div></div>
-  <div class="pv2"><div class="k">Top scorers</div><div class="two"><ul class="sc"><li class="who">${esc(L.team)}</li>${L.scorers.map(p=>sc(p,false)).join('')}</ul><ul class="sc"><li class="who r">${esc(R.team)}</li>${R.scorers.map(p=>sc(p,true)).join('')}</ul></div></div>
+  <div class="pv2"><div class="k">Top scoring starters</div><div class="two"><ul class="sc"><li class="who">${esc(L.team)}</li>${L.scorers.map(p=>sc(p,false)).join('')}</ul><ul class="sc"><li class="who r">${esc(R.team)}</li>${R.scorers.map(p=>sc(p,true)).join('')}</ul></div></div>
 </section>`;
 }
 

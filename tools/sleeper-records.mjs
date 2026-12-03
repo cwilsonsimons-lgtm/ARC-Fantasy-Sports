@@ -498,9 +498,13 @@ async function weekPreview() {
     let streak = '';
     for (let i = n - 1; i >= 0; i--) { const t = mine[i].pts > mine[i].opp ? 'W' : mine[i].pts < mine[i].opp ? 'L' : 'T'; if (!streak) streak = t + 0; if (streak[0] !== t) break; streak = t + (+streak.slice(1) + 1); }
     const last3 = mine.slice(-3).reverse().map(g => ({ week: g.week, pts: g.pts, opp: g.opp, oppOwner: g.oppOwner, oppTeam: cur.teamName[Object.entries(cur.rosterOwner).find(([, o]) => o === g.oppOwner)?.[0]] || owners[g.oppOwner]?.team, res: g.pts > g.opp ? 'W' : g.pts < g.opp ? 'L' : 'T' }));
-    const tally = {};
-    for (const p of playerWeeks) if (p.season === season && p.owner === ownerId && p.started) { const x = (tally[p.pid] ||= { pts: 0, starts: 0 }); x.pts += p.pts; x.starts++; }
-    const scorers = Object.entries(tally).sort((a, b) => b[1].pts - a[1].pts).slice(0, 3).map(([pid, x]) => (cardIds.add(pid), { ...player(pid), pts: r2(x.pts), starts: x.starts }));
+    // Top scorers: this week's starting lineup only (players since traded or cut don't
+    // count). Once games are played they rank by this week's points; before that, by
+    // season points.
+    const sp = r.starters_points || [], played = sp.some(x => x);
+    const scorers = (r.starters || []).map((id, i) => ({ id, wk: r2(sp[i] || 0), szn: r2(pts[id] || 0) })).filter(x => x.id && x.id !== '0')
+      .sort((a, b) => played ? b.wk - a.wk || b.szn - a.szn : b.szn - a.szn).slice(0, 3)
+      .map(x => (cardIds.add(x.id), { ...player(x.id), pts: played ? x.wk : x.szn, basis: played ? 'week' : 'season' }));
     return { owner: ownerId, team: cur.teamName[r.roster_id], logo, seed: seed[r.roster_id],
       w: st.wins, l: st.losses, t: st.ties, pf: r2(st.fpts + (st.fpts_decimal || 0) / 100), live: r2(r.points || 0), top,
       // Starters whose NFL game hasn't finished yet (0 = this side's score is final).
