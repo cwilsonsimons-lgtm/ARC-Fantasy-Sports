@@ -117,6 +117,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .lede{margin:0 0 16px;font-family:var(--f-head);font-size:18px;text-align:center}
 .lede b{font-family:var(--f-pixel);font-size:15px;color:var(--gold)}
 .who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.who:not(.whomore .who)>.wr:first-child{grid-column:1/-1}  /* #1 spans both columns so the top 5 fill the grid */
 .wr{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border:1px solid #1B2540;border-radius:8px;background:#0D1428;cursor:pointer}
 .wr:hover{border-color:#34446A}
 .wr .rk{position:absolute;top:8px;left:8px;z-index:1;font-family:var(--f-pixel);font-size:10px;padding:4px 6px;background:#05070D;border:1px solid var(--gold);color:var(--gold)}
