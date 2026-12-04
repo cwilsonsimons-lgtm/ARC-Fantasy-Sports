@@ -36,6 +36,18 @@ function check() {
   console.log(`OK: "${h.title}" (${h.title.length} chars) · blurb ${h.blurb.length} chars`);
 }
 
+// Each player's current NFL team, as uniform colors (never written in the art).
+const TEAMS = { ARI: 'Arizona Cardinals red, white and black', ATL: 'Atlanta Falcons red, black and silver', BAL: 'Baltimore Ravens purple, black and gold',
+  BUF: 'Buffalo Bills royal blue, red and white', CAR: 'Carolina Panthers black, Panthers blue and silver', CHI: 'Chicago Bears navy and orange',
+  CIN: 'Cincinnati Bengals black, orange and white', CLE: 'Cleveland Browns brown, orange and white', DAL: 'Dallas Cowboys navy, silver and white',
+  DEN: 'Denver Broncos orange, navy and white', DET: 'Detroit Lions Honolulu blue, silver and white', GB: 'Green Bay Packers dark green and gold',
+  HOU: 'Houston Texans deep steel blue, battle red and white', IND: 'Indianapolis Colts royal blue and white', JAX: 'Jacksonville Jaguars teal, black and gold',
+  KC: 'Kansas City Chiefs red, gold and white', LAC: 'Los Angeles Chargers powder blue, gold and white', LAR: 'Los Angeles Rams royal blue and gold', LA: 'Los Angeles Rams royal blue and gold',
+  LV: 'Las Vegas Raiders black and silver', MIA: 'Miami Dolphins aqua, orange and white', MIN: 'Minnesota Vikings purple, gold and white',
+  NE: 'New England Patriots navy, red and silver', NO: 'New Orleans Saints black and old gold', NYG: 'New York Giants royal blue, red and white',
+  NYJ: 'New York Jets green and white', PHI: 'Philadelphia Eagles midnight green, silver and white', PIT: 'Pittsburgh Steelers black and gold',
+  SEA: 'Seattle Seahawks navy, action green and wolf gray', SF: 'San Francisco 49ers scarlet red and gold', TB: 'Tampa Bay Buccaneers red, pewter and black',
+  TEN: 'Tennessee Titans navy, titans blue and red', WAS: 'Washington Commanders burgundy and gold' };
 async function draw() {
   if (!imgFile) throw new Error('usage: draw <headline.json> <out.png>');
   if (!h.scene) throw new Error('no scene to draw');
@@ -56,12 +68,18 @@ async function draw() {
     }
     refs.push(ref);
     const c = C[id] || {};
-    cast.push(`IMAGE ${refs.length} = ${String(c.name || id).toUpperCase()}${c.pos ? ` (${c.pos})` : ''}: draw him with exactly this face, skin tone, hair and facial hair.${c.pos === 'QB' ? ' Quarterbacks are bare-handed, no gloves.' : ''}`);
+    // His real photo too, so a fan recognizes him (the cartoon alone drifts).
+    const photo = path.join(ROOT, '.cache', 'espn-nfl', `${id}.png`);
+    const two = fs.existsSync(photo) && ref !== photo;
+    if (two) refs.push(photo);
+    const team = TEAMS[c.nfl];
+    cast.push(`IMAGE${two ? `S ${refs.length - 1} AND ${refs.length}` : ` ${refs.length}`} = ${String(c.name || id).toUpperCase()}${c.pos ? ` (${c.pos})` : ''}${two ? ' (his cartoon portrait, then his real photo)' : ''}: draw him so a fan recognizes him instantly: exactly this face shape, skin tone, hair and facial hair.` +
+      `${team ? ` He wears a ${team} uniform (no logos or numbers), not any other team's colors.` : ''}${c.pos === 'QB' ? ' Quarterbacks are bare-handed, no gloves.' : ''}`);
   }
   const prompt = `IMAGE 1 = STYLE REFERENCE ONLY. Copy its art style exactly: thick clean black outlines, flat cel shading (one base tone plus one hard shadow tone), slightly exaggerated angular features, simple eyes, chunky hair, bright saturated colors, smug reality-show attitude. Do not copy any face, jersey, number, logo, text or watermark from it.
 ${cast.join('\n')}
 SCENE (a fantasy football league's front page, played for laughs): ${h.scene}
-Wide landscape composition, characters large and centered, a packed stadium or fitting setting behind them. Generic uniforms in team colors with no logos or numbers. Absolutely no text, letters, numbers, scoreboards, signs, banners or captions anywhere in the image.`;
+Wide landscape composition, characters large and centered, a packed stadium or fitting setting behind them. Each player in his own team's uniform colors as described above, with no logos or numbers. Absolutely no text, letters, numbers, scoreboards, signs, banners or captions anywhere in the image.`;
   const form = new FormData();
   form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', prompt); form.append('size', '1536x1024');
   form.append('quality', 'medium'); form.append('output_format', 'png');
