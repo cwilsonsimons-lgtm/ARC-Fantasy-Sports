@@ -335,6 +335,16 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w13-walker-wakes-zesty",
+      "season": 2026,
+      "week": 13,
+      "when": "Thursday night",
+      "title": "Out of Nowhere: Walker!",
+      "blurb": "Kenneth Walker III drops 23.0 on Thursday night and the bubble Zesty Boyz lead Twin Bowers 23.0-16.0. Twin Bowers still have Josh Allen and seven more to play.",
+      "image": "art/headlines/2026-w13-walker-wakes-zesty.webp",
+      "alt": "Kenneth Walker III dives off the top rope at a grinning Matthew Stafford, who waves him on with a football in hand."
+    },
+    {
       "key": "2026-w12-hubbard-ten-straight",
       "season": 2026,
       "week": 12,
