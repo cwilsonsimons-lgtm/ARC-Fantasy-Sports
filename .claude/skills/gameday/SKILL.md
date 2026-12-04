@@ -68,7 +68,10 @@ league. The site already leans that way (the Royal Rumble draft lottery, the Gam
    - `players`: up to two NFL players in the scene, by Sleeper id (in the snapshot). Prefer players with a cartoon
      portrait (`tools/art-src/cartoon/<id>.webp`); others are drawn from their Sleeper headshot.
    - `scene`: art direction, one to three sentences: who does what to whom, played for laughs. NFL players only, no
-     managers. The characters carry the joke. No words, numbers or logos in the picture. Small things a character
+     managers. The art is a **transparent cutout of the characters only**: Home sets them in front of the league's
+     stadium banner (docs/art/headline-stage.webp), so describe the action, not a setting (no ring, ropes, crowd or
+     floor). The tool tells the model each player's current team colors and gives it his cartoon portrait and real
+     photo; describe a look in words only if it matches his real photo. The characters carry the joke. No words, numbers or logos in the picture. Small things a character
      holds are fine (a football, a folding chair). Beyond those, at most one prop that reads instantly with no
      writing on it (a trophy, a turkey). Never a sign, board, screen or scoreboard. Props stay smaller than a
      character and never pull the eye off-center.
@@ -80,12 +83,14 @@ league. The site already leans that way (the Royal Rumble draft lottery, the Gam
      number of fingers, two legs, nothing duplicated, missing or floating. Trace each arm from shoulder to hand.
    - Each player's face, skin tone and hair match his portrait or headshot; the head count is right; quarterbacks
      are bare-handed (no gloves).
+   - Each player wears his current team's colors, and the background is transparent (no scenery drawn in).
    - Reject it for any failed anatomy check, a mangled face, the wrong head count, any text or numbers, a mismatched
-     player, or a prop that's unrecognizable or pulls the composition off-center.
+     player or uniform, scenery behind the characters, or a prop that's unrecognizable or pulls the composition off-center.
    On a reject, adjust `scene` and draw once more to a new file name (`<key>-2.png`). If that fails too, publish
    without art; Home shows the City Boys panel instead. Never draw a third time.
 7. **Publish.** `node tools/gameday/headline.mjs publish gameday/headlines/<key>.json [<the art you kept>]`, then
    `node tools/gameday/check-home.cjs "<title>"` (desktop and phone: no errors, no sideways scroll, the title shows).
+   To swap the art on a headline that's already up (only when the owner asks): `headline.mjs reart <json> <png>`.
 8. **Commit and push**, in this order:
    - the snapshot(s): `git add gameday/snapshots` as `Data: game-day snapshot <Mon D, h:mm AM> CT; <state>`, e.g.
      `Data: game-day snapshot Nov 30, 11:47 PM CT; week 12 down to Monday night, 2 of 5 matchups decided`.
@@ -112,3 +117,7 @@ Headline and art corrections. They override anything above (and `LESSONS.md` ove
 - A character knocked flat lies with legs straight and together (stiff as a board, or face-down). Splayed or open
   legs are a reject.
 - George Kittle always wears his gold-and-red lucha mask when he's in the art.
+- Players wear their current team's uniform colors (Walker was once drawn in Seahawks colors as a Chief).
+- Faces must be recognizable: never describe a player's hair or look in a way that contradicts his real photo
+  (Stafford was drawn with short neat hair when his photo shows curly hair and a full beard).
+- Headline art is a cutout over the site's stadium banner, like the owner's cousin's site (2026-12-04).

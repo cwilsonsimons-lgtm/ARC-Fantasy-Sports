@@ -79,10 +79,10 @@ async function draw() {
   const prompt = `IMAGE 1 = STYLE REFERENCE ONLY. Copy its art style exactly: thick clean black outlines, flat cel shading (one base tone plus one hard shadow tone), slightly exaggerated angular features, simple eyes, chunky hair, bright saturated colors, smug reality-show attitude. Do not copy any face, jersey, number, logo, text or watermark from it.
 ${cast.join('\n')}
 SCENE (a fantasy football league's front page, played for laughs): ${h.scene}
-Wide landscape composition, characters large and centered, a packed stadium or fitting setting behind them. Each player in his own team's uniform colors as described above, with no logos or numbers. Absolutely no text, letters, numbers, scoreboards, signs, banners or captions anywhere in the image.`;
+CUTOUT: draw only the characters (and anything they hold), cut out on a FULLY TRANSPARENT background: no ring, ropes, stadium, crowd, floor, shadow or scenery of any kind. The site puts its own stadium behind them. Wide landscape composition, characters large, centered and fully in frame. Each player in his own team's uniform colors as described above, with no logos or numbers. Absolutely no text, letters or numbers anywhere in the image.`;
   const form = new FormData();
   form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', prompt); form.append('size', '1536x1024');
-  form.append('quality', 'medium'); form.append('output_format', 'png');
+  form.append('quality', 'medium'); form.append('output_format', 'png'); form.append('background', 'transparent');
   for (const r of refs) form.append('image[]', new Blob([fs.readFileSync(r)], { type: r.endsWith('.png') ? 'image/png' : r.endsWith('.webp') ? 'image/webp' : 'image/jpeg' }), path.basename(r));
   const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form });
   const body = await res.json().catch(() => ({}));
@@ -98,16 +98,20 @@ async function publish() {
   const src = fs.readFileSync(autoFile, 'utf8');
   const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(src, ctx);
   const auto = ctx.window.RECORDS_ART_AUTO;
-  if ((auto.headlines || []).some(x => x.key === h.key)) throw new Error(`a headline with key ${h.key} already exists`);
-  let image = null;
+  const old = (auto.headlines || []).find(x => x.key === h.key);
+  if (old && cmd !== 'reart') throw new Error(`a headline with key ${h.key} already exists (use reart to swap its art)`);
+  if (!old && cmd === 'reart') throw new Error(`no published headline ${h.key} to swap art on`);
+  let image = null, cutout = false;
   if (imgFile) {
-    const rel = `art/headlines/${h.key}.webp`, dest = path.join(ROOT, 'docs', rel);
-    if (fs.existsSync(dest)) throw new Error(`${rel} already exists`);
+    let n = 1, rel;
+    do rel = `art/headlines/${h.key}${n > 1 ? '-v' + n : ''}.webp`; while (fs.existsSync(path.join(ROOT, 'docs', rel)) && ++n);
     const { execFileSync } = await import('node:child_process');
-    execFileSync('python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2],"WEBP",quality=85,method=6)', imgFile, dest]);
+    // A transparent cutout keeps its transparency; Home puts the stadium banner behind it.
+    cutout = execFileSync('python3', ['-c', 'import sys;from PIL import Image;im=Image.open(sys.argv[1]);a="A" in im.getbands() and im.getchannel("A").getextrema()[0]<250;(im.convert("RGBA") if a else im.convert("RGB")).save(sys.argv[2],"WEBP",quality=85,method=6);print(int(a))', imgFile, path.join(ROOT, 'docs', rel)]).toString().trim() === '1';
     image = rel;
   }
-  auto.headlines = [{ key: h.key, season: h.season, week: h.week, when: h.when || null, title: h.title, blurb: h.blurb, image, alt: image ? (h.alt || null) : null }, ...(auto.headlines || [])];
+  const entry = { key: h.key, season: h.season, week: h.week, when: h.when || null, title: h.title, blurb: h.blurb, image, cutout: cutout || undefined, alt: image ? (h.alt || null) : null };
+  auto.headlines = old ? auto.headlines.map(x => (x.key === h.key ? entry : x)) : [entry, ...(auto.headlines || [])];
   const head = src.slice(0, src.indexOf('window.RECORDS_ART_AUTO'));
   fs.writeFileSync(autoFile, `${head}window.RECORDS_ART_AUTO = ${JSON.stringify(auto, null, 2)};\n`);
   console.log(`Published "${h.title}"${image ? ` with ${image}` : ' without art'}.`);
@@ -116,6 +120,6 @@ async function publish() {
 try {
   if (cmd === 'check') check();
   else if (cmd === 'draw') { check(); await draw(); }
-  else if (cmd === 'publish') await publish();
+  else if (cmd === 'publish' || cmd === 'reart') await publish();
   else throw new Error('usage: check|draw|publish <headline.json> [image]');
 } catch (e) { console.error(e.message); process.exit(1); }

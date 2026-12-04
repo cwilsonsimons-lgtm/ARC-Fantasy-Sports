@@ -55,6 +55,9 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .lead{margin-top:20px}
 .lead-art{position:relative;border:2px solid var(--gold);border-bottom:0;border-radius:14px 14px 0 0;overflow:hidden;aspect-ratio:16/8;background:#05070D}
 .lead-art img{width:100%;height:100%;object-fit:cover;display:block}
+/* Cutout headline art: the characters stand in front of the league's stadium banner. */
+.lead-art.cut{background:#05070D url(art/headline-stage.webp) center/cover no-repeat}
+.lead-art.cut img{object-fit:contain;object-position:center bottom;filter:drop-shadow(0 14px 24px rgba(0,0,0,.55))}
 .lead-art .wk{position:absolute;top:14px;left:14px;font-family:var(--f-pixel);font-size:10px;padding:7px 9px;border-radius:4px;background:rgba(5,7,13,.8);color:var(--gold);border:1px solid rgba(247,201,72,.5)}
 .lead-copy{border:2px solid var(--gold);border-top:4px solid var(--blue);border-radius:0 0 14px 14px;background:linear-gradient(180deg,#0E1630,#0A0F1C);padding:22px 24px 20px;text-align:center}
 .lead-copy h1{font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(34px,6.4vw,76px);line-height:.98;letter-spacing:1px;
@@ -360,7 +363,7 @@ function lead(h){
     <div class="lead-copy"><h1>Week ${H.week} is in the books</h1><p>${esc(H.star?`${H.star.name} led the league with ${f1(H.star.pts)}.`:'')}</p></div></section>`;
   const past=ART.headlines.filter(x=>x.key!==h.key);
   return `<section class="lead" aria-label="Headline">
-    <div class="lead-art${h.image?'':' lead-fallback'}">${h.image?`<img src="${esc(h.image)}" alt="${esc(h.alt||'')}">`:'<span class="mono">CITY BOYS</span>'}<span class="wk">Week ${h.week} · ${h.when?esc(h.when):h.season}</span></div>
+    <div class="lead-art${h.image?(h.cutout?' cut':''):' lead-fallback'}">${h.image?`<img src="${esc(h.image)}" alt="${esc(h.alt||'')}">`:'<span class="mono">CITY BOYS</span>'}<span class="wk">Week ${h.week} · ${h.when?esc(h.when):h.season}</span></div>
     <div class="lead-copy"><h1>${esc(h.title)}</h1><p>${esc(h.blurb)}</p>
       ${past.length?`<button class="past-btn" id="past-btn" aria-expanded="false">Past headlines ▸</button><div class="past" id="past" hidden>${past.map(x=>`<button data-hl="${esc(x.key)}"><b>${esc(x.title)}</b><span>W${x.week} ${x.season}</span></button>`).join('')}</div>`:''}
     </div></section>`;
