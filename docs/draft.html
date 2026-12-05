@@ -328,7 +328,7 @@ function breakdown(o){
     <div class="gbx-top"><span class="lg">${logo(o)}</span><div><div class="tn">${esc(owner(o).team)}</div><div class="ow">${esc(d.title)} · #${rank} of ${n}</div></div><span class="hex ${gcls(c.grade)}">${esc(c.grade)}</span></div>
     <div class="st"><div><span>VALUE</span><b class="num ${c.value>=0?'pos':'neg'}">${sgn(c.value)}</b></div><div><span>PTS</span><b class="num">${Math.round(c.pts)}</b></div>
       <div><span>HITS</span><b class="num">${c.hits}</b></div><div><span>BUSTS</span><b class="num">${c.busts}</b></div><div><span>KEPT</span><b class="num">${c.kept}/${c.picks}</b></div></div>
-    <p class="gbx-why">Each pick is graded on what he's scored since the draft for his position, against the picks a round either side of his slot. <b>VS SLOT</b> is how far ahead or behind them he is, in points. Add those up and you get the team's <b>value: ${sgn(c.value)}</b>, #${rank} of ${n}. The draft average is ${sgn(mean)}, and the grade is how far above or below that a team lands:</p>
+    <p class="gbx-why">Each pick is graded on what he's scored since the draft for his position, against the picks a round either side of his slot, plus credit for how far he climbed at his position (taken WR27, now WR1 beats TE4 to TE1). <b>VS SLOT</b> is how far ahead or behind them he is, in points. Add those up and you get the team's <b>value: ${sgn(c.value)}</b>, #${rank} of ${n}. The draft average is ${sgn(mean)}, and the grade is how far above or below that a team lands:</p>
     <div class="gbx-scale">${scale}</div>
     <div class="gbx-list"><div class="gr h"><span>PICK</span><span></span><span>PLAYER</span><span>PTS</span><span>GR</span><span>VS SLOT</span></div>${rows}</div>
   </div></div>`;

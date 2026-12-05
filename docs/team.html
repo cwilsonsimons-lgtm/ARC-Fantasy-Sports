@@ -465,7 +465,7 @@ function draftSection(T){
   const latest=[...new Set(mine.map(p=>p.draft))].sort((a,b)=>b.year-a.year)[0];
   return `<p class="cwb-lede"><b class="num">${mine.length}</b> picks in ${drafts} draft${drafts===1?'':'s'} · <b class="num">${hits}</b> hit${hits===1?'':'s'} · <b class="num">${busts}</b> bust${busts===1?'':'s'} · <b class="num">${kept}</b> still here</p>
     <div class="dps">${card(best,'best','Best pick')}${worst?card(worst,'worst','Worst pick'):''}</div>
-    <p class="dp-note">Points are everything he's scored since the draft, for any team. "vs. his slot" is how far that beats or trails the picks a round either side of his, in points; the grade ranks it within that draft.</p>
+    <p class="dp-note">Points are everything he's scored since the draft, for any team. "vs. his slot" is how far that beats or trails the picks a round either side of his, plus credit for how far he climbed (or fell) at his position, in points; the grade ranks it within that draft.</p>
     <div class="tr-actions"><a href="draft.html#${esc(dkey(latest))}">Draft recaps</a></div>`;
 }
 

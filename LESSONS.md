@@ -31,6 +31,7 @@ every run. Add each new correction to the bottom of its section, dated.
 - Matchup captions: one per team, about the team or its players (trades, last week, byes, streaks, bad lineup calls), like the owner's matchup graphics. Not one per player (2026-12-03).
 - Headline art: transparent cutout characters in front of the site's stadium banner (cousin's style), each player in his current team's colors and recognizable from his real photo (2026-12-04).
 - Draft order after the lottery picks: playoff teams by the round they were eliminated, earliest first, champion last; teams out in the same round pick lowest MPF first. MPF counts the regular season only, never playoff weeks (2026-12-01).
+- Draft pick grades also credit how far a player climbed (or fell) at his position from where he was drafted (taken WR27, now WR1 beats TE4 to TE1); the weight is CLIMB in tools/sleeper-records.mjs (2026-12-05).
 - Mock draft team biases live in `docs/prospects.js` (Klondike Mike: Steelers, Florida Gators, Drew Mestemaker first; Texas Longhorns: Texas Longhorns; Barzal's Balls: Vikings; The Zesty Boyz: Bears; Twin Bowers and Saquon My Balls: Patriots). Use them in every mock draft.
 - Always check phone layouts (390px wide): nothing cut off, nothing oversized.
 - When told "do nothing, change nothing", stop and change nothing.

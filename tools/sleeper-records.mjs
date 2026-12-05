@@ -888,11 +888,23 @@ async function draftRecaps() {
       }
       const all = graded.map(r => r.pts), mAll = all.reduce((t, x) => t + x, 0) / (all.length || 1);
       const sdAll = Math.sqrt(all.reduce((t, x) => t + (x - mAll) ** 2, 0) / (all.length || 1)) || 1;
+      // Positional draft order vs. positional finish (by total points since).
+      const posOrder = {}, posFinish = {};
+      for (const r of rows) { (posOrder[r.pos] ||= []).push(r); }
+      for (const [pos, list] of Object.entries(posOrder)) {
+        list.forEach((r, i) => (r.posDrafted = `${pos}${i + 1}`));
+        [...list].sort((a, b) => b.pts - a.pts).forEach((r, i) => (r.posFinish = `${pos}${i + 1}`));
+      }
       for (const r of graded) r.z = (r.pts - pstat[r.pos].m) / pstat[r.pos].sd;
+      // Plus the climb (or fall) at his position: taken WR27, finished WR1 counts more
+      // than TE4 to TE1. Measured as ln(drafted rank / finish rank), so each doubling
+      // is worth the same; CLIMB sets its weight against the rest (owner's call, 2026-12-05).
+      const CLIMB = 0.25, prk = x => +String(x).replace(/^\D+/, '');
       for (const r of rows) {
         const win = graded.filter(x => Math.abs(x.no - r.no) <= teams && x !== r);
         const exp = win.length ? win.reduce((t, x) => t + x.z, 0) / win.length : 0;
-        r.delta = r2((r.z - exp) * sdAll);
+        r.climb = Math.log(prk(r.posDrafted) / prk(r.posFinish));
+        r.delta = r2((r.z - exp + CLIMB * r.climb) * sdAll);
       }
       const ds = rows.filter(r => r.delta != null).sort((a, b) => b.delta - a.delta);
       const cut = [0.10, 0.25, 0.45, 0.70, 0.85, 1.01];
@@ -903,13 +915,6 @@ async function draftRecaps() {
       for (const r of rows) {
         const list = (byPos[r.pos] || []).sort((a, b) => a - b);
         r.heat = list.length > 1 ? r2(list.filter(v => v < r.pts).length / (list.length - 1)) : null;
-      }
-      // Positional draft order vs. positional finish (by total points since).
-      const posOrder = {}, posFinish = {};
-      for (const r of rows) { (posOrder[r.pos] ||= []).push(r); }
-      for (const [pos, list] of Object.entries(posOrder)) {
-        list.forEach((r, i) => (r.posDrafted = `${pos}${i + 1}`));
-        [...list].sort((a, b) => b.pts - a.pts).forEach((r, i) => (r.posFinish = `${pos}${i + 1}`));
       }
       // Team report cards.
       const cards = Object.values(Object.groupBy ? Object.groupBy(rows, r => r.owner) : rows.reduce((m, r) => ((m[r.owner] ||= []).push(r), m), {})).map(list => {
