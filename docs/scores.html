@@ -308,7 +308,7 @@ function detail(S,W,g){
     const st=W.stats[id];
     const meta=st&&st.gp?esc(shortLine(st)):W.opp[id]?`${esc(pos)} · ${esc(W.opp[id])}`:`${esc(pos)} · <span>${esc(tm||'')}</span>`;
     return [`<td class="p${k==='b'?' r':''}"><div class="pn${tap?' tap':''}"${tap?` data-pid="${esc(id)}" tabindex="0" role="button"`:''}>${withLogo(n,lg,k)}</div><div class="pm">${meta}</div></td>`,
-      `<td class="p${k}"><button class="ptsbtn num${pts>=20?' hi':''}" data-stat="${esc(id)}" data-pts="${pts}" aria-label="${esc(n)} stat line">${f2(pts)}</button></td>`];
+      `<td class="p${k}"><button class="ptsbtn num${st&&st.gp?' hi':''}" data-stat="${esc(id)}" data-pts="${pts}" aria-label="${esc(n)} stat line">${f2(pts)}</button></td>`];
   };
   const rows=S.slots.map((slot,i)=>{
     const [an,ap]=cell(g.a.starters[i],g.a.spts[i]||0,'a'), [bn,bp]=cell(g.b.starters[i],g.b.spts[i]||0,'b');
