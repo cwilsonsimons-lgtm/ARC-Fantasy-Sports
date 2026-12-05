@@ -743,10 +743,13 @@ async function teamPages() {
 }
 data.teams = await teamPages();
 
+// Which positions fit each lineup slot.
+const SLOT_FITS = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], K: ['K'], DEF: ['D/ST'], FLEX: ['RB', 'WR', 'TE'],
+  SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'], REC_FLEX: ['WR', 'TE'], WRRB_FLEX: ['WR', 'RB'] };
 // ---------- draft lottery ----------
 // The four teams outside the playoff spots right now are in next year's rookie
-// lottery, seeded by Max Points For: every point their roster scored this regular
-// season, starters and bench together. Lowest MPF gets the best odds at the #1
+// lottery, seeded by Max Points For, Sleeper's way: the best lineup each team could
+// have started each regular-season week, added up (not every bench point). Lowest MPF gets the best odds at the #1
 // pick (40 / 30 / 20 / 10). The odds travel with the 1st-round pick, so whoever
 // owns that pick today (Sleeper's traded_picks) carries the badge.
 async function draftLottery() {
@@ -755,10 +758,7 @@ async function draftLottery() {
   const mpf = {};
   for (const { week, rows } of cur.weeks) {
     if (week >= pws) continue;
-    for (const r of rows) {
-      const all = Object.values(r.players_points || {}).reduce((t, v) => t + (v || 0), 0);
-      mpf[r.roster_id] = (mpf[r.roster_id] || 0) + all;
-    }
+    for (const r of rows) mpf[r.roster_id] = (mpf[r.roster_id] || 0) + bestLineup(cur, r);
   }
   const outs = Object.values(data.teams).filter(t => t.seed > nPO);
   const rid = o => cur.rosters.find(r => r.owner_id === o)?.roster_id;
@@ -1013,8 +1013,16 @@ for (const S of seasons) {
 // from its own roster (fixed slots first, then flexes, so a flex never steals a
 // starter), what it actually started, and the single worst call: the benched
 // player who would have scored the most more than a starter he could have replaced.
-const SLOT_FITS = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], K: ['K'], DEF: ['D/ST'], FLEX: ['RB', 'WR', 'TE'],
-  SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'], REC_FLEX: ['WR', 'TE'], WRRB_FLEX: ['WR', 'RB'] };
+// The most a team could have scored in a week: fill the most restrictive slots
+// first, each with the highest scorer left who fits.
+function bestLineup(S, r) {
+  const slots = S.league.roster_positions.filter(p => p !== 'BN');
+  const order = slots.map((s, i) => [s, i]).sort((a, b) => (SLOT_FITS[a[0]]?.length || 9) - (SLOT_FITS[b[0]]?.length || 9));
+  const left = (r.players || []).map(id => ({ pos: player(id).pos, pts: r2(r.players_points?.[id] || 0) })).sort((a, b) => b.pts - a.pts);
+  let best = 0;
+  for (const [sl] of order) { const k = left.findIndex(p => (SLOT_FITS[sl] || [sl]).includes(p.pos)); if (k >= 0) best += left.splice(k, 1)[0].pts; }
+  return best;
+}
 function lineupIQ() {
   for (const S of seasons) {
     const season = +S.league.season, pws = S.league.settings.playoff_week_start || 15;
