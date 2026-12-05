@@ -183,6 +183,7 @@ table.hist td.f{font-family:var(--f-head);letter-spacing:1px;text-transform:uppe
 .cwb-h h3{font-family:var(--f-display);font-style:italic;font-size:30px;text-transform:uppercase;color:#DCE4F5;text-shadow:0 3px 0 #1B2C66}
 .cwb-h span{font-family:var(--f-head);font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2)}
 .cwb-h span b{font-family:var(--f-pixel);font-size:14px;color:var(--gold);letter-spacing:0}
+.tc .slot.ir{background:linear-gradient(180deg,#8E1408,#5A0D06);color:#FFD2CC} .tc .slot.taxi{background:linear-gradient(180deg,#B8860B,#7A5A08);color:#FFF4D6}
 .tc .gonetag2{position:absolute;top:44px;left:8px;font-family:var(--f-head);font-size:10px;letter-spacing:1.5px;padding:2px 6px;border-radius:3px;background:rgba(227,52,31,.9);color:#fff}
 .tc{position:relative}
 .away{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
@@ -340,7 +341,7 @@ function picker(){
 function tcard(p,slot,{val,valLabel,sub}={}){
   if(!p) return `<div class="tc empty"><div class="slot${slot==='BN'?' bn':''}">${esc(slot)}</div><div class="pic"></div><div class="nm">Empty</div><div class="mt">&nbsp;</div><div class="val"><b>—</b></div></div>`;
   const ph=pic(p), hot=/^(QB|FLEX|SFLEX)$/.test(slot);
-  return `<div class="tc"${tap(p)} aria-label="${esc(p.name)}"><div class="slot${slot==='BN'||slot==='IR'?' bn':hot?' hot':''}">${esc(slot)}</div>
+  return `<div class="tc"${tap(p)} aria-label="${esc(p.name)}"><div class="slot${slot==='BN'?' bn':slot==='IR'?' ir':slot==='TAXI'?' taxi':hot?' hot':''}">${esc(slot)}</div>
     <div class="pic" style="background:${ph.bg}">${ph.html}</div><div class="nm">${esc(short(p.name))}</div><div class="mt">${esc(p.nfl||'FA')} · ${esc(p.pos)}</div>
     <div class="val" data-wk="${esc(p.id)}" data-szn="${p.season}"><b class="num">${val}<small>${valLabel}</small></b>${sub?`<div class="num">${sub}</div>`:''}</div></div>`;
 }
@@ -366,7 +367,8 @@ function teamPage(T){
                           :{val:p.last==null?'—':f1(p.last),valLabel:'LAST',sub:`SZN ${f1(p.season)}`};
   const starters=T.slots.map((slot,i)=>{const p=T.starters[i];return tcard(p,slotName(slot),p?pts(p):{});}).join('');
   const bench=T.bench.map(p=>tcard(p,'BN',pts(p))).join('');
-  const taxi=T.taxi.length?`<div class="ribbon"><h2>Taxi & IR</h2></div><div class="panel" data-now><div class="cards">${T.taxi.map(p=>tcard(p,'IR',{val:f1(p.season),valLabel:'SZN'})).join('')}</div></div>`:'';
+  const hasT=T.taxi.some(p=>p.slot!=='IR'), hasI=T.taxi.some(p=>p.slot==='IR');
+  const taxi=T.taxi.length?`<div class="ribbon"><h2>${hasT&&hasI?'Taxi & IR':hasI?'IR':'Taxi squad'}</h2></div><div class="panel" data-now><div class="cards">${T.taxi.map(p=>tcard(p,p.slot==='IR'?'IR':'TAXI',{val:f1(p.season),valLabel:'SZN'})).join('')}</div></div>`:'';
 
   const max=Math.max(1,...T.scored.map(p=>p.pts));
   const top3=T.scored.slice(0,3).reduce((t,p)=>t+p.pts,0);

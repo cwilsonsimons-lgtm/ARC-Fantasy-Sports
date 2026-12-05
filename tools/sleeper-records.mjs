@@ -678,7 +678,7 @@ async function teamPages() {
     const startSet = new Set(r.starters || []);
     const bench = (r.players || []).filter(id => !startSet.has(id) && !(r.taxi || []).includes(id) && !(r.reserve || []).includes(id))
       .map(id => (cardIds.add(id), pl(id))).sort((a, b) => b.season - a.season);
-    const taxi = [...(r.taxi || []), ...(r.reserve || [])].map(id => (cardIds.add(id), pl(id)));
+    const taxi = [...(r.taxi || []).map(id => [id, 'TAXI']), ...(r.reserve || []).map(id => [id, 'IR'])].map(([id, slot]) => (cardIds.add(id), { ...pl(id), slot }));
     const onRoster = new Set(r.players || []);
 
     // This season: results strip and who scored.
