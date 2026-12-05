@@ -1,14 +1,15 @@
 // A small NFL team logo before every team abbreviation the site prints, on every
-// page: "WR · LV", "SF · QB", "RB · @ NE", and a game log's "vs MIA" / "@ LAC".
+// page: "WR · LV", "SF · QB", and a game log's "vs MIA" / "@ LAC" column. A lineup's
+// "RB · @ NE" (this week's opponent) gets none: it read like the player's own team.
 // It only touches those patterns (and only real team codes), so prose is left alone.
 // Logos are in docs/art/nfl/<CODE>.webp (from ESPN, shrunk).
 (function(){
 const TEAMS = new Set('ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LAC LAR LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS'.split(' '));
 const ALIAS = { LA: 'LAR', WSH: 'WAS', JAC: 'JAX' };
 const POS = '(?:QB|RB|WR|TE|K|DEF|D/ST|FLEX|SFLEX)';
-// The team code sits after "POS · ", "POS · vs ", "POS · @ ", or before " · POS", or a whole "vs X" / "@ X".
+// The team code sits after "POS · ", or before " · POS", or a whole "vs X" / "@ X" (a game log's OPP cell).
 const RES = [
-  new RegExp(`(${POS} · (?:vs |@ )?)([A-Z]{2,3})\\b`, 'g'),
+  new RegExp(`(${POS} · )([A-Z]{2,3})\\b`, 'g'),
   new RegExp(`(^|[^A-Za-z])([A-Z]{2,3})(?= · ${POS}\\b)`, 'g'),
   /^(\s*(?:vs|@) )([A-Z]{2,3})(\s*)$/g,
 ];
