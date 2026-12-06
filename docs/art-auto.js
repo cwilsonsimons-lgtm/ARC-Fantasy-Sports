@@ -335,6 +335,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w13-bah-gawd-tate",
+      "season": 2026,
+      "week": 13,
+      "when": "Sunday",
+      "title": "Bah Gawd, Carnell Tate!",
+      "blurb": "The rookie had 31.9 by halftime and finished with 35.0 for Saquon My Balls. They trail Dakyard 109.0-105.9 in the record game, with Burrow, Smith-Njigba and Lamb still to play.",
+      "image": "art/headlines/2026-w13-bah-gawd-tate.webp",
+      "cutout": true,
+      "alt": "Carnell Tate soars through the air and snags a football one-handed with a cocky grin."
+    },
+    {
       "key": "2026-w13-purdy-makes-the-flight",
       "season": 2026,
       "week": 13,
