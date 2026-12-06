@@ -335,6 +335,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w13-purdy-makes-the-flight",
+      "season": 2026,
+      "week": 13,
+      "when": "Sunday",
+      "title": "Purdy Makes the Flight",
+      "blurb": "Brock Purdy stayed home for his second child's birth, then caught a late flight to start Sunday. Klondike Mike's season nearly hinged on a delivery room. Down 30.4 after Thursday, 94% to win.",
+      "image": "art/headlines/2026-w13-purdy-makes-the-flight.webp",
+      "cutout": true,
+      "alt": "Brock Purdy bursts through the arena entrance screen with a fist raised, pulling a carry-on suitcase, as smoke and sparks fly."
+    },
+    {
       "key": "2026-w13-walker-wakes-zesty",
       "season": 2026,
       "week": 13,
