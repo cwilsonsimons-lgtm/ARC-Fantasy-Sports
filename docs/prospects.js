@@ -1,6 +1,7 @@
 // The Jeremiah Smith Bowl's prospect board: the top of the 2027 superflex rookie
 // class. Hand-kept: update the stats as the college season ends. Order and the
 // top 12 follow NFL Mock Draft Database's dynasty rookie rankings (Dec 2, 2026), the owner's pick.
+// Austin Simmons added at #9 (behind Darian Mensah) when he declared, Dec 2026, at the owner's call.
 // Each stat line says how current it is, since sources disagree mid-season.
 window.PROSPECTS = {
   asOf: 'Dec 2, 2026',
@@ -24,10 +25,10 @@ window.PROSPECTS = {
     { id: 'nick-marsh', name: 'Nick Marsh', pos: 'WR', school: 'Indiana', colors: 'crimson and cream', look: 'a young Black man with a dark complexion and short dark hair', line: '44 rec · 791 yds · 9 TD', note: '11 games; transferred from Michigan State' },
     { id: 'cam-coleman', name: 'Cam Coleman', pos: 'WR', school: 'Texas', colors: 'burnt orange and white', line: '23 rec · 409 yds · 7 TD', note: 'Through Nov 11, after a shoulder injury' },
     { id: 'darian-mensah', name: 'Darian Mensah', pos: 'QB', school: 'Miami', colors: 'orange, green and white', line: '1,768 pass yds · 18 TD · 1 INT', note: 'PFF through Oct 22; opened with 401 yds, 5 TD at Stanford' },
+    { id: 'austin-simmons', name: 'Austin Simmons', pos: 'QB', school: 'Missouri', colors: 'black and gold', line: '3,078 pass yds · 28 TD · 6 INT', note: '12 games; 14 career starts. Declared for the 2027 draft (Dec 2026)' },
     { id: 'kewan-lacy', name: 'Kewan Lacy', pos: 'RB', school: 'Ole Miss', colors: 'powder blue, red and navy', line: '391 rush yds · 5 TD', note: '6 games before a season-ending injury; 1,567 yds, 24 TD in 2025' },
     { id: 'jackson-harris', name: 'Jackson Harris', pos: 'WR', school: 'LSU', colors: 'purple and gold', line: '61 rec · 925 yds · 9 TD', note: '12 games (Sports-Reference); transferred from Hawaii after 962 yds, 12 TD in 2025' },
     { id: 'arch-manning', name: 'Arch Manning', pos: 'QB', school: 'Texas', colors: 'burnt orange and white', line: '2,628 pass yds · 22 TD · 11 INT', note: '12 games' },
-    { id: 'wayshawn-parker', name: 'Wayshawn Parker', pos: 'RB', school: 'Utah', colors: 'red and white', line: '765 rush yds · 9 TD · 269 rec yds', note: 'PFF season to date; 174 yds at Iowa State earned Big 12 Offensive Player of the Week' },
   ],
   // Team biases for the mock draft, by Sleeper username. When a team is on the
   // clock it takes its favorite still on the board: named players first (in that
