@@ -21,6 +21,17 @@ MASTERS = os.path.join(ROOT, 'tools', 'art-src', 'cartoon')
 team = json.loads(subprocess.check_output(['node', '-e', '''
 global.window={};require(process.argv[1]+'/docs/cards.js');const C=window.RECORDS.cards;
 console.log(JSON.stringify(Object.fromEntries(Object.values(C).map(c=>[c.id,c.nfl||'']))))''', ROOT]))
+# A free agent the owner is about to pick up has no card yet: ask Sleeper for his team.
+want = [a for a in sys.argv[1:] if a.isdigit()] + [os.path.basename(f)[:-4] for f in glob.glob(os.path.join(sys.argv[1], '*.png'))] if len(sys.argv) > 1 else []
+missing = [i for i in want if i.isdigit() and not team.get(i)]
+if missing:
+    try:
+        team.update(json.loads(subprocess.check_output(['node', '--no-warnings', '-e', '''
+(async()=>{const P=await (await fetch('https://api.sleeper.app/v1/players/nfl')).json();
+console.log(JSON.stringify(Object.fromEntries(process.argv.slice(1).map(i=>[i,(P[i]||{}).team||'']))))})()''', *missing],
+            env={**os.environ, 'NODE_USE_ENV_PROXY': '1'})))
+    except Exception as e:
+        print('Could not look up teams for', missing, e)
 
 placed = []
 if sys.argv[1] == '--masters':   # redraw the stadium version from the kept transparent master

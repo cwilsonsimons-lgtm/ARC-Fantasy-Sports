@@ -50,6 +50,8 @@ ${p.pos === 'QB' ? 'He is a quarterback: bare hands, no gloves.\n' : ''}FORMAT: 
 
 // The likeness photo: his ESPN headshot (via the ESPN id Sleeper keeps), else Sleeper's.
 const SLEEPER = await (await fetch('https://api.sleeper.app/v1/players/nfl')).json();
+// A free agent the owner is about to pick up has no card yet: take his name, position and team from Sleeper.
+for (const id of ids) if (!C[id] && SLEEPER[id]) C[id] = { id, name: SLEEPER[id].full_name, pos: SLEEPER[id].position, nfl: SLEEPER[id].team };
 async function headshot(id) {
   const dir = path.join(ROOT, '.cache', 'espn-nfl'); fs.mkdirSync(dir, { recursive: true });
   const f = path.join(dir, `${id}.png`);
