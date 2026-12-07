@@ -1,0 +1,2753 @@
+{
+ "taken": "2026-12-07T01:18:30.914Z",
+ "season": 2026,
+ "week": 13,
+ "allDone": false,
+ "games": {
+  "PHI": "complete",
+  "ARI": "complete",
+  "DET": "complete",
+  "ATL": "complete",
+  "JAX": "complete",
+  "CHI": "complete",
+  "CIN": "complete",
+  "CLE": "complete",
+  "MIA": "complete",
+  "DEN": "complete",
+  "CAR": "complete",
+  "MIN": "complete",
+  "BUF": "complete",
+  "NE": "complete",
+  "GB": "complete",
+  "NO": "complete",
+  "SF": "complete",
+  "NYG": "complete",
+  "HOU": "pre_game",
+  "PIT": "pre_game",
+  "DAL": "pre_game",
+  "SEA": "pre_game",
+  "KC": "complete",
+  "LAR": "complete",
+  "LAC": "complete",
+  "TB": "complete",
+  "WAS": "complete",
+  "TEN": "complete"
+ },
+ "teams": [
+  {
+   "owner": "617444516428853248",
+   "team": "Klondike Mike",
+   "matchup": 1,
+   "pts": 111.63,
+   "projFinal": 190.9,
+   "left": [
+    {
+     "id": "8228",
+     "name": "Jaylen Warren",
+     "state": "pre"
+    },
+    {
+     "id": "7569",
+     "name": "Nico Collins",
+     "state": "pre"
+    },
+    {
+     "id": "13274",
+     "name": "Germie Bernard",
+     "state": "pre"
+    },
+    {
+     "id": "9753",
+     "name": "Zach Charbonnet",
+     "state": "pre"
+    }
+   ],
+   "starters": [
+    {
+     "id": "6804",
+     "name": "Jordan Love",
+     "pos": "QB",
+     "nfl": "GB",
+     "pts": 28.76,
+     "state": "done",
+     "proj": 24.71,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "6790",
+     "name": "D'Andre Swift",
+     "pos": "RB",
+     "nfl": "CHI",
+     "pts": 4.5,
+     "state": "done",
+     "proj": 21.33,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8228",
+     "name": "Jaylen Warren",
+     "pos": "RB",
+     "nfl": "PIT",
+     "pts": 0,
+     "state": "pre",
+     "proj": 21.49,
+     "left": 21.49,
+     "played": false
+    },
+    {
+     "id": "2216",
+     "name": "Mike Evans",
+     "pos": "WR",
+     "nfl": "SF",
+     "pts": 12.4,
+     "state": "done",
+     "proj": 25.16,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "11635",
+     "name": "Ladd McConkey",
+     "pos": "WR",
+     "nfl": "LAC",
+     "pts": 21.95,
+     "state": "done",
+     "proj": 17.31,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "7569",
+     "name": "Nico Collins",
+     "pos": "WR",
+     "nfl": "HOU",
+     "pts": 0,
+     "state": "pre",
+     "proj": 20.58,
+     "left": 20.58,
+     "played": false
+    },
+    {
+     "id": "9484",
+     "name": "Tucker Kraft",
+     "pos": "TE",
+     "nfl": "GB",
+     "pts": 6.7,
+     "state": "done",
+     "proj": 20.56,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "13274",
+     "name": "Germie Bernard",
+     "pos": "WR",
+     "nfl": "PIT",
+     "pts": 0,
+     "state": "pre",
+     "proj": 10.48,
+     "left": 10.48,
+     "played": false
+    },
+    {
+     "id": "9753",
+     "name": "Zach Charbonnet",
+     "pos": "RB",
+     "nfl": "SEA",
+     "pts": 0,
+     "state": "pre",
+     "proj": 26.72,
+     "left": 26.72,
+     "played": false
+    },
+    {
+     "id": "8183",
+     "name": "Brock Purdy",
+     "pos": "QB",
+     "nfl": "SF",
+     "pts": 37.32,
+     "state": "done",
+     "proj": 24.52,
+     "left": 0,
+     "played": true
+    }
+   ],
+   "bench": [
+    {
+     "id": "11557",
+     "name": "Joe Milton",
+     "pos": "QB",
+     "nfl": "PHI",
+     "pts": 12.8
+    },
+    {
+     "id": "12474",
+     "name": "Woody Marks",
+     "pos": "RB",
+     "nfl": "HOU",
+     "pts": 0
+    },
+    {
+     "id": "12492",
+     "name": "Pat Bryant",
+     "pos": "WR",
+     "nfl": "DEN",
+     "pts": 34
+    },
+    {
+     "id": "12493",
+     "name": "Oronde Gadsden",
+     "pos": "TE",
+     "nfl": "LAC",
+     "pts": 0
+    },
+    {
+     "id": "12529",
+     "name": "TreVeyon Henderson",
+     "pos": "RB",
+     "nfl": "NE",
+     "pts": 0
+    },
+    {
+     "id": "13075",
+     "name": "Myles Price",
+     "pos": "WR",
+     "nfl": "MIN",
+     "pts": 0
+    },
+    {
+     "id": "13330",
+     "name": "Kenyon Sadiq",
+     "pos": "TE",
+     "nfl": "NYJ",
+     "pts": 0
+    },
+    {
+     "id": "13380",
+     "name": "Brenen Thompson",
+     "pos": "WR",
+     "nfl": "LAC",
+     "pts": 0
+    },
+    {
+     "id": "13413",
+     "name": "Cyrus Allen",
+     "pos": "WR",
+     "nfl": "KC",
+     "pts": 2.5
+    },
+    {
+     "id": "2133",
+     "name": "Davante Adams",
+     "pos": "WR",
+     "nfl": "LAR",
+     "pts": 0
+    },
+    {
+     "id": "2505",
+     "name": "Darren Waller",
+     "pos": "TE",
+     "nfl": "CAR",
+     "pts": 14.85
+    },
+    {
+     "id": "5846",
+     "name": "DK Metcalf",
+     "pos": "WR",
+     "nfl": "PIT",
+     "pts": 0
+    },
+    {
+     "id": "5859",
+     "name": "A.J. Brown",
+     "pos": "WR",
+     "nfl": "NE",
+     "pts": 0
+    },
+    {
+     "id": "6803",
+     "name": "Brandon Aiyuk",
+     "pos": "WR",
+     "nfl": "WAS",
+     "pts": 0
+    },
+    {
+     "id": "6813",
+     "name": "Jonathan Taylor",
+     "pos": "RB",
+     "nfl": "IND",
+     "pts": 0
+    },
+    {
+     "id": "7021",
+     "name": "Rico Dowdle",
+     "pos": "RB",
+     "nfl": "PIT",
+     "pts": 0
+    },
+    {
+     "id": "7553",
+     "name": "Kyle Pitts Sr.",
+     "pos": "TE",
+     "nfl": "ATL",
+     "pts": 10.15
+    },
+    {
+     "id": "7567",
+     "name": "Kenny Gainwell",
+     "pos": "RB",
+     "nfl": "TB",
+     "pts": 0
+    },
+    {
+     "id": "7600",
+     "name": "Pat Freiermuth",
+     "pos": "TE",
+     "nfl": "PIT",
+     "pts": 0
+    },
+    {
+     "id": "8142",
+     "name": "Alec Pierce",
+     "pos": "WR",
+     "nfl": "IND",
+     "pts": 0
+    },
+    {
+     "id": "9501",
+     "name": "DeMario Douglas",
+     "pos": "WR",
+     "nfl": "NE",
+     "pts": 15.6
+    }
+   ]
+  },
+  {
+   "owner": "618148744239599616",
+   "team": "Barzal’s Balls",
+   "matchup": 2,
+   "pts": 136.97,
+   "projFinal": 150.6,
+   "left": [
+    {
+     "id": "5892",
+     "name": "David Montgomery",
+     "state": "pre"
+    }
+   ],
+   "starters": [
+    {
+     "id": "11566",
+     "name": "Jayden Daniels",
+     "pos": "QB",
+     "nfl": "WAS",
+     "pts": 0.4,
+     "state": "done",
+     "proj": 24.59,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "5892",
+     "name": "David Montgomery",
+     "pos": "RB",
+     "nfl": "HOU",
+     "pts": 0,
+     "state": "pre",
+     "proj": 13.63,
+     "left": 13.63,
+     "played": false
+    },
+    {
+     "id": "8132",
+     "name": "Tyler Allgeier",
+     "pos": "RB",
+     "nfl": "ARI",
+     "pts": 30.3,
+     "state": "done",
+     "proj": 21.35,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "11620",
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "nfl": "CHI",
+     "pts": 30.9,
+     "state": "done",
+     "proj": 18.41,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8135",
+     "name": "Treylon Burks",
+     "pos": "WR",
+     "nfl": "WAS",
+     "pts": 12.35,
+     "state": "done",
+     "proj": 11.42,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "13346",
+     "name": "Denzel Boston",
+     "pos": "WR",
+     "nfl": "CLE",
+     "pts": 3.65,
+     "state": "done",
+     "proj": 12.69,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "5844",
+     "name": "T.J. Hockenson",
+     "pos": "TE",
+     "nfl": "MIN",
+     "pts": 17.3,
+     "state": "done",
+     "proj": 18.39,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "13294",
+     "name": "Makai Lemon",
+     "pos": "WR",
+     "nfl": "PHI",
+     "pts": 4.6,
+     "state": "done",
+     "proj": 11.75,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "12718",
+     "name": "Konata Mumpfield",
+     "pos": "WR",
+     "nfl": "LAR",
+     "pts": 8.05,
+     "state": "done",
+     "proj": 12.64,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "11563",
+     "name": "Bo Nix",
+     "pos": "QB",
+     "nfl": "DEN",
+     "pts": 29.42,
+     "state": "done",
+     "proj": 21,
+     "left": 0,
+     "played": true
+    }
+   ],
+   "bench": [
+    {
+     "id": "11435",
+     "name": "Emanuel Wilson",
+     "pos": "RB",
+     "nfl": "SEA",
+     "pts": 0
+    },
+    {
+     "id": "11610",
+     "name": "Malik Washington",
+     "pos": "WR",
+     "nfl": "MIA",
+     "pts": 0
+    },
+    {
+     "id": "11647",
+     "name": "Kimani Vidal",
+     "pos": "RB",
+     "nfl": "LAC",
+     "pts": 0
+    },
+    {
+     "id": "12482",
+     "name": "Savion Williams",
+     "pos": "WR",
+     "nfl": "GB",
+     "pts": 3.85
+    },
+    {
+     "id": "12498",
+     "name": "Mason Taylor",
+     "pos": "TE",
+     "nfl": "NYJ",
+     "pts": 0
+    },
+    {
+     "id": "12499",
+     "name": "Elic Ayomanor",
+     "pos": "WR",
+     "nfl": "TEN",
+     "pts": 10.65
+    },
+    {
+     "id": "12522",
+     "name": "Cam Ward",
+     "pos": "QB",
+     "nfl": "TEN",
+     "pts": 30.1
+    },
+    {
+     "id": "12540",
+     "name": "Chimere Dike",
+     "pos": "WR",
+     "nfl": "TEN",
+     "pts": 0
+    },
+    {
+     "id": "13150",
+     "name": "Darius Cooper",
+     "pos": "WR",
+     "nfl": "PHI",
+     "pts": 10.5
+    },
+    {
+     "id": "13276",
+     "name": "Omar Cooper Jr.",
+     "pos": "WR",
+     "nfl": "NYJ",
+     "pts": 0
+    },
+    {
+     "id": "13317",
+     "name": "Ted Hurst III",
+     "pos": "WR",
+     "nfl": "TB",
+     "pts": 7.45
+    },
+    {
+     "id": "13424",
+     "name": "Seth McGowan",
+     "pos": "RB",
+     "nfl": "IND",
+     "pts": 0
+    },
+    {
+     "id": "4137",
+     "name": "James Conner",
+     "pos": "RB",
+     "nfl": "ARI",
+     "pts": 0
+    },
+    {
+     "id": "5849",
+     "name": "Kyler Murray",
+     "pos": "QB",
+     "nfl": "MIN",
+     "pts": 0
+    },
+    {
+     "id": "7527",
+     "name": "Mac Jones",
+     "pos": "QB",
+     "nfl": "SF",
+     "pts": 0
+    },
+    {
+     "id": "8121",
+     "name": "Romeo Doubs",
+     "pos": "WR",
+     "nfl": "NE",
+     "pts": 4.9
+    },
+    {
+     "id": "8136",
+     "name": "Rachaad White",
+     "pos": "RB",
+     "nfl": "WAS",
+     "pts": 0
+    },
+    {
+     "id": "8698",
+     "name": "Jake Tonges",
+     "pos": "TE",
+     "nfl": "SF",
+     "pts": 0
+    },
+    {
+     "id": "9482",
+     "name": "Michael Mayer",
+     "pos": "TE",
+     "nfl": "LV",
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "owner": "1046878009501872128",
+   "team": "Texas Longhorns",
+   "matchup": 1,
+   "pts": 121.63,
+   "projFinal": 133.03,
+   "left": [
+    {
+     "id": "11783",
+     "name": "Ryan Flournoy",
+     "state": "pre"
+    }
+   ],
+   "starters": [
+    {
+     "id": "12494",
+     "name": "Kyle McCord",
+     "pos": "QB",
+     "nfl": "MIA",
+     "pts": 13.78,
+     "state": "done",
+     "proj": 7.8,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "9509",
+     "name": "Bijan Robinson",
+     "pos": "RB",
+     "nfl": "ATL",
+     "pts": 15.95,
+     "state": "done",
+     "proj": 32.81,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "12512",
+     "name": "Quinshon Judkins",
+     "pos": "RB",
+     "nfl": "CLE",
+     "pts": 12.9,
+     "state": "done",
+     "proj": 17.1,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "12501",
+     "name": "Matthew Golden",
+     "pos": "WR",
+     "nfl": "GB",
+     "pts": 27.85,
+     "state": "done",
+     "proj": 27.93,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "13281",
+     "name": "Jordyn Tyson",
+     "pos": "WR",
+     "nfl": "NO",
+     "pts": 7.55,
+     "state": "done",
+     "proj": 13.41,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "9500",
+     "name": "Josh Downs",
+     "pos": "WR",
+     "nfl": "KC",
+     "pts": 20.35,
+     "state": "done",
+     "proj": 11.59,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "12502",
+     "name": "Gunnar Helm",
+     "pos": "TE",
+     "nfl": "TEN",
+     "pts": 0,
+     "state": "done",
+     "proj": 12.16,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "11624",
+     "name": "Xavier Worthy",
+     "pos": "WR",
+     "nfl": "KC",
+     "pts": 10,
+     "state": "done",
+     "proj": 7.95,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "13296",
+     "name": "Caleb Douglas",
+     "pos": "WR",
+     "nfl": "MIA",
+     "pts": 13.25,
+     "state": "done",
+     "proj": 11.78,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "11783",
+     "name": "Ryan Flournoy",
+     "pos": "WR",
+     "nfl": "DAL",
+     "pts": 0,
+     "state": "pre",
+     "proj": 11.4,
+     "left": 11.4,
+     "played": false
+    }
+   ],
+   "bench": [
+    {
+     "id": "11583",
+     "name": "Jonathon Brooks",
+     "pos": "RB",
+     "nfl": "CAR",
+     "pts": 2.3
+    },
+    {
+     "id": "11600",
+     "name": "Ja'Tavion Sanders",
+     "pos": "TE",
+     "nfl": "CAR",
+     "pts": 0
+    },
+    {
+     "id": "11623",
+     "name": "Jordan Whittington",
+     "pos": "WR",
+     "nfl": "LAR",
+     "pts": 0
+    },
+    {
+     "id": "11625",
+     "name": "Adonai Mitchell",
+     "pos": "WR",
+     "nfl": "NYJ",
+     "pts": 0
+    },
+    {
+     "id": "12483",
+     "name": "Jack Bech",
+     "pos": "WR",
+     "nfl": "LV",
+     "pts": 0
+    },
+    {
+     "id": "12485",
+     "name": "Tez Johnson",
+     "pos": "WR",
+     "nfl": "TB",
+     "pts": -0.9
+    },
+    {
+     "id": "12500",
+     "name": "Quinn Ewers",
+     "pos": "QB",
+     "nfl": "JAX",
+     "pts": 0
+    },
+    {
+     "id": "12508",
+     "name": "Jaxson Dart",
+     "pos": "QB",
+     "nfl": "NYG",
+     "pts": 0
+    },
+    {
+     "id": "12531",
+     "name": "Trevor Etienne",
+     "pos": "RB",
+     "nfl": "CAR",
+     "pts": 0
+    },
+    {
+     "id": "13272",
+     "name": "Carson Beck",
+     "pos": "QB",
+     "nfl": "ARI",
+     "pts": 0
+    },
+    {
+     "id": "13282",
+     "name": "Jack Endries",
+     "pos": "TE",
+     "nfl": "CIN",
+     "pts": 1.65
+    },
+    {
+     "id": "13303",
+     "name": "Cade Klubnik",
+     "pos": "QB",
+     "nfl": "NYJ",
+     "pts": 0
+    },
+    {
+     "id": "13311",
+     "name": "Chris Bell",
+     "pos": "WR",
+     "nfl": "MIA",
+     "pts": 10.15
+    },
+    {
+     "id": "13320",
+     "name": "Zachariah Branch",
+     "pos": "WR",
+     "nfl": "ATL",
+     "pts": 5.2
+    },
+    {
+     "id": "3214",
+     "name": "Hunter Henry",
+     "pos": "TE",
+     "nfl": "NE",
+     "pts": 13.8
+    },
+    {
+     "id": "8126",
+     "name": "Wan'Dale Robinson",
+     "pos": "WR",
+     "nfl": "TEN",
+     "pts": 0
+    },
+    {
+     "id": "9226",
+     "name": "De'Von Achane",
+     "pos": "RB",
+     "nfl": "MIA",
+     "pts": 0
+    },
+    {
+     "id": "9229",
+     "name": "Anthony Richardson Sr.",
+     "pos": "QB",
+     "nfl": "IND",
+     "pts": 0
+    },
+    {
+     "id": "9997",
+     "name": "Zay Flowers",
+     "pos": "WR",
+     "nfl": "BAL",
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "owner": "883771051753209856",
+   "team": "Romosexual",
+   "matchup": 2,
+   "pts": 207.8,
+   "projFinal": 207.8,
+   "left": [],
+   "starters": [
+    {
+     "id": "9228",
+     "name": "Bryce Young",
+     "pos": "QB",
+     "nfl": "CAR",
+     "pts": 24.2,
+     "state": "done",
+     "proj": 16.05,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8408",
+     "name": "Jordan Mason",
+     "pos": "RB",
+     "nfl": "MIN",
+     "pts": 13.5,
+     "state": "done",
+     "proj": 18.32,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "12533",
+     "name": "Jacory Croskey-Merritt",
+     "pos": "RB",
+     "nfl": "WAS",
+     "pts": 14.15,
+     "state": "done",
+     "proj": 16.95,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "7564",
+     "name": "Ja'Marr Chase",
+     "pos": "WR",
+     "nfl": "CIN",
+     "pts": 33.7,
+     "state": "done",
+     "proj": 25.39,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "6794",
+     "name": "Justin Jefferson",
+     "pos": "WR",
+     "nfl": "MIN",
+     "pts": 45.15,
+     "state": "done",
+     "proj": 23.74,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "12526",
+     "name": "Tetairoa McMillan",
+     "pos": "WR",
+     "nfl": "CAR",
+     "pts": 24.4,
+     "state": "done",
+     "proj": 19.82,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "10236",
+     "name": "Dalton Kincaid",
+     "pos": "TE",
+     "nfl": "BUF",
+     "pts": 17.35,
+     "state": "done",
+     "proj": 17.73,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "13298",
+     "name": "KC Concepcion Jr.",
+     "pos": "WR",
+     "nfl": "CLE",
+     "pts": 17.65,
+     "state": "done",
+     "proj": 15.98,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "2449",
+     "name": "Stefon Diggs",
+     "pos": "WR",
+     "nfl": "WAS",
+     "pts": 6.75,
+     "state": "done",
+     "proj": 17.43,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "10229",
+     "name": "Rashee Rice",
+     "pos": "WR",
+     "nfl": "KC",
+     "pts": 10.95,
+     "state": "done",
+     "proj": 19.41,
+     "left": 0,
+     "played": true
+    }
+   ],
+   "bench": [
+    {
+     "id": "6865",
+     "name": "Colby Parkinson",
+     "pos": "TE",
+     "nfl": "LAR",
+     "pts": 9.65
+    },
+    {
+     "id": "11564",
+     "name": "Drake Maye",
+     "pos": "QB",
+     "nfl": "NE",
+     "pts": 0
+    },
+    {
+     "id": "4017",
+     "name": "Deshaun Watson",
+     "pos": "QB",
+     "nfl": "CLE",
+     "pts": 0
+    },
+    {
+     "id": "13293",
+     "name": "Ja'Kobi Lane",
+     "pos": "WR",
+     "nfl": "BAL",
+     "pts": 0
+    },
+    {
+     "id": "13288",
+     "name": "Nicholas Singleton",
+     "pos": "RB",
+     "nfl": "TEN",
+     "pts": 1.4
+    },
+    {
+     "id": "5012",
+     "name": "Mark Andrews",
+     "pos": "TE",
+     "nfl": "BAL",
+     "pts": 0
+    },
+    {
+     "id": "13408",
+     "name": "Tanner Koziol",
+     "pos": "TE",
+     "nfl": "JAX",
+     "pts": 6.05
+    },
+    {
+     "id": "13420",
+     "name": "Bryce Lance",
+     "pos": "WR",
+     "nfl": "NO",
+     "pts": -2
+    },
+    {
+     "id": "11628",
+     "name": "Marvin Harrison Jr.",
+     "pos": "WR",
+     "nfl": "HOU",
+     "pts": 0
+    },
+    {
+     "id": "12490",
+     "name": "Bhayshul Tuten",
+     "pos": "RB",
+     "nfl": "JAX",
+     "pts": 0
+    },
+    {
+     "id": "13287",
+     "name": "Jeremiyah Love",
+     "pos": "RB",
+     "nfl": "ARI",
+     "pts": 0
+    },
+    {
+     "id": "11655",
+     "name": "Tyrone Tracy Jr.",
+     "pos": "RB",
+     "nfl": "NYG",
+     "pts": 0
+    },
+    {
+     "id": "12527",
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "nfl": "LV",
+     "pts": 0
+    },
+    {
+     "id": "9511",
+     "name": "Keaton Mitchell",
+     "pos": "RB",
+     "nfl": "LAC",
+     "pts": 2.3
+    },
+    {
+     "id": "5947",
+     "name": "Jakobi Meyers",
+     "pos": "WR",
+     "nfl": "JAX",
+     "pts": 16.8
+    },
+    {
+     "id": "12509",
+     "name": "Tre' Harris",
+     "pos": "WR",
+     "nfl": "LAC",
+     "pts": 1.65
+    },
+    {
+     "id": "8205",
+     "name": "Isiah Pacheco",
+     "pos": "RB",
+     "nfl": "DET",
+     "pts": 0
+    },
+    {
+     "id": "8154",
+     "name": "Brian Robinson Jr.",
+     "pos": "RB",
+     "nfl": "ATL",
+     "pts": 0
+    },
+    {
+     "id": "12491",
+     "name": "Corey Kiner",
+     "pos": "RB",
+     "nfl": "NE",
+     "pts": 1.6
+    },
+    {
+     "id": "12535",
+     "name": "Isaac TeSlaa",
+     "pos": "WR",
+     "nfl": "DET",
+     "pts": 11.05
+    },
+    {
+     "id": "5870",
+     "name": "Daniel Jones",
+     "pos": "QB",
+     "nfl": "ATL",
+     "pts": 0
+    },
+    {
+     "id": "7526",
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "nfl": "DEN",
+     "pts": 11.35
+    },
+    {
+     "id": "11579",
+     "name": "Audric Estime",
+     "pos": "RB",
+     "nfl": "NO",
+     "pts": 18.6
+    }
+   ]
+  },
+  {
+   "owner": "1046897735623884800",
+   "team": "Dakyard Football",
+   "matchup": 3,
+   "pts": 144.35,
+   "projFinal": 163.36,
+   "left": [
+    {
+     "id": "3294",
+     "name": "Dak Prescott",
+     "state": "pre"
+    }
+   ],
+   "starters": [
+    {
+     "id": "3294",
+     "name": "Dak Prescott",
+     "pos": "QB",
+     "nfl": "DAL",
+     "pts": 0,
+     "state": "pre",
+     "proj": 19.01,
+     "left": 19.01,
+     "played": false
+    },
+    {
+     "id": "9221",
+     "name": "Jahmyr Gibbs",
+     "pos": "RB",
+     "nfl": "DET",
+     "pts": 27.75,
+     "state": "done",
+     "proj": 41.45,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "13337",
+     "name": "Emmett Johnson",
+     "pos": "RB",
+     "nfl": "KC",
+     "pts": 5.75,
+     "state": "done",
+     "proj": 12.82,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8112",
+     "name": "Drake London",
+     "pos": "WR",
+     "nfl": "ATL",
+     "pts": 24.55,
+     "state": "done",
+     "proj": 26.9,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "7525",
+     "name": "DeVonta Smith",
+     "pos": "WR",
+     "nfl": "PHI",
+     "pts": 18.25,
+     "state": "done",
+     "proj": 22.18,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8167",
+     "name": "Christian Watson",
+     "pos": "WR",
+     "nfl": "GB",
+     "pts": 22.05,
+     "state": "done",
+     "proj": 25.31,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8130",
+     "name": "Trey McBride",
+     "pos": "TE",
+     "nfl": "ARI",
+     "pts": 17.15,
+     "state": "done",
+     "proj": 27.27,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "5850",
+     "name": "Josh Jacobs",
+     "pos": "RB",
+     "nfl": "GB",
+     "pts": 10.7,
+     "state": "done",
+     "proj": 20.27,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "11632",
+     "name": "Malik Nabers",
+     "pos": "WR",
+     "nfl": "NYG",
+     "pts": 5.95,
+     "state": "done",
+     "proj": 21.69,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "4046",
+     "name": "Patrick Mahomes",
+     "pos": "QB",
+     "nfl": "KC",
+     "pts": 12.2,
+     "state": "done",
+     "proj": 20.63,
+     "left": 0,
+     "played": true
+    }
+   ],
+   "bench": [
+    {
+     "id": "11581",
+     "name": "MarShawn Lloyd",
+     "pos": "RB",
+     "nfl": "GB",
+     "pts": 0
+    },
+    {
+     "id": "11597",
+     "name": "Theo Johnson",
+     "pos": "TE",
+     "nfl": "NYG",
+     "pts": 0
+    },
+    {
+     "id": "11626",
+     "name": "Xavier Legette",
+     "pos": "WR",
+     "nfl": "CAR",
+     "pts": 0
+    },
+    {
+     "id": "11637",
+     "name": "Keon Coleman",
+     "pos": "WR",
+     "nfl": "BUF",
+     "pts": 0
+    },
+    {
+     "id": "11643",
+     "name": "Jaylen Wright",
+     "pos": "RB",
+     "nfl": "MIA",
+     "pts": 0.9
+    },
+    {
+     "id": "11646",
+     "name": "Jalen Coker",
+     "pos": "WR",
+     "nfl": "CAR",
+     "pts": 2.75
+    },
+    {
+     "id": "12469",
+     "name": "Dylan Sampson",
+     "pos": "RB",
+     "nfl": "CLE",
+     "pts": 9.6
+    },
+    {
+     "id": "12471",
+     "name": "DJ Giddens",
+     "pos": "RB",
+     "nfl": "IND",
+     "pts": 0
+    },
+    {
+     "id": "12505",
+     "name": "Jalen Royals",
+     "pos": "WR",
+     "nfl": "KC",
+     "pts": 0
+    },
+    {
+     "id": "12521",
+     "name": "Elijah Arroyo",
+     "pos": "TE",
+     "nfl": "SEA",
+     "pts": 0
+    },
+    {
+     "id": "12547",
+     "name": "Kyle Williams",
+     "pos": "WR",
+     "nfl": "NE",
+     "pts": 0
+    },
+    {
+     "id": "13394",
+     "name": "Josh Cameron",
+     "pos": "WR",
+     "nfl": "JAX",
+     "pts": 2.5
+    },
+    {
+     "id": "6819",
+     "name": "Michael Pittman Jr.",
+     "pos": "WR",
+     "nfl": "PIT",
+     "pts": 0
+    },
+    {
+     "id": "6904",
+     "name": "Jalen Hurts",
+     "pos": "QB",
+     "nfl": "PHI",
+     "pts": 0
+    },
+    {
+     "id": "8172",
+     "name": "Greg Dulcich",
+     "pos": "TE",
+     "nfl": "MIA",
+     "pts": 7.25
+    },
+    {
+     "id": "8210",
+     "name": "Chig Okonkwo",
+     "pos": "TE",
+     "nfl": "WAS",
+     "pts": 4.2
+    },
+    {
+     "id": "8800",
+     "name": "Malik Davis",
+     "pos": "RB",
+     "nfl": "DAL",
+     "pts": 0
+    },
+    {
+     "id": "9224",
+     "name": "Chase Brown",
+     "pos": "RB",
+     "nfl": "CIN",
+     "pts": 12.3
+    },
+    {
+     "id": "9225",
+     "name": "Tank Bigsby",
+     "pos": "RB",
+     "nfl": "PHI",
+     "pts": 0
+    },
+    {
+     "id": "9486",
+     "name": "Dontayvion Wicks",
+     "pos": "WR",
+     "nfl": "PHI",
+     "pts": 0
+    },
+    {
+     "id": "9506",
+     "name": "Sean Tucker",
+     "pos": "RB",
+     "nfl": "TB",
+     "pts": 0
+    },
+    {
+     "id": "9756",
+     "name": "Jordan Addison",
+     "pos": "WR",
+     "nfl": "MIN",
+     "pts": 4.6
+    }
+   ]
+  },
+  {
+   "owner": "618158914759929856",
+   "team": "Twin bowers",
+   "matchup": 5,
+   "pts": 122.47,
+   "projFinal": 153.8,
+   "left": [
+    {
+     "id": "7588",
+     "name": "Javonte Williams",
+     "state": "pre"
+    },
+    {
+     "id": "4039",
+     "name": "Cooper Kupp",
+     "state": "pre"
+    }
+   ],
+   "starters": [
+    {
+     "id": "4984",
+     "name": "Josh Allen",
+     "pos": "QB",
+     "nfl": "BUF",
+     "pts": 29.68,
+     "state": "done",
+     "proj": 24.75,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "5967",
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "nfl": "TEN",
+     "pts": 15.95,
+     "state": "done",
+     "proj": 22.49,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "7588",
+     "name": "Javonte Williams",
+     "pos": "RB",
+     "nfl": "DAL",
+     "pts": 0,
+     "state": "pre",
+     "proj": 20.11,
+     "left": 20.11,
+     "played": false
+    },
+    {
+     "id": "12514",
+     "name": "Emeka Egbuka",
+     "pos": "WR",
+     "nfl": "TB",
+     "pts": 12.7,
+     "state": "done",
+     "proj": 13.94,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "4039",
+     "name": "Cooper Kupp",
+     "pos": "WR",
+     "nfl": "SEA",
+     "pts": 0,
+     "state": "pre",
+     "proj": 11.22,
+     "left": 11.22,
+     "played": false
+    },
+    {
+     "id": "11834",
+     "name": "Devaughn Vele",
+     "pos": "WR",
+     "nfl": "NO",
+     "pts": 11.75,
+     "state": "done",
+     "proj": 12.39,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "4217",
+     "name": "George Kittle",
+     "pos": "TE",
+     "nfl": "SF",
+     "pts": 18.05,
+     "state": "done",
+     "proj": 24.3,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8150",
+     "name": "Kyren Williams",
+     "pos": "RB",
+     "nfl": "LAR",
+     "pts": 1.75,
+     "state": "done",
+     "proj": 17.92,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "7611",
+     "name": "Rhamondre Stevenson",
+     "pos": "RB",
+     "nfl": "NE",
+     "pts": 18.35,
+     "state": "done",
+     "proj": 21.67,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "421",
+     "name": "Matthew Stafford",
+     "pos": "QB",
+     "nfl": "LAR",
+     "pts": 14.24,
+     "state": "done",
+     "proj": 14.09,
+     "left": 0,
+     "played": true
+    }
+   ],
+   "bench": [
+    {
+     "id": "10222",
+     "name": "Jayden Reed",
+     "pos": "WR",
+     "nfl": "GB",
+     "pts": 0
+    },
+    {
+     "id": "11604",
+     "name": "Brock Bowers",
+     "pos": "TE",
+     "nfl": "LV",
+     "pts": 0
+    },
+    {
+     "id": "12457",
+     "name": "Jaydon Blue",
+     "pos": "RB",
+     "nfl": "PHI",
+     "pts": 0
+    },
+    {
+     "id": "12542",
+     "name": "Efton Chism III",
+     "pos": "WR",
+     "nfl": "NE",
+     "pts": 0
+    },
+    {
+     "id": "13278",
+     "name": "Max Klare",
+     "pos": "TE",
+     "nfl": "LAR",
+     "pts": 9.35
+    },
+    {
+     "id": "13289",
+     "name": "Drew Allar",
+     "pos": "QB",
+     "nfl": "PIT",
+     "pts": 0
+    },
+    {
+     "id": "13319",
+     "name": "Oscar Delp",
+     "pos": "TE",
+     "nfl": "NO",
+     "pts": 0
+    },
+    {
+     "id": "13347",
+     "name": "Demond Claiborne",
+     "pos": "RB",
+     "nfl": "MIN",
+     "pts": 0
+    },
+    {
+     "id": "13414",
+     "name": "Kaelon Black",
+     "pos": "RB",
+     "nfl": "SF",
+     "pts": 4.6
+    },
+    {
+     "id": "13417",
+     "name": "De'Zhaun Stribling",
+     "pos": "WR",
+     "nfl": "SF",
+     "pts": 0
+    },
+    {
+     "id": "3634",
+     "name": "Kalif Raymond",
+     "pos": "WR",
+     "nfl": "CHI",
+     "pts": 1.55
+    },
+    {
+     "id": "4035",
+     "name": "Alvin Kamara",
+     "pos": "RB",
+     "nfl": "NO",
+     "pts": 1
+    },
+    {
+     "id": "4981",
+     "name": "Calvin Ridley",
+     "pos": "WR",
+     "nfl": "TEN",
+     "pts": 0
+    },
+    {
+     "id": "5045",
+     "name": "Courtland Sutton",
+     "pos": "WR",
+     "nfl": "DEN",
+     "pts": 0
+    },
+    {
+     "id": "5927",
+     "name": "Terry McLaurin",
+     "pos": "WR",
+     "nfl": "WAS",
+     "pts": 0
+    },
+    {
+     "id": "7002",
+     "name": "Juwan Johnson",
+     "pos": "TE",
+     "nfl": "NO",
+     "pts": 0.55
+    },
+    {
+     "id": "8146",
+     "name": "Garrett Wilson",
+     "pos": "WR",
+     "nfl": "NYJ",
+     "pts": 0
+    },
+    {
+     "id": "8676",
+     "name": "Rashid Shaheed",
+     "pos": "WR",
+     "nfl": "SEA",
+     "pts": 0
+    },
+    {
+     "id": "9504",
+     "name": "Kayshon Boutte",
+     "pos": "WR",
+     "nfl": "HOU",
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "owner": "618275434819313664",
+   "team": "4th and Downers",
+   "matchup": 4,
+   "pts": 122.97,
+   "projFinal": 122.97,
+   "left": [],
+   "starters": [
+    {
+     "id": "3163",
+     "name": "Jared Goff",
+     "pos": "QB",
+     "nfl": "DET",
+     "pts": 18.32,
+     "state": "done",
+     "proj": 23.61,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "11586",
+     "name": "Blake Corum",
+     "pos": "RB",
+     "nfl": "LAR",
+     "pts": 15.25,
+     "state": "done",
+     "proj": 24.53,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "4034",
+     "name": "Christian McCaffrey",
+     "pos": "RB",
+     "nfl": "SF",
+     "pts": 27.3,
+     "state": "done",
+     "proj": 31.33,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "9754",
+     "name": "Quentin Johnston",
+     "pos": "WR",
+     "nfl": "LAC",
+     "pts": 4.15,
+     "state": "done",
+     "proj": 9.1,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "12519",
+     "name": "Luther Burden III",
+     "pos": "WR",
+     "nfl": "CHI",
+     "pts": 7.75,
+     "state": "done",
+     "proj": 22.55,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "5872",
+     "name": "Deebo Samuel Sr.",
+     "pos": "WR",
+     "nfl": "SF",
+     "pts": 0,
+     "state": "done",
+     "proj": 0,
+     "left": 0,
+     "played": false
+    },
+    {
+     "id": "1466",
+     "name": "Travis Kelce",
+     "pos": "TE",
+     "nfl": "KC",
+     "pts": 8.4,
+     "state": "done",
+     "proj": 21.11,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "7543",
+     "name": "Travis Etienne Jr.",
+     "pos": "RB",
+     "nfl": "NO",
+     "pts": 17.9,
+     "state": "done",
+     "proj": 16.74,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "10859",
+     "name": "Sam LaPorta",
+     "pos": "TE",
+     "nfl": "DET",
+     "pts": 7.8,
+     "state": "done",
+     "proj": 22.62,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "12489",
+     "name": "RJ Harvey",
+     "pos": "RB",
+     "nfl": "DEN",
+     "pts": 16.1,
+     "state": "done",
+     "proj": 15.61,
+     "left": 0,
+     "played": true
+    }
+   ],
+   "bench": [
+    {
+     "id": "10213",
+     "name": "Tre Tucker",
+     "pos": "WR",
+     "nfl": "LV",
+     "pts": 0
+    },
+    {
+     "id": "12534",
+     "name": "Kyle Monangai",
+     "pos": "RB",
+     "nfl": "CHI",
+     "pts": 9.55
+    },
+    {
+     "id": "12536",
+     "name": "Jaylin Noel",
+     "pos": "WR",
+     "nfl": "HOU",
+     "pts": 0
+    },
+    {
+     "id": "12634",
+     "name": "Jordan Watkins",
+     "pos": "WR",
+     "nfl": "SF",
+     "pts": 7.65
+    },
+    {
+     "id": "13269",
+     "name": "Fernando Mendoza",
+     "pos": "QB",
+     "nfl": "LV",
+     "pts": 0
+    },
+    {
+     "id": "13286",
+     "name": "Jadarian Price",
+     "pos": "RB",
+     "nfl": "SEA",
+     "pts": 0
+    },
+    {
+     "id": "13301",
+     "name": "Antonio Williams",
+     "pos": "WR",
+     "nfl": "WAS",
+     "pts": 0
+    },
+    {
+     "id": "13305",
+     "name": "Mike Washington Jr.",
+     "pos": "RB",
+     "nfl": "LV",
+     "pts": 0
+    },
+    {
+     "id": "13421",
+     "name": "Eli Raridon",
+     "pos": "TE",
+     "nfl": "NE",
+     "pts": 16.85
+    },
+    {
+     "id": "4199",
+     "name": "Aaron Jones Sr.",
+     "pos": "RB",
+     "nfl": "MIN",
+     "pts": 20.3
+    },
+    {
+     "id": "4881",
+     "name": "Lamar Jackson",
+     "pos": "QB",
+     "nfl": "BAL",
+     "pts": 0
+    },
+    {
+     "id": "4943",
+     "name": "Sam Darnold",
+     "pos": "QB",
+     "nfl": "SEA",
+     "pts": 0
+    },
+    {
+     "id": "6806",
+     "name": "J.K. Dobbins",
+     "pos": "RB",
+     "nfl": null,
+     "pts": 0
+    },
+    {
+     "id": "7571",
+     "name": "Rashod Bateman",
+     "pos": "WR",
+     "nfl": "BAL",
+     "pts": 0
+    },
+    {
+     "id": "8111",
+     "name": "Cade Otton",
+     "pos": "TE",
+     "nfl": "TB",
+     "pts": 17.05
+    },
+    {
+     "id": "8180",
+     "name": "Jalen Nailor",
+     "pos": "WR",
+     "nfl": "LV",
+     "pts": 0
+    },
+    {
+     "id": "9487",
+     "name": "Parker Washington",
+     "pos": "WR",
+     "nfl": "JAX",
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "owner": "1035241247805460480",
+   "team": "Brady Bunch",
+   "matchup": 4,
+   "pts": 129.58,
+   "projFinal": 163.93,
+   "left": [
+    {
+     "id": "11603",
+     "name": "AJ Barner",
+     "state": "pre"
+    },
+    {
+     "id": "9758",
+     "name": "C.J. Stroud",
+     "state": "pre"
+    }
+   ],
+   "starters": [
+    {
+     "id": "1166",
+     "name": "Kirk Cousins",
+     "pos": "QB",
+     "nfl": "MIN",
+     "pts": 27.68,
+     "state": "done",
+     "proj": 19.96,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8138",
+     "name": "James Cook III",
+     "pos": "RB",
+     "nfl": "BUF",
+     "pts": 16.05,
+     "state": "done",
+     "proj": 29.93,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "13345",
+     "name": "Jonah Coleman",
+     "pos": "RB",
+     "nfl": "DEN",
+     "pts": 19.55,
+     "state": "done",
+     "proj": 26.98,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "7547",
+     "name": "Amon-Ra St. Brown",
+     "pos": "WR",
+     "nfl": "DET",
+     "pts": 13.85,
+     "state": "done",
+     "proj": 29.53,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8144",
+     "name": "Chris Olave",
+     "pos": "WR",
+     "nfl": "NO",
+     "pts": 2.4,
+     "state": "done",
+     "proj": 21.23,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "4983",
+     "name": "DJ Moore",
+     "pos": "WR",
+     "nfl": "BUF",
+     "pts": 6.5,
+     "state": "done",
+     "proj": 19.18,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "11603",
+     "name": "AJ Barner",
+     "pos": "TE",
+     "nfl": "SEA",
+     "pts": 0,
+     "state": "pre",
+     "proj": 14.05,
+     "left": 14.05,
+     "played": false
+    },
+    {
+     "id": "11584",
+     "name": "Bucky Irving",
+     "pos": "RB",
+     "nfl": "TB",
+     "pts": 23.8,
+     "state": "done",
+     "proj": 32.11,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8134",
+     "name": "Khalil Shakir",
+     "pos": "WR",
+     "nfl": "BUF",
+     "pts": 19.75,
+     "state": "done",
+     "proj": 15.1,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "9758",
+     "name": "C.J. Stroud",
+     "pos": "QB",
+     "nfl": "HOU",
+     "pts": 0,
+     "state": "pre",
+     "proj": 20.3,
+     "left": 20.3,
+     "played": false
+    }
+   ],
+   "bench": [
+    {
+     "id": "10218",
+     "name": "Xavier Hutchinson",
+     "pos": "WR",
+     "nfl": "HOU",
+     "pts": 0
+    },
+    {
+     "id": "10226",
+     "name": "Andrei Iosivas",
+     "pos": "WR",
+     "nfl": "CIN",
+     "pts": 8.75
+    },
+    {
+     "id": "11559",
+     "name": "Michael Penix Jr.",
+     "pos": "QB",
+     "nfl": "ATL",
+     "pts": 0
+    },
+    {
+     "id": "12484",
+     "name": "Jayden Higgins",
+     "pos": "WR",
+     "nfl": "HOU",
+     "pts": 0
+    },
+    {
+     "id": "12487",
+     "name": "Terrance Ferguson",
+     "pos": "TE",
+     "nfl": "LAR",
+     "pts": 0
+    },
+    {
+     "id": "12518",
+     "name": "Tyler Warren",
+     "pos": "TE",
+     "nfl": "IND",
+     "pts": 0
+    },
+    {
+     "id": "12524",
+     "name": "Shedeur Sanders",
+     "pos": "QB",
+     "nfl": "CLE",
+     "pts": 29.86
+    },
+    {
+     "id": "13275",
+     "name": "Ty Simpson",
+     "pos": "QB",
+     "nfl": "LAR",
+     "pts": 0
+    },
+    {
+     "id": "13400",
+     "name": "Justin Joly",
+     "pos": "TE",
+     "nfl": "MIA",
+     "pts": 0
+    },
+    {
+     "id": "13402",
+     "name": "Skyler Bell",
+     "pos": "WR",
+     "nfl": "BUF",
+     "pts": 0
+    },
+    {
+     "id": "167",
+     "name": "Tom Brady",
+     "pos": "QB",
+     "nfl": null,
+     "pts": 0
+    },
+    {
+     "id": "3257",
+     "name": "Jacoby Brissett",
+     "pos": "QB",
+     "nfl": "BAL",
+     "pts": 0
+    },
+    {
+     "id": "3271",
+     "name": "Tyler Higbee",
+     "pos": "TE",
+     "nfl": "LAR",
+     "pts": 8.8
+    },
+    {
+     "id": "4033",
+     "name": "David Njoku",
+     "pos": "TE",
+     "nfl": "LAC",
+     "pts": 14.3
+    },
+    {
+     "id": "4066",
+     "name": "Evan Engram",
+     "pos": "TE",
+     "nfl": "DEN",
+     "pts": 6.1
+    },
+    {
+     "id": "4993",
+     "name": "Mike Gesicki",
+     "pos": "TE",
+     "nfl": "CIN",
+     "pts": 3.95
+    },
+    {
+     "id": "5995",
+     "name": "Justice Hill",
+     "pos": "RB",
+     "nfl": "BAL",
+     "pts": 0
+    },
+    {
+     "id": "6797",
+     "name": "Justin Herbert",
+     "pos": "QB",
+     "nfl": "LAC",
+     "pts": 3.96
+    },
+    {
+     "id": "8155",
+     "name": "Breece Hall",
+     "pos": "RB",
+     "nfl": "NYJ",
+     "pts": 0
+    },
+    {
+     "id": "8917",
+     "name": "KaVontae Turpin",
+     "pos": "WR",
+     "nfl": "DAL",
+     "pts": 0
+    },
+    {
+     "id": "9493",
+     "name": "Puka Nacua",
+     "pos": "WR",
+     "nfl": "LAR",
+     "pts": 0
+    },
+    {
+     "id": "9502",
+     "name": "Tank Dell",
+     "pos": "WR",
+     "nfl": "HOU",
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "owner": "618149388669235200",
+   "team": "Saquon My Balls",
+   "matchup": 3,
+   "pts": 121.6,
+   "projFinal": 184.05,
+   "left": [
+    {
+     "id": "9488",
+     "name": "Jaxon Smith-Njigba",
+     "state": "pre"
+    },
+    {
+     "id": "6786",
+     "name": "CeeDee Lamb",
+     "state": "pre"
+    }
+   ],
+   "starters": [
+    {
+     "id": "6770",
+     "name": "Joe Burrow",
+     "pos": "QB",
+     "nfl": "CIN",
+     "pts": 9.24,
+     "state": "done",
+     "proj": 23.66,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "12507",
+     "name": "Omarion Hampton",
+     "pos": "RB",
+     "nfl": "LAC",
+     "pts": 7.9,
+     "state": "done",
+     "proj": 19.6,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "7594",
+     "name": "Chuba Hubbard",
+     "pos": "RB",
+     "nfl": "CAR",
+     "pts": 16.7,
+     "state": "done",
+     "proj": 23.72,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "9488",
+     "name": "Jaxon Smith-Njigba",
+     "pos": "WR",
+     "nfl": "SEA",
+     "pts": 0,
+     "state": "pre",
+     "proj": 37.98,
+     "left": 37.98,
+     "played": false
+    },
+    {
+     "id": "6786",
+     "name": "CeeDee Lamb",
+     "pos": "WR",
+     "nfl": "DAL",
+     "pts": 0,
+     "state": "pre",
+     "proj": 24.47,
+     "left": 24.47,
+     "played": false
+    },
+    {
+     "id": "13279",
+     "name": "Carnell Tate",
+     "pos": "WR",
+     "nfl": "TEN",
+     "pts": 34.95,
+     "state": "done",
+     "proj": 19.25,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8131",
+     "name": "Isaiah Likely",
+     "pos": "TE",
+     "nfl": "NYG",
+     "pts": 25.2,
+     "state": "done",
+     "proj": 24.09,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "10219",
+     "name": "Chris Rodriguez Jr.",
+     "pos": "RB",
+     "nfl": "JAX",
+     "pts": 3.7,
+     "state": "done",
+     "proj": 19.95,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "12506",
+     "name": "Harold Fannin Jr.",
+     "pos": "TE",
+     "nfl": "CLE",
+     "pts": 16.35,
+     "state": "done",
+     "proj": 17.63,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "7523",
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "nfl": "JAX",
+     "pts": 7.56,
+     "state": "done",
+     "proj": 19.08,
+     "left": 0,
+     "played": true
+    }
+   ],
+   "bench": [
+    {
+     "id": "11576",
+     "name": "Braelon Allen",
+     "pos": "RB",
+     "nfl": "NYJ",
+     "pts": 0
+    },
+    {
+     "id": "11631",
+     "name": "Brian Thomas Jr.",
+     "pos": "WR",
+     "nfl": "JAX",
+     "pts": 0
+    },
+    {
+     "id": "12481",
+     "name": "Cam Skattebo",
+     "pos": "RB",
+     "nfl": "NYG",
+     "pts": 0
+    },
+    {
+     "id": "12530",
+     "name": "Travis Hunter",
+     "pos": "DB",
+     "nfl": "JAX",
+     "pts": 0
+    },
+    {
+     "id": "12545",
+     "name": "Tyler Shough",
+     "pos": "QB",
+     "nfl": "NO",
+     "pts": 0
+    },
+    {
+     "id": "13285",
+     "name": "Malachi Fields",
+     "pos": "WR",
+     "nfl": "NYG",
+     "pts": 4.65
+    },
+    {
+     "id": "13349",
+     "name": "Eli Stowers",
+     "pos": "TE",
+     "nfl": "PHI",
+     "pts": 7.95
+    },
+    {
+     "id": "13353",
+     "name": "Chris Brazzell II",
+     "pos": "WR",
+     "nfl": "CAR",
+     "pts": 0
+    },
+    {
+     "id": "13405",
+     "name": "Kaytron Allen",
+     "pos": "RB",
+     "nfl": "MIA",
+     "pts": 3.35
+    },
+    {
+     "id": "3198",
+     "name": "Derrick Henry",
+     "pos": "RB",
+     "nfl": "BAL",
+     "pts": 0
+    },
+    {
+     "id": "4866",
+     "name": "Saquon Barkley",
+     "pos": "RB",
+     "nfl": "PHI",
+     "pts": 27.3
+    },
+    {
+     "id": "5001",
+     "name": "Dalton Schultz",
+     "pos": "TE",
+     "nfl": "HOU",
+     "pts": 0
+    },
+    {
+     "id": "5022",
+     "name": "Dallas Goedert",
+     "pos": "TE",
+     "nfl": "PHI",
+     "pts": 0
+    },
+    {
+     "id": "6801",
+     "name": "Tee Higgins",
+     "pos": "WR",
+     "nfl": "CIN",
+     "pts": 0
+    },
+    {
+     "id": "8161",
+     "name": "Malik Willis",
+     "pos": "QB",
+     "nfl": "MIA",
+     "pts": 0
+    },
+    {
+     "id": "9508",
+     "name": "Tyjae Spears",
+     "pos": "RB",
+     "nfl": "TEN",
+     "pts": 0
+    }
+   ]
+  },
+  {
+   "owner": "618149133118693376",
+   "team": "The zesty boyz",
+   "matchup": 5,
+   "pts": 125.02,
+   "projFinal": 144.32,
+   "left": [
+    {
+     "id": "8137",
+     "name": "George Pickens",
+     "state": "pre"
+    },
+    {
+     "id": "8110",
+     "name": "Jake Ferguson",
+     "state": "pre"
+    }
+   ],
+   "starters": [
+    {
+     "id": "11560",
+     "name": "Caleb Williams",
+     "pos": "QB",
+     "nfl": "CHI",
+     "pts": 27.16,
+     "state": "done",
+     "proj": 20.1,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "12495",
+     "name": "Ollie Gordon II",
+     "pos": "RB",
+     "nfl": "MIA",
+     "pts": 5.1,
+     "state": "done",
+     "proj": 14.9,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8151",
+     "name": "Kenneth Walker III",
+     "pos": "RB",
+     "nfl": "KC",
+     "pts": 23,
+     "state": "done",
+     "proj": 25.95,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "7090",
+     "name": "Darnell Mooney",
+     "pos": "WR",
+     "nfl": "NYG",
+     "pts": 15.85,
+     "state": "done",
+     "proj": 4.47,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "8137",
+     "name": "George Pickens",
+     "pos": "WR",
+     "nfl": "DAL",
+     "pts": 0,
+     "state": "pre",
+     "proj": 19.3,
+     "left": 19.3,
+     "played": false
+    },
+    {
+     "id": "1479",
+     "name": "Keenan Allen",
+     "pos": "WR",
+     "nfl": "SF",
+     "pts": 27.15,
+     "state": "done",
+     "proj": 13.03,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "9480",
+     "name": "Brenton Strange",
+     "pos": "TE",
+     "nfl": "JAX",
+     "pts": 0,
+     "state": "done",
+     "proj": 0,
+     "left": 0,
+     "played": false
+    },
+    {
+     "id": "8110",
+     "name": "Jake Ferguson",
+     "pos": "TE",
+     "nfl": "DAL",
+     "pts": 0,
+     "state": "pre",
+     "proj": 0,
+     "left": 0,
+     "played": false
+    },
+    {
+     "id": "8148",
+     "name": "Jameson Williams",
+     "pos": "WR",
+     "nfl": "DET",
+     "pts": 4.4,
+     "state": "done",
+     "proj": 19.94,
+     "left": 0,
+     "played": true
+    },
+    {
+     "id": "4892",
+     "name": "Baker Mayfield",
+     "pos": "QB",
+     "nfl": "TB",
+     "pts": 22.36,
+     "state": "done",
+     "proj": 19.04,
+     "left": 0,
+     "played": true
+    }
+   ],
+   "bench": [
+    {
+     "id": "10232",
+     "name": "Michael Wilson",
+     "pos": "WR",
+     "nfl": "ARI",
+     "pts": 0
+    },
+    {
+     "id": "11199",
+     "name": "Emari Demercado",
+     "pos": "RB",
+     "nfl": "HOU",
+     "pts": 0
+    },
+    {
+     "id": "11565",
+     "name": "J.J. McCarthy",
+     "pos": "QB",
+     "nfl": "NYG",
+     "pts": 16.02
+    },
+    {
+     "id": "11589",
+     "name": "Trey Benson",
+     "pos": "RB",
+     "nfl": "ARI",
+     "pts": 0
+    },
+    {
+     "id": "11638",
+     "name": "Ricky Pearsall",
+     "pos": "WR",
+     "nfl": "SF",
+     "pts": 0
+    },
+    {
+     "id": "12503",
+     "name": "Isaiah Bond",
+     "pos": "WR",
+     "nfl": "CLE",
+     "pts": 0
+    },
+    {
+     "id": "12504",
+     "name": "Kaleb Johnson",
+     "pos": "RB",
+     "nfl": "GB",
+     "pts": 2.2
+    },
+    {
+     "id": "12517",
+     "name": "Colston Loveland",
+     "pos": "TE",
+     "nfl": "CHI",
+     "pts": 0
+    },
+    {
+     "id": "12541",
+     "name": "Dont'e Thornton Jr.",
+     "pos": "WR",
+     "nfl": "LV",
+     "pts": 0
+    },
+    {
+     "id": "13411",
+     "name": "Zavion Thomas",
+     "pos": "WR",
+     "nfl": "CHI",
+     "pts": 12.65
+    },
+    {
+     "id": "1373",
+     "name": "Geno Smith",
+     "pos": "QB",
+     "nfl": "NYJ",
+     "pts": 0
+    },
+    {
+     "id": "4663",
+     "name": "Austin Ekeler",
+     "pos": "RB",
+     "nfl": "WAS",
+     "pts": 5.7
+    },
+    {
+     "id": "6130",
+     "name": "Devin Singletary",
+     "pos": "RB",
+     "nfl": "NYG",
+     "pts": 13.2
+    },
+    {
+     "id": "6427",
+     "name": "Ashton Dulin",
+     "pos": "WR",
+     "nfl": "IND",
+     "pts": 0
+    },
+    {
+     "id": "6826",
+     "name": "Cole Kmet",
+     "pos": "TE",
+     "nfl": "CHI",
+     "pts": 0
+    },
+    {
+     "id": "6828",
+     "name": "A.J. Dillon",
+     "pos": "RB",
+     "nfl": "PHI",
+     "pts": 3.35
+    },
+    {
+     "id": "9481",
+     "name": "Luke Musgrave",
+     "pos": "TE",
+     "nfl": "GB",
+     "pts": 0
+    }
+   ]
+  }
+ ],
+ "matchups": [
+  {
+   "id": 1,
+   "a": "617444516428853248",
+   "b": "1046878009501872128",
+   "aPts": 111.63,
+   "bPts": 121.63,
+   "winA": 1,
+   "decided": false
+  },
+  {
+   "id": 2,
+   "a": "618148744239599616",
+   "b": "883771051753209856",
+   "aPts": 136.97,
+   "bPts": 207.8,
+   "winA": 0,
+   "decided": false
+  },
+  {
+   "id": 3,
+   "a": "1046897735623884800",
+   "b": "618149388669235200",
+   "aPts": 144.35,
+   "bPts": 121.6,
+   "winA": 0.044,
+   "decided": false
+  },
+  {
+   "id": 4,
+   "a": "618275434819313664",
+   "b": "1035241247805460480",
+   "aPts": 122.97,
+   "bPts": 129.58,
+   "winA": 0,
+   "decided": false
+  },
+  {
+   "id": 5,
+   "a": "618158914759929856",
+   "b": "618149133118693376",
+   "aPts": 122.47,
+   "bPts": 125.02,
+   "winA": 0.751,
+   "decided": false
+  }
+ ]
+}
