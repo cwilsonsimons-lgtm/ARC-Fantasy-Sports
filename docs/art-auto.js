@@ -335,6 +335,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w13-sunday-night-fizzle",
+      "season": 2026,
+      "week": 13,
+      "when": "Sunday night",
+      "title": "Sunday Night Fizzle",
+      "blurb": "Klondike Mike was projected for 193.7 when the late games kicked off and ended Sunday with 129.6. Charbonnet gets Monday night to save the median win, and maybe the season.",
+      "image": "art/headlines/2026-w13-sunday-night-fizzle.webp",
+      "cutout": true,
+      "alt": "Nico Collins shrugs sheepishly holding a deflated football while Zach Charbonnet cracks his knuckles behind him, ready for Monday night."
+    },
+    {
       "key": "2026-w13-bah-gawd-tate",
       "season": 2026,
       "week": 13,
