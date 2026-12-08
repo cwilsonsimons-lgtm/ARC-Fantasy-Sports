@@ -6,7 +6,7 @@
 //
 // headline.json: { "key": "2026-w12-sun", "season": 2026, "week": 12,
 //   "when": "Sunday night", "title": "...", "blurb": "...",
-//   "scene": "who does what to whom, played for laughs", "players": ["<sleeper id>", ...up to 2] }
+//   "scene": "who does what to whom, played for laughs", "players": ["<sleeper id>", ...up to 10] }
 //
 // check: title 2-5 words and at most 28 characters; blurb at most 200; no emoji;
 // no NFL team abbreviations. draw: the cartoon style sheet plus each player's
@@ -31,7 +31,7 @@ function check() {
   const text = `${h.title} ${h.blurb}`;
   if (/\p{Extended_Pictographic}/u.test(text)) errs.push('no emoji');
   const ab = NFL.filter(a => new RegExp(`\\b${a}\\b`).test(text)); if (ab.length) errs.push(`no team abbreviations (${ab.join(', ')})`);
-  if ((h.players || []).length > 2) errs.push('at most 2 players in the art');
+  if ((h.players || []).length > 10) errs.push('at most 10 players in the art');
   if (errs.length) { console.error('Headline rejected:\n- ' + errs.join('\n- ')); process.exit(1); }
   console.log(`OK: "${h.title}" (${h.title.length} chars) · blurb ${h.blurb.length} chars`);
 }
@@ -56,7 +56,7 @@ async function draw() {
   const C = ctx.window.RECORDS.cards || {};
   const refs = [path.join(ROOT, 'tools', 'art-refs', 'cartoon-style.png')];
   const cast = [];
-  for (const id of (h.players || []).slice(0, 2)) {
+  for (const id of (h.players || []).slice(0, 10)) {
     let ref = path.join(ROOT, 'tools', 'art-src', 'cartoon', `${id}.webp`);
     if (!fs.existsSync(ref)) {
       ref = path.join(ROOT, '.cache', 'headshots', `${id}.jpg`);
@@ -70,7 +70,8 @@ async function draw() {
     const c = C[id] || {};
     // His real photo too, so a fan recognizes him (the cartoon alone drifts).
     const photo = path.join(ROOT, '.cache', 'espn-nfl', `${id}.png`);
-    const two = fs.existsSync(photo) && ref !== photo;
+    // The edits API takes at most 16 images, so a big cast leaves out real photos that would overflow.
+    const two = fs.existsSync(photo) && ref !== photo && refs.length + 1 + (h.players.length - cast.length - 1) <= 16;
     if (two) refs.push(photo);
     const team = TEAMS[c.nfl];
     cast.push(`IMAGE${two ? `S ${refs.length - 1} AND ${refs.length}` : ` ${refs.length}`} = ${String(c.name || id).toUpperCase()}${c.pos ? ` (${c.pos})` : ''}${two ? ' (his cartoon portrait, then his real photo)' : ''}: draw him so a fan recognizes him instantly: exactly this face shape, skin tone, hair and facial hair.` +
