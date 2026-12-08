@@ -764,7 +764,14 @@ async function draftLottery() {
   const rid = o => cur.rosters.find(r => r.owner_id === o)?.roster_id;
   const pickSeason = String(+lg.season + 1);
   const traded = (await get(`/league/${lg.league_id}/traded_picks`)) || [];
-  const entries = outs.map(t => ({ owner: t.owner, team: t.team, seed: t.seed, w: t.w, l: t.l, mpf: r2(mpf[rid(t.owner)] || 0) }))
+  // Locked in: a team that can no longer reach a playoff spot even by winning out
+  // (at least nPO teams already have more wins than its best possible finish) is
+  // in the lottery for sure; its odds and entries can still move until the
+  // regular season ends.
+  const left = Math.max(0, pws - 1 - Math.min(latestWeek || 0, pws - 1)), perWeek = lg.settings.league_average_match ? 2 : 1;
+  const all = Object.values(data.teams);
+  const locked = t => all.filter(x => x.owner !== t.owner && x.w > t.w + perWeek * left).length >= nPO;
+  const entries = outs.map(t => ({ owner: t.owner, team: t.team, seed: t.seed, w: t.w, l: t.l, mpf: r2(mpf[rid(t.owner)] || 0), locked: locked(t) || undefined }))
     .sort((a, b) => a.mpf - b.mpf)
     .slice(0, ODDS.length)
     .map((e, i) => {
