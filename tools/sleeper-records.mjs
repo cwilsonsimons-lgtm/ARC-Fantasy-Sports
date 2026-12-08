@@ -333,6 +333,45 @@ function homePage() {
   }
   const hot = Object.entries(streaks).filter(([, s]) => s.type === 'W').sort((a, b) => b[1].n - a[1].n || b[1].last3 - a[1].last3)[0];
   const hotGame = hot && res.find(r => r.winner.owner === hot[0]);
+  // Streak snapped: the longest head-to-head win streak (3+) that ended this week.
+  let snapped = null;
+  for (const o of Object.keys(owners)) {
+    const mine = games.filter(g => g.season === curSeason && g.owner === o && g.kind !== 'Consolation').sort((a, b) => a.week - b.week);
+    const now = mine[mine.length - 1]; if (!now || now.week !== wk || !(now.pts < now.opp)) continue;
+    let n = 0; for (let i = mine.length - 2; i >= 0 && mine[i].pts > mine[i].opp; i--) n++;
+    if (n >= 3 && (!snapped || n > snapped.n)) snapped = { owner: o, team: owners[o].team, n, game: res.find(r => r.loser.owner === o) || null };
+  }
+  // Still alive: in the regular season with games left, the team with the fewest
+  // wins that can still make the playoffs (fewer than playoff_teams teams already
+  // out of its reach; a tie goes to points for, so a tie still counts as alive).
+  // Records count the median game like the standings do.
+  let alive = null;
+  {
+    const lg = cur.league, pws = lg.settings.playoff_week_start || 15, nPO = lg.settings.playoff_teams || 6;
+    const perWeek = lg.settings.league_average_match ? 2 : 1, left = wk < pws ? pws - 1 - wk : 0;
+    const reg = games.filter(g => g.season === curSeason && g.kind === 'Regular' && g.week <= wk);
+    const rec = Object.fromEntries(Object.keys(owners).map(o => {
+      const mine = reg.filter(g => g.owner === o);
+      return [o, { w: mine.filter(g => g.pts > g.opp).length + mine.filter(g => g.vsMedian === 1).length,
+        l: mine.filter(g => g.pts < g.opp).length + mine.filter(g => g.vsMedian === -1).length, pf: r2(mine.reduce((x, g) => x + g.pts, 0)), mine }];
+    }).filter(([, r]) => r.mine.length));
+    const ids = Object.keys(rec), maxW = o => rec[o].w + perWeek * left;
+    const canMake = o => ids.filter(x => x !== o && rec[x].w > maxW(o)).length < nPO;
+    const clinched = o => ids.filter(x => x !== o && maxW(x) >= rec[o].w).length < nPO;
+    if (snapped && rec[snapped.owner]) Object.assign(snapped, { w: rec[snapped.owner].w, l: rec[snapped.owner].l });
+    if (left > 0 && ids.length > nPO) {
+      const order = [...ids].sort((a, b) => rec[b].w - rec[a].w || rec[b].pf - rec[a].pf);
+      const o = ids.filter(x => canMake(x) && !clinched(x) && order.indexOf(x) >= nPO).sort((a, b) => rec[a].w - rec[b].w || rec[a].pf - rec[b].pf)[0];
+      if (o) {
+        const r = rec[o], wkG = r.mine.find(g => g.week === wk);
+        const both = g => g.pts > g.opp && g.vsMedian === 1;
+        alive = { owner: o, team: owners[o].team, w: r.w, l: r.l, pf: r.pf, gamesLeft: perWeek * left,
+          back: Math.max(0, rec[order[nPO - 1]].w - r.w),
+          week: wkG ? { won: wkG.pts > wkG.opp, beatMedian: wkG.vsMedian === 1, pts: wkG.pts, opp: wkG.opp, oppTeam: owners[wkG.oppOwner]?.team || null,
+            firstSweep: both(wkG) && !r.mine.some(g => g.week < wk && both(g)) } : null };
+      }
+    }
+  }
   const blowout = [...res].sort((a, b) => b.margin - a.margin)[0];
   const close = [...res].sort((a, b) => a.margin - b.margin)[0];
   const lucky = [...res].sort((a, b) => allPlay[a.winner.owner][0] - allPlay[b.winner.owner][0])[0];
@@ -359,6 +398,7 @@ function homePage() {
     season: curSeason, week: wk, results: res, allPlay, rank,
     median: (() => { const s = [...scores].sort((a, b) => a - b), n = s.length; return n ? r2(n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; })(),
     streak: hot && { owner: hot[0], team: owners[hot[0]].team, ...hot[1], game: hotGame || null },
+    snapped, alive,
     blowout, close, benched: benched && benched.sat > 0 ? benched : null,
     lucky: lucky && { ...lucky, allPlay: allPlay[lucky.winner.owner], rank: rank[lucky.winner.owner] },
     badBeat: badBeat && { ...badBeat, allPlay: allPlay[badBeat.loser.owner], rank: rank[badBeat.loser.owner] },

@@ -11,8 +11,8 @@
 <style>
 /* Layout: the league's front page, a sports-tabloid cover in the arcade look.
    1) this week's headline: hero art, fiery title, blurb, past headlines;
-   2) last week's results as versus cards; 3) The Post Game: a big hot-streak
-   feature then four story cards; 4) Up next: this week's Game of the Week. */
+   2) last week's results as versus cards; 3) The Post Game: a big rotating feature
+   (still alive, hot streak, streak snapped) then four story cards; 4) Up next: this week's Game of the Week. */
 :root{
   --night:#080B14; --panel:#0F1524; --panel-2:#0B101C; --line:#1F2A40;
   --ink:#F2F5FA; --ink-2:#9AA6BA; --ink-3:#5F6B82;
@@ -126,13 +126,27 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .stat b{display:block;font-family:var(--f-display);font-style:italic;font-size:30px;color:var(--gold);line-height:1}
 .stat span{font-family:var(--f-head);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-2)}
 .feature p,.story p{font-family:var(--f-head);font-size:17px;margin:14px 0 0;line-height:1.35}
+.feature p{text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.9)}
 .more{display:inline-block;margin-top:12px;font-family:var(--f-head);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:14px;color:var(--gold);text-decoration:none}
 .feature .art{align-self:stretch;display:grid;place-items:center;padding:20px}
 .feature .art img{max-height:340px;width:auto;object-fit:contain;filter:drop-shadow(0 16px 30px rgba(0,0,0,.6))}
 .stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+/* Rotating feature box: one feature shows at a time, dots pick one. */
+.fx{position:relative;display:grid}
+.fx>.feature{grid-area:1/1}
+.fx>.feature[hidden]{display:none}
+.dots{position:absolute;top:14px;right:14px;z-index:3;display:flex;gap:4px}
+.dots button{width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.dots button::after{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--gold);background:transparent}
+.dots button[aria-selected="true"]::after{background:var(--gold)}
+.feature.alive{border-color:#2F8F3A;background:repeating-conic-gradient(from 0deg at 75% 60%,rgba(255,255,255,.04) 0 4deg,transparent 4deg 12deg),linear-gradient(120deg,#06180E,#0E2A1A 60%,#123A20)}
+.feature.alive .tag{background:linear-gradient(180deg,#3FA34D,#1B5E20);color:#EFFFE8}
+.feature.snap{border-color:#3B63D9;background:repeating-conic-gradient(from 0deg at 75% 60%,rgba(255,255,255,.04) 0 4deg,transparent 4deg 12deg),linear-gradient(120deg,#08112A,#0E1C48 60%,#13245A)}
+.feature.snap .tag{background:linear-gradient(180deg,#5B83F0,#1D3A9E);color:#EEF3FF}
 /* Feature on the left, two rows tall; the four stories in a 2x2 grid beside it. */
 .pg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:16px}
 .pg .feature{grid-row:span 2;margin:0;min-height:0;grid-template-columns:minmax(0,1fr)}
+.pg .fx{grid-row:span 2}
 .pg .feature .copy{position:relative;z-index:2;align-self:end}
 .pg .feature .art{position:absolute;inset:0 -6% 0 32%;padding:0;opacity:.9;z-index:1}
 .pg .feature .art img{max-height:none;height:100%;width:100%;object-fit:contain;object-position:right center}
@@ -271,7 +285,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .feature{grid-template-columns:minmax(0,1fr)}
   .feature .art{order:-1;padding-bottom:0} .feature .art img{max-height:220px}
   .stories{grid-template-columns:minmax(0,1fr)}
-  .pg{grid-template-columns:minmax(0,1fr)} .pg .feature{grid-row:auto;min-height:420px} .pg .stories{display:grid;grid-template-columns:minmax(0,1fr)}
+  .pg{grid-template-columns:minmax(0,1fr)} .pg .feature{grid-row:auto;min-height:420px} .pg .fx{grid-row:auto} .pg .stories{display:grid;grid-template-columns:minmax(0,1fr)}
   .pg .feature .art{inset:0 -10% 30% 30%}
   /* phones: badge across the top, then the two teams face off with VS between them */
   .next{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)} .next .center{order:-1;grid-column:1/-1;padding:14px 8px 0} .next .gotw{max-width:130px}
@@ -399,16 +413,31 @@ function results(){
 const WORDS=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen'];
 const TAG=['Zero mercy.','No brakes.','Nobody safe.','Still hungry.','Pure menace.'];
 const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+// The big box rotates through the week's features: still alive, hot streak, streak snapped.
+const feature=(tag,cls,title,stats,text,o,team)=>`<article class="feature${cls?' '+cls:''}"><div class="copy"><span class="tag">${tag}</span>
+      <h3>${title}</h3>
+      <div class="stats">${stats.map(([v,k,sched])=>`<div class="stat"${sched?` data-sched="${esc(sched)}"`:''}><b class="num">${v}</b><span>${k}</span></div>`).join('')}</div>
+      ${text?`<p>${text}</p>`:''}
+      <a class="more" href="team.html#${esc(owner(o).name)}">View team ▸</a></div>
+      <div class="art">${crest(o,team)}</div></article>`;
 function postGame(){
-  const s=H.streak, out=[];
-  if(s&&s.n>=2){
-    out.push(`<article class="feature"><div class="copy"><span class="tag">Hot streak</span>
-      <h3>${WORDS[s.n]||s.n} straight.<br>${TAG[s.n%TAG.length]}</h3>
-      <div class="stats"><div class="stat"><b class="num">W${s.n}</b><span>Streak</span></div><div class="stat" data-sched="${esc(s.owner)}"><b class="num">${s.w}-${s.l}</b><span>Record</span></div><div class="stat"><b class="num">${f1(s.last3)}</b><span>Last 3 avg</span></div></div>
-      ${s.game?`<p>${esc(s.team)} beat ${esc(s.game.loser.team)} by ${f1(s.game.margin)}.</p>`:''}
-      <a class="more" href="team.html#${esc(owner(s.owner).name)}">View team ▸</a></div>
-      <div class="art">${crest(s.owner,s.team)}</div></article>`);
+  const s=H.streak, a=H.alive, x=H.snapped, out=[];
+  if(a){
+    const g=a.week, wk=g&&g.won&&g.beatMedian
+      ?`<b>${esc(a.team)}</b> beat ${esc(g.oppTeam)} and the median${g.firstSweep?', the first time all season they won both in the same week':''}.`
+      :g&&g.won?`<b>${esc(a.team)}</b> beat ${esc(g.oppTeam)} ${f1(g.pts)}–${f1(g.opp)}.`:g&&g.beatMedian?`<b>${esc(a.team)}</b> beat the median with ${f1(g.pts)}.`:`<b>${esc(a.team)}</b> is hanging on.`;
+    out.push(feature('Still alive','alive',`Not dead<br>yet.`,
+      [[`${a.w}-${a.l}`,'Record',a.owner],[a.gamesLeft,'Games left'],[a.back,a.back===1?'Win back':'Wins back']],
+      `${wk} ${a.back?`${a.back} ${a.back===1?'win':'wins'} back of the last playoff spot`:'Level with the last playoff spot'} with ${a.gamesLeft} ${a.gamesLeft===1?'game':'games'} to play.`,a.owner,a.team));
   }
+  if(s&&s.n>=2) out.push(feature('Hot streak','',`${WORDS[s.n]||s.n} straight.<br>${TAG[s.n%TAG.length]}`,
+    [[`W${s.n}`,'Streak'],[`${s.w}-${s.l}`,'Record',s.owner],[f1(s.last3),'Last 3 avg']],
+    s.game?`${esc(s.team)} beat ${esc(s.game.loser.team)} by ${f1(s.game.margin)}.`:'',s.owner,s.team));
+  if(x&&x.game) out.push(feature('Streak snapped','snap',`${WORDS[x.n]||x.n} straight.<br>Then Week ${H.week}.`,
+    [[x.n,'Streak ended'],[f1(x.game.margin),'Lost by'],...(x.w!=null?[[`${x.w}-${x.l}`,'Record',x.owner]]:[])],
+    `<b>${esc(x.game.winner.team)}</b> beat ${esc(x.team)} ${f1(x.game.winner.pts)}–${f1(x.game.loser.pts)} to end ${x.n} straight head-to-head wins.`,x.owner,x.team));
+  const box=out.length>1?`<div class="fx" aria-roledescription="carousel" aria-label="Post game features">${out.map((f,i)=>i?f.replace('<article class="feature','<article hidden class="feature'):f).join('')}
+    <div class="dots" role="tablist">${out.map((_,i)=>`<button role="tab" aria-label="Feature ${i+1} of ${out.length}" aria-selected="${!i}" data-fx="${i}"></button>`).join('')}</div></div>`:out.join('');
   const story=(cls,k,n,unit,text,o,team,link)=>`<article class="story ${cls}"><div class="k">${k}</div><div class="copy"><div class="n num">${n}<small>${unit}</small></div><p>${text}</p><a class="more" href="${link}">View ▸</a></div><div class="art">${crest(o,team)}</div></article>`;
   const b=H.blowout,l=H.lucky,bb=H.badBeat,c=H.close,bn=H.benched;
   const cards=[
@@ -418,7 +447,7 @@ function postGame(){
     bn?story('orange','Benched',f1(bn.sat),'pts sat',`<b>${esc(bn.loser.team)}</b> ${bn.cost?`left the win on the bench and lost by ${f1(bn.margin)}`:`left ${f1(bn.sat)} on the bench in a ${f1(bn.margin)}-point loss`}.`,bn.loser.owner,bn.loser.team,scoresLink(bn.loser.owner))
       :c&&story('','Close call',f1(c.margin),'pts',`<b>${esc(c.loser.team)}</b> fell to ${esc(c.winner.team)}, ${f1(c.winner.pts)}–${f1(c.loser.pts)}.`,c.loser.owner,c.loser.team,scoresLink(c.loser.owner)),
   ].filter(Boolean);
-  return `<h2 class="big-title">The post game</h2><div class="${out.length?'pg':''}">${out.join('')}<div class="stories">${cards.join('')}</div></div>`;
+  return `<h2 class="big-title">The post game</h2><div class="${out.length?'pg':''}">${box}<div class="stories">${cards.join('')}</div></div>`;
 }
 
 // ---------- up next ----------
@@ -507,7 +536,21 @@ app.addEventListener('change',e=>{
 app.addEventListener('click',e=>{
   const pb=e.target.closest('#past-btn'); if(pb){const p=document.getElementById('past');p.hidden=!p.hidden;pb.setAttribute('aria-expanded',String(!p.hidden));pb.textContent=p.hidden?'Past headlines ▸':'Past headlines ▾';return;}
   const hl=e.target.closest('[data-hl]'); if(hl){render(hl.dataset.hl);window.scrollTo({top:0,behavior:'smooth'});}
+  const d=e.target.closest('[data-fx]'); if(d){fxStop=true;fxShow(+d.dataset.fx);}
 });
+// Post game box: show one feature at a time; it turns every 8 seconds until someone
+// taps a dot, pauses while hovered, and stays put for reduced motion.
+let fxStop=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fxShow(i){
+  const fx=app.querySelector('.fx'); if(!fx) return;
+  const items=[...fx.querySelectorAll('.feature')], n=items.length; i=((i%n)+n)%n;
+  items.forEach((f,k)=>f.hidden=k!==i);
+  fx.querySelectorAll('[data-fx]').forEach((b,k)=>b.setAttribute('aria-selected',String(k===i)));
+}
+setInterval(()=>{
+  const fx=app.querySelector('.fx'); if(fxStop||!fx||fx.matches(':hover')||document.hidden) return;
+  const cur=[...fx.querySelectorAll('.feature')].findIndex(f=>!f.hidden); fxShow(cur+1);
+},8000);
 render();
 })();
 </script>

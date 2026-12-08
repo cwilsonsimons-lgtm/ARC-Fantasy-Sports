@@ -44,3 +44,4 @@ every run. Add each new correction to the bottom of its section, dated.
 
 ## Never
 - Never ask for or accept API keys in chat; use the environment's secret settings.
+- Home Post Game box rotates: Still alive (fewest-win team that can still make it, not clinched), Hot streak, Streak snapped (3+ H2H streak that ended this week). Built in homePage() in tools/sleeper-records.mjs.
