@@ -260,6 +260,7 @@ window.RECORDS_ART_AUTO = {
     "12718": "art/players/12718.webp",
     "13075": "art/players/13075.webp",
     "13150": "art/players/13150.webp",
+    "13200": "art/players/13200.webp",
     "13269": "art/players/13269.webp",
     "13272": "art/players/13272.webp",
     "13274": "art/players/13274.webp",
@@ -304,8 +305,7 @@ window.RECORDS_ART_AUTO = {
     "13417": "art/players/13417.webp",
     "13420": "art/players/13420.webp",
     "13421": "art/players/13421.webp",
-    "13424": "art/players/13424.webp",
-    "13200": "art/players/13200.webp"
+    "13424": "art/players/13424.webp"
   },
   "cutouts": {
     "1373": "art/cutouts/1373.webp",
@@ -335,6 +335,17 @@ window.RECORDS_ART_AUTO = {
     "12501": "art/cutouts/12501.webp"
   },
   "headlines": [
+    {
+      "key": "2026-w13-charbonnet-rescue",
+      "season": 2026,
+      "week": 13,
+      "when": "Monday night",
+      "title": "Charbonnet to the Rescue",
+      "blurb": "Zach Charbonnet carried Klondike Mike past the Longhorns and the median, the first time all season they won both in the same week. 8-18 and still alive, barely.",
+      "image": "art/headlines/2026-w13-charbonnet-rescue.webp",
+      "cutout": true,
+      "alt": "Zach Charbonnet carries a relieved Jaylen Warren to safety over his shoulder."
+    },
     {
       "key": "2026-w13-sunday-night-fizzle",
       "season": 2026,
