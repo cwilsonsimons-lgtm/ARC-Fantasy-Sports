@@ -33,6 +33,11 @@ window.LOTTERY_LIVE = {
   "src": "Me!!!"
  },
  "declared": [],
- "cards": {},
- "updated": "2026-11-30T19:47:34.307Z"
+ "cards": {
+  "bronbreakker": "Once deemed as the next face of WWE before Oba Femi showed up and took his chain",
+  "cmpunk": "Current favorite to face Cody Rhodes for the WWE Championship at Wrestlemania",
+  "jacobfatu": "\"The Samoan Werewolf\" cousin of Roman Reigns and apart of \"The Bloodline.\"",
+  "obafemi": "Currently favored to win the Royal Rumble and to face Roman Reigns for the World Heavyweight Championship at Wrestlemania"
+ },
+ "updated": "2026-12-05T21:08:10.309Z"
 };

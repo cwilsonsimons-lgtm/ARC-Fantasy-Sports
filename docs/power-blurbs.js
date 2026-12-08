@@ -143,5 +143,17 @@ window.RECORDS_POWER_BLURBS = {
   "618149133118693376": "The 9-15 record and 140.5 points per game land them in the mushy middle-to-bottom zone. The recent slide continued with a loss to Klondike Mike, so the juice is fading fast.",
   "1046878009501872128": "At 9-15, they’re still searching for answers despite 135.9 points per game. Three straight losses and a narrow defeat to Barzal’s Balls have them spiraling late.",
   "618148744239599616": "The 6-18 record is ugly, but 134.1 points per game keeps them from being totally anonymous. They snapped Texas Longhorns’ slide and have at least shown a pulse in the last three."
+ },
+ "2026-w13": {
+  "618149388669235200": "Still the league’s gold standard at 201.8 points per game and a 24-2 record. Even a close loss to Dakyard Football didn’t dent the top spot much.",
+  "1046897735623884800": "Second in scoring at 190.6 points per game and riding a 21-5 record. Their 201.1 last-three average says the heater is very real.",
+  "1035241247805460480": "A strong 178.2 points per game and a 17-9 record keep them firmly in the upper tier. The last three have been solid at 185.6, and they just handled 4th and Downers.",
+  "618158914759929856": "Their 165.4 points per game and 16-10 record make a steady case for the top half. The recent form has been uneven, but they still got the job done this week.",
+  "883771051753209856": "At 152.2 points per game, the numbers are mid-pack, but the record is still hanging around. That huge 207.8-point outburst was a reminder they can explode on any given week.",
+  "618275434819313664": "147.0 points per game and a 9-17 record explain the slide. The last three have been shaky, and Brady Bunch just sent them home with a loss.",
+  "617444516428853248": "145.0 points per game keeps them competitive, and the recent form is decent with a 150.6 last-three average. The 8-18 record is ugly, but they keep finding enough scoring to win now and then.",
+  "618149133118693376": "139.6 points per game and a 9-17 record leave little margin for error. The last three have been rough, and losing to Twin bowers didn’t help.",
+  "618148744239599616": "134.9 points per game and a 6-20 record are bottom-tier stuff. The last three have been patchy, and getting buried by Romosexual only adds to the misery.",
+  "1046878009501872128": "135.4 points per game isn’t enough to offset a 9-17 record and a three-game skid. The last-three average has cratered to 105.3, which explains the basement."
  }
 };
