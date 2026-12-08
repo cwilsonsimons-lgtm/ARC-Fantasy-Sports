@@ -336,6 +336,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w13-streak-snapped",
+      "season": 2026,
+      "week": 13,
+      "when": "Monday night",
+      "title": "Snap Goes the Streak",
+      "blurb": "Dakyard beat Saquon My Balls by 1.47, snapping a 10-game win streak. JSN and CeeDee Lamb had the last shot on Monday night and couldn't get it done. 23-1 is now 24-2.",
+      "image": "art/headlines/2026-w13-streak-snapped.webp",
+      "cutout": true,
+      "alt": "Jaxon Smith-Njigba and CeeDee Lamb each hold half of a snapped golden chain, staring in disbelief."
+    },
+    {
       "key": "2026-w13-charbonnet-rescue",
       "season": 2026,
       "week": 13,
