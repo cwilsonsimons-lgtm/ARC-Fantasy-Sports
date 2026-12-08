@@ -334,18 +334,20 @@ function homePage() {
   const hot = Object.entries(streaks).filter(([, s]) => s.type === 'W').sort((a, b) => b[1].n - a[1].n || b[1].last3 - a[1].last3)[0];
   const hotGame = hot && res.find(r => r.winner.owner === hot[0]);
   // Streak snapped: the longest head-to-head win streak (3+) that ended this week.
-  let snapped = null;
+  const snappedList = [];
   for (const o of Object.keys(owners)) {
     const mine = games.filter(g => g.season === curSeason && g.owner === o && g.kind !== 'Consolation').sort((a, b) => a.week - b.week);
     const now = mine[mine.length - 1]; if (!now || now.week !== wk || !(now.pts < now.opp)) continue;
     let n = 0; for (let i = mine.length - 2; i >= 0 && mine[i].pts > mine[i].opp; i--) n++;
-    if (n >= 3 && (!snapped || n > snapped.n)) snapped = { owner: o, team: owners[o].team, n, game: res.find(r => r.loser.owner === o) || null };
+    if (n >= 3) snappedList.push({ owner: o, team: owners[o].team, n, game: res.find(r => r.loser.owner === o) || null });
   }
+  snappedList.sort((a, b) => b.n - a.n);
+  const snapped = snappedList[0] || null;
   // Still alive: in the regular season with games left, the team with the fewest
   // wins that can still make the playoffs (fewer than playoff_teams teams already
   // out of its reach; a tie goes to points for, so a tie still counts as alive).
   // Records count the median game like the standings do.
-  let alive = null;
+  let alive = null, aliveList = [];
   {
     const lg = cur.league, pws = lg.settings.playoff_week_start || 15, nPO = lg.settings.playoff_teams || 6;
     const perWeek = lg.settings.league_average_match ? 2 : 1, left = wk < pws ? pws - 1 - wk : 0;
@@ -358,18 +360,18 @@ function homePage() {
     const ids = Object.keys(rec), maxW = o => rec[o].w + perWeek * left;
     const canMake = o => ids.filter(x => x !== o && rec[x].w > maxW(o)).length < nPO;
     const clinched = o => ids.filter(x => x !== o && maxW(x) >= rec[o].w).length < nPO;
-    if (snapped && rec[snapped.owner]) Object.assign(snapped, { w: rec[snapped.owner].w, l: rec[snapped.owner].l });
+    for (const x of snappedList) if (rec[x.owner]) Object.assign(x, { w: rec[x.owner].w, l: rec[x.owner].l });
     if (left > 0 && ids.length > nPO) {
       const order = [...ids].sort((a, b) => rec[b].w - rec[a].w || rec[b].pf - rec[a].pf);
-      const o = ids.filter(x => canMake(x) && !clinched(x) && order.indexOf(x) >= nPO).sort((a, b) => rec[a].w - rec[b].w || rec[a].pf - rec[b].pf)[0];
-      if (o) {
+      const both = g => g.pts > g.opp && g.vsMedian === 1;
+      aliveList = ids.filter(x => canMake(x) && !clinched(x) && order.indexOf(x) >= nPO).sort((a, b) => rec[a].w - rec[b].w || rec[a].pf - rec[b].pf).map(o => {
         const r = rec[o], wkG = r.mine.find(g => g.week === wk);
-        const both = g => g.pts > g.opp && g.vsMedian === 1;
-        alive = { owner: o, team: owners[o].team, w: r.w, l: r.l, pf: r.pf, gamesLeft: perWeek * left,
+        return { owner: o, team: owners[o].team, w: r.w, l: r.l, pf: r.pf, gamesLeft: perWeek * left,
           back: Math.max(0, rec[order[nPO - 1]].w - r.w),
           week: wkG ? { won: wkG.pts > wkG.opp, beatMedian: wkG.vsMedian === 1, pts: wkG.pts, opp: wkG.opp, oppTeam: owners[wkG.oppOwner]?.team || null,
             firstSweep: both(wkG) && !r.mine.some(g => g.week < wk && both(g)) } : null };
-      }
+      });
+      alive = aliveList[0] || null;
     }
   }
   const blowout = [...res].sort((a, b) => b.margin - a.margin)[0];
@@ -382,13 +384,14 @@ function homePage() {
   const slots = cur.league.roster_positions.filter(p => p !== 'BN');
   const order = slots.map((s, i) => [s, i]).sort((a, b) => (FITS[a[0]]?.length || 9) - (FITS[b[0]]?.length || 9));
   const wkRows = cur.weeks.find(x => x.week === wk)?.rows || [];
-  const benched = res.map(g => {
+  const benchedList = res.map(g => {
     const r = wkRows.find(x => cur.rosterOwner[x.roster_id] === g.loser.owner); if (!r) return null;
     const left = (r.players || []).map(id => ({ pos: player(id).pos, pts: r.players_points?.[id] || 0 })).sort((a, b) => b.pts - a.pts);
     let best = 0;
     for (const [sl] of order) { const k = left.findIndex(p => (FITS[sl] || [sl]).includes(p.pos)); if (k >= 0) best += left.splice(k, 1)[0].pts; }
     return { ...g, sat: r2(best - g.loser.pts), optimal: r2(best), cost: best > g.winner.pts };
-  }).filter(Boolean).sort((a, b) => (b.cost - a.cost) || b.sat - a.sat)[0];
+  }).filter(x => x && x.sat > 0).sort((a, b) => (b.cost - a.cost) || b.sat - a.sat);
+  const benched = benchedList[0];
   const badBeat = [...res].sort((a, b) => allPlay[b.loser.owner][0] - allPlay[a.loser.owner][0])[0];
   const best = started.filter(p => p.season === curSeason && p.week === wk).sort((a, b) => b.pts - a.pts)[0];
   const bestBefore = started.filter(p => p.season === curSeason && p.week < wk && p.pid === best.pid).sort((a, b) => b.pts - a.pts)[0];
@@ -399,6 +402,18 @@ function homePage() {
     median: (() => { const s = [...scores].sort((a, b) => a - b), n = s.length; return n ? r2(n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; })(),
     streak: hot && { owner: hot[0], team: owners[hot[0]].team, ...hot[1], game: hotGame || null },
     snapped, alive,
+    // Every candidate for each Post Game spot, best first, so the front page can
+    // skip a story the week's headline already told and never show a game twice.
+    picks: {
+      alive: aliveList, snapped: snappedList,
+      hot: Object.entries(streaks).filter(([, s]) => s.type === 'W' && s.n >= 2).sort((a, b) => b[1].n - a[1].n || b[1].last3 - a[1].last3)
+        .map(([o, s]) => ({ owner: o, team: owners[o].team, ...s, game: res.find(r => r.winner.owner === o) || null })),
+      blowout: [...res].sort((a, b) => b.margin - a.margin),
+      lucky: [...res].sort((a, b) => allPlay[a.winner.owner][0] - allPlay[b.winner.owner][0]).map(x => ({ ...x, allPlay: allPlay[x.winner.owner], rank: rank[x.winner.owner] })),
+      badBeat: [...res].sort((a, b) => allPlay[b.loser.owner][0] - allPlay[a.loser.owner][0]).map(x => ({ ...x, allPlay: allPlay[x.loser.owner], rank: rank[x.loser.owner] })),
+      benched: benchedList,
+      close: [...res].sort((a, b) => a.margin - b.margin),
+    },
     blowout, close, benched: benched && benched.sat > 0 ? benched : null,
     lucky: lucky && { ...lucky, allPlay: allPlay[lucky.winner.owner], rank: rank[lucky.winner.owner] },
     badBeat: badBeat && { ...badBeat, allPlay: allPlay[badBeat.loser.owner], rank: rank[badBeat.loser.owner] },

@@ -12,7 +12,8 @@
 /* Layout: the league's front page, a sports-tabloid cover in the arcade look.
    1) this week's headline: hero art, fiery title, blurb, past headlines;
    2) last week's results as versus cards; 3) The Post Game: a big rotating feature
-   (still alive, hot streak, streak snapped) then four story cards; 4) Up next: this week's Game of the Week. */
+   (still alive, hot streak, streak snapped) then four story cards, skipping any
+   game the week's final headlines already covered; 4) Up next: this week's Game of the Week. */
 :root{
   --night:#080B14; --panel:#0F1524; --panel-2:#0B101C; --line:#1F2A40;
   --ink:#F2F5FA; --ink-2:#9AA6BA; --ink-3:#5F6B82;
@@ -420,33 +421,64 @@ const feature=(tag,cls,title,stats,text,o,team)=>`<article class="feature${cls?'
       ${text?`<p>${text}</p>`:''}
       <a class="more" href="team.html#${esc(owner(o).name)}">View team ▸</a></div>
       <div class="art">${crest(o,team)}</div></article>`;
+// Stories the week's headline already told stay out of the Post Game. The newest
+// headline night for that week counts (e.g. both Monday-night headlines); any game
+// with a team those headlines name is covered.
+function coveredGames(){
+  const hs=ART.headlines.filter(x=>x.season===H.season&&x.week===H.week); if(!hs.length) return new Set();
+  const text=hs.filter(x=>x.when===hs[0].when).map(x=>`${x.title} ${x.blurb}`).join(' ').replace(/[’‘]/g,"'").toLowerCase();
+  const named=o=>{const t=String(owner(o).team||'').replace(/[’‘]/g,"'").toLowerCase().trim(), w=t.split(/\s+/);
+    const al=new Set([t,t.replace(/^the /,''),t.replace(/ football$/,'')]); if(w.length===2&&w[1].length>=6&&w[1]!=='balls') al.add(w[1]);
+    return [...al].some(a=>a&&new RegExp(`(^|[^a-z0-9])${a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}([^a-z0-9]|$)`).test(text));};
+  return new Set(H.results.filter(r=>named(r.winner.owner)||named(r.loser.owner)).map(r=>r.winner.owner));
+}
+const gameOf=o=>{const r=H.results.find(r=>r.winner.owner===o||r.loser.owner===o);return r?r.winner.owner:null;};
 function postGame(){
-  const s=H.streak, a=H.alive, x=H.snapped, out=[];
+  const K=H.picks||{}, cov=coveredGames(), ok=o=>!cov.has(gameOf(o));
+  const n=H.results.length*2, top=Math.ceil(n/2);
+  const a=(K.alive||(H.alive?[H.alive]:[])).find(x=>ok(x.owner));
+  const fg=new Set(a?[gameOf(a.owner)]:[]), fresh=o=>{const g=gameOf(o);if(fg.has(g))return false;fg.add(g);return true;};
+  const s=(K.hot||(H.streak?[H.streak]:[])).find(x=>x.n>=2&&ok(x.owner)&&!fg.has(gameOf(x.owner))); if(s) fresh(s.owner);
+  const x=(K.snapped||(H.snapped?[H.snapped]:[])).find(x=>x.game&&ok(x.owner)&&!fg.has(gameOf(x.owner)));
+  const out=[];
   if(a){
     const g=a.week, wk=g&&g.won&&g.beatMedian
       ?`<b>${esc(a.team)}</b> beat ${esc(g.oppTeam)} and the median${g.firstSweep?', the first time all season they won both in the same week':''}.`
-      :g&&g.won?`<b>${esc(a.team)}</b> beat ${esc(g.oppTeam)} ${f1(g.pts)}–${f1(g.opp)}.`:g&&g.beatMedian?`<b>${esc(a.team)}</b> beat the median with ${f1(g.pts)}.`:`<b>${esc(a.team)}</b> is hanging on.`;
+      :g&&g.won?`<b>${esc(a.team)}</b> beat ${esc(g.oppTeam)} ${f1(g.pts)}–${f1(g.opp)}.`:g&&g.beatMedian?`<b>${esc(a.team)}</b> lost to ${esc(g.oppTeam)} but beat the median with ${f1(g.pts)}.`
+      :g?`<b>${esc(a.team)}</b> lost to ${esc(g.oppTeam)} ${f1(g.opp)}–${f1(g.pts)}, and the door is still open.`:'';
     out.push(feature('Still alive','alive',`Not dead<br>yet.`,
       [[`${a.w}-${a.l}`,'Record',a.owner],[a.gamesLeft,'Games left'],[a.back,a.back===1?'Win back':'Wins back']],
-      `${wk} ${a.back?`${a.back} ${a.back===1?'win':'wins'} back of the last playoff spot`:'Level with the last playoff spot'} with ${a.gamesLeft} ${a.gamesLeft===1?'game':'games'} to play.`,a.owner,a.team));
+      `${wk} ${a.back?`${a.back} ${a.back===1?'win':'wins'} back of the last playoff spot`:'Level on wins with the last playoff spot'} with ${a.gamesLeft} ${a.gamesLeft===1?'game':'games'} to play.`,a.owner,a.team));
   }
-  if(s&&s.n>=2) out.push(feature('Hot streak','',`${WORDS[s.n]||s.n} straight.<br>${TAG[s.n%TAG.length]}`,
+  if(s) out.push(feature('Hot streak','',`${WORDS[s.n]||s.n} straight.<br>${TAG[s.n%TAG.length]}`,
     [[`W${s.n}`,'Streak'],[`${s.w}-${s.l}`,'Record',s.owner],[f1(s.last3),'Last 3 avg']],
     s.game?`${esc(s.team)} beat ${esc(s.game.loser.team)} by ${f1(s.game.margin)}.`:'',s.owner,s.team));
-  if(x&&x.game) out.push(feature('Streak snapped','snap',`${WORDS[x.n]||x.n} straight.<br>Then Week ${H.week}.`,
+  if(x) out.push(feature('Streak snapped','snap',`${WORDS[x.n]||x.n} straight.<br>Then Week ${H.week}.`,
     [[x.n,'Streak ended'],[f1(x.game.margin),'Lost by'],...(x.w!=null?[[`${x.w}-${x.l}`,'Record',x.owner]]:[])],
     `<b>${esc(x.game.winner.team)}</b> beat ${esc(x.team)} ${f1(x.game.winner.pts)}–${f1(x.game.loser.pts)} to end ${x.n} straight head-to-head wins.`,x.owner,x.team));
   const box=out.length>1?`<div class="fx" aria-roledescription="carousel" aria-label="Post game features">${out.map((f,i)=>i?f.replace('<article class="feature','<article hidden class="feature'):f).join('')}
     <div class="dots" role="tablist">${out.map((_,i)=>`<button role="tab" aria-label="Feature ${i+1} of ${out.length}" aria-selected="${!i}" data-fx="${i}"></button>`).join('')}</div></div>`:out.join('');
   const story=(cls,k,n,unit,text,o,team,link)=>`<article class="story ${cls}"><div class="k">${k}</div><div class="copy"><div class="n num">${n}<small>${unit}</small></div><p>${text}</p><a class="more" href="${link}">View ▸</a></div><div class="art">${crest(o,team)}</div></article>`;
-  const b=H.blowout,l=H.lucky,bb=H.badBeat,c=H.close,bn=H.benched;
-  const cards=[
-    b&&story('red','Biggest blowout','+'+f1(b.margin),'pts',`<b>${esc(b.winner.team)}</b> beat ${esc(b.loser.team)} ${f1(b.winner.pts)}–${f1(b.loser.pts)}.`,b.winner.owner,b.winner.team,scoresLink(b.winner.owner)),
-    l&&story('green','Luckiest win',`${l.allPlay[0]}-${l.allPlay[1]}`,'all-play',`<b>${esc(l.winner.team)}</b> won with ${f1(l.winner.pts)}, only the ${ord(l.rank)}-best score of the week. ${esc(l.loser.team)} scored ${f1(l.loser.pts)}.`,l.winner.owner,l.winner.team,scoresLink(l.winner.owner)),
-    bb&&story('','Bad beat',`${bb.allPlay[0]}-${bb.allPlay[1]}`,'all-play',`<b>${esc(bb.loser.team)}</b> put up ${f1(bb.loser.pts)}, ${ord(bb.rank)}-best in the league, and ran into ${esc(bb.winner.team)}'s ${f1(bb.winner.pts)}.`,bb.loser.owner,bb.loser.team,scoresLink(bb.loser.owner)),
-    bn?story('orange','Benched',f1(bn.sat),'pts sat',`<b>${esc(bn.loser.team)}</b> ${bn.cost?`left the win on the bench and lost by ${f1(bn.margin)}`:`left ${f1(bn.sat)} on the bench in a ${f1(bn.margin)}-point loss`}.`,bn.loser.owner,bn.loser.team,scoresLink(bn.loser.owner))
-      :c&&story('','Close call',f1(c.margin),'pts',`<b>${esc(c.loser.team)}</b> fell to ${esc(c.winner.team)}, ${f1(c.winner.pts)}–${f1(c.loser.pts)}.`,c.loser.owner,c.loser.team,scoresLink(c.loser.owner)),
-  ].filter(Boolean);
+  // Four cards, each from a game the headline didn't cover, a different game per card
+  // where possible. Luckiest win needs a below-median winner, bad beat an above-median loser.
+  // First pass: games no feature or card has used yet; then a player card; then reuse.
+  const used=new Set(fg), L=(k,one)=>K[k]||(H[one]?[H[one]]:[]);
+  let reuse=false;
+  const pick=(list,good=()=>true)=>{const c=list.filter(r=>!cov.has(r.winner.owner)&&good(r));const r=c.find(r=>!used.has(r.winner.owner))||(reuse?c[0]:null);if(r)used.add(r.winner.owner);return r;};
+  const mk={
+    blowout:()=>{const b=pick(L('blowout','blowout'));return b&&story('red','Biggest blowout','+'+f1(b.margin),'pts',`<b>${esc(b.winner.team)}</b> beat ${esc(b.loser.team)} ${f1(b.winner.pts)}–${f1(b.loser.pts)}.`,b.winner.owner,b.winner.team,scoresLink(b.winner.owner));},
+    lucky:()=>{const l=pick(L('lucky','lucky'),r=>r.rank>top);return l&&story('green','Luckiest win',`${l.allPlay[0]}-${l.allPlay[1]}`,'all-play',`<b>${esc(l.winner.team)}</b> won with ${f1(l.winner.pts)}, only the ${ord(l.rank)}-best score of the week. ${esc(l.loser.team)} scored ${f1(l.loser.pts)}.`,l.winner.owner,l.winner.team,scoresLink(l.winner.owner));},
+    badBeat:()=>{const bb=pick(L('badBeat','badBeat'),r=>r.rank<=top);return bb&&story('','Bad beat',`${bb.allPlay[0]}-${bb.allPlay[1]}`,'all-play',`<b>${esc(bb.loser.team)}</b> put up ${f1(bb.loser.pts)}, ${ord(bb.rank)}-best in the league, and ran into ${esc(bb.winner.team)}'s ${f1(bb.winner.pts)}.`,bb.loser.owner,bb.loser.team,scoresLink(bb.loser.owner));},
+    benched:()=>{const bn=pick(L('benched','benched'),r=>r.sat>0);return bn&&story('orange','Benched',f1(bn.sat),'pts sat',`<b>${esc(bn.loser.team)}</b> ${bn.cost?`left the win on the bench and lost by ${f1(bn.margin)}`:`left ${f1(bn.sat)} on the bench in a ${f1(bn.margin)}-point loss`}.`,bn.loser.owner,bn.loser.team,scoresLink(bn.loser.owner));},
+    close:()=>{const c=pick(L('close','close'),r=>r.margin<=15);return c&&story('','Close call',f1(c.margin),'pts',`<b>${esc(c.loser.team)}</b> fell to ${esc(c.winner.team)}, ${f1(c.winner.pts)}–${f1(c.loser.pts)}.`,c.loser.owner,c.loser.team,scoresLink(c.loser.owner));},
+    star:()=>{const p=H.star;if(!p||cov.has(gameOf(p.owner)))return null;const img=ART.cutouts[p.id]||ART.players[p.id]||`https://sleepercdn.com/content/nfl/players/${p.id}.jpg`;
+      return story('','Top scorer',Number(p.pts).toFixed(2),'pts',`<b>${esc(p.name)}</b> led the league for ${esc(p.team)}${p.seasonHigh?', the best start of the season':''}.`,p.owner,p.team,scoresLink(p.owner))
+        .replace(/<div class="art">[\s\S]*<\/div><\/article>$/,`<div class="art"><img src="${esc(img)}" alt="${esc(p.name)}"></div></article>`);},
+  };
+  const cards=[];
+  const kinds=['blowout','lucky','badBeat','benched','close'], done=new Set();
+  const take=k=>{if(cards.length>=4||done.has(k))return;const c=mk[k]();if(c){cards.push(c);done.add(k);}};
+  kinds.forEach(take); take('star'); reuse=true; kinds.forEach(take);
   return `<h2 class="big-title">The post game</h2><div class="${out.length?'pg':''}">${box}<div class="stories">${cards.join('')}</div></div>`;
 }
 
