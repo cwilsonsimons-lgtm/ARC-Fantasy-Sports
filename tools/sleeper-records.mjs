@@ -1121,31 +1121,25 @@ function powerRankings() {
 data.power = powerRankings();
 
 // ---------- team streaks ----------
-// Same rules as the players' Hot Streak / Cold Streak: three games in a row each
-// scoring more (or less) than the one before; it stays until a game goes the
-// other way. This season only.
+// The owner's rule: over the last three weeks played (six games, the median game
+// included), 5 or more wins is 🔥 and 1 or fewer wins is ❄️. Weeks with no median
+// game count only the head-to-head one; it takes at most one loss (or at most one
+// win) and at least three games. This season only.
 data.teamStreaks = {};
 {
-  const f = n => Number(n).toFixed(1);
   const byOwner = {};
-  for (const g of games.filter(g => g.season === curSeason).sort((a, b) => a.week - b.week)) (byOwner[g.owner] ||= []).push(g);
+  for (const g of games.filter(g => g.season === curSeason)) (byOwner[g.owner] ||= []).push(g);
   for (const [o, list] of Object.entries(byOwner)) {
-    let state = null, up = 0, down = 0, since = null;
-    list.forEach((g, i) => {
-      const prev = list[i - 1];
-      if (prev) {
-        up = g.pts > prev.pts ? up + 1 : 0; down = g.pts < prev.pts ? down + 1 : 0;
-        if (state === 'hot' && g.pts < prev.pts) state = null;
-        if (state === 'cold' && g.pts > prev.pts) state = null;
-      }
-      if (!state && up >= 2) { state = 'hot'; since = i - 2; }
-      else if (!state && down >= 2) { state = 'cold'; since = i - 2; }
-    });
-    if (!state) continue;
-    const run = list.slice(since), span = `${run.map(g => f(g.pts)).join(' → ')} (Weeks ${run.map(g => g.week).join(', ')})`;
-    data.teamStreaks[o] = state === 'hot'
-      ? { k: 'hot', icon: '🔥', name: 'Hot Streak', text: `Earned Week ${run[2].week}, no lower score since: ${span}` }
-      : { k: 'cold', icon: '❄️', name: 'Cold Streak', text: `Earned Week ${run[2].week}, no higher score since: ${span}` };
+    const weeks = [...new Set(list.map(g => g.week))].sort((a, b) => a - b).slice(-3);
+    if (weeks.length < 3) continue;
+    let w = 0, l = 0;
+    for (const g of list.filter(g => weeks.includes(g.week))) {
+      if (g.pts > g.opp) w++; else if (g.pts < g.opp) l++;
+      if (g.vsMedian === 1) w++; else if (g.vsMedian === -1) l++;
+    }
+    const span = `${w}-${l} over Weeks ${weeks[0]}-${weeks[2]}, median games included`;
+    if (w >= 3 && l <= 1) data.teamStreaks[o] = { k: 'hot', icon: '🔥', name: 'On fire', text: span };
+    else if (l >= 3 && w <= 1) data.teamStreaks[o] = { k: 'cold', icon: '❄️', name: 'Ice cold', text: span };
   }
 }
 

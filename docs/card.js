@@ -132,7 +132,8 @@ const badgesOf=c=>[...(c&&c.badges||[])].sort((a,b)=>bRank(a.k)-bRank(b.k));
 // data-now: this week, current rosters, this season's leaders), never in history
 // like old box scores, trades or records. It goes right after his name.
 function markStreaks(root){
-  // Teams: same 🔥/❄️ rules, on team names (data-owner / data-team) in current sections.
+  // Teams: 🔥 for 5+ wins in the last six games (three weeks, medians included), ❄️ for
+  // 1 or fewer (data.teamStreaks), on team names (data-owner / data-team) in current sections.
   (root.querySelectorAll?root:document).querySelectorAll('[data-now] [data-owner],[data-now] [data-team]').forEach(el=>{
     if(el.dataset.tstreak) return; el.dataset.tstreak='1';
     const o=el.dataset.owner||el.dataset.team, s=D.teamStreaks&&D.teamStreaks[o]; if(!s) return;
