@@ -977,6 +977,13 @@ function standingsAndBrackets() {
         last5: mine.slice(-5).map(g => g.pts > g.opp ? 'W' : g.pts < g.opp ? 'L' : 'T') };
     }).sort((a, b) => b.w - a.w || a.l - b.l || b.pf - a.pf);
     rows.forEach((r, i) => (r.seed = i + 1));
+    // Seed locked: with the regular-season games left, no team can pass it or fall
+    // behind it, even into a tie (ties go to points for, which can still move).
+    const lastReg = reg.length ? Math.max(...reg.map(g => g.week)) : 0, left = Math.max(0, pws - 1 - lastReg);
+    if (left > 0 && S.league.status !== 'complete') {
+      const maxW = r => r.w + (S.league.settings.league_average_match ? 2 : 1) * left;
+      for (const r of rows) r.locked = rows.every(x => x === r || x.w > maxW(r) || r.w > maxW(x)) || undefined;
+    }
     const cut = rows[nPO - 1], next = rows[nPO];
     for (const r of rows) r.gb = r.seed <= nPO ? (next ? r2(((r.w - next.w) + (next.l - r.l)) / 2) : 0) : r2(((cut.w - r.w) + (r.l - cut.l)) / 2);
     const seedOf = Object.fromEntries(rows.map(r => [r.rid, r.seed]));

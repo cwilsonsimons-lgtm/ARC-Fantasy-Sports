@@ -72,7 +72,8 @@ table.st{width:100%;border-collapse:collapse;min-width:760px}
 .st td{padding:9px 12px;border-top:1px solid #161F33;text-align:right;white-space:nowrap;font-weight:600}
 .st tr.cut td{border-bottom:2px dashed var(--gold)}
 .st tr.in td.sd{color:var(--gold)}
-.st td.sd{font-family:var(--f-pixel);font-size:12px;color:var(--ink-3);text-align:center;width:44px}
+.st td.sd{font-family:var(--f-pixel);font-size:12px;color:var(--ink-3);text-align:center;width:44px;white-space:nowrap}
+.st td.sd .lk{font-size:11px;margin-left:3px;vertical-align:1px}
 .st .tm{display:flex;align-items:center;gap:10px;min-width:0}
 .st .tm img,.st .tm .ic{width:34px;height:34px;object-fit:contain;flex:none;display:grid;place-items:center;font-family:var(--f-head);font-weight:700;color:var(--ink-3)}
 .st .tm a{text-decoration:none;font-family:var(--f-head);font-weight:700;font-size:15px;text-transform:uppercase}
@@ -238,7 +239,7 @@ let cur=(()=>{const y=+location.hash.slice(1);return D.seasons.find(s=>s.season=
 
 function table(S){
   const rows=S.standings.map(r=>`<tr class="${r.seed<=S.playoffTeams?'in':''}${r.seed===S.playoffTeams?' cut':''}">
-    <td class="sd">${r.seed}</td>
+    <td class="sd">${r.seed}${r.locked?'<span class="lk" title="Seed locked in: no one can pass this team or fall behind it" aria-label="seed locked">🔒</span>':''}</td>
     <td><div class="tm">${logo(r.owner,r.team,S.season)}<div data-team="${esc(r.owner)}"><a href="${teamLink(r.owner)}">${esc(r.team)}</a><small>${esc(owner(r.owner).name)}</small></div></div></td>
     <td class="rec num"><span data-sched="${esc(r.owner)}" data-season="${S.season}">${r.w}-${r.l}${r.t?'-'+r.t:''}</span></td>
     <td class="num dim">${r.h2h[0]}-${r.h2h[1]}${r.h2h[2]?'-'+r.h2h[2]:''}</td>
@@ -248,7 +249,7 @@ function table(S){
     <td><span class="l5">${r.last5.map(x=>`<i class="${x}">${x}</i>`).join('')}</span></td>
     <td class="num">${r.seed<=S.playoffTeams?(S.complete?'<span class="gb in">IN</span>':`<span class="gb in">+${r.gb}</span>`):r.gb}</td></tr>`).join('');
   return `<div class="tw"${S.season===D.league.season?' data-now':''}><table class="st"><thead><tr><th>Seed</th><th>Team</th><th>Record</th><th>H2H</th><th>vs Median</th><th>PF</th><th>PA</th><th>Streak</th><th>Last 5</th><th>${S.complete?'Playoffs':'GB'}</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="legend">Record counts the weekly median game as a second win or loss, the way Sleeper does. Seeds break ties on points for. The dashed line is the playoff cut (top ${S.playoffTeams}).${S.complete?'':` GB is games back of the last playoff spot; for teams in, it's games ahead of the first team out.`}</p>`;
+    <p class="legend">Record counts the weekly median game as a second win or loss, the way Sleeper does. Seeds break ties on points for. The dashed line is the playoff cut (top ${S.playoffTeams}).${S.standings.some(r=>r.locked)?' 🔒 means that seed is locked in.':''}${S.complete?'':` GB is games back of the last playoff spot; for teams in, it's games ahead of the first team out.`}</p>`;
 }
 
 function side(x,g,from){
