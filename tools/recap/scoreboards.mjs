@@ -1,0 +1,215 @@
+// Recap scoreboards: one broadcast-style score bug for every marked play on a
+// matchup's "score through the week" chart (touchdowns and 5+ point plays), for
+// laying over game footage in a recap video. A stacked play (one play that
+// scores for two starters, like a QB and his receiver) is one board with both.
+//
+//   NODE_USE_ENV_PROXY=1 node --no-warnings tools/recap/scoreboards.mjs <season> <week> <team or owner id> [out-dir]
+//
+// Each board is a transparent 1920x1080 PNG with the bug along the bottom, plus
+// contact-sheet.jpg to review them all at once. On each board:
+//   TOUCHDOWN (or BIG PLAY) tab and the week; both teams and their scores right
+//   after the play (the scoring team's row lit in its color); the scoring team's
+//   mascot; "<TEAM> SCORES", each player and his points; the play as the
+//   broadcast would call it; the day and time (Central); win probability.
+// Win probability: each starter's Sleeper projection, scaled by how much of his
+// game is left, added to the score; the margin over the spread still to play
+// (a starter's swing is about 45% of his projection, less as his game runs down).
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import zlib from 'node:zlib';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const [season, week, who, outArg] = process.argv.slice(2);
+if (!season || !week || !who) { console.error('usage: scoreboards.mjs <season> <week> <team name or owner id> [out-dir]'); process.exit(1); }
+const TZ = 'America/Chicago';
+
+const load = (file, key) => { const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'docs', file), 'utf8'), ctx); return ctx.window[key]; };
+const D = load('data.js', 'RECORDS'), ART = load('art.js', 'RECORDS_ART') || {};
+const S = load(`weeks/${season}.js`, 'RECORDS_WEEKS')[season];
+const W = S.weeks.find(w => w.week === +week);
+if (!W) throw new Error(`no week ${week} in ${season}`);
+const low = s => String(s).toLowerCase();
+const g = W.games.find(x => [x.a, x.b].some(t => t.owner === who || low(t.team) === low(who)));
+if (!g) throw new Error(`no ${who} game in week ${week}`);
+
+// ---------- look ----------
+const COLORS = { '1046897735623884800': '#1C4BC2', '618149388669235200': '#0C5C55' }; // Dakyard blue, Saquon teal
+const SPARE = ['#B3261E', '#6B3FC4', '#C2701C', '#1E7A3A', '#8A1C5C', '#2F6F8F', '#7A5A12', '#4B5563'];
+const color = o => COLORS[o] || SPARE[Object.keys(D.owners).indexOf(o) % SPARE.length];
+const logoFor = o => { const u = D.owners[o]?.name; const f = ART.logos?.[u] || D.owners[o]?.logo; return f && !/^https?:/.test(f) ? path.join(ROOT, 'docs', f) : null; };
+const dataUri = f => f && fs.existsSync(f) ? `data:image/${path.extname(f).slice(1).replace('jpg', 'jpeg')};base64,${fs.readFileSync(f).toString('base64')}` : '';
+const abbr = t => String(t).replace(/^the\s+/i, '').split(/\s+/).map(w => w[0]).join('').toUpperCase();
+const short = n => { const p = String(n).split(' '); return p.length < 2 ? n.toUpperCase() : `${p[0][0]}. ${p.slice(1).join(' ')}`.toUpperCase(); };
+const f1 = n => Number(n).toFixed(1);
+
+// ---------- data from Sleeper and nflverse ----------
+const J = u => fetch(u).then(r => { if (!r.ok) throw new Error(`${r.status} ${u}`); return r.json(); });
+const leagueId = (D.seasons || []).find?.(x => +x.season === +season)?.id || D.league.id;
+const [league, players, proj] = await Promise.all([
+  J(`https://api.sleeper.app/v1/league/${leagueId}`), J('https://api.sleeper.app/v1/players/nfl'),
+  J(`https://api.sleeper.com/projections/nfl/${season}/${week}?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE&position[]=K&position[]=DEF`)]);
+const sc = league.scoring_settings;
+const projPts = {}; for (const p of proj) { let t = 0; for (const k in p.stats || {}) if (sc[k]) t += p.stats[k] * sc[k]; projPts[p.player_id] = t; }
+// Full names for everyone in the play-by-play (receivers who aren't on a roster too).
+const gsisName = {};
+{
+  const csv = await (await fetch('https://github.com/nflverse/nflverse-data/releases/download/players/players.csv')).text();
+  const lines = csv.split('\n'), h = lines[0].replace(/\r$/, '').split(','), gi = h.indexOf('gsis_id'), ni = h.indexOf('display_name');
+  for (const l of lines.slice(1)) { const r = l.replace(/\r$/, '').split(','); if (r[gi] && r[ni]) gsisName[r[gi]] = r[ni].replace(/^"|"$/g, ''); }
+}
+
+// Play-by-play for the week: game start and end times, and each play.
+const gz = Buffer.from(await (await fetch(`https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_${season}.csv.gz`)).arrayBuffer());
+const text = zlib.gunzipSync(gz).toString('utf8');
+const splitCsv = line => { const out = []; let cur = '', q = false; for (let i = 0; i < line.length; i++) { const c = line[i]; if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; } else if (c === '"') q = true; else if (c === ',') { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out; };
+const nl = text.indexOf('\n'), head = splitCsv(text.slice(0, nl).replace(/\r$/, '')), col = Object.fromEntries(head.map((h, i) => [h, i]));
+const tag = `"${season}_${String(week).padStart(2, '0')}_`, tag2 = `${season}_${String(week).padStart(2, '0')}_`;
+const plays = [];
+for (const line of text.slice(nl + 1).split('\n')) {
+  if (!line.includes(tag2) && !line.includes(tag)) continue;
+  const r = splitCsv(line.replace(/\r$/, '')), get = k => r[col[k]];
+  if (!String(get('game_id')).startsWith(tag2)) continue;
+  plays.push({ game: get('game_id'), home: get('home_team'), away: get('away_team'), pos: get('posteam'), t: Date.parse(get('time_of_day')) || null, desc: get('desc'),
+    passer: get('passer_player_id'), receiver: get('receiver_player_id'), rusher: get('rusher_player_id'), passerN: get('passer_player_name'), receiverN: get('receiver_player_name'), rusherN: get('rusher_player_name'),
+    yds: +get('yards_gained') || 0, td: get('touchdown') === '1', pass: get('pass_attempt') === '1', complete: get('complete_pass') === '1',
+    rushYds: +get('rushing_yards') || 0, recYds: +get('receiving_yards') || 0, passYds: +get('passing_yards') || 0 });
+}
+let lastT = null, lastG = null; for (const p of plays) { if (p.game !== lastG) { lastG = p.game; lastT = null; } if (!p.t) p.t = lastT; lastT = p.t; }
+const span = {}; for (const p of plays) if (p.t) { const s = (span[p.game] ||= [p.t, p.t]); s[0] = Math.min(s[0], p.t); s[1] = Math.max(s[1], p.t); }
+const gameOfTeam = t => Object.keys(span).find(id => id.split('_').slice(2).includes(t));
+const nameOf = (gs, fallback) => gsisName[gs] || (fallback || '').replace(/^(\w)\./, '$1. ');
+
+// ---------- the plays on the chart ----------
+const side = { a: g.a, b: g.b }, nflOf = id => (S.players[id] || [])[2];
+const marks = [];
+for (const k of ['a', 'b']) for (const e of side[k].events) if (e[3]) marks.push({ k, m: e[0], id: side[k].starters[e[2]], pts: e[1], what: e[3] });
+marks.sort((x, y) => x.m - y.m);
+const groups = [];
+for (const mk of marks) {
+  const gr = groups.find(x => x.m === mk.m && nflOf(x.list[0].id) === nflOf(mk.id));
+  if (gr) gr.list.push(mk); else groups.push({ m: mk.m, list: [mk] });
+}
+// After the play: everything each side has scored up to and including that minute.
+const total = (k, m) => side[k].events.reduce((t, e) => t + (e[0] <= m ? e[1] : 0), 0);
+const phi = x => 0.5 * (1 + Math.tanh(0.7978845608 * (x + 0.044715 * x ** 3)));
+function winA(m) {
+  const T = W.base + m * 60e3; let margin = 0, v = 0, left = 0;
+  for (const k of ['a', 'b']) {
+    let tot = total(k, m);
+    for (const id of side[k].starters) {
+      if (!id) continue; const gm = gameOfTeam(nflOf(id)), sp = gm && span[gm];
+      const frac = !sp ? 0 : T < sp[0] ? 1 : T >= sp[1] ? 0 : (sp[1] - T) / (sp[1] - sp[0]);
+      const pj = projPts[id] || 0; tot += pj * frac; v += Math.max(5, 0.45 * pj) ** 2 * frac; if (frac > 0) left++;
+    }
+    margin += k === 'a' ? tot : -tot;
+  }
+  if (process.env.WPDEBUG && +process.env.WPDEBUG === m) for (const k of ['a', 'b']) for (const id of side[k].starters) { if (!id) continue; const gm = gameOfTeam(nflOf(id)), sp = gm && span[gm];
+    console.log(k, (S.players[id] || [])[0], nflOf(id), gm, sp && new Date(sp[0]).toISOString(), sp && new Date(sp[1]).toISOString(), 'proj', (projPts[id] || 0).toFixed(1)); }
+  if (!left) return margin > 0 ? 1 : margin < 0 ? 0 : 0.5;
+  return phi(margin / Math.sqrt(v));
+}
+// The play as a broadcast would call it, from the play-by-play.
+function callPlay(gr) {
+  const T = W.base + gr.m * 60e3, x = gr.list[0], team = nflOf(x.id), gm = gameOfTeam(team);
+  const yd = +(x.what.match(/(-?\d+)-yd/) || [])[1], kind = /pass|completion/.test(x.what) ? 'pass' : /catch/.test(x.what) ? 'catch' : /run/.test(x.what) ? 'run' : '';
+  const fits = p => p.game === gm && p.pos === team && p.t && Math.abs(p.t - T) <= 150e3 &&
+    (kind === 'run' ? p.rushYds === yd : kind ? p.complete && (kind === 'pass' ? p.passYds : p.recYds) === yd : true);
+  const p = plays.filter(fits).sort((a, b) => Math.abs(a.t - T) - Math.abs(b.t - T))[0];
+  if (!p) return gr.list.map(y => `${(S.players[y.id] || [''])[0]} ${y.what}`).join(', ');
+  const yards = `${Math.abs(p.yds)}-yard`;
+  if (p.pass && p.complete) return `${nameOf(p.receiver, p.receiverN)} ${yards} ${p.td ? 'TD pass' : 'catch'} from ${nameOf(p.passer, p.passerN)}`;
+  if (p.rusher && p.rusher !== 'NA') return `${nameOf(p.rusher, p.rusherN)} ${yards} ${p.td ? 'TD run' : 'run'}`;
+  return p.desc.replace(/^\(.*?\)\s*/, '');
+}
+
+const boards = groups.map((gr, i) => {
+  // passer first, like the broadcast
+  gr.list.sort((x, y) => (/pass/.test(y.what) - /pass/.test(x.what)));
+  const lead = gr.list[0].k, wa = winA(gr.m);
+  return { n: i + 1, m: gr.m, lead, td: gr.list.some(x => /TD/.test(x.what)),
+    when: new Date(W.base + gr.m * 60e3).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', '').toUpperCase(),
+    a: total('a', gr.m), b: total('b', gr.m), wa, call: callPlay(gr),
+    who: gr.list.map(x => ({ k: x.k, name: short((S.players[x.id] || [x.id])[0]), pts: x.pts })) };
+});
+
+// ---------- render ----------
+const T = { a: { ...g.a, c: color(g.a.owner), logo: dataUri(logoFor(g.a.owner)) }, b: { ...g.b, c: color(g.b.owner), logo: dataUri(logoFor(g.b.owner)) } };
+const cityBoys = dataUri(path.join(ROOT, 'docs', 'art', 'league-logo.webp'));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const css = `
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;background:transparent;overflow:hidden}
+.bug{position:absolute;left:36px;right:36px;bottom:48px;height:206px;display:flex;background:#0C1424;border-radius:3px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.tabs{position:absolute;left:36px;bottom:254px;display:flex;height:44px}
+.tabs div{display:flex;align-items:center;padding:0 22px;font:700 22px/1 'Space Mono',monospace;letter-spacing:3px;color:#fff}
+.tabs .wk{background:#0C1424;color:#C9D2E3;font-size:19px;letter-spacing:2.5px}
+.rows{width:628px;display:flex;flex-direction:column}
+.row{flex:1;display:flex;align-items:center;gap:18px;padding:0 30px 0 22px;border-left:8px solid #8E97AA}
+.row + .row{border-top:1px solid rgba(255,255,255,.06)}
+.row img{width:62px;height:62px;object-fit:contain}
+.row .tn{flex:1;font:600 37px/1 'Oswald',sans-serif;text-transform:uppercase;color:#fff;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sc{font:600 54px/1 'Oswald',sans-serif;color:#fff;letter-spacing:-.5px}
+.mid{position:relative;display:flex;align-items:flex-end;gap:4px;padding:0 10px 0 30px}
+.mid img{height:250px;width:auto;max-width:200px;object-fit:contain;object-position:bottom;margin-bottom:-2px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.mid.two img{height:214px;max-width:150px}
+.play{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 18px 0 22px;min-width:0}
+.who{display:flex;align-items:center;gap:12px;font:400 19px/1 'Space Mono',monospace;letter-spacing:4px;color:#C9D2E3;text-transform:uppercase}
+.who i{width:16px;height:16px;border:2px solid;display:inline-block}
+.names{display:flex;align-items:center;gap:20px;margin:16px 0 14px;flex-wrap:nowrap}
+.pl{display:flex;align-items:center;gap:16px}
+.pl b{font:700 54px/1 'Oswald',sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.pl span{font:600 30px/1 'Oswald',sans-serif;color:#fff;padding:8px 12px;border:2px solid rgba(255,255,255,.75)}
+.call{font:500 30px/1.1 'Barlow Condensed',sans-serif;color:#E8ECF4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wp{width:352px;display:flex;flex-direction:column;justify-content:center;padding:0 34px 0 30px;background:#101A2E}
+.wp .t{font:700 22px/1 'Space Mono',monospace;letter-spacing:3px;color:#fff}
+.wp .l{margin-top:16px;font:400 15px/1 'Space Mono',monospace;letter-spacing:4px;color:#AEB8CC}
+.bar{display:flex;height:16px;margin:14px 0 16px}
+.bar div{height:100%}
+.pct{display:flex;justify-content:space-between;font:600 34px/1 'Oswald',sans-serif;color:#fff}
+.cb{position:absolute;right:58px;bottom:196px;height:118px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}`;
+const html = bd => {
+  const L = T[bd.lead], both = new Set(bd.who.map(x => x.k)), lit = k => k === bd.lead;
+  const row = k => `<div class="row" style="${lit(k) ? `background:${T[k].c}` : ''}"><img src="${T[k].logo}"><div class="tn">${esc(T[k].team)}</div><div class="sc">${f1(bd[k])}</div></div>`;
+  const pa = Math.round(bd.wa * 100);
+  return `<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
+<style>${css}</style></head><body>
+<div class="tabs"><div style="background:${L.c}">${bd.td ? 'TOUCHDOWN' : 'BIG PLAY'}</div><div class="wk">WEEK ${W.week}</div></div>
+<div class="bug">
+  <div class="rows">${row('a')}${row('b')}</div>
+  <div class="mid${both.size > 1 ? ' two' : ''}">${[...['a', 'b'].filter(k => both.has(k))].map(k => `<img src="${T[k].logo}">`).join('')}</div>
+  <div class="play"><div class="who"><i style="border-color:${L.c};background:${L.c}55"></i>${esc(L.team)} scores</div>
+    <div class="names">${bd.who.map(x => `<div class="pl"><b>${esc(x.name)}</b><span style="background:${T[x.k].c}">${x.pts < 0 ? '' : '+'}${f1(x.pts)}</span></div>`).join('')}</div>
+    <div class="call">${esc(bd.call)}</div></div>
+  <div class="wp"><div class="t">${esc(bd.when)}</div><div class="l">WIN PROBABILITY</div>
+    <div class="bar"><div style="width:${pa}%;background:${T.a.c}"></div><div style="flex:1;background:${T.b.c}"></div></div>
+    <div class="pct"><span>${abbr(T.a.team)} ${pa}%</span><span>${abbr(T.b.team)} ${100 - pa}%</span></div></div>
+</div>
+${cityBoys ? `<img class="cb" src="${cityBoys}">` : ''}
+</body></html>`;
+};
+
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const out = outArg || path.join(ROOT, 'recaps', `${season}-w${week}-${slug(abbr(g.a.team))}-vs-${slug(abbr(g.b.team))}`);
+fs.mkdirSync(out, { recursive: true });
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+const files = [];
+for (const bd of boards) {
+  await page.setContent(html(bd), { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  // a player line too long for the space: shrink the names until it fits
+  await page.evaluate(() => { const n = document.querySelector('.names'), p = document.querySelector('.play'); let s = 54;
+    while (n.scrollWidth > p.clientWidth - 40 && s > 30) { s -= 2; n.querySelectorAll('.pl b').forEach(b => (b.style.fontSize = s + 'px')); }
+    const c = document.querySelector('.call'); let f = 30; while (c.scrollWidth > c.clientWidth && f > 20) { f -= 1; c.style.fontSize = f + 'px'; } });
+  const f = path.join(out, `${String(bd.n).padStart(2, '0')}-${bd.when.replace(/[: ]+/g, '').toLowerCase()}-${slug(bd.who.map(x => x.name.split(' ')[1] || x.name).join('-'))}.png`);
+  await page.screenshot({ path: f, omitBackground: true });
+  files.push(f);
+  console.log(`${path.basename(f)}  ${bd.when}  ${T.a.team} ${f1(bd.a)} - ${T.b.team} ${f1(bd.b)}  ${bd.who.map(x => `${x.name} +${f1(x.pts)}`).join(', ')}  | ${bd.call} | win ${Math.round(bd.wa * 100)}%`);
+}
+await browser.close();
+fs.writeFileSync(path.join(out, 'boards.json'), JSON.stringify(boards, null, 1));
+console.log(`${files.length} boards in ${out}`);
