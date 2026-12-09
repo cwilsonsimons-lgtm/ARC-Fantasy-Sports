@@ -11,17 +11,17 @@
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0;
   function flake(top) {
-    var r = Math.random() * 2.2 + 0.7;
+    var r = Math.random() * 2.4 + (W < 700 ? 1.3 : 0.9);
     return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r: r,
       vy: (calm ? 8 : 18) + r * (calm ? 6 : 14), sway: Math.random() * 20 + 8,
-      ph: Math.random() * 6.28, sp: Math.random() * 0.8 + 0.3, a: Math.random() * 0.5 + 0.35 };
+      ph: Math.random() * 6.28, sp: Math.random() * 0.8 + 0.3, a: Math.random() * 0.4 + 0.55 };
   }
   function size() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var want = Math.min(calm ? 50 : 140, Math.round(W * H / (calm ? 22000 : 9000)));
+    var want = calm ? 40 : Math.max(70, Math.min(150, Math.round(W * H / 8000)));
     while (flakes.length < want) flakes.push(flake(false));
     flakes.length = want;
   }
