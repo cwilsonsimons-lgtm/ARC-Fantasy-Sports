@@ -32,7 +32,8 @@ window.RECORDS_ART = {
   },
 
   // League logo for the header and banner. Leave null to show the name in type.
-  leagueLogo: 'art/league-logo.webp',
+  // In December the site wears the owner's Christmas logo (2026-12-09); the rest of the year, the regular one.
+  leagueLogo: new Date().getMonth() === 11 ? 'art/league-logo-xmas.webp' : 'art/league-logo.webp',
 
   // Recap videos of each championship game, keyed by the season it decided. Paste a
   // link (YouTube, TikTok, Instagram, Google Drive, anything) and that champion's
