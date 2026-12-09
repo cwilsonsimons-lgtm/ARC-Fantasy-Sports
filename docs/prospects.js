@@ -2,6 +2,7 @@
 // class. Hand-kept: update the stats as the college season ends. Order and the
 // top 12 follow NFL Mock Draft Database's dynasty rookie rankings (Dec 2, 2026), the owner's pick.
 // Austin Simmons added at #9 (behind Darian Mensah) when he declared, Dec 2026, at the owner's call.
+// Moved up to #5 (ahead of CJ Carr) at the owner's call, Dec 9, 2026.
 // Each stat line says how current it is, since sources disagree mid-season.
 window.PROSPECTS = {
   asOf: 'Dec 2, 2026',
@@ -21,11 +22,11 @@ window.PROSPECTS = {
     { id: 'drew-mestemaker', name: 'Drew Mestemaker', pos: 'QB', school: 'Oklahoma State', colors: 'orange and black', look: 'light brown hair and a short goatee', line: '3,239 pass yds · 30 TD', note: 'Through mid-November; 4,379 yds, 34 TD at North Texas in 2025' },
     { id: 'charlie-becker', name: 'Charlie Becker', pos: 'WR', school: 'Indiana', colors: 'crimson and cream', line: '42 rec · 726 yds · 8 TD', note: 'PFF season to date; 129 yds, 2 TD vs Purdue' },
     { id: 'jadan-baugh', name: 'Jadan Baugh', pos: 'RB', school: 'Florida', colors: 'royal blue and orange', line: '1,057 rush yds · 17 TD', note: 'First Gator with back-to-back 1,000-yard seasons' },
+    { id: 'austin-simmons', name: 'Austin Simmons', pos: 'QB', school: 'Missouri', colors: 'black and gold', line: '3,078 pass yds · 28 TD · 6 INT', note: '12 games; 14 career starts. Declared for the 2027 draft (Dec 2026)' },
     { id: 'cj-carr', name: 'CJ Carr', pos: 'QB', school: 'Notre Dame', colors: 'navy blue and gold', line: '4,380 pass yds · 48 TD · 8 INT', note: 'Through week 12' },
     { id: 'nick-marsh', name: 'Nick Marsh', pos: 'WR', school: 'Indiana', colors: 'crimson and cream', look: 'a young Black man with a dark complexion and short dark hair', line: '44 rec · 791 yds · 9 TD', note: '11 games; transferred from Michigan State' },
     { id: 'cam-coleman', name: 'Cam Coleman', pos: 'WR', school: 'Texas', colors: 'burnt orange and white', line: '23 rec · 409 yds · 7 TD', note: 'Through Nov 11, after a shoulder injury' },
     { id: 'darian-mensah', name: 'Darian Mensah', pos: 'QB', school: 'Miami', colors: 'orange, green and white', line: '1,768 pass yds · 18 TD · 1 INT', note: 'PFF through Oct 22; opened with 401 yds, 5 TD at Stanford' },
-    { id: 'austin-simmons', name: 'Austin Simmons', pos: 'QB', school: 'Missouri', colors: 'black and gold', line: '3,078 pass yds · 28 TD · 6 INT', note: '12 games; 14 career starts. Declared for the 2027 draft (Dec 2026)' },
     { id: 'kewan-lacy', name: 'Kewan Lacy', pos: 'RB', school: 'Ole Miss', colors: 'powder blue, red and navy', line: '391 rush yds · 5 TD', note: '6 games before a season-ending injury; 1,567 yds, 24 TD in 2025' },
     { id: 'jackson-harris', name: 'Jackson Harris', pos: 'WR', school: 'LSU', colors: 'purple and gold', line: '61 rec · 925 yds · 9 TD', note: '12 games (Sports-Reference); transferred from Hawaii after 962 yds, 12 TD in 2025' },
     { id: 'arch-manning', name: 'Arch Manning', pos: 'QB', school: 'Texas', colors: 'burnt orange and white', line: '2,628 pass yds · 22 TD · 11 INT', note: '12 games' },
