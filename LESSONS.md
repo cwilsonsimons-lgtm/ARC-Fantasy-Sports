@@ -46,3 +46,4 @@ every run. Add each new correction to the bottom of its section, dated.
 - Never ask for or accept API keys in chat; use the environment's secret settings.
 - Home Post Game box rotates: Still alive (fewest-win team that can still make it, not clinched), Hot streak, Streak snapped (3+ H2H streak that ended this week). Built in homePage() in tools/sleeper-records.mjs.
 - Post Game skips games named in the week's newest headline night (index.html coveredGames) and spreads cards over different games before reusing one; Top scorer card is the fallback.
+- Scores chart zoom (scores.html drawChart): − + buttons, a chip per game window, slider to pan when zoomed; y-axis fits the visible stretch (only the picked team when one is focused).

@@ -114,6 +114,14 @@ nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .legend .cf-both{margin:-3px 0;border-color:#2A3550;font-family:var(--f-head);font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:11.5px}
 .legend .cf-hint{color:var(--ink-3)}
 .chart .hit{cursor:pointer}
+/* zoom: − + buttons, one chip per game window, a slider to move while zoomed in */
+.zb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}
+.zbtn{width:34px;height:34px;border-radius:8px;border:1px solid #2A3550;background:#0F1830;color:var(--ink);font-family:var(--f-head);font-weight:700;font-size:20px;line-height:1;cursor:pointer}
+.zbtn:disabled{opacity:.35;cursor:default}
+.zchip{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:.5px;color:var(--ink-2);background:none;border:1px solid #2A3550;border-radius:999px;padding:6px 10px;cursor:pointer}
+.zchip[aria-pressed="true"]{color:var(--ink);border-color:var(--gold);background:#0F1830}
+.zbtn:focus-visible,.zchip:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.zpan{width:100%;margin:6px 0 4px;accent-color:var(--gold)}
 .readout .who{font-family:var(--f-head);font-weight:600;color:var(--ink)}
 
 .lineups{padding:16px}
@@ -320,7 +328,7 @@ function detail(S,W,g){
     <div class="dhead">${side(g.a,'a')}<div class="dmid"><b>VS</b>${esc(label)} · ${W.final?'Final':'Live'}</div>${side(g.b,'b')}</div>
     <div class="chartbox"><h3>The score through the week</h3>
       <div class="legend"><button type="button" data-cf="a" aria-pressed="false" style="--cf:var(--gold)"><i style="background:var(--gold)"></i>${esc(g.a.team)}</button><button type="button" data-cf="b" aria-pressed="false" style="--cf:var(--green)"><i style="background:var(--green)"></i>${esc(g.b.team)}</button><span>● touchdowns and 5+ point plays</span><button type="button" class="cf-both" data-cf="" hidden>Show both</button><span class="cf-hint">Tap a line to see one team</span></div>
-      <div class="readout" id="readout"></div><div class="chart" id="chart"></div></div>
+      <div class="readout" id="readout"></div><div class="chart" id="chart"></div><div class="zoombar" id="zoombar"></div></div>
     <div class="lineups"><h3>Starting lineups</h3><table class="lu"><tbody>${rows}</tbody></table>
       <details class="bench"><summary>Bench</summary><div class="benchgrid"><div>${bench(g.a)}</div><div>${bench(g.b)}</div></div></details></div>
   </article>`;
@@ -335,60 +343,91 @@ const clock=(ms,withDay=true)=>{const d=new Date(ms);let h=d.getHours(),m=d.getM
 // line fades, its big plays drop off and the readout follows only this team.
 // Tap it again, or Show both, to bring both back.
 let chartFocus={key:null,side:null}, lastChart=null;
-function drawChart(S,W,g){
-  const box=document.getElementById('chart'), out=document.getElementById('readout');
+// Zoom: + and − (or a game-window chip) stretch the time axis; the slider moves
+// along the week, and the score axis fits what's on screen so close scores spread out.
+let chartZoom={key:null,z:1,m:null,win:null}, zLay=null;
+const ZMAX=64;
+function drawChart(S,W,g,opt={}){
+  const box=document.getElementById('chart'), out=document.getElementById('readout'), bar=document.getElementById('zoombar');
   lastChart=[S,W,g];
   const ckey=`${S.season}-${W.week}-${g.a.owner}-${g.b.owner}`;
   if(chartFocus.key!==ckey) chartFocus={key:ckey,side:null};
-  const F=chartFocus.side;
+  if(chartZoom.key!==ckey) chartZoom={key:ckey,z:1,m:null,win:null};
+  const F=chartFocus.side, Z=chartZoom.z;
   document.querySelectorAll('.legend [data-cf]').forEach(b=>{if(b.dataset.cf) b.setAttribute('aria-pressed',String(b.dataset.cf===F)); else b.hidden=!F;});
   const hint=document.querySelector('.legend .cf-hint'); if(hint) hint.hidden=!!F;
   const wins=W.windows.length?W.windows:[[0,1]];
   const GAP=18, Wd=Math.max(300,box.clientWidth), H=Wd<560?220:280, P={l:40,r:12,t:14,b:30};
-  const span=wins.reduce((t,[a,b])=>t+(b-a),0), plotW=Wd-P.l-P.r-GAP*(wins.length-1);
-  const k=plotW/Math.max(1,span);
-  const xOf=m=>{let x=P.l;for(let i=0;i<wins.length;i++){const [a,b]=wins[i];if(m<=b||i===wins.length-1){return x+Math.max(0,Math.min(m,b)-a)*k;}x+=(b-a)*k+GAP;}return x;};
+  const span=wins.reduce((t,[a,b])=>t+(b-a),0), VIS=Wd-P.l-P.r, plotW=VIS-GAP*(wins.length-1);
+  const k0=plotW/Math.max(1,span), k=k0*Z, VW=span*k+GAP*(wins.length-1);
+  const xv=m=>{let x=P.l;for(let i=0;i<wins.length;i++){const [a,b]=wins[i];if(m<=b||i===wins.length-1){return x+Math.max(0,Math.min(m,b)-a)*k;}x+=(b-a)*k+GAP;}return x;};
+  const mFromV=x=>{let acc=P.l;for(let i=0;i<wins.length;i++){const [a,b]=wins[i],w=(b-a)*k;if(x<=acc+w||i===wins.length-1)return a+Math.max(0,Math.min(w,x-acc))/k;acc+=w+GAP;}return wins[wins.length-1][1];};
+  const off=Z>1&&chartZoom.m!=null?Math.max(0,Math.min(VW-VIS,xv(chartZoom.m)-P.l-VIS/2)):0;
+  const xOf=m=>xv(m)-off, mFromX=x=>mFromV(x+off);
+  zLay={VW,VIS,off,k0,plotW,span,P,wins,mFromV,center:mFromX(P.l+VIS/2)};
   const seq=sd=>{let c=0;const pts=[[wins[0][0],0]];for(const e of sd.events){c+=e[1];pts.push([e[0],c,e]);}return pts;};
   const A=seq(g.a),B=seq(g.b), endM=wins[wins.length-1][1];
-  const maxY=Math.max(10,...A.map(p=>p[1]),...B.map(p=>p[1]))*1.08, minY=Math.min(0,...A.map(p=>p[1]),...B.map(p=>p[1]));
+  const valAt=(pts,m)=>{let v=0;for(const p of pts){if(p[0]<=m)v=p[1];else break;}return v;};
+  let maxY,minY,step;
+  if(Z>1){
+    const m0=mFromX(P.l),m1=mFromX(Wd-P.r),vals=[];
+    for(const [sd,pts] of [['a',A],['b',B]]){if(F&&F!==sd)continue;vals.push(valAt(pts,m0),valAt(pts,m1));for(const p of pts)if(p[0]>=m0&&p[0]<=m1)vals.push(p[1]);}
+    const lo=Math.min(...vals),hi=Math.max(...vals),pad=Math.max(2,(hi-lo)*.12);
+    minY=lo-pad;maxY=hi+pad;step=[1,2,5,10,25,50,100].find(s=>(maxY-minY)/s<=6)||100;
+  }else{
+    maxY=Math.max(10,...A.map(p=>p[1]),...B.map(p=>p[1]))*1.08;minY=Math.min(0,...A.map(p=>p[1]),...B.map(p=>p[1]));
+    step=maxY>200?50:maxY>100?25:10;
+  }
   const yOf=v=>P.t+(H-P.t-P.b)*(1-(v-minY)/(maxY-minY));
-  const path=pts=>{let d=`M${xOf(pts[0][0]).toFixed(1)},${yOf(0).toFixed(1)}`;let last=0;for(const [m,v] of pts.slice(1)){const x=xOf(m).toFixed(1);d+=`H${x}V${yOf(v).toFixed(1)}`;last=v;}return d+`H${xOf(endM).toFixed(1)}`;};
+  const path=pts=>{let d=`M${xOf(pts[0][0]).toFixed(1)},${yOf(0).toFixed(1)}`;for(const [m,v] of pts.slice(1)){const x=xOf(m).toFixed(1);d+=`H${x}V${yOf(v).toFixed(1)}`;}return d+`H${xOf(endM).toFixed(1)}`;};
+  const inPlot=x=>x>=P.l-1&&x<=Wd-P.r+1;
   // grid + axis
-  let svg=`<svg width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Both teams' scores through week ${W.week}">`;
-  const step=maxY>200?50:maxY>100?25:10;
-  for(let v=0;v<=maxY;v+=step){const y=yOf(v).toFixed(1);svg+=`<line x1="${P.l}" x2="${Wd-P.r}" y1="${y}" y2="${y}" stroke="#1B2538"/><text x="${P.l-6}" y="${+y+4}" text-anchor="end">${v}</text>`;}
+  let svg=`<svg width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Both teams' scores through week ${W.week}${Z>1?', zoomed in':''}">
+    <defs><clipPath id="plotclip"><rect x="${P.l}" y="${P.t-8}" width="${VIS}" height="${H-P.t-P.b+16}"/></clipPath></defs>`;
+  for(let v=Math.ceil(minY/step)*step;v<=maxY;v+=step){const y=yOf(v).toFixed(1);svg+=`<line x1="${P.l}" x2="${Wd-P.r}" y1="${y}" y2="${y}" stroke="#1B2538"/><text x="${P.l-6}" y="${+y+4}" text-anchor="end">${v}</text>`;}
   wins.forEach(([a,b],i)=>{const x0=xOf(a),x1=xOf(b);
-    if(i) svg+=`<line x1="${x0-GAP/2}" x2="${x0-GAP/2}" y1="${P.t}" y2="${H-P.b}" stroke="#2A3550" stroke-dasharray="2 3"/>`;
-    if(x1-x0>34||i===0) svg+=`<text class="tl" x="${x0+2}" y="${H-10}">${esc(clock(W.base+a*60e3))}</text>`;});
+    if(i&&inPlot(x0-GAP/2)) svg+=`<line x1="${x0-GAP/2}" x2="${x0-GAP/2}" y1="${P.t}" y2="${H-P.b}" stroke="#2A3550" stroke-dasharray="2 3"/>`;
+    if(inPlot(x0)&&(x1-x0>34||i===0)) svg+=`<text class="tl" x="${x0+2}" y="${H-10}">${esc(clock(W.base+a*60e3))}</text>`;
+    if(Z>1){ // clock ticks inside the window once there's room for them
+      const T=[5,10,15,30,60,120,240].find(t=>t*k>=70)||240, b0=W.base/60e3;
+      for(let m=Math.ceil((b0+a)/T)*T-b0;m<b;m+=T){const x=xOf(m);if(m<=a+1e-6||!inPlot(x)||x>Wd-P.r-20)continue;
+        svg+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${H-P.b}" y2="${H-P.b+4}" stroke="#2A3550"/><text class="tl" x="${(x-2).toFixed(1)}" y="${H-10}">${esc(clock(W.base+m*60e3,false))}</text>`;}
+    }});
+  svg+=`<g clip-path="url(#plotclip)">`;
   // the shown team's line goes on top; the other one fades when a team is picked
   const lines=[['b',B,'var(--green)'],['a',A,'var(--gold)']].sort((x,y)=>(x[0]===F)-(y[0]===F));
   for(const [sd,pts,col] of lines) svg+=`<path d="${path(pts)}" fill="none" stroke="${col}" stroke-width="${F===sd?3:2.5}" stroke-linejoin="round"${F&&F!==sd?' stroke-opacity=".14"':''}/>`;
   // markers: touchdowns and 5+ point plays only (just the shown team's when one is picked)
   const marks=[];
   for(const [pts,sd,col,side] of [[A,g.a,'var(--gold)','a'],[B,g.b,'var(--green)','b']].filter(x=>!F||x[3]===F))
-    for(const p of pts) if(p[2]&&p[2][3]){const id=sd.starters[p[2][2]];marks.push({x:xOf(p[0]),y:yOf(p[1]),m:p[0],e:p[2],id,col,team:sd.team});
-      svg+=`<circle cx="${xOf(p[0]).toFixed(1)}" cy="${yOf(p[1]).toFixed(1)}" r="4.5" fill="${col}" stroke="#05070D" stroke-width="1.5"/>`;}
+    for(const p of pts) if(p[2]&&p[2][3]){const x=xOf(p[0]);if(!inPlot(x))continue;const id=sd.starters[p[2][2]];marks.push({x,y:yOf(p[1]),m:p[0],e:p[2],id,col,team:sd.team});
+      svg+=`<circle cx="${x.toFixed(1)}" cy="${yOf(p[1]).toFixed(1)}" r="4.5" fill="${col}" stroke="#05070D" stroke-width="1.5"/>`;}
   // wide invisible strokes so a line is easy to tap
   for(const [sd,pts] of [['b',B],['a',A]].sort((x,y)=>(x[0]===F)-(y[0]===F))) svg+=`<path class="hit" data-cf="${sd}" d="${path(pts)}" fill="none" stroke="transparent" stroke-width="16" pointer-events="stroke"><title>${esc(sd==='a'?g.a.team:g.b.team)}: show just this team</title></path>`;
-  svg+=`<line id="scrub" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="#E6ECF5" stroke-opacity=".5" visibility="hidden" pointer-events="none"/><circle id="hot" r="7" fill="none" stroke="#fff" stroke-width="2" visibility="hidden" pointer-events="none"/></svg>`;
+  svg+=`</g><line id="scrub" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="#E6ECF5" stroke-opacity=".5" visibility="hidden" pointer-events="none"/><circle id="hot" r="7" fill="none" stroke="#fff" stroke-width="2" visibility="hidden" pointer-events="none"/></svg>`;
   box.innerHTML=svg;
   // drop a time label that would run into the one before it (or off the edge)
   let labEnd=-1e9;
   for(const t of box.querySelectorAll('text.tl')){const x=+t.getAttribute('x'),w=t.getComputedTextLength?t.getComputedTextLength():0;
     if(x<labEnd+3||(labEnd>-1e9&&x+w>Wd)) t.remove(); else labEnd=x+w;}
+  if(bar&&!opt.keepBar){
+    bar.innerHTML=`<div class="zb"><button type="button" class="zbtn" data-zm="out" aria-label="Zoom out"${Z<=1?' disabled':''}>−</button><button type="button" class="zbtn" data-zm="in" aria-label="Zoom in"${Z>=ZMAX?' disabled':''}>+</button>
+      <button type="button" class="zchip" data-zm="all" aria-pressed="${Z<=1}">Whole week</button>${wins.map(([a],i)=>`<button type="button" class="zchip" data-zw="${i}" aria-pressed="${chartZoom.win===i}">${esc(clock(W.base+a*60e3))}</button>`).join('')}</div>
+      ${Z>1?`<input type="range" class="zpan" id="zpan" min="0" max="1000" value="${VW>VIS?Math.round(off/(VW-VIS)*1000):0}" aria-label="Move along the week">`:''}`;
+  }
 
-  const valAt=(pts,m)=>{let v=0;for(const p of pts){if(p[0]<=m)v=p[1];else break;}return v;};
   const show=(m,mark)=>{
     const a=valAt(A,m),b=valAt(B,m);
     const play=mark?`<span class="play">${esc((S.players[mark.id]||[''])[0])} · ${esc(mark.e[3])} <b class="num">+${f2(mark.e[1])}</b></span>`:'';
     const one=F==='a'?`<span class="who">${esc(g.a.team)}</span><span class="sa num">${f2(a)}</span>`:F==='b'?`<span class="who">${esc(g.b.team)}</span><span class="sb num">${f2(b)}</span>`:`<span class="sa num">${f2(a)}</span><span class="sb num">${f2(b)}</span>`;
     out.innerHTML=`<span class="when">${esc(clock(W.base+m*60e3))}</span>${one}${play}`;
   };
-  const finalM=Math.max(endM,...[...A,...B].map(p=>p[0]));
-  show(finalM,null);
-  out.querySelector('.when').textContent=W.final?'Final':'Now';
+  if(!opt.keepBar){
+    const finalM=Math.max(endM,...[...A,...B].map(p=>p[0]));
+    show(finalM,null);
+    out.querySelector('.when').textContent=W.final?'Final':'Now';
+  }
   const svgEl=box.querySelector('svg'), scrub=svgEl.querySelector('#scrub'), hot=svgEl.querySelector('#hot');
-  const mFromX=x=>{let acc=P.l;for(let i=0;i<wins.length;i++){const [a,b]=wins[i],w=(b-a)*k;if(x<=acc+w||i===wins.length-1)return a+Math.max(0,Math.min(w,x-acc))/k;acc+=w+GAP;}return endM;};
   const move=ev=>{
     const r=svgEl.getBoundingClientRect(), x=(ev.clientX-r.left)*(Wd/r.width);
     if(x<P.l-4||x>Wd-P.r+4) return;
@@ -401,6 +440,22 @@ function drawChart(S,W,g){
   svgEl.addEventListener('pointermove',move);
   svgEl.addEventListener('pointerdown',move);
 }
+document.addEventListener('click',e=>{
+  const zb=e.target.closest('[data-zm],[data-zw]'); if(!zb||!lastChart||!zLay) return;
+  if(zb.dataset.zw!=null){const i=+zb.dataset.zw,[a,b]=zLay.wins[i];
+    chartZoom.z=Math.min(ZMAX,Math.max(1.5,zLay.VIS/Math.max(1,(b-a)*zLay.k0)));chartZoom.m=(a+b)/2;chartZoom.win=i;}
+  else if(zb.dataset.zm==='in'){chartZoom.m=zLay.center;chartZoom.z=Math.min(ZMAX,chartZoom.z*2);chartZoom.win=null;}
+  else if(zb.dataset.zm==='out'){chartZoom.m=zLay.center;chartZoom.z=Math.max(1,chartZoom.z/2);chartZoom.win=null;if(chartZoom.z<1.01){chartZoom.z=1;chartZoom.m=null;}}
+  else {chartZoom.z=1;chartZoom.m=null;chartZoom.win=null;}
+  drawChart(...lastChart);
+});
+document.addEventListener('input',e=>{
+  if(e.target.id!=='zpan'||!lastChart||!zLay) return;
+  const L=zLay, off=(+e.target.value/1000)*Math.max(0,L.VW-L.VIS);
+  chartZoom.m=L.mFromV(off+L.P.l+L.VIS/2);chartZoom.win=null;
+  drawChart(...lastChart,{keepBar:true});
+  document.querySelectorAll('.zchip[data-zw]').forEach(b=>b.setAttribute('aria-pressed','false'));
+});
 
 // ---------- stat sheet ----------
 const LABEL={pass_yd:'Passing yards',pass_td:'Passing TDs',pass_int:'Interceptions',pass_int_td:'Pick-sixes',pass_2pt:'2-pt passes',
