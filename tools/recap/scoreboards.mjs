@@ -36,7 +36,7 @@ const g = W.games.find(x => [x.a, x.b].some(t => t.owner === who || low(t.team) 
 if (!g) throw new Error(`no ${who} game in week ${week}`);
 
 // ---------- look ----------
-const COLORS = { '1046897735623884800': '#1C4BC2', '618149388669235200': '#0C5C55' }; // Dakyard blue, Saquon teal
+const COLORS = { '1046897735623884800': '#1C4BC2', '618149388669235200': '#0C5C55', '617444516428853248': '#1F6FB2', '1046878009501872128': '#BF5700' }; // Dakyard blue, Saquon teal, Klondike ice blue, Longhorns burnt orange
 const SPARE = ['#B3261E', '#6B3FC4', '#C2701C', '#1E7A3A', '#8A1C5C', '#2F6F8F', '#7A5A12', '#4B5563'];
 const color = o => COLORS[o] || SPARE[Object.keys(D.owners).indexOf(o) % SPARE.length];
 const logoFor = o => { const u = D.owners[o]?.name; const f = ART.logos?.[u] || D.owners[o]?.logo; return f && !/^https?:/.test(f) ? path.join(ROOT, 'docs', f) : null; };
@@ -156,6 +156,7 @@ html,body{width:1920px;height:1080px;background:transparent;overflow:hidden}
 .mid img{height:250px;width:auto;max-width:200px;object-fit:contain;object-position:bottom;margin-bottom:-2px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
 .mid.two img{height:214px;max-width:150px}
 .play{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 18px 0 22px;min-width:0}
+.row.lit img{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)} /* a logo in the team's own color would vanish on its lit row */
 .who{display:flex;align-items:center;gap:12px;font:400 19px/1 'Space Mono',monospace;letter-spacing:4px;color:#C9D2E3;text-transform:uppercase}
 .who i{width:16px;height:16px;border:2px solid;display:inline-block}
 .names{display:flex;align-items:center;gap:20px;margin:16px 0 14px;flex-wrap:nowrap}
@@ -171,17 +172,19 @@ html,body{width:1920px;height:1080px;background:transparent;overflow:hidden}
 .pct{display:flex;justify-content:space-between;font:600 34px/1 'Oswald',sans-serif;color:#fff}
 .cb{position:absolute;right:58px;bottom:196px;height:118px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}`;
 const html = bd => {
-  const L = T[bd.lead], both = new Set(bd.who.map(x => x.k)), lit = k => k === bd.lead;
-  const row = k => `<div class="row" style="${lit(k) ? `background:${T[k].c}` : ''}"><img src="${T[k].logo}"><div class="tn">${esc(T[k].team)}</div><div class="sc">${f1(bd[k])}</div></div>`;
+  const L = T[bd.lead], both = new Set(bd.who.map(x => x.k)), lit = k => both.size > 1 || k === bd.lead;
+  // One play that scores for both sides (a QB on one team, his receiver on the other): both rows lit, split tab, BOTH TEAMS SCORE.
+  const sq = c => `<i style="border-color:${c};background:${c}55"></i>`, tabBg = both.size > 1 ? `linear-gradient(90deg,${T.a.c},${T.b.c})` : L.c;
+  const row = k => `<div class="row${lit(k) ? ' lit' : ''}" style="${lit(k) ? `background:${T[k].c}` : ''}"><img src="${T[k].logo}"><div class="tn">${esc(T[k].team)}</div><div class="sc">${f1(bd[k])}</div></div>`;
   const pa = Math.round(bd.wa * 100);
   return `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
 <style>${css}</style></head><body>
-<div class="tabs"><div style="background:${L.c}">${bd.td ? 'TOUCHDOWN' : 'BIG PLAY'}</div><div class="wk">WEEK ${W.week}</div></div>
+<div class="tabs"><div style="background:${tabBg}">${bd.td ? 'TOUCHDOWN' : 'BIG PLAY'}</div><div class="wk">WEEK ${W.week}</div></div>
 <div class="bug">
   <div class="rows">${row('a')}${row('b')}</div>
   <div class="mid${both.size > 1 ? ' two' : ''}">${[...['a', 'b'].filter(k => both.has(k))].map(k => `<img src="${T[k].logo}">`).join('')}</div>
-  <div class="play"><div class="who"><i style="border-color:${L.c};background:${L.c}55"></i>${esc(L.team)} scores</div>
+  <div class="play"><div class="who">${both.size > 1 ? `${sq(T.a.c)}${sq(T.b.c)}Both teams score` : `${sq(L.c)}${esc(L.team)} scores`}</div>
     <div class="names">${bd.who.map(x => `<div class="pl"><b>${esc(x.name)}</b><span style="background:${T[x.k].c}">${x.pts < 0 ? '' : '+'}${f1(x.pts)}</span></div>`).join('')}</div>
     <div class="call">${esc(bd.call)}</div></div>
   <div class="wp"><div class="t">${esc(bd.when)}</div><div class="l">WIN PROBABILITY</div>

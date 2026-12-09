@@ -19,7 +19,7 @@ const low = s => String(s).toLowerCase();
 const g = W && W.games.find(x => [x.a, x.b].some(t => t.owner === who || low(t.team) === low(who)));
 if (!g) throw new Error(`no ${who} game in week ${week}, ${season}`);
 
-const COLORS = { '1046897735623884800': '#1C4BC2', '618149388669235200': '#0C5C55' }; // same as the scoreboards
+const COLORS = { '1046897735623884800': '#1C4BC2', '618149388669235200': '#0C5C55', '617444516428853248': '#1F6FB2', '1046878009501872128': '#BF5700' }; // same as the scoreboards
 const SPARE = ['#B3261E', '#6B3FC4', '#C2701C', '#1E7A3A', '#8A1C5C', '#2F6F8F', '#7A5A12', '#4B5563'];
 const color = o => COLORS[o] || SPARE[Object.keys(D.owners).indexOf(o) % SPARE.length];
 const logo = o => { const f = ART.logos?.[D.owners[o]?.name] || D.owners[o]?.logo; const p = f && path.join(ROOT, 'docs', f);
@@ -29,7 +29,9 @@ const cityBoys = (() => { const f = path.join(ROOT, 'docs', 'art', 'league-logo.
 // --final: the closing card. The City Boys logo takes the VS spot and each team's
 // final score sits under its name, the winner's lit up.
 const won = t => t.pts > (t === g.a ? g.b : g.a).pts;
-const side = t => `<div class="side"><div class="art"><img src="${logo(t.owner)}"></div><div class="name">${esc(t.team)}</div>${FINAL ? `<div class="score${won(t) ? ' win' : ''}">${Number(t.pts).toFixed(2)}</div>` : ''}</div>`;
+// Logos drawn in the team's own color (the Longhorns' burnt-orange steer) get a white outline so they don't sink into their background.
+const FLAT = new Set(['1046878009501872128']);
+const side = t => `<div class="side"><div class="art${FLAT.has(t.owner) ? ' flat' : ''}"><img src="${logo(t.owner)}"></div><div class="name">${esc(t.team)}</div>${FINAL ? `<div class="score${won(t) ? ' win' : ''}">${Number(t.pts).toFixed(2)}</div>` : ''}</div>`;
 
 const html = `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=block" rel="stylesheet">
@@ -46,6 +48,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0C1424}
 .side{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:90px}
 .art{height:700px;display:flex;align-items:flex-end;justify-content:center}
 .art img{max-height:680px;max-width:720px;object-fit:contain;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}
+.art.flat img{filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 24px 40px rgba(0,0,0,.6))}
 .name{margin-top:34px;font:700 92px/1 'Oswald',sans-serif;text-transform:uppercase;color:#fff;letter-spacing:1px;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 30px rgba(0,0,0,.4);white-space:nowrap}
 .cb{position:absolute;left:50%;top:28px;height:230px;transform:translateX(-50%);filter:drop-shadow(0 12px 24px rgba(0,0,0,.6))}
 .wk{position:absolute;left:50%;top:620px;transform:translateX(-50%);padding:14px 30px;background:#0C1424;border:5px solid #fff;font:700 44px/1 'Oswald',sans-serif;letter-spacing:6px;color:#fff;white-space:nowrap;box-shadow:0 14px 34px rgba(0,0,0,.55)}
