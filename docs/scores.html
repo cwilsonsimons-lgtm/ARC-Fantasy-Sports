@@ -114,13 +114,6 @@ nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .legend .cf-both{margin:-3px 0;border-color:#2A3550;font-family:var(--f-head);font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:11.5px}
 .legend .cf-hint{color:var(--ink-3)}
 .chart .hit{cursor:pointer}
-/* zoom: − + buttons and a game-window dropdown; drag the chart to move while zoomed in */
-.zb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}
-.zbtn{width:34px;height:34px;border-radius:8px;border:1px solid #2A3550;background:#0F1830;color:var(--ink);font-family:var(--f-head);font-weight:700;font-size:20px;line-height:1;cursor:pointer}
-.zbtn:disabled{opacity:.35;cursor:default}
-.zsel{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:.5px;color:var(--ink);background:#0F1830;border:1px solid #2A3550;border-radius:8px;padding:7px 10px;height:34px}
-.zbtn:focus-visible,.zsel:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-.zhint{font-size:12px;color:var(--ink-3)}
 .readout .who{font-family:var(--f-head);font-weight:600;color:var(--ink)}
 
 .lineups{padding:16px}
@@ -326,8 +319,8 @@ function detail(S,W,g){
   return `<article class="detail" aria-label="${esc(g.a.team)} vs ${esc(g.b.team)}">
     <div class="dhead">${side(g.a,'a')}<div class="dmid"><b>VS</b>${esc(label)} · ${W.final?'Final':'Live'}</div>${side(g.b,'b')}</div>
     <div class="chartbox"><h3>The score through the week</h3>
-      <div class="legend"><button type="button" data-cf="a" aria-pressed="false" style="--cf:var(--gold)"><i style="background:var(--gold)"></i>${esc(g.a.team)}</button><button type="button" data-cf="b" aria-pressed="false" style="--cf:var(--green)"><i style="background:var(--green)"></i>${esc(g.b.team)}</button><span>● touchdowns and 5+ point plays</span><button type="button" class="cf-both" data-cf="" hidden>Show both</button><span class="cf-hint">Tap a line to see one team</span></div>
-      <div class="readout" id="readout"></div><div class="chart" id="chart"></div><div class="zoombar" id="zoombar"></div></div>
+      <div class="legend"><button type="button" data-cf="a" aria-pressed="false" style="--cf:var(--gold)"><i style="background:var(--gold)"></i>${esc(g.a.team)}</button><button type="button" data-cf="b" aria-pressed="false" style="--cf:var(--green)"><i style="background:var(--green)"></i>${esc(g.b.team)}</button><span>● touchdowns and 5+ point plays</span><button type="button" class="cf-both" data-cf="" hidden>Show both</button><span class="cf-hint">Tap a line to see one team · pinch to zoom</span></div>
+      <div class="readout" id="readout"></div><div class="chart" id="chart"></div></div>
     <div class="lineups"><h3>Starting lineups</h3><table class="lu"><tbody>${rows}</tbody></table>
       <details class="bench"><summary>Bench</summary><div class="benchgrid"><div>${bench(g.a)}</div><div>${bench(g.b)}</div></div></details></div>
   </article>`;
@@ -342,28 +335,30 @@ const clock=(ms,withDay=true)=>{const d=new Date(ms);let h=d.getHours(),m=d.getM
 // line fades, its big plays drop off and the readout follows only this team.
 // Tap it again, or Show both, to bring both back.
 let chartFocus={key:null,side:null}, lastChart=null;
-// Zoom: + and − (or a game window from the dropdown) stretch the time axis; drag the
-// chart to move along the week, and the score axis fits what's on screen.
-let chartZoom={key:null,z:1,m:null,win:null}, zLay=null;
-const ZMAX=64;
+// Zoom: pinch (or ctrl + scroll / trackpad pinch) stretches the time axis around your
+// fingers, two fingers move along the week, one finger still slides the time marker.
+// The score axis fits what's on screen. Pinch all the way out or double-tap to reset.
+let chartZoom={key:null,z:1,m:null}, zLay=null;
 function drawChart(S,W,g,opt={}){
-  const box=document.getElementById('chart'), out=document.getElementById('readout'), bar=document.getElementById('zoombar');
+  const box=document.getElementById('chart'), out=document.getElementById('readout');
   lastChart=[S,W,g];
   const ckey=`${S.season}-${W.week}-${g.a.owner}-${g.b.owner}`;
   if(chartFocus.key!==ckey) chartFocus={key:ckey,side:null};
-  if(chartZoom.key!==ckey) chartZoom={key:ckey,z:1,m:null,win:null};
+  if(chartZoom.key!==ckey) chartZoom={key:ckey,z:1,m:null};
   const F=chartFocus.side, Z=chartZoom.z;
   document.querySelectorAll('.legend [data-cf]').forEach(b=>{if(b.dataset.cf) b.setAttribute('aria-pressed',String(b.dataset.cf===F)); else b.hidden=!F;});
   const hint=document.querySelector('.legend .cf-hint'); if(hint) hint.hidden=!!F;
   const wins=W.windows.length?W.windows:[[0,1]];
   const GAP=18, Wd=Math.max(300,box.clientWidth), H=Wd<560?220:280, P={l:40,r:12,t:14,b:30};
   const span=wins.reduce((t,[a,b])=>t+(b-a),0), VIS=Wd-P.l-P.r, plotW=VIS-GAP*(wins.length-1);
-  const k0=plotW/Math.max(1,span), k=k0*Z, VW=span*k+GAP*(wins.length-1);
-  const xv=m=>{let x=P.l;for(let i=0;i<wins.length;i++){const [a,b]=wins[i];if(m<=b||i===wins.length-1){return x+Math.max(0,Math.min(m,b)-a)*k;}x+=(b-a)*k+GAP;}return x;};
-  const mFromV=x=>{let acc=P.l;for(let i=0;i<wins.length;i++){const [a,b]=wins[i],w=(b-a)*k;if(x<=acc+w||i===wins.length-1)return a+Math.max(0,Math.min(w,x-acc))/k;acc+=w+GAP;}return wins[wins.length-1][1];};
+  const k0=plotW/Math.max(1,span);
+  const geo=k=>({VW:span*k+GAP*(wins.length-1),
+    xv:m=>{let x=P.l;for(let i=0;i<wins.length;i++){const [a,b]=wins[i];if(m<=b||i===wins.length-1){return x+Math.max(0,Math.min(m,b)-a)*k;}x+=(b-a)*k+GAP;}return x;},
+    mFromV:x=>{let acc=P.l;for(let i=0;i<wins.length;i++){const [a,b]=wins[i],w=(b-a)*k;if(x<=acc+w||i===wins.length-1)return a+Math.max(0,Math.min(w,x-acc))/k;acc+=w+GAP;}return wins[wins.length-1][1];}});
+  const k=k0*Z, {VW,xv,mFromV}=geo(k);
   const off=Z>1&&chartZoom.m!=null?Math.max(0,Math.min(VW-VIS,xv(chartZoom.m)-P.l-VIS/2)):0;
   const xOf=m=>xv(m)-off, mFromX=x=>mFromV(x+off);
-  zLay={VW,VIS,off,k0,plotW,span,P,wins,mFromV,center:mFromX(P.l+VIS/2)};
+  zLay={VIS,off,k0,P,Wd,geo,mFromX};
   const seq=sd=>{let c=0;const pts=[[wins[0][0],0]];for(const e of sd.events){c+=e[1];pts.push([e[0],c,e]);}return pts;};
   const A=seq(g.a),B=seq(g.b), endM=wins[wins.length-1][1];
   const valAt=(pts,m)=>{let v=0;for(const p of pts){if(p[0]<=m)v=p[1];else break;}return v;};
@@ -409,19 +404,13 @@ function drawChart(S,W,g,opt={}){
   let labEnd=-1e9;
   for(const t of box.querySelectorAll('text.tl')){const x=+t.getAttribute('x'),w=t.getComputedTextLength?t.getComputedTextLength():0;
     if(x<labEnd+3||(labEnd>-1e9&&x+w>Wd)) t.remove(); else labEnd=x+w;}
-  if(bar&&!opt.keepBar){
-    bar.innerHTML=`<div class="zb"><button type="button" class="zbtn" data-zm="out" aria-label="Zoom out"${Z<=1?' disabled':''}>−</button><button type="button" class="zbtn" data-zm="in" aria-label="Zoom in"${Z>=ZMAX?' disabled':''}>+</button>
-      <select class="zsel" id="zwin" aria-label="Jump to a game window"><option value="">Whole week</option>${wins.map(([a],i)=>`<option value="${i}"${chartZoom.win===i?' selected':''}>${esc(clock(W.base+a*60e3))}</option>`).join('')}</select>
-      ${Z>1?'<span class="zhint">Drag the chart to move</span>':''}</div>`;
-    if(chartZoom.win==null&&Z>1) bar.querySelector('#zwin').selectedIndex=-1;
-  }
   const show=(m,mark)=>{
     const a=valAt(A,m),b=valAt(B,m);
     const play=mark?`<span class="play">${esc((S.players[mark.id]||[''])[0])} · ${esc(mark.e[3])} <b class="num">+${f2(mark.e[1])}</b></span>`:'';
     const one=F==='a'?`<span class="who">${esc(g.a.team)}</span><span class="sa num">${f2(a)}</span>`:F==='b'?`<span class="who">${esc(g.b.team)}</span><span class="sb num">${f2(b)}</span>`:`<span class="sa num">${f2(a)}</span><span class="sb num">${f2(b)}</span>`;
     out.innerHTML=`<span class="when">${esc(clock(W.base+m*60e3))}</span>${one}${play}`;
   };
-  if(!opt.keepBar){
+  if(!opt.quiet){
     const finalM=Math.max(endM,...[...A,...B].map(p=>p[0]));
     show(finalM,null);
     out.querySelector('.when').textContent=W.final?'Final':'Now';
@@ -436,36 +425,50 @@ function drawChart(S,W,g,opt={}){
     if(near){hot.setAttribute('cx',near.x);hot.setAttribute('cy',near.y);hot.setAttribute('visibility','visible');}else hot.setAttribute('visibility','hidden');
     show(m,near);
   };
-  // Zoomed in: drag sideways to move along the week (a tap still reads the score).
-  svgEl.style.cursor=Z>1?'grab':'';
-  svgEl.addEventListener('pointermove',ev=>{if(!zDrag)move(ev);});
-  svgEl.addEventListener('pointerdown',ev=>{move(ev);if(Z>1)zDrag={x:ev.clientX,off,scale:Wd/svgEl.getBoundingClientRect().width,moved:false};});
+  svgEl.addEventListener('pointermove',ev=>{if(!zPinch&&zPts.size<2)move(ev);});
+  svgEl.addEventListener('pointerdown',ev=>{if(zPts.size<1)move(ev);});
+  if(!box._zoom){box._zoom=true;bindZoom(box);}
 }
-let zDrag=null, zRaf=0;
-window.addEventListener('pointermove',ev=>{
-  if(!zDrag||!zLay||!lastChart) return;
-  const dx=(ev.clientX-zDrag.x)*zDrag.scale; if(!zDrag.moved&&Math.abs(dx)<6) return;
-  zDrag.moved=true;
-  const L=zLay, off=Math.max(0,Math.min(L.VW-L.VIS,zDrag.off-dx));
-  chartZoom.m=L.mFromV(off+L.P.l+L.VIS/2);
-  if(chartZoom.win!=null){chartZoom.win=null;const sel=document.getElementById('zwin');if(sel)sel.selectedIndex=-1;}
-  if(!zRaf) zRaf=requestAnimationFrame(()=>{zRaf=0;if(zDrag)drawChart(...lastChart,{keepBar:true});});
-});
-window.addEventListener('pointerup',()=>{zDrag=null;});
-window.addEventListener('pointercancel',()=>{zDrag=null;});
-document.addEventListener('click',e=>{
-  const zb=e.target.closest('[data-zm]'); if(!zb||!lastChart||!zLay) return;
-  if(zb.dataset.zm==='in'){chartZoom.m=zLay.center;chartZoom.z=Math.min(ZMAX,chartZoom.z*2);chartZoom.win=null;}
-  else {chartZoom.m=zLay.center;chartZoom.z=Math.max(1,chartZoom.z/2);chartZoom.win=null;if(chartZoom.z<1.01){chartZoom.z=1;chartZoom.m=null;}}
-  drawChart(...lastChart);
-});
-document.addEventListener('change',e=>{
-  if(e.target.id!=='zwin'||!lastChart||!zLay) return;
-  const v=e.target.value; e.target.blur();
-  if(v===''){chartZoom.z=1;chartZoom.m=null;chartZoom.win=null;}
-  else {const i=+v,[a,b]=zLay.wins[i];chartZoom.z=Math.min(ZMAX,Math.max(1.5,zLay.VIS/Math.max(1,(b-a)*zLay.k0)));chartZoom.m=(a+b)/2;chartZoom.win=i;}
-  setTimeout(()=>drawChart(...lastChart),0);
-});
+// ---------- pinch to zoom ----------
+const ZMAX=64, zPts=new Map();
+let zPinch=null, zRaf=0, zTap=0;
+const zRedraw=()=>{if(!zRaf) zRaf=requestAnimationFrame(()=>{zRaf=0;if(lastChart)drawChart(...lastChart,{quiet:true});});};
+// Zoom to z keeping minute m under svg x position px.
+function zoomTo(z,m,px){
+  const L=zLay; if(!L) return;
+  z=Math.max(1,Math.min(ZMAX,z));
+  if(z<1.02){chartZoom.z=1;chartZoom.m=null;zRedraw();return;}
+  const G=L.geo(L.k0*z), off=Math.max(0,Math.min(G.VW-L.VIS,G.xv(m)-px));
+  chartZoom.z=z;chartZoom.m=G.mFromV(off+L.P.l+L.VIS/2);zRedraw();
+}
+function bindZoom(box){
+  const sx=cx=>{const r=box.getBoundingClientRect();return (cx-r.left)*(zLay?zLay.Wd/r.width:1);};
+  const startPinch=()=>{const [a,b]=[...zPts.values()],mid=sx((a.x+b.x)/2);
+    zPinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:chartZoom.z,m0:zLay.mFromX(mid)};
+    const sc=box.querySelector('#scrub'),hot=box.querySelector('#hot');if(sc)sc.setAttribute('visibility','hidden');if(hot)hot.setAttribute('visibility','hidden');};
+  box.addEventListener('pointerdown',e=>{zPts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(zPts.size===2&&zLay)startPinch();});
+  box.addEventListener('pointermove',e=>{
+    if(!zPts.has(e.pointerId)) return; zPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(zPts.size!==2||!zPinch) return; e.preventDefault();
+    const [a,b]=[...zPts.values()];
+    zoomTo(zPinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/zPinch.d0,zPinch.m0,sx((a.x+b.x)/2));
+  });
+  const end=e=>{
+    const was=zPts.size; zPts.delete(e.pointerId);
+    if(zPts.size<2) {if(zPinch){zTap=0;} zPinch=null;}
+    // double-tap (touch) resets the zoom
+    if(e.type==='pointerup'&&e.pointerType==='touch'&&was===1&&chartZoom.z>1){const now=Date.now();if(now-zTap<320){zTap=0;chartZoom.z=1;chartZoom.m=null;zRedraw();}else zTap=now;}
+  };
+  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+  box.addEventListener('dblclick',()=>{if(chartZoom.z>1){chartZoom.z=1;chartZoom.m=null;zRedraw();}});
+  // trackpad pinch and ctrl + scroll zoom at the cursor; sideways scroll moves when zoomed in
+  box.addEventListener('wheel',e=>{
+    if(!zLay) return; const px=sx(e.clientX);
+    if(e.ctrlKey){e.preventDefault();zoomTo(chartZoom.z*Math.exp(-e.deltaY*0.01),zLay.mFromX(px),px);}
+    else if(chartZoom.z>1&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();const c=zLay.P.l+zLay.VIS/2;zoomTo(chartZoom.z,zLay.mFromX(c+e.deltaX),c);}
+  },{passive:false});
+  box.addEventListener('gesturestart',e=>e.preventDefault()); // keep Safari from zooming the page
+}
 
 // ---------- stat sheet ----------
 const LABEL={pass_yd:'Passing yards',pass_td:'Passing TDs',pass_int:'Interceptions',pass_int_td:'Pick-sixes',pass_2pt:'2-pt passes',
