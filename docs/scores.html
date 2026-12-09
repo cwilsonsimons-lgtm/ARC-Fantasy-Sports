@@ -99,6 +99,9 @@ nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 
 .chartbox{padding:16px 16px 6px;border-bottom:1px solid var(--line)}
 .chartbox h3,.lineups h3{font-family:var(--f-pixel);font-size:11px;color:var(--gold);text-transform:uppercase;line-height:1.5}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.zsel{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:.5px;color:var(--ink);background:#0F1830;border:1px solid #2A3550;border-radius:8px;padding:6px 10px}
+.zsel:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .readout{min-height:44px;margin:8px 0 4px;font-size:14px;color:var(--ink-2);display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline}
 .readout .when{font-family:var(--f-head);font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--ink)}
 .readout .sa{color:var(--gold);font-family:var(--f-pixel);font-size:12px} .readout .sb{color:var(--green);font-family:var(--f-pixel);font-size:12px}
@@ -318,7 +321,7 @@ function detail(S,W,g){
     return `<div class="bl"><span><span class="pn">${esc(n)}</span> <span class="pm">${esc(pos)}</span></span><button class="ptsbtn num" data-stat="${esc(id)}" data-pts="${p}">${f2(p)}</button></div>`;}).join('')||'<span class="pm">No bench points</span>';
   return `<article class="detail" aria-label="${esc(g.a.team)} vs ${esc(g.b.team)}">
     <div class="dhead">${side(g.a,'a')}<div class="dmid"><b>VS</b>${esc(label)} · ${W.final?'Final':'Live'}</div>${side(g.b,'b')}</div>
-    <div class="chartbox"><h3>The score through the week</h3>
+    <div class="chartbox"><div class="ch"><h3>The score through the week</h3><select class="zsel" id="zwin" aria-label="Show part of the week"></select></div>
       <div class="legend"><button type="button" data-cf="a" aria-pressed="false" style="--cf:var(--gold)"><i style="background:var(--gold)"></i>${esc(g.a.team)}</button><button type="button" data-cf="b" aria-pressed="false" style="--cf:var(--green)"><i style="background:var(--green)"></i>${esc(g.b.team)}</button><span>● touchdowns and 5+ point plays</span><button type="button" class="cf-both" data-cf="" hidden>Show both</button><span class="cf-hint">Tap a line to see one team · pinch to zoom</span></div>
       <div class="readout" id="readout"></div><div class="chart" id="chart"></div></div>
     <div class="lineups"><h3>Starting lineups</h3><table class="lu"><tbody>${rows}</tbody></table>
@@ -335,16 +338,26 @@ const clock=(ms,withDay=true)=>{const d=new Date(ms);let h=d.getHours(),m=d.getM
 // line fades, its big plays drop off and the readout follows only this team.
 // Tap it again, or Show both, to bring both back.
 let chartFocus={key:null,side:null}, lastChart=null;
-// Zoom: pinch (or ctrl + scroll / trackpad pinch) stretches the time axis around your
-// fingers, two fingers move along the week, one finger still slides the time marker.
+// Zoom: pick a game window from the dropdown, or pinch (or ctrl + scroll / trackpad
+// pinch) to stretch the time axis around your fingers; two fingers move along the week, one finger still slides the time marker.
 // The score axis fits what's on screen. Pinch all the way out or double-tap to reset.
-let chartZoom={key:null,z:1,m:null}, zLay=null;
+let chartZoom={key:null,z:1,m:null,win:null}, zLay=null;
+// Name each game window the way the league talks about it, in the viewer's time.
+function winNames(W,wins){
+  const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const n=wins.map(([a])=>{const d=new Date(W.base+a*60e3),day=d.getDay(),h=d.getHours();
+    if(day===0) return h<17?'Sunday slate':'Sunday night';
+    if(day===1) return 'Monday night';
+    if(day===4&&h>=17) return 'Thursday night';
+    return `${DN[day]} ${h<12?'morning':h<17?'afternoon':'night'}`;});
+  return n.map((x,i)=>n.indexOf(x)!==n.lastIndexOf(x)?`${x}, ${clock(W.base+wins[i][0]*60e3,false)}`:x);
+}
 function drawChart(S,W,g,opt={}){
   const box=document.getElementById('chart'), out=document.getElementById('readout');
   lastChart=[S,W,g];
   const ckey=`${S.season}-${W.week}-${g.a.owner}-${g.b.owner}`;
   if(chartFocus.key!==ckey) chartFocus={key:ckey,side:null};
-  if(chartZoom.key!==ckey) chartZoom={key:ckey,z:1,m:null};
+  if(chartZoom.key!==ckey) chartZoom={key:ckey,z:1,m:null,win:null};
   const F=chartFocus.side, Z=chartZoom.z;
   document.querySelectorAll('.legend [data-cf]').forEach(b=>{if(b.dataset.cf) b.setAttribute('aria-pressed',String(b.dataset.cf===F)); else b.hidden=!F;});
   const hint=document.querySelector('.legend .cf-hint'); if(hint) hint.hidden=!!F;
@@ -358,7 +371,14 @@ function drawChart(S,W,g,opt={}){
   const k=k0*Z, {VW,xv,mFromV}=geo(k);
   const off=Z>1&&chartZoom.m!=null?Math.max(0,Math.min(VW-VIS,xv(chartZoom.m)-P.l-VIS/2)):0;
   const xOf=m=>xv(m)-off, mFromX=x=>mFromV(x+off);
-  zLay={VIS,off,k0,P,Wd,geo,mFromX};
+  zLay={VIS,off,k0,P,Wd,geo,mFromX,wins};
+  // the game-window dropdown: Whole week, then each window by name
+  const sel=document.getElementById('zwin');
+  if(sel){
+    const names=winNames(W,wins);
+    sel.innerHTML=`<option value="">Whole week</option>${names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')}${Z>1&&chartZoom.win==null?'<option value="z" hidden>Zoomed in</option>':''}`;
+    sel.value=Z<=1?'':chartZoom.win!=null?String(chartZoom.win):'z';
+  }
   const seq=sd=>{let c=0;const pts=[[wins[0][0],0]];for(const e of sd.events){c+=e[1];pts.push([e[0],c,e]);}return pts;};
   const A=seq(g.a),B=seq(g.b), endM=wins[wins.length-1][1];
   const valAt=(pts,m)=>{let v=0;for(const p of pts){if(p[0]<=m)v=p[1];else break;}return v;};
@@ -439,9 +459,9 @@ let zPinch=null, zRaf=0, zTap=0;
 const zRedraw=()=>{if(!zRaf) zRaf=requestAnimationFrame(()=>{zRaf=0;if(lastChart)drawChart(...lastChart,{quiet:true});});};
 // Zoom to z keeping minute m under svg x position px.
 function zoomTo(z,m,px){
-  const L=zLay; if(!L) return;
+  const L=zLay; if(!L) return; chartZoom.win=null;
   z=Math.max(1,Math.min(ZMAX,z));
-  if(z<1.02){chartZoom.z=1;chartZoom.m=null;zRedraw();return;}
+  if(z<1.02){chartZoom.z=1;chartZoom.m=null;chartZoom.win=null;zRedraw();return;}
   const G=L.geo(L.k0*z), off=Math.max(0,Math.min(G.VW-L.VIS,G.xv(m)-px));
   chartZoom.z=z;chartZoom.m=G.mFromV(off+L.P.l+L.VIS/2);zRedraw();
 }
@@ -461,10 +481,10 @@ function bindZoom(box){
     const was=zPts.size; zPts.delete(e.pointerId);
     if(zPts.size<2) {if(zPinch){zTap=0;} zPinch=null;}
     // double-tap (touch) resets the zoom
-    if(e.type==='pointerup'&&e.pointerType==='touch'&&was===1&&chartZoom.z>1){const now=Date.now();if(now-zTap<320){zTap=0;chartZoom.z=1;chartZoom.m=null;zRedraw();}else zTap=now;}
+    if(e.type==='pointerup'&&e.pointerType==='touch'&&was===1&&chartZoom.z>1){const now=Date.now();if(now-zTap<320){zTap=0;chartZoom.z=1;chartZoom.m=null;chartZoom.win=null;zRedraw();}else zTap=now;}
   };
   window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
-  box.addEventListener('dblclick',()=>{if(chartZoom.z>1){chartZoom.z=1;chartZoom.m=null;zRedraw();}});
+  box.addEventListener('dblclick',()=>{if(chartZoom.z>1){chartZoom.z=1;chartZoom.m=null;chartZoom.win=null;zRedraw();}});
   // trackpad pinch and ctrl + scroll zoom at the cursor; sideways scroll moves when zoomed in
   box.addEventListener('wheel',e=>{
     if(!zLay) return; const px=sx(e.clientX);
@@ -473,6 +493,14 @@ function bindZoom(box){
   },{passive:false});
   box.addEventListener('gesturestart',e=>e.preventDefault()); // keep Safari from zooming the page
 }
+
+document.addEventListener('change',e=>{
+  if(e.target.id!=='zwin'||!lastChart||!zLay) return;
+  const v=e.target.value; e.target.blur();
+  if(v===''){chartZoom.z=1;chartZoom.m=null;chartZoom.win=null;}
+  else if(v!=='z'){const i=+v,[a,b]=zLay.wins[i];chartZoom.z=Math.min(ZMAX,Math.max(1.5,zLay.VIS/Math.max(1,(b-a)*zLay.k0)));chartZoom.m=(a+b)/2;chartZoom.win=i;}
+  setTimeout(()=>drawChart(...lastChart),0);
+});
 
 // ---------- stat sheet ----------
 const LABEL={pass_yd:'Passing yards',pass_td:'Passing TDs',pass_int:'Interceptions',pass_int_td:'Pick-sixes',pass_2pt:'2-pt passes',
