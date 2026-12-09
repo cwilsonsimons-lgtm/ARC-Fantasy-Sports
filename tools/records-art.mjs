@@ -97,6 +97,9 @@ const cutoutPrompt = (p, named = true) => {
     'three-quarters toward the right of the frame. Isolated figure on a fully transparent background, no floor, ' +
     'no shadow, nothing else in the frame. Tall portrait composition, figure filling the frame top to bottom.' + HANDS(p);
 };
+// Style (owner, 2026-12-09): the owner's favorite fighters are C.J. Stroud, Jaxon Smith-Njigba and
+// James Cook; cutout-style.png is a sheet of those three (the older seven-fighter sheet is
+// cutout-style-seven.png).
 // Likeness: a Game of the Week fighter is drawn from two references, the player's
 // real headshot (who he is) and tools/art-refs/cutout-style.png (how to draw him),
 // with a prompt that keeps the two jobs apart. Headshots are Sleeper's public
@@ -106,8 +109,9 @@ const likenessPrompt = p => {
   const c = COLORS[p.nfl] || 'navy and gold';
   return 'Image 1 is a STYLE sheet of several fighters, for style only: do not copy any of their faces. Image 2 is the IDENTITY reference only. ' +
     'Create ONE new figure, not a photo edit: a bold cartoon illustration exactly in the art style of the fighters in image 1, with the same balance ' +
-    'of cartoon exaggeration and recognizable likeness: thick black ink outlines around everything, flat cel shading ' +
-    'with two or three tones, saturated comic-book colors, exaggerated muscular fighting-game proportions, waist-up power stance with ' +
+    'of cartoon and recognizable likeness: clean, confident black ink outlines of medium weight (not heavy or chunky), cel shading ' +
+    'with two or three soft tones, a detailed, true-to-life face drawn with care, rich deep uniform colors, natural athletic proportions ' +
+    '(fit, not bulked-up or cartoonishly huge arms), waist-up power stance with ' +
     'fists up, body turned three-quarters toward the right. ' +
     `The person is NFL ${POS[p.pos] || 'player'} ${p.name} from image 2: keep his face shape, eyes, nose, mouth, skin tone, hair and ` +
     'facial hair so he is clearly recognizable, but drawn as a cartoon with ink lines, never photographic or painted. ' +
