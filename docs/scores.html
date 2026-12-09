@@ -114,14 +114,13 @@ nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .legend .cf-both{margin:-3px 0;border-color:#2A3550;font-family:var(--f-head);font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:11.5px}
 .legend .cf-hint{color:var(--ink-3)}
 .chart .hit{cursor:pointer}
-/* zoom: − + buttons, one chip per game window, a slider to move while zoomed in */
+/* zoom: − + buttons and a game-window dropdown; drag the chart to move while zoomed in */
 .zb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}
 .zbtn{width:34px;height:34px;border-radius:8px;border:1px solid #2A3550;background:#0F1830;color:var(--ink);font-family:var(--f-head);font-weight:700;font-size:20px;line-height:1;cursor:pointer}
 .zbtn:disabled{opacity:.35;cursor:default}
-.zchip{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:.5px;color:var(--ink-2);background:none;border:1px solid #2A3550;border-radius:999px;padding:6px 10px;cursor:pointer}
-.zchip[aria-pressed="true"]{color:var(--ink);border-color:var(--gold);background:#0F1830}
-.zbtn:focus-visible,.zchip:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-.zpan{width:100%;margin:6px 0 4px;accent-color:var(--gold)}
+.zsel{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:.5px;color:var(--ink);background:#0F1830;border:1px solid #2A3550;border-radius:8px;padding:7px 10px;height:34px}
+.zbtn:focus-visible,.zsel:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.zhint{font-size:12px;color:var(--ink-3)}
 .readout .who{font-family:var(--f-head);font-weight:600;color:var(--ink)}
 
 .lineups{padding:16px}
@@ -343,8 +342,8 @@ const clock=(ms,withDay=true)=>{const d=new Date(ms);let h=d.getHours(),m=d.getM
 // line fades, its big plays drop off and the readout follows only this team.
 // Tap it again, or Show both, to bring both back.
 let chartFocus={key:null,side:null}, lastChart=null;
-// Zoom: + and − (or a game-window chip) stretch the time axis; the slider moves
-// along the week, and the score axis fits what's on screen so close scores spread out.
+// Zoom: + and − (or a game window from the dropdown) stretch the time axis; drag the
+// chart to move along the week, and the score axis fits what's on screen.
 let chartZoom={key:null,z:1,m:null,win:null}, zLay=null;
 const ZMAX=64;
 function drawChart(S,W,g,opt={}){
@@ -412,10 +411,10 @@ function drawChart(S,W,g,opt={}){
     if(x<labEnd+3||(labEnd>-1e9&&x+w>Wd)) t.remove(); else labEnd=x+w;}
   if(bar&&!opt.keepBar){
     bar.innerHTML=`<div class="zb"><button type="button" class="zbtn" data-zm="out" aria-label="Zoom out"${Z<=1?' disabled':''}>−</button><button type="button" class="zbtn" data-zm="in" aria-label="Zoom in"${Z>=ZMAX?' disabled':''}>+</button>
-      <button type="button" class="zchip" data-zm="all" aria-pressed="${Z<=1}">Whole week</button>${wins.map(([a],i)=>`<button type="button" class="zchip" data-zw="${i}" aria-pressed="${chartZoom.win===i}">${esc(clock(W.base+a*60e3))}</button>`).join('')}</div>
-      ${Z>1?`<input type="range" class="zpan" id="zpan" min="0" max="1000" value="${VW>VIS?Math.round(off/(VW-VIS)*1000):0}" aria-label="Move along the week">`:''}`;
+      <select class="zsel" id="zwin" aria-label="Jump to a game window"><option value="">Whole week</option>${wins.map(([a],i)=>`<option value="${i}"${chartZoom.win===i?' selected':''}>${esc(clock(W.base+a*60e3))}</option>`).join('')}</select>
+      ${Z>1?'<span class="zhint">Drag the chart to move</span>':''}</div>`;
+    if(chartZoom.win==null&&Z>1) bar.querySelector('#zwin').selectedIndex=-1;
   }
-
   const show=(m,mark)=>{
     const a=valAt(A,m),b=valAt(B,m);
     const play=mark?`<span class="play">${esc((S.players[mark.id]||[''])[0])} · ${esc(mark.e[3])} <b class="num">+${f2(mark.e[1])}</b></span>`:'';
@@ -437,24 +436,35 @@ function drawChart(S,W,g,opt={}){
     if(near){hot.setAttribute('cx',near.x);hot.setAttribute('cy',near.y);hot.setAttribute('visibility','visible');}else hot.setAttribute('visibility','hidden');
     show(m,near);
   };
-  svgEl.addEventListener('pointermove',move);
-  svgEl.addEventListener('pointerdown',move);
+  // Zoomed in: drag sideways to move along the week (a tap still reads the score).
+  svgEl.style.cursor=Z>1?'grab':'';
+  svgEl.addEventListener('pointermove',ev=>{if(!zDrag)move(ev);});
+  svgEl.addEventListener('pointerdown',ev=>{move(ev);if(Z>1)zDrag={x:ev.clientX,off,scale:Wd/svgEl.getBoundingClientRect().width,moved:false};});
 }
+let zDrag=null, zRaf=0;
+window.addEventListener('pointermove',ev=>{
+  if(!zDrag||!zLay||!lastChart) return;
+  const dx=(ev.clientX-zDrag.x)*zDrag.scale; if(!zDrag.moved&&Math.abs(dx)<6) return;
+  zDrag.moved=true;
+  const L=zLay, off=Math.max(0,Math.min(L.VW-L.VIS,zDrag.off-dx));
+  chartZoom.m=L.mFromV(off+L.P.l+L.VIS/2);
+  if(chartZoom.win!=null){chartZoom.win=null;const sel=document.getElementById('zwin');if(sel)sel.selectedIndex=-1;}
+  if(!zRaf) zRaf=requestAnimationFrame(()=>{zRaf=0;if(zDrag)drawChart(...lastChart,{keepBar:true});});
+});
+window.addEventListener('pointerup',()=>{zDrag=null;});
+window.addEventListener('pointercancel',()=>{zDrag=null;});
 document.addEventListener('click',e=>{
-  const zb=e.target.closest('[data-zm],[data-zw]'); if(!zb||!lastChart||!zLay) return;
-  if(zb.dataset.zw!=null){const i=+zb.dataset.zw,[a,b]=zLay.wins[i];
-    chartZoom.z=Math.min(ZMAX,Math.max(1.5,zLay.VIS/Math.max(1,(b-a)*zLay.k0)));chartZoom.m=(a+b)/2;chartZoom.win=i;}
-  else if(zb.dataset.zm==='in'){chartZoom.m=zLay.center;chartZoom.z=Math.min(ZMAX,chartZoom.z*2);chartZoom.win=null;}
-  else if(zb.dataset.zm==='out'){chartZoom.m=zLay.center;chartZoom.z=Math.max(1,chartZoom.z/2);chartZoom.win=null;if(chartZoom.z<1.01){chartZoom.z=1;chartZoom.m=null;}}
-  else {chartZoom.z=1;chartZoom.m=null;chartZoom.win=null;}
+  const zb=e.target.closest('[data-zm]'); if(!zb||!lastChart||!zLay) return;
+  if(zb.dataset.zm==='in'){chartZoom.m=zLay.center;chartZoom.z=Math.min(ZMAX,chartZoom.z*2);chartZoom.win=null;}
+  else {chartZoom.m=zLay.center;chartZoom.z=Math.max(1,chartZoom.z/2);chartZoom.win=null;if(chartZoom.z<1.01){chartZoom.z=1;chartZoom.m=null;}}
   drawChart(...lastChart);
 });
-document.addEventListener('input',e=>{
-  if(e.target.id!=='zpan'||!lastChart||!zLay) return;
-  const L=zLay, off=(+e.target.value/1000)*Math.max(0,L.VW-L.VIS);
-  chartZoom.m=L.mFromV(off+L.P.l+L.VIS/2);chartZoom.win=null;
-  drawChart(...lastChart,{keepBar:true});
-  document.querySelectorAll('.zchip[data-zw]').forEach(b=>b.setAttribute('aria-pressed','false'));
+document.addEventListener('change',e=>{
+  if(e.target.id!=='zwin'||!lastChart||!zLay) return;
+  const v=e.target.value; e.target.blur();
+  if(v===''){chartZoom.z=1;chartZoom.m=null;chartZoom.win=null;}
+  else {const i=+v,[a,b]=zLay.wins[i];chartZoom.z=Math.min(ZMAX,Math.max(1.5,zLay.VIS/Math.max(1,(b-a)*zLay.k0)));chartZoom.m=(a+b)/2;chartZoom.win=i;}
+  setTimeout(()=>drawChart(...lastChart),0);
 });
 
 // ---------- stat sheet ----------
