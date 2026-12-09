@@ -46,13 +46,14 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0C1424}
 .slash{position:absolute;left:50%;top:-5%;width:14px;height:110%;background:#fff;transform:translateX(-50%) rotate(8.5deg);box-shadow:0 0 40px rgba(255,255,255,.5)}
 .row{position:absolute;inset:0;display:flex}
 .side{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:90px}
-.art{height:700px;display:flex;align-items:flex-end;justify-content:center}
-.art img{max-height:680px;max-width:720px;object-fit:contain;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}
+/* art centered beside the VS and scaled to fill its box: small logos (Klondike's is 377px) would otherwise sit tiny at the bottom */
+.art{height:700px;display:flex;align-items:center;justify-content:center}
+.art img{width:720px;height:620px;object-fit:contain;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}
 .art.flat img{filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 24px 40px rgba(0,0,0,.6))}
 .name{margin-top:34px;font:700 92px/1 'Oswald',sans-serif;text-transform:uppercase;color:#fff;letter-spacing:1px;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 30px rgba(0,0,0,.4);white-space:nowrap}
 .cb{position:absolute;left:50%;top:28px;height:230px;transform:translateX(-50%);filter:drop-shadow(0 12px 24px rgba(0,0,0,.6))}
 .wk{position:absolute;left:50%;top:620px;transform:translateX(-50%);padding:14px 30px;background:#0C1424;border:5px solid #fff;font:700 44px/1 'Oswald',sans-serif;letter-spacing:6px;color:#fff;white-space:nowrap;box-shadow:0 14px 34px rgba(0,0,0,.55)}
-.fin .side{padding-bottom:46px} .fin .art{height:560px} .fin .art img{max-height:540px;max-width:640px} .fin .name{margin-top:24px;font-size:80px}
+.fin .side{padding-bottom:46px} .fin .art{height:560px} .fin .art img{width:640px;height:500px} .fin .name{margin-top:24px;font-size:80px}
 .score{margin-top:14px;font:700 120px/1 'Oswald',sans-serif;color:rgba(255,255,255,.55);text-shadow:0 6px 0 rgba(0,0,0,.35)}
 .score.win{color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(247,201,72,.8)}
 .cb.mid{top:40%;height:330px;transform:translate(-50%,-50%)}
