@@ -175,7 +175,10 @@ table.st{width:100%;border-collapse:collapse;min-width:760px}
   .bm td{padding:6px 5px;font-size:12.5px}.bm td small{display:none}.bm td.sl{width:34px;font-size:10px}.bm td.pa,.bm td.pb{width:44px;font-size:10px}.bm-h .t b{font-size:12px}.bm-h .t img,.bm-h .t .ic{width:32px;height:32px}}
 
 footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
-@media (max-width:640px){.tabs{margin-left:0}.logo{font-size:20px}}
+/* Christmas tree beside the title in December (owner's request, 2026-12-09) */
+.head{position:relative}.xtree{height:120px;width:auto;margin:-14px 0 -14px auto;pointer-events:none;flex:none;filter:drop-shadow(0 0 14px rgba(255,201,60,.25))}
+.xtree+.tabs{margin-left:0}
+@media (max-width:640px){.tabs{margin-left:0}.logo{font-size:20px}.xtree{position:absolute;right:0;top:-22px;height:min(120px,31vw);margin:0}}
 
 /* ---------- phone menu: the tabs fold into a dropdown behind a ☰ button ---------- */
 .menu-btn{display:none;margin-left:auto;width:44px;height:44px;border:0;background:none;cursor:pointer;place-items:center;color:var(--gold)}
@@ -288,7 +291,7 @@ function render(){
   const S=cur;
   const tabs=D.seasons.map(s=>`<button data-season="${s.season}" aria-pressed="${s===S}">${s.season}</button>`).join('');
   const status=S.complete?'Final':`Through week ${S.weeksPlayed} · playoffs start week ${S.playoffStart}`;
-  app.innerHTML=`<div class="head"><h1>Standings</h1><div class="tabs" role="group" aria-label="Season">${tabs}</div></div>
+  app.innerHTML=`<div class="head"><h1>Standings</h1>${new Date().getMonth()===11?'<img class="xtree" src="art/xmas-tree.webp" alt="" aria-hidden="true">':''}<div class="tabs" role="group" aria-label="Season">${tabs}</div></div>
     <p class="sub"><b>${S.season}</b> · ${esc(status)}</p>
     ${table(S)}
     <div class="sh" id="bracket"><h2>Playoff bracket</h2><span>${S.complete?'Final':'If the season ended today'}</span></div>
