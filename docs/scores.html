@@ -417,6 +417,7 @@ function drawChart(S,W,g,opt={}){
   }
   const svgEl=box.querySelector('svg'), scrub=svgEl.querySelector('#scrub'), hot=svgEl.querySelector('#hot');
   const move=ev=>{
+    zLastX=ev.clientX;
     const r=svgEl.getBoundingClientRect(), x=(ev.clientX-r.left)*(Wd/r.width);
     if(x<P.l-4||x>Wd-P.r+4) return;
     let near=null,best=14;for(const mk of marks){const d=Math.abs(mk.x-x);if(d<best){best=d;near=mk;}}
@@ -425,12 +426,15 @@ function drawChart(S,W,g,opt={}){
     if(near){hot.setAttribute('cx',near.x);hot.setAttribute('cy',near.y);hot.setAttribute('visibility','visible');}else hot.setAttribute('visibility','hidden');
     show(m,near);
   };
-  svgEl.addEventListener('pointermove',ev=>{if(!zPinch&&zPts.size<2)move(ev);});
-  svgEl.addEventListener('pointerdown',ev=>{if(zPts.size<1)move(ev);});
+  // A first touch always starts fresh (a finger the browser never reported lifting
+  // can't block the time marker); a second finger is for pinching, not the marker.
+  svgEl.addEventListener('pointermove',ev=>{if(!zPinch&&ev.isPrimary!==false)move(ev);});
+  svgEl.addEventListener('pointerdown',ev=>{if(ev.isPrimary!==false){zPts.clear();zPinch=null;move(ev);}});
   if(!box._zoom){box._zoom=true;bindZoom(box);}
 }
 // ---------- pinch to zoom ----------
 const ZMAX=64, zPts=new Map();
+let zLastX=null; // where the time marker was, so a redraw can put it back
 let zPinch=null, zRaf=0, zTap=0;
 const zRedraw=()=>{if(!zRaf) zRaf=requestAnimationFrame(()=>{zRaf=0;if(lastChart)drawChart(...lastChart,{quiet:true});});};
 // Zoom to z keeping minute m under svg x position px.
@@ -446,7 +450,7 @@ function bindZoom(box){
   const startPinch=()=>{const [a,b]=[...zPts.values()],mid=sx((a.x+b.x)/2);
     zPinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:chartZoom.z,m0:zLay.mFromX(mid)};
     const sc=box.querySelector('#scrub'),hot=box.querySelector('#hot');if(sc)sc.setAttribute('visibility','hidden');if(hot)hot.setAttribute('visibility','hidden');};
-  box.addEventListener('pointerdown',e=>{zPts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(zPts.size===2&&zLay)startPinch();});
+  box.addEventListener('pointerdown',e=>{if(e.isPrimary!==false&&zPts.size){zPts.clear();zPinch=null;}zPts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(zPts.size===2&&zLay)startPinch();});
   box.addEventListener('pointermove',e=>{
     if(!zPts.has(e.pointerId)) return; zPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(zPts.size!==2||!zPinch) return; e.preventDefault();
@@ -523,6 +527,9 @@ document.addEventListener('click',e=>{
   const side=c.dataset.cf||null;
   chartFocus.side=side&&chartFocus.side!==side?side:null;
   drawChart(...lastChart);
+  // tapping a line keeps the time marker where the finger was
+  if(c.closest('#chart')&&zLastX!=null){const sv=document.querySelector('#chart svg');if(sv){
+    sv.dispatchEvent(new PointerEvent('pointermove',{clientX:zLastX,clientY:sv.getBoundingClientRect().top+10,isPrimary:true,bubbles:true}));}}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const v=document.getElementById('sheet');if(v)v.remove();}});
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(async()=>{if(state.game==null)return;const S=await loadSeason(state.season);const W=S.weeks.find(w=>w.week===state.week);drawChart(S,W,W.games[state.game]);},150);});
