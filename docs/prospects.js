@@ -2,7 +2,7 @@
 // class. Hand-kept: update the stats as the college season ends. Order and the
 // top 12 follow NFL Mock Draft Database's dynasty rookie rankings (Dec 2, 2026), the owner's pick.
 // Austin Simmons added at #9 (behind Darian Mensah) when he declared, Dec 2026, at the owner's call.
-// Moved up to #5 (ahead of CJ Carr) at the owner's call, Dec 9, 2026.
+// Moved up to #4 (ahead of Jadan Baugh) at the owner's call, Dec 9, 2026.
 // Each stat line says how current it is, since sources disagree mid-season.
 window.PROSPECTS = {
   asOf: 'Dec 2, 2026',
@@ -21,8 +21,8 @@ window.PROSPECTS = {
     { id: 'jeremiah-smith', name: 'Jeremiah Smith', pos: 'WR', school: 'Ohio State', colors: 'scarlet and gray', line: '94 rec · 1,572 yds · 20 TD', note: 'Final regular season' },
     { id: 'drew-mestemaker', name: 'Drew Mestemaker', pos: 'QB', school: 'Oklahoma State', colors: 'orange and black', look: 'light brown hair and a short goatee', line: '3,239 pass yds · 30 TD', note: 'Through mid-November; 4,379 yds, 34 TD at North Texas in 2025' },
     { id: 'charlie-becker', name: 'Charlie Becker', pos: 'WR', school: 'Indiana', colors: 'crimson and cream', line: '42 rec · 726 yds · 8 TD', note: 'PFF season to date; 129 yds, 2 TD vs Purdue' },
-    { id: 'jadan-baugh', name: 'Jadan Baugh', pos: 'RB', school: 'Florida', colors: 'royal blue and orange', line: '1,057 rush yds · 17 TD', note: 'First Gator with back-to-back 1,000-yard seasons' },
     { id: 'austin-simmons', name: 'Austin Simmons', pos: 'QB', school: 'Missouri', colors: 'black and gold', line: '3,078 pass yds · 28 TD · 6 INT', note: '12 games; 14 career starts. Declared for the 2027 draft (Dec 2026)' },
+    { id: 'jadan-baugh', name: 'Jadan Baugh', pos: 'RB', school: 'Florida', colors: 'royal blue and orange', line: '1,057 rush yds · 17 TD', note: 'First Gator with back-to-back 1,000-yard seasons' },
     { id: 'cj-carr', name: 'CJ Carr', pos: 'QB', school: 'Notre Dame', colors: 'navy blue and gold', line: '4,380 pass yds · 48 TD · 8 INT', note: 'Through week 12' },
     { id: 'nick-marsh', name: 'Nick Marsh', pos: 'WR', school: 'Indiana', colors: 'crimson and cream', look: 'a young Black man with a dark complexion and short dark hair', line: '44 rec · 791 yds · 9 TD', note: '11 games; transferred from Michigan State' },
     { id: 'cam-coleman', name: 'Cam Coleman', pos: 'WR', school: 'Texas', colors: 'burnt orange and white', line: '23 rec · 409 yds · 7 TD', note: 'Through Nov 11, after a shoulder injury' },
