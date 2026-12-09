@@ -1,7 +1,7 @@
 // Elves running along the top of the standings table in December (owner's request, 2026-12-09:
 // "a lot simpler, you just see the elves running and playing on the top of the standings part").
 // A red elf with the ball, two green elves chasing, Santa the referee trailing; they loop across the
-// table's top edge. Art is in art/elf-bowl/. Never takes a click; holds still for reduced motion.
+// table's top edge, on desktop only. Art is in art/elf-bowl/. Never takes a click; holds still for reduced motion.
 (function () {
   if (new Date().getMonth() !== 11) return;
   var css = document.createElement('style');
@@ -10,6 +10,7 @@
     '.elfrun .er{position:absolute;bottom:0;left:0;height:var(--eh);animation:er-go var(--ed,11s) linear infinite}' +
     '.elfrun .er img{display:block;height:100%;width:auto;animation:er-bob .32s ease-in-out infinite alternate;transform-origin:50% 100%}' +
     '.elfrun .er.s{height:calc(var(--eh) * 1.08)}' +
+    '@media (max-width:820px){.elfrun{display:none}}' + // desktop only (owner's request)
     '@keyframes er-go{from{left:-80px}to{left:calc(100% + 20px)}}' +
     '@keyframes er-bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-12%) rotate(4deg)}}' +
     '@media (prefers-reduced-motion: reduce){.elfrun .er,.elfrun .er img{animation:none}' +
