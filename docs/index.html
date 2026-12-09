@@ -363,7 +363,8 @@ const D=window.RECORDS, app=document.getElementById('app');
 if(!D||!D.home){app.innerHTML='<p style="padding:80px 0;text-align:center;color:var(--ink-2)">Nothing to show yet. Run <code>npm run records</code>.</p>';return;}
 const H=D.home, P=D.preview;
 const AUTO=window.RECORDS_ART_AUTO||{}, HAND=window.RECORDS_ART||{};
-const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null,headlines:AUTO.headlines||[]};
+const XMAS=new Date().getMonth()===11?(HAND.cutoutsXmas||{}):{};
+const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts,...XMAS},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null,headlines:AUTO.headlines||[]};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const owner=id=>D.owners[id]||{name:'?',team:'?'};
 const initials=s=>String(s).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
@@ -487,7 +488,7 @@ function postGame(){
 // ---------- up next ----------
 const tap=p=>D.cards&&D.cards[p.id]?` data-pid="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)} player card"`:'';
 function fighter(p){
-  if(ART.cutouts[p.id]) return `<span class="fighter${(HAND.cutoutsFaceLeft||[]).includes(String(p.id))?' fl':''}"${tap(p)}><img src="${esc(ART.cutouts[p.id])}" alt=""></span>`;
+  if(ART.cutouts[p.id]) return `<span class="fighter${(HAND.cutoutsFaceLeft||[]).includes(String(p.id))&&!XMAS[p.id]?' fl':''}"${tap(p)}><img src="${esc(ART.cutouts[p.id])}" alt=""></span>`;
   const src=ART.players[p.id]; return src?`<span class="fighter sq"${tap(p)}><img src="${esc(src)}" alt=""></span>`:'';
 }
 const stage=(sd,k)=>`<div class="stage ${k}"><div class="crest">${crest(sd.owner,sd.team)}</div><div class="fighters">${sd.top.map(fighter).join('')}</div></div>`;
