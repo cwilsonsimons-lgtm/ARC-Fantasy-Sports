@@ -9,8 +9,9 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
-const [season, week, who, outArg] = process.argv.slice(2);
-if (!season || !week || !who) { console.error('usage: cover.mjs <season> <week> <team name or owner id> [out.png]'); process.exit(1); }
+const args = process.argv.slice(2), FINAL = args.includes('--final');
+const [season, week, who, outArg] = args.filter(a => a !== '--final');
+if (!season || !week || !who) { console.error('usage: cover.mjs <season> <week> <team name or owner id> [out.png] [--final]'); process.exit(1); }
 const load = (file, key) => { const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'docs', file), 'utf8'), ctx); return ctx.window[key]; };
 const D = load('data.js', 'RECORDS'), ART = load('art.js', 'RECORDS_ART') || {};
 const W = load(`weeks/${season}.js`, 'RECORDS_WEEKS')[season].weeks.find(w => w.week === +week);
@@ -25,7 +26,10 @@ const logo = o => { const f = ART.logos?.[D.owners[o]?.name] || D.owners[o]?.log
   return p && fs.existsSync(p) ? `data:image/${path.extname(p).slice(1).replace('jpg', 'jpeg')};base64,${fs.readFileSync(p).toString('base64')}` : ''; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cityBoys = (() => { const f = path.join(ROOT, 'docs', 'art', 'league-logo.webp'); return fs.existsSync(f) ? `data:image/webp;base64,${fs.readFileSync(f).toString('base64')}` : ''; })();
-const side = t => `<div class="side"><div class="art"><img src="${logo(t.owner)}"></div><div class="name">${esc(t.team)}</div></div>`;
+// --final: the closing card. The City Boys logo takes the VS spot and each team's
+// final score sits under its name, the winner's lit up.
+const won = t => t.pts > (t === g.a ? g.b : g.a).pts;
+const side = t => `<div class="side"><div class="art"><img src="${logo(t.owner)}"></div><div class="name">${esc(t.team)}</div>${FINAL ? `<div class="score${won(t) ? ' win' : ''}">${Number(t.pts).toFixed(2)}</div>` : ''}</div>`;
 
 const html = `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=block" rel="stylesheet">
@@ -45,17 +49,22 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0C1424}
 .name{margin-top:34px;font:700 92px/1 'Oswald',sans-serif;text-transform:uppercase;color:#fff;letter-spacing:1px;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 30px rgba(0,0,0,.4);white-space:nowrap}
 .cb{position:absolute;left:50%;top:28px;height:230px;transform:translateX(-50%);filter:drop-shadow(0 12px 24px rgba(0,0,0,.6))}
 .wk{position:absolute;left:50%;top:620px;transform:translateX(-50%);padding:14px 30px;background:#0C1424;border:5px solid #fff;font:700 44px/1 'Oswald',sans-serif;letter-spacing:6px;color:#fff;white-space:nowrap;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.fin .side{padding-bottom:46px} .fin .art{height:560px} .fin .art img{max-height:540px;max-width:640px} .fin .name{margin-top:24px;font-size:80px}
+.score{margin-top:14px;font:700 120px/1 'Oswald',sans-serif;color:rgba(255,255,255,.55);text-shadow:0 6px 0 rgba(0,0,0,.35)}
+.score.win{color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 40px rgba(247,201,72,.8)}
+.cb.mid{top:40%;height:330px;transform:translate(-50%,-50%)}
+body:has(.fin) .wk{top:604px}
 .vs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:220px;height:220px;border-radius:50%;background:#0C1424;border:8px solid #fff;display:grid;place-items:center;
   font:700 110px/1 'Oswald',sans-serif;font-style:italic;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 </style></head><body>
 <div class="bg"><div class="a"></div><div class="b"></div></div><div class="slash"></div>
-<div class="row">${side(g.a)}${side(g.b)}</div>
-<div class="vs">VS</div>
-${cityBoys ? `<img class="cb" src="${cityBoys}">` : ''}
-<div class="wk">WEEK ${W.week}</div>
+<div class="row${FINAL ? ' fin' : ''}">${side(g.a)}${side(g.b)}</div>
+${FINAL ? '' : '<div class="vs">VS</div>'}
+${cityBoys ? `<img class="cb${FINAL ? ' mid' : ''}" src="${cityBoys}">` : ''}
+<div class="wk">${FINAL ? 'FINAL · ' : ''}WEEK ${W.week}</div>
 </body></html>`;
 
-const out = outArg || path.join(ROOT, 'recaps', `${season}-w${week}-cover.png`);
+const out = outArg || path.join(ROOT, 'recaps', `${season}-w${week}-${FINAL ? 'final' : 'cover'}.png`);
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
