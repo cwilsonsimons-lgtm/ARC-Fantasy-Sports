@@ -86,7 +86,8 @@ const playerPrompt = p => {
 };
 // Fallback when the model will not draw a real person: same look, no name.
 // Matchup cutouts: waist-up fighter pose on a transparent background, turned to the
-// viewer's right (the page mirrors the ones on the right-hand side).
+// viewer's right (the page mirrors the ones on the right-hand side). The model doesn't always
+// listen: check each new cutout and add it to cutoutsFaceLeft in docs/art.js if it faces left.
 const cutoutPrompt = (p, named = true) => {
   const c = COLORS[p.nfl] || 'navy and gold';
   return 'Bold cartoon illustration in a retro arcade fighting-game style. Thick black outlines, cel shading, ' +

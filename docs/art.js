@@ -45,6 +45,12 @@ window.RECORDS_ART = {
   // Badge over the week's headline matchup on the fight card and the home page.
   gameOfWeekLogo: 'art/game-of-the-week.webp',
 
+  // Matchup fighter cutouts drawn facing the viewer's LEFT (the prompt asks for right, the model
+  // doesn't always listen). Pages flip each fighter so it faces the VS in the middle: a cutout
+  // listed here is mirrored on the left side and shown as drawn on the right; any other one is
+  // shown as drawn on the left and mirrored on the right. Add each new cutout that faces left.
+  cutoutsFaceLeft: ['11563', '11566', '3163', '4034', '4984', '8151', '8183', '9228', '9488', '9509'],
+
   // Owner caricatures, keyed by Sleeper username.
   owners: {
     // 'Wilsonsimons12': 'art/owners/Wilsonsimons12.png',

@@ -184,6 +184,8 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .fighter:first-child{z-index:2}
 .fighter img{height:100%;width:auto;display:block;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))}
 .right .fighter img{transform:scaleX(-1)}
+/* every fighter faces the VS: cutouts drawn facing left (art.js cutoutsFaceLeft) flip the other way */
+.right .fighter.fl img{transform:none} .left .fighter.fl img{transform:scaleX(-1)}
 .fighter.sq{height:46%;margin:0 1% 10%} .fighter.sq img{aspect-ratio:1;object-fit:cover;border-radius:12px;border:3px solid var(--gold)}
 .right .fighter.sq img{transform:none}
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px 8px}
@@ -485,7 +487,7 @@ function postGame(){
 // ---------- up next ----------
 const tap=p=>D.cards&&D.cards[p.id]?` data-pid="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)} player card"`:'';
 function fighter(p){
-  if(ART.cutouts[p.id]) return `<span class="fighter"${tap(p)}><img src="${esc(ART.cutouts[p.id])}" alt=""></span>`;
+  if(ART.cutouts[p.id]) return `<span class="fighter${(HAND.cutoutsFaceLeft||[]).includes(String(p.id))?' fl':''}"${tap(p)}><img src="${esc(ART.cutouts[p.id])}" alt=""></span>`;
   const src=ART.players[p.id]; return src?`<span class="fighter sq"${tap(p)}><img src="${esc(src)}" alt=""></span>`:'';
 }
 const stage=(sd,k)=>`<div class="stage ${k}"><div class="crest">${crest(sd.owner,sd.team)}</div><div class="fighters">${sd.top.map(fighter).join('')}</div></div>`;

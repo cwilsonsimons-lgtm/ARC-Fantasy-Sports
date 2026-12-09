@@ -69,6 +69,8 @@ nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .fighter.sq img{aspect-ratio:1;object-fit:cover;border-radius:14px;border:3px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .fighter .ini{height:100%;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font-family:var(--f-display);font-size:40px;border:3px solid var(--gold)}
 .right .fighter.cut img{transform:scaleX(-1)}
+/* every fighter faces the VS: cutouts drawn facing left (art.js cutoutsFaceLeft) flip the other way */
+.right .fighter.cut.fl img{transform:none} .left .fighter.cut.fl img{transform:scaleX(-1)}
 .tagline{position:absolute;left:0;right:0;bottom:10px;z-index:3;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:0 10px}
 .fighter{cursor:pointer}
 .tagline .nmtap{cursor:pointer;font-family:var(--f-head);font-weight:600;font-size:13px;color:var(--ink);text-decoration:none;text-shadow:0 2px 6px #000;white-space:nowrap}
@@ -305,7 +307,7 @@ const P=D&&D.preview;
 if(!P||!P.games.length){app.innerHTML='<p style="padding:80px 0;text-align:center;color:var(--ink-2)">No matchups this week. Run <code>npm run records</code> during the season to pull them from Sleeper.</p>';return;}
 
 const AUTO=window.RECORDS_ART_AUTO||{}, HAND=window.RECORDS_ART||{};
-const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null};
+const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null,faceLeft:new Set(HAND.cutoutsFaceLeft||[])};
 const TEAM_COLOR={ARI:'#97233F',ATL:'#A71930',BAL:'#241773',BUF:'#00338D',CAR:'#0085CA',CHI:'#C83803',CIN:'#FB4F14',CLE:'#FF3C00',DAL:'#003594',DEN:'#FB4F14',DET:'#0076B6',GB:'#203731',HOU:'#03202F',IND:'#002C5F',JAX:'#006778',KC:'#E31837',LAR:'#003594',LA:'#003594',LAC:'#0080C6',LV:'#A5ACAF',MIA:'#008E97',MIN:'#4F2683',NE:'#002244',NO:'#D3BC8D',NYG:'#0B2265',NYJ:'#125740',PHI:'#004C54',PIT:'#FFB612',SEA:'#69BE28',SF:'#AA0000',TB:'#D50A0A',TEN:'#4B92DB',WAS:'#5A1414'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const owner=id=>D.owners[id]||{name:'?',team:'?'};
@@ -324,7 +326,7 @@ const tap=p=>D.cards&&D.cards[p.id]?` data-pid="${esc(p.id)}" tabindex="0" role=
 function fighter(p){
   const tag='span', at=tap(p);
   const fb=`<span class="ini" style="background:${TEAM_COLOR[p.nfl]||'#243049'}">${esc(initials(p.name))}</span>`;
-  if(ART.cutouts[p.id]) return `<${tag} class="fighter cut"${at} data-fb='${fb}'><img src="${esc(ART.cutouts[p.id])}" alt="" onerror="__imgFail(this)"></${tag}>`;
+  if(ART.cutouts[p.id]) return `<${tag} class="fighter cut${ART.faceLeft.has(String(p.id))?' fl':''}"${at} data-fb='${fb}'><img src="${esc(ART.cutouts[p.id])}" alt="" onerror="__imgFail(this)"></${tag}>`;
   const src=ART.players[p.id]||`https://sleepercdn.com/content/nfl/players/${p.id}.jpg`;
   return `<${tag} class="fighter sq"${at} data-fb='${fb}'><img src="${esc(src)}" alt="" onerror="__imgFail(this)"></${tag}>`;
 }
