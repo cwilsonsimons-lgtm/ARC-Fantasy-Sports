@@ -106,6 +106,8 @@ nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .readout .when{font-family:var(--f-head);font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--ink)}
 .readout .sa{color:var(--gold);font-family:var(--f-pixel);font-size:12px} .readout .sb{color:var(--green);font-family:var(--f-pixel);font-size:12px}
 .readout .play{color:var(--ink)}
+.readout .ptm{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:.5px;text-transform:uppercase;padding:1px 6px;border-radius:999px;border:1px solid currentColor;vertical-align:1px}
+.readout .ptm.a{color:var(--gold)} .readout .ptm.b{color:var(--green)}
 .chart{position:relative;touch-action:pan-y}
 .chart svg{display:block;width:100%;overflow:visible}
 .chart text{font-family:var(--f-head);font-size:11px;fill:var(--ink-3);letter-spacing:.5px}
@@ -426,7 +428,17 @@ function drawChart(S,W,g,opt={}){
     if(x<labEnd+3||(labEnd>-1e9&&x+w>Wd)) t.remove(); else labEnd=x+w;}
   const show=(m,mark)=>{
     const a=valAt(A,m),b=valAt(B,m);
-    const play=mark?`<span class="play">${esc((S.players[mark.id]||[''])[0])} · ${esc(mark.e[3])} <b class="num">+${f2(mark.e[1])}</b></span>`:'';
+    // A stacked score (one play that counts for two starters, e.g. a QB and his
+    // receiver) lists every player on that play, each with the team he's on.
+    let play='';
+    if(mark){
+      const nfl=(S.players[mark.id]||[])[2], rows=[];
+      for(const [sd,side] of [[g.a,'a'],[g.b,'b']]){ if(F&&F!==side) continue;
+        for(const e of sd.events){ if(e[0]!==mark.m||!e[1]) continue; const id=sd.starters[e[2]];
+          if(id===mark.id&&e===mark.e||((S.players[id]||[])[2]===nfl&&nfl)) rows.push({id,e,side,team:sd.team}); } }
+      if(!rows.some(r=>r.e===mark.e)) rows.unshift({id:mark.id,e:mark.e,side:mark.team===g.a.team?'a':'b',team:mark.team});
+      play=rows.map(r=>`<span class="play">${esc((S.players[r.id]||[''])[0])} <span class="ptm ${r.side}">${esc(r.team)}</span> · ${esc(r.e[3]||'points')} <b class="num">${r.e[1]<0?'':'+'}${f2(r.e[1])}</b></span>`).join('');
+    }
     const one=F==='a'?`<span class="who">${esc(g.a.team)}</span><span class="sa num">${f2(a)}</span>`:F==='b'?`<span class="who">${esc(g.b.team)}</span><span class="sb num">${f2(b)}</span>`:`<span class="sa num">${f2(a)}</span><span class="sb num">${f2(b)}</span>`;
     out.innerHTML=`<span class="when">${esc(clock(W.base+m*60e3))}</span>${one}${play}`;
   };
