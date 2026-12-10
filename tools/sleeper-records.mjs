@@ -592,6 +592,10 @@ async function weekPreview() {
   }
   // Main event: the two best seeds playing each other this week.
   list.sort((x, y) => (x.left.seed + x.right.seed) - (y.left.seed + y.right.seed));
+  // Unless the owner picked this week's Game of the Week (tools/gotw-picks.json).
+  const pick = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'gotw-picks.json'), 'utf8'))[`${lg.season}-${week}`];
+  const pi = pick ? list.findIndex(g => pick.includes(g.left.owner) && pick.includes(g.right.owner)) : -1;
+  if (pi > 0) list.unshift(...list.splice(pi, 1));
   const games_ = list;
   return { week, season: +lg.season, playoffs: week >= (s.playoff_week_start || 15), games: games_ };
 }
