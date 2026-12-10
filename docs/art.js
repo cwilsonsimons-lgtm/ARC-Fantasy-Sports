@@ -54,9 +54,9 @@ window.RECORDS_ART = {
 
   // Christmas fighters (owner's request, 2026-12-09): Santa hat, fur trim, holly and string lights.
   // In December the matchup and home pages use these in place of the regular cutouts. They face the
-  // viewer straight on, so cutoutsFaceLeft doesn't apply to them. Kittle (4217) is held back until
-  // his version has the lucha mask.
-  cutoutsXmas: Object.fromEntries(['11563', '11566', '12501', '3163', '4034', '4046', '4984', '6770',
+  // viewer straight on, so cutoutsFaceLeft doesn't apply to them. Kittle (4217) wears his lucha mask
+  // under the Santa hat (added Dec 10).
+  cutoutsXmas: Object.fromEntries(['11563', '11566', '12501', '3163', '4034', '4046', '4217', '4984', '6770',
     '6804', '7564', '8137', '8138', '8151', '8183', '9221', '9228', '9488', '9509', '9758']
     .map(function (id) { return [id, 'art/cutouts-xmas/' + id + '.webp']; })),
 
