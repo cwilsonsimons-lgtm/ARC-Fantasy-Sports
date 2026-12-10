@@ -338,6 +338,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-two-spots-sleigh",
+      "season": 2026,
+      "week": 14,
+      "when": "Thursday",
+      "title": "Two Spots on the Sleigh",
+      "blurb": "Four teams are hitched up. Romosexual (11-15) is close, not safe. The Zesty Boyz, 4th and Downers and the Longhorns (all 9-17) and Klondike Mike (8-18) want the last two spots up front.",
+      "image": "art/headlines/2026-w14-two-spots-sleigh.webp",
+      "cutout": true,
+      "alt": "Santa laughs as Joe Burrow, Jahmyr Gibbs, James Cook and Josh Allen stand hitched to his sleigh, while red-nosed Ja'Marr Chase, Christian McCaffrey, Caleb Williams and Brock Purdy fight over the reins up front and Bijan Robinson takes his nose off to check his phone."
+    },
+    {
       "key": "2026-w13-streak-snapped",
       "season": 2026,
       "week": 13,
