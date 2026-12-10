@@ -307,7 +307,9 @@ async function headline() {
   const H = D.home; if (!H) return;
   const key = `${H.season}-w${H.week}`;
   auto.headlines ||= [];
-  if (!FORCE && auto.headlines.some(h => h.key === key)) return;
+  // Skip when the game-day runs already wrote a headline for this week or a later one
+  // (their keys carry a slug, like 2026-w13-streak-snapped, so the bare key alone missed them).
+  if (!FORCE && auto.headlines.some(h => h.key === key || (h.season === H.season && h.week >= H.week))) return;
   if (ONLY && !ONLY.has('headline')) return;
   // Headlines now come from the game-day runs (tools/gameday/PLAYBOOK.md).
   if (args.includes('--no-headline')) return;
