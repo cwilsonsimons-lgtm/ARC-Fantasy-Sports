@@ -11,7 +11,7 @@ const ctx = { window: {} }; vm.createContext(ctx);
 for (const f of ['data.js', 'cards.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'docs', f), 'utf8'), ctx);
 const C = ctx.window.RECORDS.cards;
 const COLORS = { BUF: 'royal blue, red and white', CIN: 'black, orange and white', DET: 'Honolulu blue, silver and white', DAL: 'navy, silver and white',
-  SF: 'scarlet red and gold', PHI: 'midnight green, silver and white', MIA: 'aqua, orange and white', MIN: 'purple, gold and white', LAR: 'royal blue and gold', BAL: 'purple, black and gold', SEA: 'navy blue, action green and wolf gray', ARI: 'cardinal red, white and black', HOU: 'deep steel blue, battle red and white', KC: 'red, gold and white' };
+  SF: 'scarlet red and gold', PHI: 'midnight green, silver and white', MIA: 'aqua, orange and white', MIN: 'purple, gold and white', LAR: 'royal blue and gold', BAL: 'purple, black and gold', SEA: 'navy blue, action green and wolf gray', ARI: 'cardinal red, white and black', HOU: 'deep steel blue, battle red and white', KC: 'red, gold and white', PIT: 'black and gold' };
 const POS = { QB: 'quarterback', RB: 'running back', WR: 'wide receiver', TE: 'tight end' };
 
 async function headshot(id) {
