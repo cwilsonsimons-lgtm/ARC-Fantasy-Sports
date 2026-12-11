@@ -338,6 +338,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-didnt-hear-no-bell",
+      "season": 2026,
+      "week": 14,
+      "when": "Friday",
+      "title": "I Didn't Hear No Bell",
+      "blurb": "Klondike Mike started 0-8 and spent 12 weeks at the bottom. Still alive at 8-18: go 2-0, every 9-17 team loses once, and win any points tiebreaker. Old pal Justin Jefferson chipped in 17.3.",
+      "image": "art/headlines/2026-w14-didnt-hear-no-bell.webp",
+      "cutout": true,
+      "alt": "A beaten-up, shirtless Brock Purdy with a black eye and a torn jersey raises his fists, refusing to go down."
+    },
+    {
       "key": "2026-w14-jefferson-strikes-first",
       "season": 2026,
       "week": 14,
