@@ -248,7 +248,7 @@ const portrait=p=>{const src=ART.players[p.id]||`https://sleepercdn.com/content/
 const tap=p=>D.cards&&D.cards[p.id]?` data-pid="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)} player card"`:'';
 const gcls=g=>g?'g-'+g.replace('+','p'):'';
 // 💍 after a pick who started in a title game the drafting team won.
-const ring=p=>p.ring&&p.ring.length?`<span class="ring" title="Started in ${p.ring.length>1?'title wins in ':'the '}${p.ring.join(', ')}${p.ring.length>1?'':' title win'} for ${esc(owner(p.owner).team)}" aria-label="Championship starter">💍${p.ring.length>1?'×'+p.ring.length:''}</span>`:'';
+const ring=p=>p.ring&&p.ring.length?`<span class="ring" data-tip-h="💍 Championship starter" data-tip="${esc(`After this draft, he went on to start for ${owner(p.owner).team} in ${p.ring.length>1?'their title wins in '+p.ring.slice(0,-1).join(', ')+' and '+p.ring[p.ring.length-1]:'their '+p.ring[0]+' title win'}.`)}" aria-label="Championship starter">💍${p.ring.length>1?'×'+p.ring.length:''}</span>`:'';
 const gbadge=g=>g?`<span class="gb ${gcls(g)}">${esc(g)}</span>`:'<span class="gb na" title="Fewer than 3 games">—</span>';
 // Production against his position, low to high: red, orange, yellow, green.
 const heat=h=>{if(h==null) return '#3A4157';const stops=[[0,[179,38,30]],[.3,[232,116,59]],[.55,[242,193,78]],[.78,[158,211,79]],[1,[47,158,68]]];

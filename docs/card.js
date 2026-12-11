@@ -73,6 +73,10 @@ style.textContent=`/* ---------- player card ---------- */
 .pc-streak{-webkit-text-fill-color:initial;color:initial;filter:none;font-style:normal;font-size:.7em;vertical-align:.15em}
 .streak{-webkit-text-fill-color:initial;color:initial;filter:none;text-shadow:none;font-style:normal;margin-left:.25em;font-size:.95em;line-height:1;text-decoration:none;display:inline-block}
 .pc-name{overflow-wrap:anywhere}
+[data-tip]{cursor:help}
+.tipbox{position:fixed;z-index:9999;max-width:min(270px,calc(100vw - 24px));padding:9px 11px;border-radius:9px;background:#0A1020;border:1px solid #F7C948;box-shadow:0 8px 22px rgba(0,0,0,.55);color:#F2F5FA;font:500 13px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;text-align:left;pointer-events:none;white-space:normal}
+.tipbox b{display:block;margin-bottom:3px;font-weight:700;color:#F7C948}
+.tipbox[hidden]{display:none}
 .bdgs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
 .bdg{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:4px 9px 4px 6px;border-radius:999px;border:1px solid rgba(247,201,72,.55);background:rgba(5,7,13,.72);color:var(--ink);cursor:pointer}
 .bdg i{font-style:normal;font-size:14px;line-height:1}
@@ -122,6 +126,14 @@ COLS.TE=COLS.WR; COLS.K=[]; COLS['D/ST']=[];
 const ordinalPos=(pos,n)=>pos==='D/ST'?`DST${n}`:`${pos}${n}`;
 let lastFocus=null, pageHash='';
 const streakOf=c=>(c&&c.badges||[]).find(b=>b.k==='hot'||b.k==='cold')||null;
+// What each icon means, for its tooltip (heading, then the explanation).
+const tipFor={
+  hot:s=>['🔥 Hot Streak',`Three straight games, each higher than the one before, light it up, and it stays lit until he has a lower game. ${s.text}.`],
+  cold:s=>['❄️ Cold Streak',`Three straight games, each lower than the one before, set it off, and it stays until he has a higher game. ${s.text}.`],
+  teamHot:s=>['🔥 On fire',`At least 5 wins in the last six games (the last three weeks, median games included). Right now: ${String(s.text).split(',')[0]}.`],
+  teamCold:s=>['❄️ Ice cold',`At least 5 losses in the last six games (the last three weeks, median games included). Right now: ${String(s.text).split(',')[0]}.`]
+};
+const setTip=(el,[h,t])=>{el.dataset.tipH=h;el.dataset.tip=t;el.removeAttribute('title');};
 // The owner's order for badges on the card: the streak first,
 // then Title MVP, Record Breaker, Ring Bearer, Bench Mob, Waiver Wire Gem, Homie Hopper, Day One.
 const BADGE_ORDER=['hot','cold','mvp','record','ring','bench','gem','hopper','dayone'];
@@ -137,7 +149,7 @@ function markStreaks(root){
   (root.querySelectorAll?root:document).querySelectorAll('[data-now] [data-owner],[data-now] [data-team]').forEach(el=>{
     if(el.dataset.tstreak) return; el.dataset.tstreak='1';
     const o=el.dataset.owner||el.dataset.team, s=D.teamStreaks&&D.teamStreaks[o]; if(!s) return;
-    const i=document.createElement('i'); i.className='streak'; i.textContent=s.icon; i.title=s.text; i.setAttribute('aria-label',`${s.name}: ${s.text}`);
+    const i=document.createElement('i'); i.className='streak'; i.textContent=s.icon; setTip(i,(s.k==='hot'?tipFor.teamHot:tipFor.teamCold)(s)); i.setAttribute('aria-label',`${s.name}: ${s.text}`);
     const name=(D.owners[o]||{}).team, w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
     let t; while((t=w.nextNode())){ if(name&&t.nodeValue.includes(name)){ t.parentNode.insertBefore(i,t.nextSibling); return; } }
     const h=el.querySelector('h1'); if(h){ (h.lastElementChild||h).appendChild(i); i.style.fontSize='.55em'; i.style.verticalAlign='.25em'; return; }       // team page title (name split in two)
@@ -151,11 +163,36 @@ function markStreaks(root){
     const names=[name]; if(sp>0) names.push(name[0]+'. '+name.slice(sp+1)); // "J. Allen" style too
     const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
     let t; while((t=w.nextNode())){ if(t.nodeValue.trim()&&names.some(n=>t.nodeValue.includes(n))){
-      const i=document.createElement('i'); i.className='streak'; i.textContent=s.icon; i.title=s.text; i.setAttribute('aria-label',s.name);
+      const i=document.createElement('i'); i.className='streak'; i.textContent=s.icon; setTip(i,tipFor[s.k](s)); i.setAttribute('aria-label',`${s.name}: ${s.text}`);
       t.parentNode.insertBefore(i,t.nextSibling); break; } }
   });
 }
 markStreaks(document);
+// Tooltips on the little icons ([data-tip]: 🔥 ❄️ 💍): on hover with a mouse, on tap with a finger.
+// A tap on an icon shows its tooltip instead of opening the player card it sits in.
+const tipBox=document.createElement('div'); tipBox.className='tipbox'; tipBox.setAttribute('role','tooltip'); tipBox.hidden=true;
+document.body.appendChild(tipBox);
+let tipEl=null, lastPtr='mouse';
+function showTip(el){
+  tipEl=el; tipBox.textContent='';
+  if(el.dataset.tipH){const b=document.createElement('b');b.textContent=el.dataset.tipH;tipBox.appendChild(b);}
+  tipBox.appendChild(document.createTextNode(el.dataset.tip||''));
+  tipBox.hidden=false;
+  const r=el.getBoundingClientRect(), w=tipBox.offsetWidth, h=tipBox.offsetHeight, vw=document.documentElement.clientWidth;
+  let x=Math.max(12,Math.min(vw-w-12,r.left+r.width/2-w/2)), y=r.top-h-8; if(y<8) y=r.bottom+8;
+  tipBox.style.left=x+'px'; tipBox.style.top=y+'px';
+}
+function hideTip(){tipEl=null;tipBox.hidden=true;}
+document.addEventListener('pointerdown',e=>{lastPtr=e.pointerType||'mouse';},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const t=e.target.closest&&e.target.closest('[data-tip]');if(t&&t!==tipEl)showTip(t);});
+document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse'||!tipEl)return;const to=e.relatedTarget;if(!to||!tipEl.contains(to))hideTip();});
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-tip]');
+  if(t&&lastPtr!=='mouse'){e.preventDefault();e.stopPropagation();if(tipEl===t)hideTip();else showTip(t);return;}
+  if(!t&&tipEl&&lastPtr!=='mouse') hideTip();
+},true);
+addEventListener('scroll',()=>{if(tipEl)hideTip();},{passive:true,capture:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tipEl)hideTip();},true);
 new MutationObserver(ms=>{ if(ms.some(m=>m.addedNodes.length)) markStreaks(document); }).observe(document.body,{childList:true,subtree:true});
 
 function openCard(pid,season){
@@ -174,14 +211,14 @@ function openCard(pid,season){
     const opp=r.bye?'BYE':(off&&!r.pending)?'—':`${r.away?'@':'vs'} ${esc(r.opp)}`;
     const used=r.used&&!r.bye?`<span class="used ${r.used}">${r.used==='S'?'Started':'Bench'}</span>`:'<span class="dim">–</span>';
     const stats=off?cols.map(()=>'<td>–</td>').join(''):cols.map(([,f])=>`<td class="num">${f(r.s||{})}</td>`).join('');
-    return pre.map(mvRow).join('')+`<tr class="${off&&!r.pending?'off':''}${r.wip?' wk-now':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${r.st?`<span class="lgst" title="${r.st==='hot'?'Hot Streak: third straight week up':'Cold Streak: third straight week down'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${r.pending?'<span class="wip">Upcoming</span>':off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)+(r.wip==='live'?' <span class="wip on">Live</span>':'')}</td>
+    return pre.map(mvRow).join('')+`<tr class="${off&&!r.pending?'off':''}${r.wip?' wk-now':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${r.st?`<span class="lgst" data-tip-h="${r.st==='hot'?'🔥 Hot Streak starts':'❄️ Cold Streak starts'}" data-tip="${r.st==='hot'?'His third game in a row higher than the one before: the Hot Streak was earned this week.':'His third game in a row lower than the one before: the Cold Streak was earned this week.'}" aria-label="${r.st==='hot'?'Hot Streak earned this week':'Cold Streak earned this week'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${r.pending?'<span class="wip">Upcoming</span>':off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)+(r.wip==='live'?' <span class="wip on">Live</span>':'')}</td>
       <td>${r.owner?ownerChip(r.owner):'<span class="fa">Free agent</span>'}</td><td>${used}</td>${stats}</tr>`+post.map(mvRow).join('');
   }).join('');
   const posName={QB:'QBs',RB:'RBs',WR:'WRs',TE:'TEs',K:'kickers','D/ST':'defenses'}[c.pos]||'players';
   const html=`<div class="veil" id="veil"><article class="pcard" role="dialog" aria-modal="true" aria-labelledby="pc-name">
     <div class="pc-top" style="--tc:${TEAM_COLOR[nflThen]||'#243049'}">
       <div class="pc-pic" data-fb="${esc(initials(c.name))}"><img src="${esc(headshot(c))}" alt="" onerror="${imgFail}"></div>
-      <div class="pc-txt"><h2 class="pc-name" id="pc-name">${esc(c.name)}${streakOf(c)?`<span class="pc-streak" title="${esc(streakOf(c).text)}"> ${streakOf(c).icon}</span>`:''}</h2>
+      <div class="pc-txt"><h2 class="pc-name" id="pc-name">${esc(c.name)}${streakOf(c)?`<span class="pc-streak" data-tip-h="${esc(tipFor[streakOf(c).k](streakOf(c))[0])}" data-tip="${esc(tipFor[streakOf(c).k](streakOf(c))[1])}"> ${streakOf(c).icon}</span>`:''}</h2>
         ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='mvp'||b.k==='record'||b.k==='dayone'||b.k==='hot'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
         <div class="pc-sub">${esc(c.pos)} · ${esc(nflThen||'FA')} · ${S.owners} owner${S.owners===1?'':'s'} ${S.season===L.season?'this season':'in '+S.season}</div></div>
       <button class="pc-close" id="pc-close" aria-label="Close player card">✕</button>
