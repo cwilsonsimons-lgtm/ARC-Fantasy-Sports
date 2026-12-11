@@ -186,6 +186,8 @@ footer b{color:var(--ink-2)}
 .feat-art{position:relative}
 .abtn{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:9px 14px;border:2px solid var(--blue);border-radius:6px;background:#0A1020;color:var(--ink);cursor:pointer}
 .abtn:hover{border-color:var(--gold);color:var(--gold)} .abtn.gold{background:var(--gold);border-color:var(--gold);color:#1A1200} .abtn.red{border-color:#8E1408;color:#FF8A7A}
+.alink{color:inherit;text-decoration:underline;text-decoration-color:rgba(247,201,72,.5);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer}
+.alink:hover,.alink:focus-visible{color:var(--gold);text-decoration-color:var(--gold)}
 .aeb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 10px}
 .apast{margin-top:18px;text-align:center}.aempty .apast{margin-top:8px}
 .past-btn{background:none;border:0;cursor:pointer;font-family:var(--f-head);font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-size:14px}
@@ -481,6 +483,39 @@ function artEditor(A){
       ${canReset?`<button type="button" class="abtn" data-art="reset" data-key="${esc(A.key)}">Go back to the original</button>`:''}${A?`<button type="button" class="abtn red" data-art="hide" data-key="${esc(A.key)}">Hide this article</button>`:''}</div>
     ${artMsg?`<p class="amsg">${esc(artMsg)}</p>`:''}</form>`;
 }
+// Team and player names in an article are links: a team opens its team page, a player his card.
+// Teams match by name (current, past champions' names, and short forms like "the Longhorns");
+// players by full name, with or without a Jr./III. Built once, on first use.
+let linkRe=null, linkMap=null;
+function linkSetup(){
+  linkMap=new Map();
+  const norm=x=>String(x).replace(/[’‘]/g,"'").toLowerCase().trim();
+  const add=(name,v)=>{const n=norm(name);if(n.length>=6&&!linkMap.has(n))linkMap.set(n,v);};
+  const team=(name,o)=>{if(!name||!D.owners[o])return;const n=norm(name);
+    [n,n.replace(/^the /,''),n.replace(/ football$/,''),n.replace(/^texas /,'')].forEach(x=>add(x,{o}));};
+  for(const o of Object.values(D.owners)) team(o.team,o.id);
+  for(const c of D.champions||[]) for(const k of ['champ','runnerUp','third']) if(c[k]) team(c[k].team,c[k].owner);
+  for(const [id,c] of Object.entries(D.cards||{})){
+    if(!c||!c.name||['DEF','D/ST'].includes(c.pos)) continue;
+    add(c.name,{p:id}); const bare=c.name.replace(/ (Jr\.?|Sr\.?|II|III|IV|V)$/,''); if(bare!==c.name) add(bare,{p:id});
+  }
+  const terms=[...linkMap.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"['’]"));
+  linkRe=terms.length?new RegExp(`(^|[^A-Za-z0-9])(${terms.join('|')})(?![A-Za-z0-9])`,'gi'):null;
+}
+function linked(raw){
+  if(!linkMap) linkSetup();
+  const t=String(raw||''); if(!linkRe) return esc(t);
+  let out='', at=0; linkRe.lastIndex=0;
+  for(let m; (m=linkRe.exec(t)); ){
+    const start=m.index+m[1].length, word=m[2], v=linkMap.get(word.replace(/[’‘]/g,"'").toLowerCase());
+    if(!v) continue;
+    out+=esc(t.slice(at,start));
+    out+=v.o?`<a class="alink" href="team.html#${encodeURIComponent(owner(v.o).name)}">${esc(word)}</a>`
+            :`<span class="alink" data-pid="${esc(v.p)}" role="button" tabindex="0" aria-label="${esc(word)} player card">${esc(word)}</span>`;
+    at=start+word.length;
+  }
+  return out+esc(t.slice(at));
+}
 function article(){
   const L=allArticles();
   if(artOwner&&artEditing) return artEditor(artEditing==='new'?null:L.find(a=>a.key===artEditing)||null);
@@ -495,8 +530,8 @@ function article(){
   const left=Math.max(0,(14-(D.league.latestWeek||0))*2);  // regular season ends week 14
   race=`<aside class="race"><div class="rh">The race · ${left} games left</div><table><thead><tr><th>Seed</th><th>Team</th><th>W-L</th><th>Back</th></tr></thead><tbody>${T.map(t=>{const gb=t.seed<=6?'':`${Math.max(0,cut.w-t.w)}`;return `<tr class="${t.seed===6?'cut':''}${t.seed<=6?' in':''}"><td class="num">${t.seed}</td><td data-owner="${esc(t.owner)}">${esc(t.team)}</td><td class="num"><span data-sched="${esc(t.owner)}">${t.w}-${t.l}</span></td><td class="num">${t.seed<=6?'—':gb}</td></tr>`;}).join('')}</tbody></table><p>Top six make the playoffs; the top two get byes. Records count the weekly median game.</p></aside>`;
   }
-  const body=A.sections.map(s=>`${s.h?`<h3>${esc(s.h)}</h3>`:''}${(s.p||[]).map(x=>`<p>${esc(x)}</p>`).join('')}${s.list?`<ul>${s.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`).join('');
-  return `<article class="feat-art" id="art">${ob}<div class="ak">${esc(A.kicker)}</div><h2>${esc(A.title)}</h2><p class="dek">${esc(A.dek)}</p><div class="by">${esc(A.byline)} · Week ${A.week}, ${A.season}</div><div class="acols${race?'':' solo'}"><div class="abody">${body}</div>${race}</div>${pl}</article>`;
+  const body=A.sections.map(s=>`${s.h?`<h3>${esc(s.h)}</h3>`:''}${(s.p||[]).map(x=>`<p>${linked(x)}</p>`).join('')}${s.list?`<ul>${s.list.map(x=>`<li>${linked(x)}</li>`).join('')}</ul>`:''}`).join('');
+  return `<article class="feat-art" id="art">${ob}<div class="ak">${esc(A.kicker)}</div><h2>${esc(A.title)}</h2><p class="dek" data-nomark>${linked(A.dek)}</p><div class="by">${esc(A.byline)} · Week ${A.week}, ${A.season}</div><div class="acols${race?'':' solo'}"><div class="abody" data-nomark>${body}</div>${race}</div>${pl}</article>`;
 }
 function render(){
   const i=pickFromHash(), g=P.games[i];

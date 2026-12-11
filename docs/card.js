@@ -141,13 +141,13 @@ const bRank=k=>{const i=BADGE_ORDER.indexOf(k);return i<0?99:i;};
 const badgesOf=c=>[...(c&&c.badges||[])].sort((a,b)=>bRank(a.k)-bRank(b.k));
 
 // 🔥 / ❄️ after a player's name where the page shows him now (sections marked
-// data-now: this week, current rosters, this season's leaders), never in history
+// data-now: this week, current rosters, this season's leaders; not inside data-nomark, like article text), never in history
 // like old box scores, trades or records. It goes right after his name.
 function markStreaks(root){
   // Teams: 🔥 for 5+ wins in the last six games (three weeks, medians included), ❄️ for
   // 1 or fewer (data.teamStreaks), on team names (data-owner / data-team) in current sections.
   (root.querySelectorAll?root:document).querySelectorAll('[data-now] [data-owner],[data-now] [data-team]').forEach(el=>{
-    if(el.dataset.tstreak) return; el.dataset.tstreak='1';
+    if(el.dataset.tstreak||el.closest('[data-nomark]')) return; el.dataset.tstreak='1';
     const o=el.dataset.owner||el.dataset.team, s=D.teamStreaks&&D.teamStreaks[o]; if(!s) return;
     const i=document.createElement('i'); i.className='streak'; i.textContent=s.icon; setTip(i,(s.k==='hot'?tipFor.teamHot:tipFor.teamCold)(s)); i.setAttribute('aria-label',`${s.name}: ${s.text}`);
     const name=(D.owners[o]||{}).team, w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
@@ -156,7 +156,7 @@ function markStreaks(root){
     const lot=el.querySelector('.lotto'); lot?el.insertBefore(i,lot):el.appendChild(i);
   });
   (root.querySelectorAll?root:document).querySelectorAll('[data-now] [data-pid],[data-now][data-pid]').forEach(el=>{
-    if(el.closest('#veil')||el.dataset.streak) return;
+    if(el.closest('#veil')||el.closest('[data-nomark]')||el.dataset.streak) return;
     el.dataset.streak='1';
     const s=streakOf(D.cards&&D.cards[el.dataset.pid]); if(!s) return;
     const name=D.cards[el.dataset.pid].name, sp=name.indexOf(' ');
