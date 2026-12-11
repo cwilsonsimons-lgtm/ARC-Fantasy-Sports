@@ -338,6 +338,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-jefferson-strikes-first",
+      "season": 2026,
+      "week": 14,
+      "when": "Thursday night",
+      "title": "Jefferson Strikes First",
+      "blurb": "Justin Jefferson hit 17.3 on Thursday night, so Romosexual leads 4th and Downers 17.3-0 in the Game of the Week. Still a coin flip: Christian McCaffrey hasn't played yet.",
+      "image": "art/headlines/2026-w14-jefferson-strikes-first.webp",
+      "cutout": true,
+      "alt": "Justin Jefferson laughs and flexes with a football under his arm while Christian McCaffrey smirks back and rolls up his sleeve."
+    },
+    {
       "key": "2026-w14-two-spots-sleigh",
       "season": 2026,
       "week": 14,
