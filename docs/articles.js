@@ -1,10 +1,12 @@
-// Weekly preview articles for the matchup page (week.html), keyed "<season>-w<week>".
-// Hand-written from the league data; each shows only during its own week. The owner
+// Articles for the matchup page (week.html), keyed "<season>-w<week>" or "<season>-w<week>-<id>"
+// when a week has more than one. The newest for the current week shows first; every
+// article this season stays readable under "Past articles" (like the headlines). The owner
 // can edit an article on the page itself (saved to the site's database, articles/<key>);
 // tools/articles-live.mjs copies those edits back here for the public site.
 // Records count the weekly median game, so a team plays two games a week.
 window.RECORDS_ARTICLES = {
  "2026-w13": {
+  "posted": "2026-12-03",
   "kicker": "Week 13 preview",
   "title": "Two Spots, Six Teams, One Record on the Line",
   "dek": "Four teams are tied for fifth, two more refuse to die, and Saquon My Balls can break the league's single-season wins record against the team that set it.",
@@ -57,6 +59,7 @@ window.RECORDS_ARTICLES = {
   ]
  },
  "2026-w14": {
+  "posted": "2026-12-09",
   "kicker": "Week 13 recap",
   "title": "The Streak Dies, the Record Falls, and One Chair Is Left",
   "dek": "",

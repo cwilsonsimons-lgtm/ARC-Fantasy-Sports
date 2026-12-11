@@ -177,7 +177,7 @@ footer b{color:var(--ink-2)}
 .feat-art h2{margin:8px 0 6px;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(30px,4.6vw,52px);line-height:1;color:#fff;text-shadow:0 3px 0 #1B2C66}
 .feat-art .dek{margin:0;font-family:var(--f-head);font-size:19px;line-height:1.35;color:#DCE4F5}
 .feat-art .by{margin-top:10px;font-family:var(--f-head);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3)}
-.feat-art .acols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;margin-top:18px;align-items:start}
+.feat-art .acols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;margin-top:18px;align-items:start}.feat-art .acols.solo{grid-template-columns:minmax(0,1fr)}
 .feat-art .abody h3{margin:20px 0 6px;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:22px;color:var(--gold)}
 .feat-art .abody h3:first-child{margin-top:0}
 .feat-art .abody p,.feat-art .abody li{font-size:16px;line-height:1.6;color:var(--ink)}
@@ -186,7 +186,13 @@ footer b{color:var(--ink-2)}
 .feat-art{position:relative}
 .abtn{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:9px 14px;border:2px solid var(--blue);border-radius:6px;background:#0A1020;color:var(--ink);cursor:pointer}
 .abtn:hover{border-color:var(--gold);color:var(--gold)} .abtn.gold{background:var(--gold);border-color:var(--gold);color:#1A1200} .abtn.red{border-color:#8E1408;color:#FF8A7A}
-.aeb{position:absolute;top:14px;right:14px}
+.aeb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 10px}
+.apast{margin-top:18px;text-align:center}.aempty .apast{margin-top:8px}
+.past-btn{background:none;border:0;cursor:pointer;font-family:var(--f-head);font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-size:14px}
+.past{display:grid;gap:6px;max-width:640px;margin:12px auto 0;text-align:left}
+.past button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left}
+.past button:hover{border-color:rgba(247,201,72,.5)}.past b{font-family:var(--f-head);font-weight:600;text-transform:uppercase}.past span{color:var(--ink-2);white-space:nowrap}
+.aempty .aeb{position:static;justify-content:center}
 .aempty{margin:6px 0 20px;text-align:center}
 .aedit label{display:block;margin-top:12px;font-family:var(--f-head);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
 .aedit input,.aedit textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #2A3550;border-radius:6px;background:#05070D;color:var(--ink);font:16px/1.5 var(--f-body,system-ui);text-transform:none;letter-spacing:0}
@@ -194,7 +200,7 @@ footer b{color:var(--ink-2)}
 .ahelp{margin:8px 0 0;font-size:13px;color:var(--ink-3)} .ahelp b{color:var(--ink)}
 .abtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .amsg{margin:10px 0 0;font-size:14px;color:var(--gold)}
-@media (max-width:520px){.aeb{position:static;display:block;margin:0 0 10px auto}}
+@media (max-width:520px){.past button{flex-direction:column;gap:2px}}
 .race{position:sticky;top:90px;border:1px solid #1B2540;border-radius:10px;background:#070B16;padding:14px}
 .race .rh{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
 .race table{width:100%;border-collapse:collapse;font-size:14px}
@@ -419,7 +425,10 @@ const pickFromHash=()=>{const m=/^#m(\d+)$/.exec(location.hash);const i=m?+m[1]:
 // saved to the site's database (articles/<season>-w<week>) and everyone sees it.
 // Body text: a line starting "## " is a heading, "- " a bullet, a blank line ends a paragraph.
 const AKEY=`${P.season}-w${P.week}`;
-let artLive=null, artOwner=false, artEditing=false, artRef=null, artMsg='';
+// Every article this season is kept (like the headlines): the newest one for this week
+// shows first, and "Past articles" opens any earlier one. Keys are "<season>-w<week>",
+// or "<season>-w<week>-<id>" when a week has more than one (say a recap and a preview).
+let artLive={}, artOwner=false, artEditing=null, artDb=null, artMsg='', artSel=null, artPast=false;
 const toText=A=>A.body!=null?A.body:(A.sections||[]).map(s=>[s.h?'## '+s.h:'',...(s.p||[]),...(s.list||[]).map(x=>'- '+x)].filter(Boolean).join('\n\n')).join('\n\n');
 function parseBody(t){
   const out=[];let cur={h:null,p:[],list:[]};
@@ -437,37 +446,57 @@ function parseBody(t){
   }
   push(); return out;
 }
-function curArticle(){
-  let base=(window.RECORDS_ARTICLES||{})[AKEY]||null;
-  if(base&&base.removed) base=null;
-  if(base&&base.body!=null) base={...base,sections:parseBody(base.body)};
-  if(artLive&&artLive.removed) return null;
-  if(artLive) return {kicker:artLive.kicker||'',title:artLive.title||'',dek:artLive.dek||'',byline:artLive.byline||'',sections:parseBody(artLive.body),body:artLive.body};
-  return base;
+const artStr=v=>typeof v==='string'?v:'';
+const artWeek=(k,A)=>{const m=/^(\d{4})-w(\d{1,2})/.exec(k)||[];return {season:+(A&&A.season||m[1]),week:+(A&&A.week||m[2])};};
+// Every article this season, newest first: the site's own (articles.js) with the owner's
+// saved edits and new articles on top.
+function allArticles(){
+  const S=window.RECORDS_ARTICLES||{}, all={};
+  Object.keys(S).forEach((k,i)=>{all[k]={...S[k],_i:i};});
+  for(const [k,v] of Object.entries(artLive)){
+    if(!/^\d{4}-w\d{1,2}(-[a-z0-9]+)?$/.test(k)) continue;
+    const was=all[k];
+    all[k]=v.removed?{removed:true}:{kicker:artStr(v.kicker),title:artStr(v.title),dek:artStr(v.dek),byline:artStr(v.byline),body:artStr(v.body),
+      season:v.season,week:v.week,posted:artStr(v.posted)||(was&&was.posted)||artStr(v.updated),_i:was?was._i:1e6};
+  }
+  const out=[];
+  for(const [k,A] of Object.entries(all)){
+    if(!A||A.removed) continue;
+    const {season,week}=artWeek(k,A); if(season!==P.season) continue;
+    out.push({...A,key:k,season,week,sections:A.body!=null?parseBody(A.body):(A.sections||[])});
+  }
+  return out.sort((a,b)=>b.week-a.week||String(b.posted||'').localeCompare(String(a.posted||''))||b._i-a._i);
 }
 function artEditor(A){
   const v=A||{kicker:`Week ${P.week} preview`,title:'',dek:'',byline:'City Boys Dynasty desk',sections:[]};
-  return `<form class="feat-art aedit" id="aedit" autocomplete="off"><div class="ak">Editing · only you can see this</div>
+  const canReset=A&&artLive[A.key]&&(window.RECORDS_ARTICLES||{})[A.key];
+  return `<form class="feat-art aedit" id="aedit" data-key="${esc(A?A.key:'new')}" autocomplete="off"><div class="ak">${A?'Editing':'New article'} · only you can see this</div>
     <label>Kicker<input name="kicker" maxlength="60" value="${esc(v.kicker)}"></label>
     <label>Headline<input name="title" maxlength="120" value="${esc(v.title)}"></label>
     <label>Subheadline<textarea name="dek" rows="2" maxlength="400">${esc(v.dek)}</textarea></label>
     <label>Byline<input name="byline" maxlength="80" value="${esc(v.byline)}"></label>
     <label>Article<textarea name="body" rows="22">${esc(toText(v))}</textarea></label>
-    <p class="ahelp">Start a line with <b>## </b> for a section heading and <b>- </b> for a bullet. Leave a blank line between paragraphs.</p>
-    <div class="abtns"><button type="submit" class="abtn gold">Save</button><button type="button" class="abtn" data-art="cancel">Cancel</button>
-      ${artLive?'<button type="button" class="abtn" data-art="reset">Go back to the original</button>':''}<button type="button" class="abtn red" data-art="hide">${A?'Hide the article':'Keep it hidden'}</button></div>
+    <p class="ahelp">Start a line with <b>## </b> for a section heading and <b>- </b> for a bullet. Leave a blank line between paragraphs.${A?'':` It goes up as Week ${P.week}'s newest article, and the older ones stay under Past articles.`}</p>
+    <div class="abtns"><button type="submit" class="abtn gold">${A?'Save':'Post it'}</button><button type="button" class="abtn" data-art="cancel">Cancel</button>
+      ${canReset?`<button type="button" class="abtn" data-art="reset" data-key="${esc(A.key)}">Go back to the original</button>`:''}${A?`<button type="button" class="abtn red" data-art="hide" data-key="${esc(A.key)}">Hide this article</button>`:''}</div>
     ${artMsg?`<p class="amsg">${esc(artMsg)}</p>`:''}</form>`;
 }
 function article(){
-  const A=curArticle();
-  if(artOwner&&artEditing) return artEditor(A);
-  const editBtn=artOwner?`<button type="button" class="abtn aeb" data-art="edit">${A?'Edit article':'Write this week\'s article'}</button>`:'';
-  if(!A) return editBtn?`<div class="aempty">${editBtn}</div>`:'';
+  const L=allArticles();
+  if(artOwner&&artEditing) return artEditor(artEditing==='new'?null:L.find(a=>a.key===artEditing)||null);
+  const A=(artSel&&L.find(a=>a.key===artSel))||L.find(a=>a.week===P.week)||null;
+  const past=L.filter(a=>a!==A);
+  const ob=artOwner?`<div class="aeb">${A?`<button type="button" class="abtn" data-art="edit" data-key="${esc(A.key)}">Edit article</button>`:''}<button type="button" class="abtn gold" data-art="new">Write a new article</button></div>`:'';
+  const pl=past.length?`<div class="apast"><button type="button" class="past-btn" data-art="past" aria-expanded="${artPast}">${artPast?'Past articles ▾':'Past articles ▸'}</button>${artPast?`<div class="past">${past.map(x=>`<button type="button" data-art="open" data-key="${esc(x.key)}"><b>${esc(x.title||'Untitled')}</b><span>${esc(x.kicker||'Week '+x.week)}</span></button>`).join('')}</div>`:''}</div>`:'';
+  if(!A) return ob||pl?`<div class="aempty">${ob}${pl}</div>`:'';
+  let race='';
+  if(A.week===P.week){
   const T=Object.values(D.teams||{}).sort((a,b)=>a.seed-b.seed), cut=T[5]||{w:0};
   const left=Math.max(0,(14-(D.league.latestWeek||0))*2);  // regular season ends week 14
-  const race=`<aside class="race"><div class="rh">The race · ${left} games left</div><table><thead><tr><th>Seed</th><th>Team</th><th>W-L</th><th>Back</th></tr></thead><tbody>${T.map(t=>{const gb=t.seed<=6?'':`${Math.max(0,cut.w-t.w)}`;return `<tr class="${t.seed===6?'cut':''}${t.seed<=6?' in':''}"><td class="num">${t.seed}</td><td data-owner="${esc(t.owner)}">${esc(t.team)}</td><td class="num"><span data-sched="${esc(t.owner)}">${t.w}-${t.l}</span></td><td class="num">${t.seed<=6?'—':gb}</td></tr>`;}).join('')}</tbody></table><p>Top six make the playoffs; the top two get byes. Records count the weekly median game.</p></aside>`;
+  race=`<aside class="race"><div class="rh">The race · ${left} games left</div><table><thead><tr><th>Seed</th><th>Team</th><th>W-L</th><th>Back</th></tr></thead><tbody>${T.map(t=>{const gb=t.seed<=6?'':`${Math.max(0,cut.w-t.w)}`;return `<tr class="${t.seed===6?'cut':''}${t.seed<=6?' in':''}"><td class="num">${t.seed}</td><td data-owner="${esc(t.owner)}">${esc(t.team)}</td><td class="num"><span data-sched="${esc(t.owner)}">${t.w}-${t.l}</span></td><td class="num">${t.seed<=6?'—':gb}</td></tr>`;}).join('')}</tbody></table><p>Top six make the playoffs; the top two get byes. Records count the weekly median game.</p></aside>`;
+  }
   const body=A.sections.map(s=>`${s.h?`<h3>${esc(s.h)}</h3>`:''}${(s.p||[]).map(x=>`<p>${esc(x)}</p>`).join('')}${s.list?`<ul>${s.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`).join('');
-  return `<article class="feat-art">${editBtn}<div class="ak">${esc(A.kicker)}</div><h2>${esc(A.title)}</h2><p class="dek">${esc(A.dek)}</p><div class="by">${esc(A.byline)} · Week ${P.week}, ${P.season}</div><div class="acols"><div class="abody">${body}</div>${race}</div></article>`;
+  return `<article class="feat-art" id="art">${ob}<div class="ak">${esc(A.kicker)}</div><h2>${esc(A.title)}</h2><p class="dek">${esc(A.dek)}</p><div class="by">${esc(A.byline)} · Week ${A.week}, ${A.season}</div><div class="acols${race?'':' solo'}"><div class="abody">${body}</div>${race}</div>${pl}</article>`;
 }
 function render(){
   const i=pickFromHash(), g=P.games[i];
@@ -477,34 +506,45 @@ function render(){
     `<footer><span><b>City Boys Dynasty</b> · Week ${P.week}, ${P.season}</span><span>Lineups and scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
   document.getElementById('mpick').addEventListener('change',e=>{const v=e.target.value;e.target.blur();setTimeout(()=>{location.hash='m'+v;});});
 }
-// Article editing (owner only).
+// Articles from the site's database: the owner's edits and new articles (owner writes only).
 (async()=>{
   if(!window.claude||typeof window.claude.use!=='function') return;
   const db=await window.claude.use('db'); if(!db) return;
-  artRef=db.doc('articles/'+AKEY);
-  artRef.onSnapshot(s=>{if(s.metadata&&s.metadata.hasPendingWrites) return;artLive=s.exists?s.data():null;if(!artEditing){const y=scrollY;render();scrollTo(0,y);}},()=>{});
+  artDb=db;
+  db.collection('articles').onSnapshot(s=>{
+    if(s.metadata&&s.metadata.hasPendingWrites) return;
+    const m={}; for(const d of s.docs) if(d.exists){const x=d.data();if(x&&typeof x==='object')m[d.id]=x;}
+    artLive=m; if(!artEditing){const y=scrollY;render();scrollTo(0,y);}
+  },()=>{});
   const user=await window.claude.use('user'); artOwner=!!(user&&await user.isOwner());
   if(artOwner){const y=scrollY;render();scrollTo(0,y);}
 })();
-const artSave=async body=>{
-  if(!artRef||!artOwner) return;
+const artSave=async(key,body)=>{
+  if(!artDb||!artOwner) return;
+  const k=key==='new'?`${AKEY}-${Date.now().toString(36)}`:key;
+  const prev=allArticles().find(a=>a.key===k), now=new Date().toISOString();
+  const {season,week}=key==='new'?{season:P.season,week:P.week}:artWeek(k,prev);
+  const doc={...body,season,week,posted:(prev&&prev.posted)||now,updated:now};
   artMsg='Saving…';
-  try{await artRef.set({...body,season:P.season,week:P.week,updated:new Date().toISOString()});artLive=body;artEditing=false;artMsg='';}
+  try{await artDb.doc('articles/'+k).set(doc);artLive={...artLive,[k]:doc};artEditing=null;artSel=body.removed?null:k;artMsg='';}
   catch(err){artMsg='Could not save: '+(err&&err.message||err);}
   const y=scrollY;render();scrollTo(0,y);
 };
 app.addEventListener('submit',e=>{
   if(e.target.id!=='aedit') return; e.preventDefault();
   const f=new FormData(e.target), g=k=>String(f.get(k)||'').trim();
-  artSave({kicker:g('kicker'),title:g('title'),dek:g('dek'),byline:g('byline'),body:String(f.get('body')||'')});
+  artSave(e.target.dataset.key,{kicker:g('kicker'),title:g('title'),dek:g('dek'),byline:g('byline'),body:String(f.get('body')||'')});
 });
 app.addEventListener('click',e=>{
   const a=e.target.closest('[data-art]'); if(!a) return; e.stopPropagation();
-  const k=a.dataset.art, y=scrollY;
-  if(k==='edit'){artEditing=true;artMsg='';}
-  else if(k==='cancel'){artEditing=false;artMsg='';}
-  else if(k==='hide'){if(confirm('Hide this week\'s article for everyone?')) artSave({removed:true});return;}
-  else if(k==='reset'){if(confirm('Throw away your edits and show the original article?')){artMsg='Saving…';artRef.delete().then(()=>{artLive=null;artEditing=false;artMsg='';render();scrollTo(0,y);},err=>{artMsg='Could not save: '+(err&&err.message||err);render();});}return;}
+  const k=a.dataset.art, key=a.dataset.key, y=scrollY;
+  if(k==='edit'){artEditing=key;artMsg='';}
+  else if(k==='new'){artEditing='new';artMsg='';}
+  else if(k==='cancel'){artEditing=null;artMsg='';}
+  else if(k==='past'){artPast=!artPast;}
+  else if(k==='open'){artSel=key;artPast=false;render();const el=document.getElementById('art');if(el)el.scrollIntoView({block:'start'});return;}
+  else if(k==='hide'){if(confirm('Hide this article for everyone?')) artSave(key,{removed:true});return;}
+  else if(k==='reset'){if(confirm('Throw away your edits and show the original article?')){artMsg='Saving…';artDb.doc('articles/'+key).delete().then(()=>{const m={...artLive};delete m[key];artLive=m;artEditing=null;artMsg='';render();scrollTo(0,y);},err=>{artMsg='Could not save: '+(err&&err.message||err);render();});}return;}
   render();scrollTo(0,y);
 },true);
 app.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||e.target.closest('[data-pid],[data-sched],a'))return;location.hash='m'+b.dataset.pick;window.scrollTo(0,0);});
