@@ -261,7 +261,7 @@ function html(){
     ${order()}${tools}${editor()}${board()}
     ${oddsEditor()}${cardModal()}<div class="rb-tip" id="rb-tip" role="tooltip" hidden></div>`;
 }
-// The betting favorites and the declared list stay further down the page.
+// The betting favorites and the declared list, right under the numbers.
 const moreHtml = () => favs() + declared();
 
 // ---------- actions ----------

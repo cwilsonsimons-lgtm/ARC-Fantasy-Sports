@@ -565,7 +565,7 @@ function past(){
 }
 
 function render(){
-  app.innerHTML=`<div id="rumble" class="rumble lead">${RU.html()}</div>`+bowl()+meet()+current()+`<div id="rumble-more" class="rumble">${RU.moreHtml()}</div>`+mockDraft()+classBoard()+past()+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+  app.innerHTML=`<div id="rumble" class="rumble lead">${RU.html()}</div><div id="rumble-more" class="rumble">${RU.moreHtml()}</div>`+bowl()+meet()+current()+mockDraft()+classBoard()+past()+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
   RU.bind(document.getElementById('rumble')); RU.bind(document.getElementById('rumble-more'));
 }
 // Mock version picker: blur and redraw once the picker closes (iOS).
