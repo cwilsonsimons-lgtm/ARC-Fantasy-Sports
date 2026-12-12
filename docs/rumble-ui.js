@@ -237,10 +237,38 @@ function countdown(){
   const live = !cdParts();
   return `<div class="cd${live ? ' now' : ''}"><div class="cd-h">${live ? (done ? 'The numbers are being revealed' : 'Reveal time') : 'Numbers revealed in'}</div>
     ${live ? `<p class="cd-live">${done ? `${done} of ${TOTAL} numbers out. Stay on this page: each one pops up as it's drawn.` : "It's time. Stay on this page: each number pops up as it's drawn."}</p>` : `<div class="cd-t" data-cd role="timer" aria-live="off">${cdCells()}</div>`}
-    <p class="cd-w">${esc(whenText())}</p>${form || setBtn}</div>`;
+    <p class="cd-w">${esc(whenText())}</p>${form || `<div class="cd-btns">${setBtn}${autoHtml()}</div>`}</div>`;
 }
+// Auto-reveal: with it on, this device draws the numbers by itself once the countdown
+// hits zero, one every AUTO_GAP, while the page stays open (the owner can walk away).
+// It's a setting for this device only (localStorage), and it keeps the screen awake
+// where the browser allows it. Turn it on on one device.
+const AUTO_GAP = 15000, AUTO_KEY = () => `cbd-lottery-auto-${L.season}`;
+let auto = false, lastAuto = 0, wake = null;
+function loadAuto(){ try { auto = localStorage.getItem(AUTO_KEY()) === '1'; } catch (e) { auto = false; } }
+function setAuto(on){
+  auto = on; try { on ? localStorage.setItem(AUTO_KEY(), '1') : localStorage.removeItem(AUTO_KEY()); } catch (e) {}
+  if (on) keepAwake(); else if (wake) { wake.release().catch(() => {}); wake = null; }
+  onChange();
+}
+async function keepAwake(){
+  if (!auto || !canWrite || wake || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } catch (e) {}
+}
+document.addEventListener('visibilitychange', keepAwake);
+function autoTick(){
+  if (!auto || !canWrite || !S.revealAt || Date.parse(S.revealAt) > Date.now()) return;
+  if (assigned() >= TOTAL) { setAuto(false); return; }
+  if (drawing || Date.now() - lastAuto < AUTO_GAP) return;
+  lastAuto = Date.now(); drawNext();
+}
+const autoHtml = () => !canWrite || !S.revealAt ? '' :
+  `<button type="button" class="rbtn${auto ? ' gold' : ''}" data-act="auto" aria-pressed="${auto}">Auto-reveal: ${auto ? 'On' : 'Off'}</button>` +
+  (auto ? `<p class="cd-auto">On for this device: at the countdown it draws a number every ${AUTO_GAP / 1000} seconds by itself. Keep this page open on screen and the device plugged in and awake. Turn it on on one device only.</p>` : '');
+
 // Tick the clock without re-rendering the section (so editing isn't interrupted).
 setInterval(() => {
+  if (S) autoTick();
   const el = document.querySelector('[data-cd]'); if (!el || !S || !S.revealAt) return;
   if (!cdParts()) { onChange(); return; }
   el.innerHTML = cdCells();
@@ -366,6 +394,7 @@ function onClick(e){
   if (act === 'cardclose') { cardOpen = null; onChange(); return; }
   if (!canWrite) return;
   if (act === 'edit') { editing = !editing; sel = null; onChange(); }
+  else if (act === 'auto') setAuto(!auto);
   else if (act === 'cdset') { cdEdit = true; onChange(); const f = document.getElementById('rb-when'); f && f.focus(); }
   else if (act === 'cdcancel') { cdEdit = false; onChange(); }
   else if (act === 'cdclear') { S.revealAt = null; cdEdit = false; changed(); }
@@ -428,7 +457,7 @@ function init(o){
   ({ L, owner, logoSrc, esc, onChange } = o);
   TEAMS = L.entries; TOTAL = TEAMS.reduce((t, e) => t + e.balls, 0) || 30;
   S = clean(window.LOTTERY_LIVE && String(window.LOTTERY_LIVE.season) === String(L.season) ? window.LOTTERY_LIVE : null);
-  seen = drawKey();
+  seen = drawKey(); loadAuto();
   // The live record, when this view can reach the site's database.
   (async () => {
     if (!window.claude || typeof window.claude.use !== 'function') return;
@@ -447,6 +476,7 @@ function init(o){
     }, () => {});
     const user = await window.claude.use('user');
     canWrite = !!(user && await user.isOwner());
+    keepAwake();
     onChange();
   })();
 }
