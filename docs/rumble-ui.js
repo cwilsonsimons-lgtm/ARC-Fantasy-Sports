@@ -22,7 +22,7 @@ let S, TEAMS = [], TOTAL = 30;
 let canWrite = false, editing = false, view = 'number', sel = null, dbRef = null, live = false, oddsOpen = false, cardOpen = null;
 let saveTimer = null, saving = Promise.resolve(), status = '';
 
-const blank = () => ({ season: +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {}, draws: [] });
+const blank = () => ({ season: +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {}, draws: [], seal: null });
 function cleanOdds(o){
   if (!o || !Array.isArray(o.list)) return null;
   const list = o.list.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[0].trim() && +x[1] > 1).map(x => [x[0].trim(), +x[1]]);
@@ -36,6 +36,9 @@ function clean(o){
   s.elims = (Array.isArray(o.elims) ? o.elims : []).map(Number).filter((n, i, a) => s.nums[n] && a.indexOf(n) === i);
   // Numbers drawn one at a time with "Draw next number", in the order they came out.
   s.draws = (Array.isArray(o.draws) ? o.draws : []).map(Number).filter((n, i, a) => s.nums[n] && a.indexOf(n) === i);
+  // A sealed draw: only its code is public until the last number is revealed; then the salt
+  // comes out so every viewer can check the revealed numbers against the code.
+  if (o.seal && typeof o.seal.code === 'string') s.seal = { code: o.seal.code.slice(0, 12), at: String(o.seal.at || ''), ...(typeof o.seal.salt === 'string' ? { salt: o.seal.salt.slice(0, 64) } : {}) };
   s.odds = cleanOdds(o.odds);
   s.declared = (Array.isArray(o.declared) ? o.declared : []).filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 60));
   for (const [k, v] of Object.entries(o.cards || {})) if (typeof v === 'string' && v.trim()) s.cards[norm(k)] = v.trim().slice(0, 400);
@@ -138,7 +141,7 @@ function tile(n){
   const cls = ['rt', k ? 'has' : 'open', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : ''].join(' ');
   return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}" aria-label="Number ${n}${winsAt(n).length ? `, ${winsAt(n).length} past Rumble win${winsAt(n).length > 1 ? 's' : ''}` : ''}">
     <span class="rn num">${n}</span>
-    ${k ? `<span class="rtm">${tcrest(t)}<span>${esc(via(t) ? t.holderTeam : t.team)}</span></span>${via(t) ? `<span class="rvia">via ${esc(t.team)}</span>` : ''}` : '<span class="rtm none">Not drawn</span>'}
+    ${k ? `<span class="rtm">${tcrest(t)}<span>${esc(via(t) ? t.holderTeam : t.team)}</span></span>${via(t) ? `<span class="rvia">via ${esc(t.team)}</span>` : ''}` : `<span class="rtm none">${sealOpen() ? 'Sealed' : 'Not drawn'}</span>`}
     ${nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}</button>`;
 }
 function editor(){
@@ -218,13 +221,14 @@ function html(){
   const tools = editing ? `<div class="rb-tools">
       <button type="button" class="rbtn" data-act="undo"${S.elims.length ? '' : ' disabled'}>Undo last elimination</button>
       <button type="button" class="rbtn" data-act="undodraw"${S.draws.length ? '' : ' disabled'}>Undo last draw</button>
-      <button type="button" class="rbtn" data-act="fill"${done < TOTAL ? '' : ' disabled'}>Draw the rest at random</button>
+      <button type="button" class="rbtn" data-act="fill"${done < TOTAL && !sealOpen() ? '' : ' disabled'}>Draw the rest at random</button>
+      ${sealOpen() ? '<button type="button" class="rbtn red" data-act="breakseal">Break the seal</button>' : ''}
       <button type="button" class="rbtn" data-act="clearall">Reset numbers</button></div>` : '';
   return `<div class="sh"><h2>Royal Rumble numbers</h2><span class="rb-hd">
       <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
-      ${canWrite && done < TOTAL ? '<button type="button" class="rbtn gold" data-act="drawnext">Draw next number</button>' : ''}
+      ${ownerButtons(done)}
       ${canWrite ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
-    <p class="srcs rb-stat">${editing ? '' : 'Hover or tap a number to see who has won the Rumble from it. ★ = past wins. '}${done ? `${done} of ${TOTAL} numbers drawn${lastDrawn()} · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(tname(t))} ${t.balls}`).join(', ')} entries.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite ? ' · Last saved copy' : ''}</p>
+    <p class="srcs rb-stat">${editing ? '' : 'Hover or tap a number to see who has won the Rumble from it. ★ = past wins. '}${sealLine()}${done ? `${done} of ${TOTAL} numbers ${S.seal ? 'revealed' : 'drawn'}${lastDrawn()} · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(tname(t))} ${t.balls}`).join(', ')} entries.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite ? ' · Last saved copy' : ''}</p>
     ${order()}${tools}${editor()}${board()}
     ${favs()}${declared()}${oddsEditor()}${cardModal()}<div class="rb-tip" id="rb-tip" role="tooltip" hidden></div>`;
 }
@@ -243,10 +247,10 @@ const pickRandom = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const drawKey = () => S.draws.length + ':' + (S.draws[S.draws.length - 1] || '');
 function lastDrawn(){
   const n = S.draws[S.draws.length - 1], t = n && S.nums[n] && team(S.nums[n]);
-  return t && assigned() < TOTAL ? ` · last drawn: <b>#${n} to ${esc(tname(t))}</b>` : '';
+  return t && assigned() < TOTAL ? ` · last ${S.seal ? 'revealed' : 'drawn'}: <b>#${n} to ${esc(tname(t))}</b>` : '';
 }
 function drawNext(){
-  if (!canWrite || drawing) return;
+  if (!canWrite || drawing || S.seal) return;
   const pool = [];
   for (const t of TEAMS) for (let i = numsFor(t.owner).length; i < t.balls; i++) pool.push(t.owner);
   const n = Array.from({ length: TOTAL }, (_, i) => TOTAL - i).find(x => !S.nums[x]);
@@ -258,6 +262,7 @@ function drawNext(){
 function undoDraw(){
   const n = S.draws.pop(); if (!n) return;
   delete S.nums[n]; delete S.entrants[n]; S.elims = S.elims.filter(x => x !== n);
+  if (S.seal && S.seal.salt && local && local.code === S.seal.code) S.seal = { code: S.seal.code, at: S.seal.at };
   seen = drawKey(); closeDraw(); changed();
 }
 
@@ -277,7 +282,7 @@ function reveal(n, k, animate){
     <div class="rb-dk">Number</div><div class="rb-dn num">${n}</div><div class="rb-dk">goes to</div>
     <div class="rb-dt" aria-live="polite"><span class="rb-dlg"></span><b></b></div><div class="rb-dv"></div>
     <p class="rb-dl"></p>
-    <div class="rb-edb">${canWrite ? '<button type="button" class="rbtn gold" data-d="next" hidden>Draw next number</button>' : ''}<button type="button" class="rbtn" data-d="close">Close</button></div></div>`;
+    <div class="rb-edb">${canWrite && (!S.seal || mySeal()) ? `<button type="button" class="rbtn gold" data-d="next" hidden>${mySeal() ? 'Reveal next number' : 'Draw next number'}</button>` : ''}<button type="button" class="rbtn" data-d="close">Close</button></div></div>`;
   document.body.appendChild(ov);
   const box = ov.querySelector('.rb-dbox'), nm = ov.querySelector('.rb-dt b'), lg = ov.querySelector('.rb-dlg');
   const show = x => { nm.innerHTML = name(x); lg.innerHTML = crestOf(x); box.style.setProperty('--tc', colorOf(x.owner)); };
@@ -285,11 +290,11 @@ function reveal(n, k, animate){
     drawing = false; show(t); box.classList.add('won');
     ov.querySelector('.rb-dv').textContent = via(t) ? `via ${t.team}${/s$/i.test(t.team) ? '’' : '’s'} pick` : '';
     const left = TOTAL - assigned(), mine = numsFor(k).length;
-    ov.querySelector('.rb-dl').textContent = `${mine} of ${t.balls} entries drawn · ${left ? `${left} number${left === 1 ? '' : 's'} left` : 'every number is drawn'}`;
+    ov.querySelector('.rb-dl').textContent = `${mine} of ${t.balls} entries ${S.seal ? 'revealed' : 'drawn'} · ${left ? `${left} number${left === 1 ? '' : 's'} left` : `every number is ${S.seal ? 'revealed' : 'drawn'}`}`;
     const nx = ov.querySelector('[data-d="next"]'); if (nx && left) { nx.hidden = false; nx.focus(); }
   };
   ov.addEventListener('click', e => {
-    if (e.target.closest('[data-d="next"]')) drawNext();
+    if (e.target.closest('[data-d="next"]')) (mySeal() ? revealNext : drawNext)();
     else if (e.target === ov || e.target.closest('[data-d="close"]')) closeDraw();
   });
   if (!animate || TEAMS.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) { land(); return; }
@@ -304,6 +309,69 @@ function reveal(n, k, animate){
   step();
 }
 if (!window.__rbDrawKey) { window.__rbDrawKey = 1; addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('rb-draw')) closeDraw(); }); }
+
+// ---------- the sealed draw ----------
+// "Seal the draw" draws every open number at once, counting down from 30, and keeps
+// the result only on the owner's device (localStorage), so nobody can peek at it in
+// the shared record. The shared record gets a short code: the first 8 characters of
+// a SHA-256 of the whole draw plus a random salt. "Reveal next number" then makes
+// the numbers public from 1 up. After the last one, the salt is published and every
+// viewer's page checks that the revealed numbers give the same code, which shows the
+// draw wasn't changed halfway. The odds are the same as drawing live.
+const SEAL_KEY = () => `cbd-lottery-seal-${L.season}`;
+let local = null, verdict = null;   // local = { code, salt, nums } on the device that sealed
+function loadLocal(){ try { const v = JSON.parse(localStorage.getItem(SEAL_KEY()) || 'null'); local = v && v.code && v.nums && v.salt ? v : null; } catch (e) { local = null; } }
+function saveLocal(){ try { local ? localStorage.setItem(SEAL_KEY(), JSON.stringify(local)) : localStorage.removeItem(SEAL_KEY()); return true; } catch (e) { return false; } }
+const mySeal = () => !!(S.seal && !S.seal.salt && local && local.code === S.seal.code);
+const sealOpen = () => !!(S.seal && !S.seal.salt);
+const fmtCode = h => h.slice(0, 4) + '-' + h.slice(4, 8);
+async function digest(nums, salt){
+  const text = `${L.season}|${Array.from({ length: TOTAL }, (_, i) => `${i + 1}=${nums[i + 1] || ''}`).join(',')}|${salt}`;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return fmtCode([...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase());
+}
+let sealNote = '';
+async function sealDraw(){
+  if (!canWrite || S.seal || assigned() >= TOTAL) return;
+  const nums = { ...S.nums }, pool = [];
+  for (const t of TEAMS) for (let i = numsFor(t.owner).length; i < t.balls; i++) pool.push(t.owner);
+  for (let n = TOTAL; n >= 1 && pool.length; n--) if (!nums[n]) nums[n] = pool.splice(pickRandom(pool.length), 1)[0];
+  const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const code = await digest(nums, salt);
+  local = { code, salt, nums }; sealNote = saveLocal() ? '' : 'This browser could not store the sealed draw: keep this page open until every number is revealed.';
+  S.seal = { code, at: new Date().toISOString() }; verdict = null; changed();
+}
+function revealNext(){
+  if (!mySeal() || drawing) return;
+  const n = Array.from({ length: TOTAL }, (_, i) => i + 1).find(x => !S.nums[x] && local.nums[x]);
+  if (!n) return;
+  S.nums[n] = local.nums[n]; S.draws.push(n); seen = drawKey();
+  if (assigned() >= TOTAL) S.seal = { ...S.seal, salt: local.salt };   // last one: publish the salt
+  reveal(n, S.nums[n], true); changed();
+}
+function breakSeal(){ S.seal = null; local = null; saveLocal(); verdict = null; closeDraw(); changed(); }
+// After the last reveal: does the revealed draw match the code everyone saw?
+function checkSeal(){
+  if (!S.seal || !S.seal.salt || assigned() < TOTAL) { verdict = null; return; }
+  const key = S.seal.code + S.seal.salt + JSON.stringify(S.nums);
+  if (verdict && verdict.key === key) return;
+  verdict = { key, ok: null };
+  digest(S.nums, S.seal.salt).then(c => { if (verdict && verdict.key === key) { verdict.ok = c === S.seal.code; onChange(); } }, () => {});
+}
+function sealLine(){
+  if (!S.seal) return '';
+  checkSeal();
+  const c = `<b>${esc(S.seal.code)}</b>`;
+  if (S.seal.salt && assigned() >= TOTAL) return verdict && verdict.ok === true ? `Sealed draw ${c} checked: every number matches the code. · `
+    : verdict && verdict.ok === false ? `Sealed draw ${c}: the revealed numbers do <b>not</b> match the code. · ` : `Sealed draw ${c} · checking… · `;
+  return `The draw is sealed: code ${c}. Numbers are revealed from 1 up. · ${canWrite && !mySeal() ? 'The sealed draw is on the device that sealed it; reveal from there (or break the seal in Edit lottery). · ' : ''}${mySeal() && sealNote ? `<b>${esc(sealNote)}</b> · ` : ''}`;
+}
+function ownerButtons(done){
+  if (!canWrite || done >= TOTAL) return '';
+  if (mySeal()) return '<button type="button" class="rbtn gold" data-act="revealnext">Reveal next number</button>';
+  if (S.seal) return '';
+  return '<button type="button" class="rbtn gold" data-act="seal">Seal the draw</button><button type="button" class="rbtn" data-act="drawnext">Draw live</button>';
+}
 
 function fillRandom(){
   const pool = [];
@@ -336,9 +404,12 @@ function onClick(e){
   else if (act === 'elim') { if (isOut(sel)) S.elims = S.elims.filter(x => x !== sel); else S.elims.push(sel); changed(); }
   else if (act === 'undo') { S.elims.pop(); changed(); }
   else if (act === 'drawnext') drawNext();
+  else if (act === 'revealnext') revealNext();
+  else if (act === 'seal') confirmTwice(a, act, sealDraw);
+  else if (act === 'breakseal') confirmTwice(a, act, breakSeal);
   else if (act === 'undodraw') confirmTwice(a, act, undoDraw);
-  else if (act === 'fill') confirmTwice(a, act, fillRandom);
-  else if (act === 'clearall') confirmTwice(a, act, () => { S.nums = {}; S.entrants = {}; S.elims = []; S.draws = []; sel = null; closeDraw(); changed(); });
+  else if (act === 'fill' && !sealOpen()) confirmTwice(a, act, fillRandom);
+  else if (act === 'clearall') confirmTwice(a, act, () => { S.nums = {}; S.entrants = {}; S.elims = []; S.draws = []; S.seal = null; local = null; saveLocal(); sel = null; closeDraw(); changed(); });
   else if (act === 'odds') { oddsOpen = true; onChange(); }
   else if (act === 'oclose') { oddsOpen = false; onChange(); }
   else if (act === 'oadd') { const box = root.querySelector('.rb-ors'); box.insertAdjacentHTML('beforeend', '<div class="rb-or"><input type="text" class="on" maxlength="60" placeholder="Wrestler"><input type="text" class="oo num" maxlength="8" placeholder="+250"><button type="button" class="rbtn" data-act="odel" aria-label="Remove">×</button></div>'); box.lastElementChild.querySelector('input').focus(); }
@@ -387,7 +458,7 @@ function init(o){
   ({ L, owner, logoSrc, esc, onChange } = o);
   TEAMS = L.entries; TOTAL = TEAMS.reduce((t, e) => t + e.balls, 0) || 30;
   S = clean(window.LOTTERY_LIVE && String(window.LOTTERY_LIVE.season) === String(L.season) ? window.LOTTERY_LIVE : null);
-  seen = drawKey();
+  seen = drawKey(); loadLocal();
   // The live record, when this view can reach the site's database.
   (async () => {
     if (!window.claude || typeof window.claude.use !== 'function') return;
