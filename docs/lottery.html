@@ -308,6 +308,17 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .rb-box{width:min(520px,100%);background:#0B1020;border:2px solid #3B63D9;border-radius:14px;padding:18px;display:grid;gap:12px}
 .rb-box h3{margin:0;font:700 22px var(--f-head);text-transform:uppercase} .rb-box h3 small{font-size:12px;color:var(--gold);letter-spacing:1px}
 .rb-box p{margin:0}
+.rb-dbox{width:min(400px,100%);text-align:center;justify-items:center;gap:6px;padding:26px 20px 20px;border-color:var(--tc);box-shadow:0 0 0 1px var(--tc),0 0 40px -8px var(--tc);transition:border-color .1s,box-shadow .1s}
+.rb-dk{font:700 12px var(--f-head);letter-spacing:2px;text-transform:uppercase;color:var(--ink-2)}
+.rb-dn{font-family:var(--f-pixel);font-size:64px;line-height:1.1;color:var(--gold);text-shadow:0 0 18px rgba(247,201,72,.45)}
+.rb-dt{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font:700 26px var(--f-head);text-transform:uppercase;color:var(--tc);overflow-wrap:anywhere}
+.rb-dlg img{width:44px;height:44px;object-fit:contain;display:block}
+.rb-dv{font:600 13px var(--f-head);color:var(--ink-2);min-height:16px}
+.rb-dl{color:var(--ink-2);font-size:14px;min-height:20px}
+.rb-dbox.won .rb-dt{animation:rbpop .45s ease-out}
+.rb-dbox .rb-edb{justify-content:center;margin-top:6px}
+@keyframes rbpop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.rb-dbox.won .rb-dt{animation:none}}
 .rb-about{line-height:1.45}
 .rb-meta{font-size:13px;color:var(--ink-2)} .rb-meta span{display:inline-block;min-width:96px;font:700 11px var(--f-head);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3)}
 .rb-ors{display:grid;gap:8px}

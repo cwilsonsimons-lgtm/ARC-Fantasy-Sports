@@ -14,7 +14,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = process.argv[2];
 if (!src) { console.error('Usage: node tools/lottery-live.mjs <live.json>'); process.exit(1); }
 let d = JSON.parse(fs.readFileSync(src, 'utf8')); d = d.data || d;
-const keep = { season: d.season, nums: d.nums || {}, entrants: d.entrants || {}, elims: d.elims || [], odds: d.odds || null,
+const keep = { season: d.season, nums: d.nums || {}, entrants: d.entrants || {}, elims: d.elims || [], draws: d.draws || [], odds: d.odds || null,
   declared: d.declared || [], cards: d.cards || {}, updated: d.updated || null };
 fs.writeFileSync(path.join(ROOT, 'docs', 'lottery-live.js'),
   `// The Lottery page's Rumble record (numbers, wrestlers, eliminations, odds, declared, bios), as last saved.\n` +
