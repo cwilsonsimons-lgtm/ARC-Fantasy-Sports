@@ -141,6 +141,9 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .pitch .odds-strip span{font-family:var(--f-head);font-weight:700;font-size:14px;text-transform:uppercase}
 
 /* ---------- meet the 1.01 ---------- */
+.scout{margin:16px 0 0;padding:12px 16px;border-left:4px solid var(--gold);border-radius:0 10px 10px 0;background:rgba(247,201,72,.07)}
+.scout p{margin:0;font-family:var(--f-head);font-size:16px;line-height:1.45;color:#E8EEF8}
+.scout footer{display:block;border:0;padding:0;background:none;max-width:none;margin:8px 0 0;font:700 12px var(--f-head);letter-spacing:1.5px;text-transform:uppercase;color:var(--gold)}
 .one{margin-top:40px;position:relative;border:2px solid #B3261E;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
   background:linear-gradient(120deg,#2A0606,#14060A 50%,#0B101C)}
 .one .art{position:relative;min-height:340px}
@@ -463,6 +466,8 @@ function bowl(){
     <div class="pitch"><div class="eyebrow">City Boys Dynasty · ${L.season} rookie draft</div>
       <h1>The Jeremiah Smith Bowl</h1>
       <p>One prize: <b>Jeremiah Smith</b> at <b>1.01</b>. Four teams missed the playoffs and get a shot at him, and the worst <b>Max Points For</b> gets the best odds.</p>
+      <blockquote class="scout"><p>“I’ve been in this for 20 years, and he’s the best receiver prospect I’ve ever seen. We throw the term generational around way too frequently, but that applies. I don’t know where the weaknesses are; he’s just too big, too explosive, really good after the catch, and he’s instinctive. Whatever your highest grade is, I don’t know how you don’t give him that grade, and you can throw in the character. There’s very little to nitpick.”</p>
+        <footer>An NFL assistant GM, to Albert Breer</footer></blockquote>
       <div class="odds-strip">${strip}</div></div>
   </section>`;
 }
