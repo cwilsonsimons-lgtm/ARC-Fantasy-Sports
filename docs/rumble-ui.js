@@ -235,7 +235,7 @@ function setTeam(n, k){
   else S.nums[n] = k;
   changed();
 }
-// The next number comes out: the lowest number nobody holds yet goes to a team
+// The next number comes out, counting down from 30: the highest number nobody holds yet goes to a team
 // drawn at random from the entries still left (a team with 12 entries left is
 // 12 times as likely as a team with 1). Same odds as "Draw the rest at random",
 // one number at a time.
@@ -249,7 +249,7 @@ function drawNext(){
   if (!canWrite || drawing) return;
   const pool = [];
   for (const t of TEAMS) for (let i = numsFor(t.owner).length; i < t.balls; i++) pool.push(t.owner);
-  const n = Array.from({ length: TOTAL }, (_, i) => i + 1).find(x => !S.nums[x]);
+  const n = Array.from({ length: TOTAL }, (_, i) => TOTAL - i).find(x => !S.nums[x]);
   if (!n || !pool.length) return;
   const k = pool[pickRandom(pool.length)];
   S.nums[n] = k; S.draws.push(n); seen = drawKey();
