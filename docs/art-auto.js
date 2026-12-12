@@ -136,6 +136,7 @@ window.RECORDS_ART_AUTO = {
     "9226": "art/players/9226.webp",
     "9228": "art/players/9228.webp",
     "9229": "art/players/9229.webp",
+    "9479": "art/players/9479.webp",
     "9480": "art/players/9480.webp",
     "9481": "art/players/9481.webp",
     "9482": "art/players/9482.webp",
@@ -203,6 +204,7 @@ window.RECORDS_ART_AUTO = {
     "11646": "art/players/11646.webp",
     "11647": "art/players/11647.webp",
     "11655": "art/players/11655.webp",
+    "11729": "art/players/11729.webp",
     "11783": "art/players/11783.webp",
     "11834": "art/players/11834.webp",
     "12457": "art/players/12457.webp",
@@ -305,9 +307,7 @@ window.RECORDS_ART_AUTO = {
     "13417": "art/players/13417.webp",
     "13420": "art/players/13420.webp",
     "13421": "art/players/13421.webp",
-    "13424": "art/players/13424.webp",
-    "11729": "art/players/11729.webp",
-    "9479": "art/players/9479.webp"
+    "13424": "art/players/13424.webp"
   },
   "cutouts": {
     "1373": "art/cutouts/1373.webp",
@@ -339,6 +339,17 @@ window.RECORDS_ART_AUTO = {
     "12501": "art/cutouts/12501.webp"
   },
   "headlines": [
+    {
+      "key": "2026-w14-mestemaker-declares",
+      "season": 2026,
+      "week": 14,
+      "when": "Saturday",
+      "title": "Mestemaker Enters the Rumble",
+      "blurb": "Oklahoma State's Drew Mestemaker is going pro after 3,926 yards and 34 TDs, skipping his bowl game. He's Klondike Mike's draft crush, but Klondike Mike's 1st belongs to Barzal's Balls.",
+      "image": "art/headlines/2026-w14-mestemaker-declares.webp",
+      "cutout": true,
+      "alt": "Cartoon Drew Mestemaker in orange and black struts forward holding a football high, tossing a giant toaster pastry over his shoulder."
+    },
     {
       "key": "2026-w14-didnt-hear-no-bell",
       "season": 2026,
