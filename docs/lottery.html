@@ -308,6 +308,22 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .rb-box{width:min(520px,100%);background:#0B1020;border:2px solid #3B63D9;border-radius:14px;padding:18px;display:grid;gap:12px}
 .rb-box h3{margin:0;font:700 22px var(--f-head);text-transform:uppercase} .rb-box h3 small{font-size:12px;color:var(--gold);letter-spacing:1px}
 .rb-box p{margin:0}
+.rumble.lead>.sh:first-child,.rumble.lead>.cd+.sh{margin-top:18px}
+.cd{margin:22px 0 0;padding:20px;border-radius:14px;border:2px solid var(--gold);background:radial-gradient(ellipse at 50% 0%,rgba(247,201,72,.16),transparent 70%),#0B1020;text-align:center;display:grid;gap:10px;justify-items:center}
+.cd.none{border-style:dashed;border-color:var(--line)}
+.cd-h{font:700 13px var(--f-head);letter-spacing:2.5px;text-transform:uppercase;color:var(--gold)}
+.cd-t{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cd-c{min-width:78px;padding:10px 8px 8px;border-radius:10px;background:#05070D;border:1px solid rgba(247,201,72,.35);display:grid;gap:4px}
+.cd-c b{font-family:var(--f-pixel);font-size:34px;line-height:1;color:#FFF3C4;text-shadow:0 0 14px rgba(247,201,72,.45)}
+.cd-c small{font:700 11px var(--f-head);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
+.cd-w{margin:0;font:600 14px var(--f-head);color:var(--ink-2)}
+.cd-live{margin:0;font:700 20px var(--f-head);text-transform:uppercase;color:#FFF3C4}
+.cd.now{animation:cdglow 1.6s ease-in-out infinite alternate}
+@keyframes cdglow{from{box-shadow:0 0 0 rgba(247,201,72,0)}to{box-shadow:0 0 28px rgba(247,201,72,.45)}}
+.cd-form{display:grid;gap:10px;width:min(360px,100%);text-align:left}
+.rumble input[type=datetime-local]{width:100%;min-width:0;background:#05070D;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);font:15px var(--f-body);color-scheme:dark}
+@media (max-width:560px){.cd-c{min-width:64px}.cd-c b{font-size:26px}.cd-live{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.cd.now{animation:none}}
 .rb-dbox{width:min(400px,100%);text-align:center;justify-items:center;gap:6px;padding:26px 20px 20px;border-color:var(--tc);box-shadow:0 0 0 1px var(--tc),0 0 40px -8px var(--tc);transition:border-color .1s,box-shadow .1s}
 .rb-dk{font:700 12px var(--f-head);letter-spacing:2px;text-transform:uppercase;color:var(--ink-2)}
 .rb-dn{font-family:var(--f-pixel);font-size:64px;line-height:1.1;color:var(--gold);text-shadow:0 0 18px rgba(247,201,72,.45)}
@@ -549,8 +565,8 @@ function past(){
 }
 
 function render(){
-  app.innerHTML=bowl()+meet()+current()+`<div id="rumble" class="rumble">${RU.html()}</div>`+mockDraft()+classBoard()+past()+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
-  RU.bind(document.getElementById('rumble'));
+  app.innerHTML=`<div id="rumble" class="rumble lead">${RU.html()}</div>`+bowl()+meet()+current()+`<div id="rumble-more" class="rumble">${RU.moreHtml()}</div>`+mockDraft()+classBoard()+past()+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+  RU.bind(document.getElementById('rumble')); RU.bind(document.getElementById('rumble-more'));
 }
 // Mock version picker: blur and redraw once the picker closes (iOS).
 app.addEventListener('change',e=>{
@@ -563,7 +579,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if(b){y
 function refreshRumble(){
   const pk=document.getElementById('lot-picks'), ru=document.getElementById('rumble');
   if(pk) pk.innerHTML=pickRows();
-  if(ru){const y=scrollY;ru.innerHTML=RU.html();RU.bind(ru);scrollTo(0,y);}
+  const more=document.getElementById('rumble-more');
+  if(ru){const y=scrollY;ru.innerHTML=RU.html();RU.bind(ru);if(more){more.innerHTML=RU.moreHtml();RU.bind(more);}scrollTo(0,y);}
 }
 RU.init({L,owner,logoSrc,esc,onChange:refreshRumble});
 render();

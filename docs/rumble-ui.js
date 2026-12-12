@@ -22,7 +22,7 @@ let S, TEAMS = [], TOTAL = 30;
 let canWrite = false, editing = false, view = 'number', sel = null, dbRef = null, live = false, oddsOpen = false, cardOpen = null;
 let saveTimer = null, saving = Promise.resolve(), status = '';
 
-const blank = () => ({ season: +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {}, draws: [] });
+const blank = () => ({ season: +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {}, draws: [], revealAt: null });
 function cleanOdds(o){
   if (!o || !Array.isArray(o.list)) return null;
   const list = o.list.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[0].trim() && +x[1] > 1).map(x => [x[0].trim(), +x[1]]);
@@ -36,6 +36,8 @@ function clean(o){
   s.elims = (Array.isArray(o.elims) ? o.elims : []).map(Number).filter((n, i, a) => s.nums[n] && a.indexOf(n) === i);
   // Numbers drawn one at a time with "Draw next number", in the order they came out.
   s.draws = (Array.isArray(o.draws) ? o.draws : []).map(Number).filter((n, i, a) => s.nums[n] && a.indexOf(n) === i);
+  // When the numbers get revealed (the owner sets it); the top of the page counts down to it.
+  s.revealAt = typeof o.revealAt === 'string' && !isNaN(Date.parse(o.revealAt)) ? o.revealAt : null;
   s.odds = cleanOdds(o.odds);
   s.declared = (Array.isArray(o.declared) ? o.declared : []).filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 60));
   for (const [k, v] of Object.entries(o.cards || {})) if (typeof v === 'string' && v.trim()) s.cards[norm(k)] = v.trim().slice(0, 400);
@@ -213,6 +215,37 @@ function cardModal(){
       <div class="rb-edb"><button type="submit" class="rbtn gold">Save bio</button>${c.custom ? '<button type="button" class="rbtn" data-act="bioreset">Use the built-in bio</button>' : ''}<button type="button" class="rbtn" data-act="cardclose">Close</button></div></form>`
       : '<div class="rb-edb"><button type="button" class="rbtn" data-act="cardclose">Close</button></div>'}</div></div>`;
 }
+// ---------- countdown to the reveal ----------
+let cdEdit = false;
+const pad2 = n => String(n).padStart(2, '0');
+function cdParts(){
+  const ms = Date.parse(S.revealAt) - Date.now();
+  if (ms <= 0) return null;
+  const s = Math.floor(ms / 1000);
+  return [[Math.floor(s / 86400), 'days'], [Math.floor(s / 3600) % 24, 'hours'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'sec']];
+}
+const cdCells = () => { const p = cdParts(); return p ? p.map(([v, k]) => `<span class="cd-c"><b class="num">${k === 'days' ? v : pad2(v)}</b><small>${k}</small></span>`).join('') : ''; };
+const whenText = () => new Date(S.revealAt).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+const localInput = iso => { const d = new Date(iso); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+function countdown(){
+  const done = assigned();
+  if (done >= TOTAL && !cdEdit) return '';
+  const form = cdEdit && canWrite ? `<form class="cd-form" data-form="reveal" autocomplete="off"><label class="fld"><span>Reveal date and time (your time zone)</span><input type="datetime-local" id="rb-when" value="${S.revealAt ? localInput(S.revealAt) : ''}" required></label>
+    <div class="rb-edb"><button type="submit" class="rbtn gold">Save</button>${S.revealAt ? '<button type="button" class="rbtn" data-act="cdclear">Clear the date</button>' : ''}<button type="button" class="rbtn" data-act="cdcancel">Cancel</button></div></form>` : '';
+  const setBtn = canWrite && !cdEdit ? `<button type="button" class="rbtn" data-act="cdset">${S.revealAt ? 'Change the date' : 'Set the reveal date'}</button>` : '';
+  if (!S.revealAt) return canWrite ? `<div class="cd none"><div class="cd-h">Countdown to the reveal</div><p class="srcs">No reveal date yet. Set one and everyone sees a countdown here.</p>${form || setBtn}</div>` : '';
+  const live = !cdParts();
+  return `<div class="cd${live ? ' now' : ''}"><div class="cd-h">${live ? (done ? 'The numbers are being revealed' : 'Reveal time') : 'Numbers revealed in'}</div>
+    ${live ? `<p class="cd-live">${done ? `${done} of ${TOTAL} numbers out. Stay on this page: each one pops up as it's drawn.` : "It's time. Stay on this page: each number pops up as it's drawn."}</p>` : `<div class="cd-t" data-cd role="timer" aria-live="off">${cdCells()}</div>`}
+    <p class="cd-w">${esc(whenText())}</p>${form || setBtn}</div>`;
+}
+// Tick the clock without re-rendering the section (so editing isn't interrupted).
+setInterval(() => {
+  const el = document.querySelector('[data-cd]'); if (!el || !S || !S.revealAt) return;
+  if (!cdParts()) { onChange(); return; }
+  el.innerHTML = cdCells();
+}, 1000);
+
 function html(){
   const done = assigned(), st = standings();
   const tools = editing ? `<div class="rb-tools">
@@ -220,14 +253,16 @@ function html(){
       <button type="button" class="rbtn" data-act="undodraw"${S.draws.length ? '' : ' disabled'}>Undo last draw</button>
       <button type="button" class="rbtn" data-act="fill"${done < TOTAL ? '' : ' disabled'}>Draw the rest at random</button>
       <button type="button" class="rbtn" data-act="clearall">Reset numbers</button></div>` : '';
-  return `<div class="sh"><h2>Royal Rumble numbers</h2><span class="rb-hd">
+  return `${countdown()}<div class="sh"><h2>Royal Rumble numbers</h2><span class="rb-hd">
       <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
       ${canWrite && done < TOTAL ? '<button type="button" class="rbtn gold" data-act="drawnext">Draw next number</button>' : ''}
       ${canWrite ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
     <p class="srcs rb-stat">${editing ? '' : 'Hover or tap a number to see who has won the Rumble from it. ★ = past wins. '}${done ? `${done} of ${TOTAL} numbers drawn${lastDrawn()} · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(tname(t))} ${t.balls}`).join(', ')} entries.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite ? ' · Last saved copy' : ''}</p>
     ${order()}${tools}${editor()}${board()}
-    ${favs()}${declared()}${oddsEditor()}${cardModal()}<div class="rb-tip" id="rb-tip" role="tooltip" hidden></div>`;
+    ${oddsEditor()}${cardModal()}<div class="rb-tip" id="rb-tip" role="tooltip" hidden></div>`;
 }
+// The betting favorites and the declared list stay further down the page.
+const moreHtml = () => favs() + declared();
 
 // ---------- actions ----------
 function setTeam(n, k){
@@ -331,6 +366,9 @@ function onClick(e){
   if (act === 'cardclose') { cardOpen = null; onChange(); return; }
   if (!canWrite) return;
   if (act === 'edit') { editing = !editing; sel = null; onChange(); }
+  else if (act === 'cdset') { cdEdit = true; onChange(); const f = document.getElementById('rb-when'); f && f.focus(); }
+  else if (act === 'cdcancel') { cdEdit = false; onChange(); }
+  else if (act === 'cdclear') { S.revealAt = null; cdEdit = false; changed(); }
   else if (act === 'done') { sel = null; onChange(); }
   else if (act === 'prev' || act === 'next') { sel = ((sel - 1 + (act === 'next' ? 1 : -1) + TOTAL) % TOTAL) + 1; onChange(); }
   else if (act === 'elim') { if (isOut(sel)) S.elims = S.elims.filter(x => x !== sel); else S.elims.push(sel); changed(); }
@@ -354,7 +392,10 @@ function onChangeEvt(e){
 function onSubmit(e){
   const f = e.target.closest('[data-form]'); if (!f || !canWrite) return;
   e.preventDefault();
-  if (f.dataset.form === 'declare') {
+  if (f.dataset.form === 'reveal') {
+    const v = document.getElementById('rb-when').value, t = Date.parse(v);
+    if (!isNaN(t)) { S.revealAt = new Date(t).toISOString(); cdEdit = false; changed(); }
+  } else if (f.dataset.form === 'declare') {
     const v = document.getElementById('rb-dname').value.trim().slice(0, 60);
     if (v && !S.declared.some(x => norm(x) === norm(v))) { S.declared.push(v); changed(); }
   } else if (f.dataset.form === 'bio') {
@@ -422,5 +463,5 @@ function bind(root){
   root.addEventListener('click', onClick); root.addEventListener('change', onChangeEvt);
   root.addEventListener('submit', onSubmit); root.addEventListener('keydown', onKey);
 }
-window.RumbleUI = { init, bind, html, numsFor: k => numsFor(k), elims: () => S.elims, entrant: n => entrant(n), standings: () => standings() };
+window.RumbleUI = { init, bind, html, moreHtml, numsFor: k => numsFor(k), elims: () => S.elims, entrant: n => entrant(n), standings: () => standings() };
 })();
