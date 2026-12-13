@@ -340,6 +340,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-up-40-sweating",
+      "season": 2026,
+      "week": 14,
+      "when": "Sunday",
+      "title": "Up 40 and Still Sweating",
+      "blurb": "Romosexual leads 4th and Downers 69.8-29.3, but McCaffrey, Corum, Deebo Samuel and Mendoza haven't kicked off. Klondike Mike leads Twin bowers 28.1-16.2. Playoff chances: Romosexual >99%, 4th and Downers 88% (78% this morning), Klondike Mike 12% (from 21%), Longhorns and Zesty Boyz under 1%.",
+      "image": "art/headlines/2026-w14-up-40-sweating.webp",
+      "cutout": true,
+      "alt": "Justin Jefferson holds up a football and celebrates while Christian McCaffrey kneels to tie his cleat with a knowing smirk."
+    },
+    {
       "key": "2026-w14-swift-kick",
       "season": 2026,
       "week": 14,
