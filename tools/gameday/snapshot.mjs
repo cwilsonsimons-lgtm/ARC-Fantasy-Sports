@@ -51,6 +51,10 @@ try {
       for (const t of c.competitors || []) gameLeft[ESPN[t.team?.abbreviation] || t.team?.abbreviation] = frac;
     }
   } catch { /* clock unavailable: fall back to the half guess */ }
+  // A live player's points still to come: the share of his game left times a scoring rate
+  // that starts at his projection and moves to his actual pace as the game goes on
+  // (rate = left * projection + (1 - left) * pace, pace = points / share played).
+  const liveLeft = (pj, pts, left) => Math.max(0, left * (left * pj + pts));
   const P = {};
   for (const p of proj) P[p.player_id] = { name: [p.player?.first_name, p.player?.last_name].filter(Boolean).join(' '), pos: p.player?.position, nfl: p.team, proj: score(p.stats) };
   const ownerOf = Object.fromEntries(rosters.map(r => [r.roster_id, r.owner_id]));
@@ -64,7 +68,7 @@ try {
       const g = w.nfl ? game[w.nfl] : null;
       const state = !w.nfl ? 'out' : !g ? 'bye' : g === 'complete' ? 'done' : (g === 'in_game' || g === 'in_progress') ? 'live' : 'pre';
       const pj = P[id]?.proj ?? 0;
-      const left = state === 'pre' ? pj : state === 'live' ? (w.nfl in gameLeft ? pj * gameLeft[w.nfl] : Math.max(0, pj - pts) * 0.5) : 0;
+      const left = state === 'pre' ? pj : state === 'live' ? (w.nfl in gameLeft ? liveLeft(pj, pts, gameLeft[w.nfl]) : Math.max(0, pj - pts) * 0.5) : 0;
       const gl = state === 'live' && w.nfl in gameLeft ? Math.round(gameLeft[w.nfl] * 1000) / 1000 : undefined;
       return { id, ...w, pts, state, proj: pj, left: Math.round(left * 100) / 100, ...(gl !== undefined && { gameLeft: gl }), played: !!stats[id]?.gp };
     });
