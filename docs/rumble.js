@@ -68,6 +68,45 @@ const PORTRAITS = {
 // kept in tools/art-src/wrestler-renders/<slug>.webp and packed into one sprite sheet, in
 // this order, by tools/wrestler-sprite.py (run it after adding a line here).
 const RENDER_SHEET = { src: 'art/wrestlers/renders.webp', cols: 6, rows: 6 };
+// Head-and-shoulders crop of each render in its sprite cell [x, y, side] (written by the tool).
+const RENDER_HEADS = {
+  'oba-femi': [140, 0, 124],
+  'bron-breakker': [158, 0, 124],
+  'gunther': [108, 0, 124],
+  'cody-rhodes': [128, 0, 124],
+  'kevin-owens': [158, 0, 124],
+  'trick-williams': [138, 0, 124],
+  'sami-zayn': [184, 0, 124],
+  'roman-reigns': [121, 0, 124],
+  'cm-punk': [134, 1, 124],
+  'seth-rollins': [174, 0, 124],
+  'jey-uso': [134, 0, 124],
+  'jimmy-uso': [146, 0, 124],
+  'jacob-fatu': [120, 0, 124],
+  'la-knight': [119, 0, 124],
+  'drew-mcintyre': [153, 0, 124],
+  'randy-orton': [100, 0, 124],
+  'logan-paul': [109, 0, 124],
+  'solo-sikoa': [159, 0, 124],
+  'damian-priest': [151, 0, 124],
+  'dominik-mysterio': [153, 0, 124],
+  'rey-mysterio': [142, 0, 124],
+  'brock-lesnar': [129, 0, 124],
+  'penta': [96, 0, 124],
+  'rey-fenix': [187, 0, 124],
+  'bronson-reed': [107, 0, 124],
+  'sheamus': [144, 0, 124],
+  'the-miz': [156, 0, 124],
+  'carmelo-hayes': [130, 0, 124],
+  'jevon-evans': [96, 0, 124],
+  'austin-theory': [142, 0, 124],
+  'rusev': [124, 0, 124],
+  'dragon-lee': [133, 0, 124],
+  'matt-cardona': [136, 0, 124],
+  'el-grande-americano': [140, 0, 124],
+  'royce-keys': [129, 0, 124],
+  'cruz-montana': [86, 0, 124],
+};
 const RENDERS = {
   'Oba Femi': 'oba-femi',
   'Bron Breakker': 'bron-breakker',
@@ -106,5 +145,5 @@ const RENDERS = {
   'Royce Keys': 'royce-keys',
   'Cruz Montana': 'cruz-montana',
 };
-window.RUMBLE = { wins: RUMBLE_WINS, favorites: FAVORITES, favAsOf: FAV_ASOF, wrestlers: WRESTLERS, portraits: PORTRAITS, renders: RENDERS, renderSheet: RENDER_SHEET };
+window.RUMBLE = { wins: RUMBLE_WINS, favorites: FAVORITES, favAsOf: FAV_ASOF, wrestlers: WRESTLERS, portraits: PORTRAITS, renders: RENDERS, renderSheet: { ...RENDER_SHEET, cell: [330, 270], heads: RENDER_HEADS } };
 })();

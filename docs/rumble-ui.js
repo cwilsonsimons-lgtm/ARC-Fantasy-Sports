@@ -19,6 +19,15 @@ const picOf = name => PIC[norm(name)] || null;
 const SHEET = R.renderSheet || null;
 const REND = Object.fromEntries(Object.keys(R.renders || {}).map((n, i) => [norm(n), i]));
 const renderOf = name => SHEET && norm(name) in REND ? REND[norm(name)] : null;
+// A head-and-shoulders square cut from the sprite, `px` pixels wide (declared list).
+const SLUGS = Object.values(R.renders || {});
+const headStyle = (i, px) => { const h = SHEET.heads && SHEET.heads[SLUGS[i]], [cw, ch] = SHEET.cell || [330, 270];
+  if (!h) return ''; const k = px / h[2], cx = (i % SHEET.cols) * cw + h[0], cy = Math.floor(i / SHEET.cols) * ch + h[1];
+  return `background-image:url('${SHEET.src}');background-size:${(SHEET.cols * cw * k).toFixed(1)}px ${(SHEET.rows * ch * k).toFixed(1)}px;background-position:${(-cx * k).toFixed(1)}px ${(-cy * k).toFixed(1)}px`; };
+// Small picture for a wrestler: the cartoon portrait if there is one, else the WWE render's head.
+const thumb = (name, cls) => { const p = picOf(name), r = p ? null : renderOf(name), hs = r != null ? headStyle(r, 36) : '';
+  return p ? `<span class="wpic ${cls}" data-wr="${esc(name)}"><img src="${esc(p)}" alt="" loading="lazy"></span>`
+    : hs ? `<span class="wpic ${cls} hd" data-wr="${esc(name)}" style="${hs}"></span>` : ''; };
 const rendStyle = i => { const c = SHEET.cols, r = SHEET.rows;
   return `background-image:url('${SHEET.src}');background-size:${c * 100}% ${r * 100}%;background-position:${c > 1 ? (i % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(i / c) / (r - 1) * 100 : 0}%`; };
 const CARD = Object.fromEntries(R.wrestlers.map(([n, about, move]) => [norm(n), { n, about, move }]));
@@ -205,7 +214,7 @@ function declared(){
   return `<div class="sh"><h2>Declared for the Rumble</h2><span>${rows.length ? `${rows.length} declared · ${rows.length - inN - outN} yet to enter · ${inN} in · ${outN} out` : ''}</span></div>
   ${canWrite ? '<form class="rb-dadd" data-form="declare" autocomplete="off"><input type="text" id="rb-dname" maxlength="60" placeholder="Wrestler who declared" list="rb-names2"><button type="submit" class="rbtn">Add</button></form>' : ''}
   <datalist id="rb-names2">${[...new Set([...favList().map(f => f[0]), ...R.wrestlers.map(w => w[0])])].map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
-  ${rows.length ? `<ul class="rb-dec">${rows.sort((a, b) => order(a) - order(b) || a.i - b.i).map(r => `<li class="${r.n && isOut(r.n) ? 'out' : ''}">${picOf(r.name) ? `<span class="wpic sm" data-wr="${esc(r.name)}"><img src="${esc(picOf(r.name))}" alt="" loading="lazy"></span>` : ''}<span class="who">${favRank(r.name) ? `<span class="star" title="Betting favorite #${favRank(r.name)}">★</span>` : ''}${wlink(r.name)}</span>${r.n ? statusPill(r.name, true) : '<span class="pill yet">Yet to enter</span>'}${canWrite ? `<button type="button" class="rbtn x" data-undeclare="${r.i}" aria-label="Remove ${esc(r.name)}">×</button>` : ''}</li>`).join('')}</ul>`
+  ${rows.length ? `<ul class="rb-dec">${rows.sort((a, b) => order(a) - order(b) || a.i - b.i).map(r => `<li class="${r.n && isOut(r.n) ? 'out' : ''}">${thumb(r.name, 'sm')}<span class="who">${favRank(r.name) ? `<span class="star" title="Betting favorite #${favRank(r.name)}">★</span>` : ''}${wlink(r.name)}</span>${r.n ? statusPill(r.name, true) : '<span class="pill yet">Yet to enter</span>'}${canWrite ? `<button type="button" class="rbtn x" data-undeclare="${r.i}" aria-label="Remove ${esc(r.name)}">×</button>` : ''}</li>`).join('')}</ul>`
     : `<p class="srcs">${canWrite ? 'Nobody has declared yet. Add wrestlers here as they officially declare.' : 'Nobody has officially declared yet. Names show up here as they do.'}</p>`}`;
 }
 function cardModal(){
