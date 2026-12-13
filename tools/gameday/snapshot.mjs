@@ -38,6 +38,19 @@ try {
   const score = s => { let t = 0; for (const k in sc) if (s && s[k]) t += s[k] * sc[k]; return Math.round(t * 100) / 100; };
   const game = {}; // NFL team -> 'pre_game' | 'in_game' (older seasons: 'in_progress') | 'complete'
   for (const g of sched.filter(g => +g.week === week)) game[g.home] = game[g.away] = g.status;
+  // How much of each live game is left, from ESPN's game clock (fraction of 60 minutes;
+  // overtime counts as nearly done). Without it, a live player is guessed at half his
+  // remaining projection.
+  const ESPN = { WSH: 'WAS' }, gameLeft = {};
+  try {
+    const sb = await J(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?week=${week}&seasontype=2&dates=${season}`);
+    for (const e of sb.events || []) {
+      const c = e.competitions?.[0], s = c?.status; if (s?.type?.state !== 'in') continue;
+      const [mm, ss] = String(s.displayClock || '0:00').split(':').map(Number), per = +s.period || 1;
+      const frac = Math.max(0, Math.min(1, (Math.max(0, 4 - per) * 900 + (per <= 4 ? (mm * 60 + (ss || 0)) : 0)) / 3600));
+      for (const t of c.competitors || []) gameLeft[ESPN[t.team?.abbreviation] || t.team?.abbreviation] = frac;
+    }
+  } catch { /* clock unavailable: fall back to the half guess */ }
   const P = {};
   for (const p of proj) P[p.player_id] = { name: [p.player?.first_name, p.player?.last_name].filter(Boolean).join(' '), pos: p.player?.position, nfl: p.team, proj: score(p.stats) };
   const ownerOf = Object.fromEntries(rosters.map(r => [r.roster_id, r.owner_id]));
@@ -51,8 +64,9 @@ try {
       const g = w.nfl ? game[w.nfl] : null;
       const state = !w.nfl ? 'out' : !g ? 'bye' : g === 'complete' ? 'done' : (g === 'in_game' || g === 'in_progress') ? 'live' : 'pre';
       const pj = P[id]?.proj ?? 0;
-      const left = state === 'pre' ? pj : state === 'live' ? Math.max(0, pj - pts) * 0.5 : 0;
-      return { id, ...w, pts, state, proj: pj, left: Math.round(left * 100) / 100, played: !!stats[id]?.gp };
+      const left = state === 'pre' ? pj : state === 'live' ? (w.nfl in gameLeft ? pj * gameLeft[w.nfl] : Math.max(0, pj - pts) * 0.5) : 0;
+      const gl = state === 'live' && w.nfl in gameLeft ? Math.round(gameLeft[w.nfl] * 1000) / 1000 : undefined;
+      return { id, ...w, pts, state, proj: pj, left: Math.round(left * 100) / 100, ...(gl !== undefined && { gameLeft: gl }), played: !!stats[id]?.gp };
     });
     const startSet = new Set(m.starters || []);
     const bench = (m.players || []).filter(id => !startSet.has(id)).map(id => ({ id, ...who(id), pts: Number(m.players_points?.[id] ?? 0) }));
@@ -63,12 +77,12 @@ try {
   });
 
   // Win chance: projected margin over the spread left to play (about 7 points per
-  // player yet to start, 4 per player mid-game). No one left on either side: decided.
+  // player yet to start; mid-game, that spread times the share of the game left, or 4 without a clock). No one left on either side: decided.
   const phi = x => 0.5 * (1 + Math.tanh(0.7978845608 * (x + 0.044715 * x ** 3)));
   const byM = {};
   for (const t of teams) if (t.matchup) (byM[t.matchup] ||= []).push(t);
   const matchups = Object.values(byM).filter(p => p.length === 2).map(([a, b]) => {
-    const sd = Math.sqrt([...a.starters, ...b.starters].reduce((v, s) => v + (s.state === 'pre' ? 49 : s.state === 'live' ? 16 : 0), 0));
+    const sd = Math.sqrt([...a.starters, ...b.starters].reduce((v, s) => v + (s.state === 'pre' ? 49 : s.state === 'live' ? (s.gameLeft ?? 16 / 49) * 49 : 0), 0));
     const margin = a.projFinal - b.projFinal;
     const decided = !a.left.length && !b.left.length;
     const winA = decided ? (a.pts > b.pts ? 1 : a.pts < b.pts ? 0 : 0.5) : sd ? phi(margin / sd) : (margin > 0 ? 1 : margin < 0 ? 0 : 0.5);

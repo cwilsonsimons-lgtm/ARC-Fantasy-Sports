@@ -37,7 +37,7 @@ if (snap.week !== lastReg) console.log(`Note: ${lastReg - snap.week} more regula
 
 const st = Object.fromEntries(season.standings.map(r => [r.owner, r]));
 const T = snap.teams.map(t => {
-  const sd = Math.sqrt(t.starters.reduce((v, s) => v + (s.state === 'pre' ? 49 : s.state === 'live' ? 16 : 0), 0));
+  const sd = Math.sqrt(t.starters.reduce((v, s) => v + (s.state === 'pre' ? 49 : s.state === 'live' ? (s.gameLeft ?? 16 / 49) * 49 : 0), 0));
   return { owner: t.owner, team: t.team, pts: t.pts, mean: t.projFinal, sd, matchup: t.matchup, w: st[t.owner].w, pf: st[t.owner].pf };
 });
 const opp = {};
