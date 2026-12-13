@@ -15,6 +15,8 @@ const R = window.RUMBLE || { wins: [], favorites: [], wrestlers: [], favAsOf: ''
 const norm = x => String(x || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
 const PIC = Object.fromEntries(Object.entries(R.portraits || {}).map(([n, f]) => [norm(n), f]));
 const picOf = name => PIC[norm(name)] || null;
+const REND = Object.fromEntries(Object.entries(R.renders || {}).map(([n, f]) => [norm(n), f]));
+const renderOf = name => REND[norm(name)] || null;
 const CARD = Object.fromEntries(R.wrestlers.map(([n, about, move]) => [norm(n), { n, about, move }]));
 const COLORS = ['#F7C948', '#4C8DFF', '#FF6A5E', '#8CE04A', '#C77DFF', '#5AE6B5'];
 let L, owner, logoSrc, esc, onChange;
@@ -137,11 +139,12 @@ function changed(){
 // ---------- markup ----------
 function tile(n){
   const k = S.nums[n], t = k && team(k), nm = entrant(n), st = standings();
-  const cls = ['rt', k ? 'has' : 'open', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : ''].join(' ');
+  const rend = nm && renderOf(nm), logo = t && tlogo(t);
+  const cls = ['rt', k ? 'has' : 'open', rend ? 'hasr' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : ''].join(' ');
   return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}" aria-label="Number ${n}${winsAt(n).length ? `, ${winsAt(n).length} past Rumble win${winsAt(n).length > 1 ? 's' : ''}` : ''}">
     <span class="rn num">${n}</span>
     ${k ? `<span class="rtm">${tcrest(t)}<span>${esc(via(t) ? t.holderTeam : t.team)}</span></span>${via(t) ? `<span class="rvia">via ${esc(t.team)}</span>` : ''}` : '<span class="rtm none">Not drawn</span>'}
-    ${nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}</button>`;
+    ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}${rend ? `<img class="rrend" src="${esc(rend)}" alt="" loading="lazy">` : nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}</button>`;
 }
 function editor(){
   if (!editing || !sel) return '';

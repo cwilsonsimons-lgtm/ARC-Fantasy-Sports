@@ -294,6 +294,16 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .rb-cpic{width:min(260px,70%);aspect-ratio:1;object-fit:cover;border-radius:12px;border:2px solid var(--gold);justify-self:center}
 .rt .rpic{position:absolute;right:6px;bottom:6px;width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid #1B2540}
 .rt:has(.rpic) .rw{padding-right:42px}
+/* the team's logo behind the box, and the wrestler's WWE render in front of it */
+.rt{overflow:hidden;isolation:isolate}
+.rt .rbg{position:absolute;right:-8%;top:50%;width:72%;aspect-ratio:1;transform:translateY(-50%);opacity:.22;z-index:-1;pointer-events:none}
+.rt .rbg img{width:100%;height:100%;object-fit:contain}
+.rt.hasr{min-height:124px;justify-content:flex-start}
+.rt.hasr .rbg{opacity:.4;right:-4%;width:78%}
+.rt .rrend{position:absolute;right:-2px;bottom:0;height:92%;max-width:66%;object-fit:contain;object-position:right bottom;z-index:-1;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.rt.hasr .rn,.rt.hasr .rtm,.rt.hasr .rvia,.rt.hasr .rw{text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.9)}
+.rt.hasr .rw{margin-top:auto;max-width:72%;font-size:14px}
+.rt.out .rrend,.rt.out .rbg{filter:grayscale(1)}
 .rb-favs .rk{font-family:var(--f-pixel);font-size:13px;color:var(--ink-3);text-align:center} .rb-favs li:first-child .rk{color:var(--gold)}
 .rb-favs .who{font-weight:700;min-width:0}
 .rb-favs .od{font-size:13px;color:var(--ink-2);white-space:nowrap} .rb-favs .od b{color:var(--ink)}
@@ -346,7 +356,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .rb-or{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:8px}
 .rb-err{color:#FF6A5E;font-size:13px}
 @media (max-width:900px){.rb-board{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:560px){.rb-board{grid-template-columns:repeat(3,minmax(0,1fr))}.rt{min-height:78px;padding:7px}.rb-ed{grid-template-columns:auto minmax(0,1fr)}.rb-ed .fld:last-of-type{grid-column:1/-1}}
+@media (max-width:560px){.rb-board{grid-template-columns:repeat(3,minmax(0,1fr))}.rt{min-height:78px;padding:7px}.rt.hasr{min-height:112px}.rb-ed{grid-template-columns:auto minmax(0,1fr)}.rb-ed .fld:last-of-type{grid-column:1/-1}}
 
 footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 

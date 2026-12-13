@@ -61,5 +61,43 @@ const PORTRAITS = {
   'Oba Femi': 'art/wrestlers/oba-femi.webp',
   'Bron Breakker': 'art/wrestlers/bron-breakker.webp',
 };
-window.RUMBLE = { wins: RUMBLE_WINS, favorites: FAVORITES, favAsOf: FAV_ASOF, wrestlers: WRESTLERS, portraits: PORTRAITS };
+// Official WWE.com profile renders (transparent cutouts), shown in the Rumble number boxes
+// in front of the team's logo. From each wrestler's https://www.wwe.com/superstars/<slug> page.
+const RENDERS = {
+  'Oba Femi': 'art/wrestlers/renders/oba-femi.webp',
+  'Bron Breakker': 'art/wrestlers/renders/bron-breakker.webp',
+  'Gunther': 'art/wrestlers/renders/gunther.webp',
+  'Cody Rhodes': 'art/wrestlers/renders/cody-rhodes.webp',
+  'Kevin Owens': 'art/wrestlers/renders/kevin-owens.webp',
+  'Trick Williams': 'art/wrestlers/renders/trick-williams.webp',
+  'Sami Zayn': 'art/wrestlers/renders/sami-zayn.webp',
+  'Roman Reigns': 'art/wrestlers/renders/roman-reigns.webp',
+  'CM Punk': 'art/wrestlers/renders/cm-punk.webp',
+  'Seth Rollins': 'art/wrestlers/renders/seth-rollins.webp',
+  'Jey Uso': 'art/wrestlers/renders/jey-uso.webp',
+  'Jimmy Uso': 'art/wrestlers/renders/jimmy-uso.webp',
+  'Jacob Fatu': 'art/wrestlers/renders/jacob-fatu.webp',
+  'LA Knight': 'art/wrestlers/renders/la-knight.webp',
+  'Drew McIntyre': 'art/wrestlers/renders/drew-mcintyre.webp',
+  'Randy Orton': 'art/wrestlers/renders/randy-orton.webp',
+  'Logan Paul': 'art/wrestlers/renders/logan-paul.webp',
+  'Solo Sikoa': 'art/wrestlers/renders/solo-sikoa.webp',
+  'Damian Priest': 'art/wrestlers/renders/damian-priest.webp',
+  'Dominik Mysterio': 'art/wrestlers/renders/dominik-mysterio.webp',
+  'Rey Mysterio': 'art/wrestlers/renders/rey-mysterio.webp',
+  'Brock Lesnar': 'art/wrestlers/renders/brock-lesnar.webp',
+  'Penta': 'art/wrestlers/renders/penta.webp',
+  'Rey Fenix': 'art/wrestlers/renders/rey-fenix.webp',
+  'Bronson Reed': 'art/wrestlers/renders/bronson-reed.webp',
+  'Sheamus': 'art/wrestlers/renders/sheamus.webp',
+  'The Miz': 'art/wrestlers/renders/the-miz.webp',
+  'Carmelo Hayes': 'art/wrestlers/renders/carmelo-hayes.webp',
+  "Je'Von Evans": 'art/wrestlers/renders/jevon-evans.webp',
+  'Austin Theory': 'art/wrestlers/renders/austin-theory.webp',
+  'Rusev': 'art/wrestlers/renders/rusev.webp',
+  'Dragon Lee': 'art/wrestlers/renders/dragon-lee.webp',
+  'Matt Cardona': 'art/wrestlers/renders/matt-cardona.webp',
+  'El Grande Americano': 'art/wrestlers/renders/el-grande-americano.webp',
+};
+window.RUMBLE = { wins: RUMBLE_WINS, favorites: FAVORITES, favAsOf: FAV_ASOF, wrestlers: WRESTLERS, portraits: PORTRAITS, renders: RENDERS };
 })();
