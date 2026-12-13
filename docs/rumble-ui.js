@@ -159,11 +159,15 @@ function tile(n){
     ${k ? `<span class="sr">${esc(via(t) ? `${t.holderTeam}, via ${t.team}` : t.team)}</span>` : '<span class="rtm none">Not drawn</span>'}
     ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}${orig ? `<img class="rorig" src="${esc(orig)}" alt="" title="Originally ${esc(t.team)}'s pick">` : ''}${rend != null ? `<span class="rrend" aria-hidden="true" style="${rendStyle(rend)}"></span>` : nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}</button>`;
 }
+// Names once each, ignoring case and punctuation (first spelling wins).
+const uniqNames = a => { const seen = new Set(); return a.filter(x => { const k = norm(x); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
 function editor(){
   if (!editing || !sel) return '';
   const n = sel, k = S.nums[n] || '', nm = entrant(n);
   const left = t => t.balls - numsFor(t.owner).length + (k === t.owner ? 1 : 0);
-  const names = [...new Set([...S.declared, ...favList().map(f => f[0]), ...R.wrestlers.map(w => w[0])])];
+  // Suggestions leave out anyone already entered at another number.
+  const taken = new Set(Object.entries(S.entrants).filter(([x, v]) => +x !== n && v).map(([, v]) => norm(v)));
+  const names = uniqNames([...S.declared, ...favList().map(f => f[0]), ...R.wrestlers.map(w => w[0])]).filter(x => !taken.has(norm(x)));
   return `<div class="rb-ed" id="rb-ed">
     <div class="rb-edn num" style="--tc:${k ? colorOf(k) : '#2A3550'}">#${n}</div>
     <label class="fld"><span>Team</span><select id="rb-team"><option value="">Not drawn yet</option>${TEAMS.map(t => `<option value="${esc(t.owner)}"${t.owner === k ? ' selected' : ''}${left(t) <= 0 ? ' disabled' : ''}>${esc(tname(t))} (${Math.max(0, left(t) - (t.owner === k ? 1 : 0))} left)</option>`).join('')}</select></label>
@@ -213,7 +217,7 @@ function declared(){
   const inN = rows.filter(r => r.n && !isOut(r.n)).length, outN = rows.filter(r => r.n && isOut(r.n)).length;
   return `<div class="sh"><h2>Declared for the Rumble</h2><span>${rows.length ? `${rows.length} declared · ${rows.length - inN - outN} yet to enter · ${inN} in · ${outN} out` : ''}</span></div>
   ${canWrite ? '<form class="rb-dadd" data-form="declare" autocomplete="off"><input type="text" id="rb-dname" maxlength="60" placeholder="Wrestler who declared" list="rb-names2"><button type="submit" class="rbtn">Add</button></form>' : ''}
-  <datalist id="rb-names2">${[...new Set([...favList().map(f => f[0]), ...R.wrestlers.map(w => w[0])])].map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
+  <datalist id="rb-names2">${uniqNames([...favList().map(f => f[0]), ...R.wrestlers.map(w => w[0])]).filter(x => !S.declared.some(d => norm(d) === norm(x))).map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
   ${rows.length ? `<ul class="rb-dec">${rows.sort((a, b) => order(a) - order(b) || a.i - b.i).map(r => `<li class="${r.n && isOut(r.n) ? 'out' : ''}">${thumb(r.name, 'sm')}<span class="who">${favRank(r.name) ? `<span class="star" title="Betting favorite #${favRank(r.name)}">★</span>` : ''}${wlink(r.name)}</span>${r.n ? statusPill(r.name, true) : '<span class="pill yet">Yet to enter</span>'}${canWrite ? `<button type="button" class="rbtn x" data-undeclare="${r.i}" aria-label="Remove ${esc(r.name)}">×</button>` : ''}</li>`).join('')}</ul>`
     : `<p class="srcs">${canWrite ? 'Nobody has declared yet. Add wrestlers here as they officially declare.' : 'Nobody has officially declared yet. Names show up here as they do.'}</p>`}`;
 }
