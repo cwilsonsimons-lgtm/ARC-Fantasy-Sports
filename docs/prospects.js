@@ -9,7 +9,10 @@ window.PROSPECTS = {
   smith: {
     id: 'jeremiah-smith', name: 'Jeremiah Smith', pos: 'WR', school: 'Ohio State', colors: 'scarlet and gray',
     season: { label: '2026 regular season', games: 12, stats: [['Catches', '94'], ['Yards', '1,572'], ['TDs', '20']] },
+    // Season awards, newest first (Heisman Dec 12 2026; Maxwell and Biletnikoff Dec 11; AP Player of the Year Dec 10).
+    awards: ['Heisman Trophy', 'Maxwell Award', 'Biletnikoff Award', 'AP Player of the Year'],
     notes: [
+      'Won the 2026 Heisman Trophy, plus the Maxwell, the Biletnikoff and AP Player of the Year',
       '20 TD catches broke Desmond Howard\'s Big Ten single-season record (19)',
       '4,130 career receiving yards, the Big Ten career record',
       'Ohio State\'s career leader in catches and TD catches',
