@@ -340,6 +340,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-last-sunday",
+      "season": 2026,
+      "week": 14,
+      "when": "Sunday",
+      "title": "Last Sunday That Matters",
+      "blurb": "Romosexual is in with one win and leads 4th and Downers 17.3-0. Klondike Mike needs 2-0 and a 4th and Downers slip. Barzal’s Balls owns Klondike’s pick, so it’s in the other corner.",
+      "image": "art/headlines/2026-w14-last-sunday.webp",
+      "cutout": true,
+      "alt": "Ja'Marr Chase and Christian McCaffrey square off in a boxing ring, with Jonathan Taylor in Chase's blue corner and Jayden Daniels in McCaffrey's red corner."
+    },
+    {
       "key": "2026-w14-mestemaker-declares",
       "season": 2026,
       "week": 14,
