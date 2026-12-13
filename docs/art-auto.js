@@ -340,6 +340,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-forty-to-five",
+      "season": 2026,
+      "week": 14,
+      "when": "Sunday",
+      "title": "From 40.5 to 4.8",
+      "blurb": "Romosexual led 4th and Downers by 40.5 at 1 PM. Now it's 154.0-149.2, with McCaffrey, Corum, Deebo Samuel, Tucker and Mendoza still going. Romosexual has Jeanty, then Kincaid tonight. Purdy's 24.8 has Klondike Mike up 127.1-87.9. Since 3 PM: Klondike Mike 1% to 7%, 4th and Downers 99% to 93%.",
+      "image": "art/headlines/2026-w14-forty-to-five.webp",
+      "cutout": true,
+      "alt": "Christian McCaffrey chases down Ashton Jeanty in a footrace, both carrying footballs."
+    },
+    {
       "key": "2026-w14-purdy-cant-watch",
       "season": 2026,
       "week": 14,
