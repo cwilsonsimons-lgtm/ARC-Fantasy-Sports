@@ -340,6 +340,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-kelce-top-rope",
+      "season": 2026,
+      "week": 14,
+      "when": "Sunday",
+      "title": "Kelce Off the Top Rope",
+      "blurb": "Travis Kelce already has 25.7 and 4th and Downers is up to 95%. Romosexual leads 88.3-54.9, but McCaffrey, Corum and Deebo Samuel haven't played yet. Klondike Mike slid from 12% to 5%.",
+      "image": "art/headlines/2026-w14-kelce-top-rope.webp",
+      "cutout": true,
+      "alt": "Travis Kelce flies in with a flying elbow drop while Ja'Marr Chase looks up and braces in alarm."
+    },
+    {
       "key": "2026-w14-up-40-sweating",
       "season": 2026,
       "week": 14,
