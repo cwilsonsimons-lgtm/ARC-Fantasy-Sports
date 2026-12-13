@@ -42,6 +42,7 @@ every run. Add each new correction to the bottom of its section, dated.
 
 ## Headlines
 - Roast fantasy decisions, never people. Every number comes from the data. Never call a game that isn't decided. No emoji, no team abbreviations.
+- A ring (boxing or wrestling) may be drawn when the owner asks: "Last Sunday That Matters" (2026-12-13) was a boxing ring on a transparent background, a star from each fantasy team in the center and the teams rooting for each side as corner men behind the ropes. Clear corners (blue and red posts) made the sides obvious. Big casts and tangled holds grow extra arms: keep the fighters apart (gloves up) and the corner men off the fighters.
 
 ## Never
 - Never ask for or accept API keys in chat; use the environment's secret settings.
