@@ -51,6 +51,10 @@ league. The site already leans that way (the Royal Rumble draft lottery, the Gam
    repeat them), the top scorers, what changed since the previous snapshot, lineup moves, and per matchup: score,
    win chance, who still has players left, comebacks, the biggest win-chance swing, lead changes and any lineup call
    that decided a finished game. If every matchup says FINAL, the week just went final.
+   During the playoff race, `node tools/gameday/odds.mjs` prints each team's playoff chance from the newest
+   snapshot (20,000 simulations of the rest of the week, matchup plus median, ties on points for), and says CLINCHED
+   or ELIMINATED only when every result still possible agrees. Put the chances that matter in the blurb when the
+   owner asks for them (round to whole percents as printed; never write "clinched" or "out" for a chance).
 4. **Pick one story**, the biggest thing that is new since the last headline. Good ones, roughly in order:
    - a decided comeback or collapse (`comeback` and `biggestSwing`);
    - games still alive on Monday night, and who each one hangs on;
