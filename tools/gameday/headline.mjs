@@ -27,7 +27,9 @@ function check() {
   for (const k of ['key', 'season', 'week', 'title', 'blurb']) if (!h[k]) errs.push(`missing ${k}`);
   const words = String(h.title || '').trim().split(/\s+/).length;
   if (h.title && (h.title.length > 28 || words < 2 || words > 5)) errs.push(`title must be 2-5 words and at most 28 characters (has ${words} words, ${h.title.length} characters)`);
-  if (h.blurb && h.blurb.length > 200) errs.push(`blurb must be at most 200 characters (has ${h.blurb.length})`);
+  // 200 by default; the owner allows up to 300 on a big day (BLURB_MAX=300).
+  const maxBlurb = Math.min(300, Number(process.env.BLURB_MAX) || 200);
+  if (h.blurb && h.blurb.length > maxBlurb) errs.push(`blurb must be at most ${maxBlurb} characters (has ${h.blurb.length})`);
   const text = `${h.title} ${h.blurb}`;
   if (/\p{Extended_Pictographic}/u.test(text)) errs.push('no emoji');
   const ab = NFL.filter(a => new RegExp(`\\b${a}\\b`).test(text)); if (ab.length) errs.push(`no team abbreviations (${ab.join(', ')})`);
