@@ -340,6 +340,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-purdy-cant-watch",
+      "season": 2026,
+      "week": 14,
+      "when": "Sunday",
+      "title": "Purdy Can't Watch",
+      "blurb": "Kelce is up to 33.5. Romosexual leads 4th and Downers 134.9-103.6, but McCaffrey, Corum, Deebo Samuel, Tucker and Mendoza haven't played. Klondike Mike leads Twin bowers 69.3-51.8. Since 1 PM: 4th and Downers 88% to 99%, Klondike Mike 12% to 1%, Romosexual >99%.",
+      "image": "art/headlines/2026-w14-purdy-cant-watch.webp",
+      "cutout": true,
+      "alt": "Travis Kelce drops an elbow off the top rope onto a flattened Ja'Marr Chase while a worried Brock Purdy watches from ringside."
+    },
+    {
       "key": "2026-w14-kelce-top-rope",
       "season": 2026,
       "week": 14,
