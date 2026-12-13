@@ -36,7 +36,7 @@ try {
 
   const sc = league.scoring_settings;
   const score = s => { let t = 0; for (const k in sc) if (s && s[k]) t += s[k] * sc[k]; return Math.round(t * 100) / 100; };
-  const game = {}; // NFL team -> 'pre_game' | 'in_progress' | 'complete'
+  const game = {}; // NFL team -> 'pre_game' | 'in_game' (older seasons: 'in_progress') | 'complete'
   for (const g of sched.filter(g => +g.week === week)) game[g.home] = game[g.away] = g.status;
   const P = {};
   for (const p of proj) P[p.player_id] = { name: [p.player?.first_name, p.player?.last_name].filter(Boolean).join(' '), pos: p.player?.position, nfl: p.team, proj: score(p.stats) };
@@ -49,7 +49,7 @@ try {
     const starters = (m.starters || []).filter(id => id && id !== '0').map((id, i) => {
       const w = who(id), pts = Number(m.starters_points?.[i] ?? m.players_points?.[id] ?? 0);
       const g = w.nfl ? game[w.nfl] : null;
-      const state = !w.nfl ? 'out' : !g ? 'bye' : g === 'complete' ? 'done' : g === 'in_progress' ? 'live' : 'pre';
+      const state = !w.nfl ? 'out' : !g ? 'bye' : g === 'complete' ? 'done' : (g === 'in_game' || g === 'in_progress') ? 'live' : 'pre';
       const pj = P[id]?.proj ?? 0;
       const left = state === 'pre' ? pj : state === 'live' ? Math.max(0, pj - pts) * 0.5 : 0;
       return { id, ...w, pts, state, proj: pj, left: Math.round(left * 100) / 100, played: !!stats[id]?.gp };
@@ -83,7 +83,7 @@ try {
   const file = path.join(dir, taken.toISOString().replace(/:\d\d\.\d+Z$/, 'Z').replace(/:/g, '') + '.json');
   if (fs.existsSync(file)) throw new Error(`${path.relative(ROOT, file)} already exists; snapshots are never overwritten`);
   fs.writeFileSync(file, JSON.stringify({ taken: taken.toISOString(), season, week, allDone, games: game, teams, matchups }, null, 1));
-  const live = Object.values(game).filter(s => s === 'in_progress').length / 2, done = Object.values(game).filter(s => s === 'complete').length / 2;
+  const live = Object.values(game).filter(s => s === 'in_game' || s === 'in_progress').length / 2, done = Object.values(game).filter(s => s === 'complete').length / 2;
   console.log(`Saved ${path.relative(ROOT, file)}: week ${week}, ${done} NFL games final, ${live} live, ${matchups.filter(m => m.decided).length}/${matchups.length} matchups decided.`);
 } catch (e) {
   console.error(`Snapshot failed, nothing saved: ${e.message}`);

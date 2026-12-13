@@ -1310,7 +1310,7 @@ for (const pid of cardIds) {
       if (isLive) {
         // This week, still being played: his NFL team's game is upcoming, on, or final.
         const tm = g?.team || info.nfl, gs = tm ? liveGame[tm] : null;
-        row.wip = gs === 'complete' ? 'final' : gs === 'in_progress' ? 'live' : gs ? 'pre' : null;
+        row.wip = gs === 'complete' ? 'final' : (gs === 'in_game' || gs === 'in_progress') ? 'live' : gs ? 'pre' : null;
         if (row.wip === 'pre') { Object.assign(row, { pending: true, nfl: tm, opp: liveOpp[tm]?.opp, away: liveOpp[tm]?.away }); log.push(row); continue; }
       }
       if (g && g.stats && g.stats.gp) {
