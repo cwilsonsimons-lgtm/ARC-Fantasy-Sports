@@ -340,6 +340,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-down-to-kincaid",
+      "season": 2026,
+      "week": 14,
+      "when": "Sunday",
+      "title": "It Comes Down to Kincaid",
+      "blurb": "Tre Tucker's late 13.5 put 4th and Downers up 174.2-154.9. Romosexual now needs a big Sunday night from Dalton Kincaid. Even then, Klondike Mike must finish more than 26.4 ahead of 4th and Downers this week to win the tiebreaker, and trails it by 32.5. Chances: 4th and Downers 98%, Klondike Mike 2%.",
+      "image": "art/headlines/2026-w14-down-to-kincaid.webp",
+      "cutout": true,
+      "alt": "Dalton Kincaid and Jordan Love stand shoulder to shoulder with footballs, grinning and giving thumbs-up as unlikely allies."
+    },
+    {
       "key": "2026-w14-forty-to-five",
       "season": 2026,
       "week": 14,
