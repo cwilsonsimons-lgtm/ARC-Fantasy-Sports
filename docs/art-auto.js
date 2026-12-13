@@ -340,6 +340,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-swift-kick",
+      "season": 2026,
+      "week": 14,
+      "when": "Sunday",
+      "title": "Swift Kick to the Gut",
+      "blurb": "D'Andre Swift is out and Klondike Mike's playoff chances slid from 21% to 14%. Cruel twist: Bears backup Kyle Monangai sits on 4th and Downers' bench, and they climbed from 78% to 84%.",
+      "image": "art/headlines/2026-w14-swift-kick.webp",
+      "cutout": true,
+      "alt": "Kyle Monangai struts off with a football and a smirk while Jonathan Taylor watches with his jaw dropped."
+    },
+    {
       "key": "2026-w14-last-sunday",
       "season": 2026,
       "week": 14,
