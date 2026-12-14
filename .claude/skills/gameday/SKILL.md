@@ -82,6 +82,7 @@ league. The site already leans that way (the Royal Rumble draft lottery, the Gam
    - `alt`: what the art shows, in one sentence. Rewrite it after step 6 to match the art you kept.
    - `link` (optional): a site page the headline opens when tapped. A headline about the lottery or the Royal Rumble
      (Rumble day above all) gets `"link": "lottery.html#rumble"`. Leave it out otherwise.
+     Home only shows the link once the championship is decided; until then the headline is plain.
    Then `node tools/gameday/headline.mjs check gameday/headlines/<key>.json` and fix anything it rejects.
 6. **Art** (one image, at most one re-roll). `OPENAI_API_KEY=proxy-injected NODE_USE_ENV_PROXY=1 node
    tools/gameday/headline.mjs draw gameday/headlines/<key>.json <scratchpad>/<key>.png`. Look at it with the Read tool:

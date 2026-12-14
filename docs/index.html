@@ -385,7 +385,10 @@ function lead(h){
     <div class="lead-copy"><h1>Week ${H.week} is in the books</h1><p>${esc(H.star?`${H.star.name} led the league with ${f1(H.star.pts)}.`:'')}</p></div></section>`;
   const past=ART.headlines.filter(x=>x.key!==h.key);
   // A headline with a link (e.g. the lottery on Rumble day): its art and title open that page.
-  const link=h.link&&/^[a-z0-9-]+\.html(#[\w-]+)?$/.test(h.link)?h.link:null;
+  // Only once the championship is decided: while a season is being played (games in, no
+  // champion yet) the headline stays a plain headline.
+  const ch=(D.champions||[]).find(c=>c.season===D.league.season), playing=!!ch&&!ch.done&&(D.league.latestWeek||0)>0;
+  const link=!playing&&h.link&&/^[a-z0-9-]+\.html(#[\w-]+)?$/.test(h.link)?h.link:null;
   const go=html=>link?`<a class="lead-go" href="${esc(link)}">${html}</a>`:html;
   const cta=link?`<a class="lead-cta" href="${esc(link)}">${link.startsWith('lottery.html')?'Go to the lottery ▸':'Read more ▸'}</a><br>`:'';
   return `<section class="lead" aria-label="Headline">
