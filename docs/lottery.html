@@ -115,21 +115,11 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .pt li span{min-width:0;overflow-wrap:anywhere}
 .pt li.out span{color:var(--ink-3);text-decoration:line-through}
 .pt li.won span{color:var(--gold);font-weight:700}
-.pt li.sel{outline:2px solid var(--gold);border-radius:6px}
-.pt ul.tap{gap:4px}
-.pt ul.tap li button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:baseline;width:100%;padding:5px 6px;border-radius:6px;cursor:pointer;background:#0B1020}
-.pt ul.tap li button:hover,.pt ul.tap li button:focus-visible{background:#16203A}
-.pt-ed{margin-top:10px;display:grid;gap:8px}
-.pt-ed .fld{display:flex;flex-direction:column;gap:4px} .pt-ed .fld>span{font:600 11px var(--f-head);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3)}
-.pt-ed input{width:100%;min-width:0;background:#05070D;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);font:15px var(--f-body)}
-.pt-ed input:focus{border-color:var(--gold);outline:none}
-.pt-edb{display:flex;gap:8px;flex-wrap:wrap}
-.pt-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
-.pt-st{font:600 13px var(--f-head);color:var(--ink-2)} .pt-st b{color:var(--gold)}
-.pt-order{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
-.pt-order .k{font:700 12px var(--f-head);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3);flex-basis:100%}
-.rb-chip.off{border-color:#F0453E}
-.pt-match{flex-basis:100%;margin:2px 0 0;font:700 14px var(--f-head)} .pt-match.ok{color:#8CE04A} .pt-match.no{color:#FF6A5E}
+.past-run{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px} .past-run span{font-size:13px;color:var(--ink-2);flex:1;min-width:200px}
+.rb-prac{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:18px 0 0;padding:12px 14px;border:2px dashed var(--gold);border-radius:12px;background:rgba(247,201,72,.06)}
+.rb-prac b{font:700 15px var(--f-head);text-transform:uppercase;letter-spacing:1px;color:var(--gold)} .rb-prac span{flex:1;min-width:200px;font-size:13px;color:var(--ink-2)}
+.rb-mode{width:auto!important;padding:7px 10px!important;font:700 12px var(--f-head)!important;letter-spacing:1px;text-transform:uppercase}
+.rb-real{margin:-4px 0 12px;font-size:13px;color:var(--ink-2)} .rb-real b{color:var(--ink)} .rb-real .ok{color:#8CE04A;font-weight:700} .rb-real .no{color:#FF6A5E;font-weight:700}
 
 .empty{color:var(--ink-2);font-family:var(--f-head);font-size:16px}
 
@@ -612,98 +602,20 @@ function mockDraft(){
 }
 
 let year=null;
-// Past lotteries. The owner can record eliminations (and fix a wrestler's name) on any of
-// them to practice for Rumble night: tap a number, then Eliminate, the same as the live
-// board. Saved in the site's database (lottery/past-<year>), so everyone sees them; the
-// draft order those eliminations would give is shown next to the real one.
-let pastDb=null, pastCan=false, pastEdit=false, pastSel=null, pastStatus='', pastTimer=null;
-const PAST={};
-const pnums=(se,i)=>Object.keys(se.nums).map(Number).filter(n=>se.nums[n]===i).sort((a,b)=>a-b);
-function pastState(se){
-  const o=PAST[se.year]||{};
-  const elims=Array.isArray(o.elims)?o.elims.map(Number).filter((n,i,a)=>se.nums[n]!=null&&a.indexOf(n)===i):se.elims.slice();
-  const entrants={...se.entrants};
-  for(const [n,v] of Object.entries(o.entrants||{})) if(se.nums[n]!=null&&typeof v==='string') entrants[n]=v.slice(0,60);
-  return {elims,entrants};
-}
-// First team with every number eliminated picks last; the last team standing picks 1st.
-function pastOrder(se,elims){
-  const N=se.teams.length, picks=Array(N).fill(null), out=[];
-  se.teams.forEach((t,i)=>{const ns=pnums(se,i);if(ns.length&&ns.every(n=>elims.includes(n)))out.push({i,at:Math.max(...ns.map(n=>elims.indexOf(n)))});});
-  out.sort((a,b)=>a.at-b.at).forEach((o,k)=>{picks[N-1-k]=o.i;});
-  if(out.length===N-1) picks[0]=se.teams.findIndex((t,i)=>!out.some(o=>o.i===i));
-  return picks;
-}
-function pastSave(se,st){
-  if(!pastDb||!pastCan) return;
-  const ent={}; for(const [n,v] of Object.entries(st.entrants)) if((se.entrants[n]||'')!==v) ent[n]=v;
-  PAST[se.year]={season:se.year,elims:st.elims,entrants:ent};
-  pastStatus='Saving…'; clearTimeout(pastTimer);
-  const body=JSON.parse(JSON.stringify(PAST[se.year]));
-  pastTimer=setTimeout(()=>pastDb.doc('lottery/past-'+se.year).set(body).then(()=>{pastStatus='Saved';rePast();},()=>{pastStatus='Not saved. Try again in a moment.';rePast();}),350);
-}
 function past(){
   const S=H.seasons||[]; if(!S.length) return '';
   const se=S.find(s=>s.year===year)||S[0]; year=se.year;
-  const st=pastState(se), elims=st.elims, edit=pastEdit&&pastCan;
   const pickOf=i=>se.order.indexOf(i);
-  const total=Object.keys(se.nums).length, alive=Object.keys(se.nums).map(Number).filter(n=>!elims.includes(n));
-  const winNum=elims.length&&alive.length===1?alive[0]:null;
   const cards=se.teams.map((t,i)=>({t,i,p:pickOf(i)})).sort((a,b)=>(a.p<0?99:a.p)-(b.p<0?99:b.p)).map(({t,i,p})=>{
-    const ns=pnums(se,i);
-    const li=n=>{const cls=[elims.includes(n)?'out':n===winNum?'won':'',edit&&n===pastSel?'sel':''].filter(Boolean).join(' ');
-      const inner=`<b>#${n}</b><span>${esc(st.entrants[n]||'—')}</span>`;
-      return `<li class="${cls}">${edit?`<button type="button" data-pn="${n}">${inner}</button>`:inner}</li>`;};
-    const ed=edit&&pastSel!=null&&se.nums[pastSel]===i?`<div class="pt-ed"><label class="fld"><span>#${pastSel} wrestler</span><input type="text" id="pt-name" maxlength="60" value="${esc(st.entrants[pastSel]||'')}" autocomplete="off" enterkeyhint="done"></label>
-      <div class="pt-edb"><button type="button" class="rbtn${elims.includes(pastSel)?'':' red'}" data-pact="elim">${elims.includes(pastSel)?'Bring back':'Eliminate'}</button><button type="button" class="rbtn gold" data-pact="done">Done</button></div></div>`:'';
+    const ns=Object.keys(se.nums).map(Number).filter(n=>se.nums[n]===i).sort((a,b)=>a-b);
+    // The Rumble winner is only known when the eliminations were recorded.
+    const winNum=p===0&&se.elims.length?ns.find(n=>!se.elims.includes(n)):null;
     return `<article class="pt${p===0?' first':''}" style="--c:${esc(t.c)}"><div class="ph"><div><b>${esc(t.name)}</b><small>${t.mgr?esc(t.mgr)+' · ':''}${t.balls?t.balls+' entr'+(t.balls===1?'y':'ies'):''}</small></div>${p>=0?`<span class="pick">${ord(p+1)} pick</span>`:''}</div>
-      <ul${edit?' class="tap"':''}>${ns.map(li).join('')}</ul>${ed}</article>`;}).join('');
-  const mine=pastOrder(se,elims), done=mine.every(x=>x!=null), same=done&&mine.every((x,k)=>x===se.order[k]);
-  const orderLine=elims.length?`<div class="pt-order"><span class="k">From these eliminations</span>${mine.map((x,k)=>`<span class="rb-chip${x!=null?' set':''}${k===0&&x!=null?' first':''}${x!=null&&x!==se.order[k]?' off':''}"><b>${ord(k+1)}</b>${x!=null?esc(se.teams[x].name):'TBD'}</span>`).join('')}
-    ${done?`<p class="pt-match ${same?'ok':'no'}">${same?'Matches the real draft order.':'Doesn\'t match the real draft order (the cards below are in the real order).'}</p>`:''}</div>`:'';
-  const tools=pastCan?`<div class="pt-tools"><button type="button" class="rbtn${edit?' gold':''}" data-pact="edit">${edit?'Done practicing':'Practice eliminations'}</button>
-    ${edit?`<button type="button" class="rbtn" data-pact="undo"${elims.length?'':' disabled'}>Undo last elimination</button><button type="button" class="rbtn" data-pact="clear"${elims.length?'':' disabled'}>Clear eliminations</button>`:''}
-    ${edit?`<span class="pt-st">${elims.length} of ${total} eliminated${winNum?` · <b>#${winNum} ${esc(st.entrants[winNum]||'')} wins it</b>`:''}${pastStatus?` · ${esc(pastStatus)}`:''}</span>`:''}</div>
-    ${edit?'<p class="srcs">Tap a number, then Eliminate, just like Rumble night. Saved for everyone to see; Clear eliminations wipes this year\'s practice.</p>':''}`:'';
+      <ul>${ns.map(n=>`<li class="${se.elims.includes(n)?'out':n===winNum&&se.entrants[n]?'won':''}"><b>#${n}</b><span>${esc(se.entrants[n]||'—')}</span></li>`).join('')}</ul></article>`;}).join('');
   return `<div class="sh"><h2>Past lotteries</h2><span>From the Royal Rumble Lottery</span></div>
     <div class="tabs" role="group" aria-label="Season">${S.map(s=>`<button data-year="${s.year}" aria-pressed="${s.year===se.year}">${s.year}</button>`).join('')}</div>
-    <p class="past-h"><b>${esc(se.what||'Lottery')}</b> · ${se.year}${elims.length&&!edit?` · ${elims.length} of ${total} eliminated${winNum?` · #${winNum} ${esc(st.entrants[winNum]||'')} won`:''}`:''}</p>${tools}${orderLine}<div class="pteams">${cards}</div>`;
+    <p class="past-h"><b>${esc(se.what||'Lottery')}</b> · ${se.year}</p>${RU.canWrite()?`<p class="past-run"><button type="button" class="rbtn gold" data-practice="${se.year}">Run the ${se.year} lottery</button> <span>Practice it on the Rumble board above, like the real night: draws, reveals, eliminations. Nothing touches the real ${L.season} lottery.</span></p>`:''}<div class="pteams">${cards}</div>`;
 }
-function rePast(){const b=document.getElementById('pastbox');if(!b)return;const y=scrollY;b.innerHTML=past();scrollTo(0,y);}
-let pastArmed=null;
-app.addEventListener('click',e=>{
-  const n=e.target.closest('[data-pn]'); const a=e.target.closest('[data-pact]');
-  if(!n&&!a) return;
-  const se=(H.seasons||[]).find(s=>s.year===year); if(!se||!pastCan) return;
-  const st=pastState(se);
-  if(n){pastSel=+n.dataset.pn===pastSel?null:+n.dataset.pn;rePast();const ed=document.querySelector('.pt-ed');if(ed)ed.scrollIntoView({block:'nearest'});const f=document.getElementById('pt-name');if(f&&matchMedia('(hover:hover)').matches)f.focus({preventScroll:true});return;}
-  const act=a.dataset.pact;
-  if(act==='edit'){pastEdit=!pastEdit;pastSel=null;rePast();}
-  else if(act==='done'){pastSel=null;rePast();}
-  else if(act==='elim'&&pastSel!=null){if(st.elims.includes(pastSel))st.elims=st.elims.filter(x=>x!==pastSel);else st.elims.push(pastSel);pastSave(se,st);pastSel=null;rePast();}
-  else if(act==='undo'){st.elims.pop();pastSave(se,st);rePast();}
-  else if(act==='clear'){
-    if(pastArmed!=='clear'){pastArmed='clear';a.textContent='Tap again to confirm';a.classList.add('red');setTimeout(()=>{if(pastArmed==='clear'){pastArmed=null;rePast();}},3000);return;}
-    pastArmed=null;st.elims=[];pastSave(se,st);pastSel=null;rePast();
-  }
-});
-app.addEventListener('change',e=>{
-  if(e.target.id!=='pt-name') return;
-  const se=(H.seasons||[]).find(s=>s.year===year); if(!se||!pastCan||pastSel==null) return;
-  const st=pastState(se), v=e.target.value.trim().slice(0,60);
-  st.entrants[pastSel]=v||se.entrants[pastSel]||''; pastSave(se,st); rePast();
-});
-app.addEventListener('keydown',e=>{if(e.target.id==='pt-name'&&e.key==='Enter'){e.preventDefault();e.target.blur();}});
-// The saved practice, live, and whether this viewer is the owner (who can edit).
-(async()=>{
-  if(!window.claude||typeof window.claude.use!=='function') return;
-  const db=await window.claude.use('db'); if(!db) return;
-  for(const se of H.seasons||[]) db.doc('lottery/past-'+se.year).onSnapshot(snap=>{
-    if(snap.exists&&!snap.metadata.hasPendingWrites){PAST[se.year]=snap.data();if(se.year===year)rePast();}
-  },()=>{});
-  const user=await window.claude.use('user');
-  pastCan=!!(user&&await user.isOwner()); pastDb=db; rePast();
-})();
 
 function render(){
   app.innerHTML=`<div id="rumble" class="rumble lead">${RU.html()}</div><div id="rumble-more" class="rumble">${RU.moreHtml()}</div>`+bowl()+meet()+current()+mockDraft()+classBoard()+`<div id="pastbox">${past()}</div>`+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
@@ -715,7 +627,7 @@ app.addEventListener('change',e=>{
   const v=+e.target.value; e.target.blur();
   setTimeout(()=>{mockAt=v===MOCKS.length-1?null:v;const s=document.getElementById('mock'),top=s?s.getBoundingClientRect().top:0;render();const s2=document.getElementById('mock');if(s2)scrollBy(0,s2.getBoundingClientRect().top-top);},0);
 });
-app.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if(b){year=+b.dataset.year;pastSel=null;const y=scrollY;render();scrollTo(0,y);}});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if(b){year=+b.dataset.year;const y=scrollY;render();scrollTo(0,y);}});
 // The Rumble section re-renders on its own (edits, live updates) without touching the rest.
 function refreshRumble(){
   const pk=document.getElementById('lot-picks'), ru=document.getElementById('rumble');
@@ -723,7 +635,33 @@ function refreshRumble(){
   const more=document.getElementById('rumble-more');
   if(ru){const y=scrollY;ru.innerHTML=RU.html();RU.bind(ru);if(more){more.innerHTML=RU.moreHtml();RU.bind(more);}scrollTo(0,y);}
 }
-RU.init({L,owner,logoSrc,esc,onChange:refreshRumble});
+// Past lotteries as Rumble entries, so the owner can run one on the Rumble board for
+// practice. Team names map to today's owners (by team name, or by manager for 2024's
+// first-name teams) for logos; a team that can't be matched shows no logo.
+const PRACTICE=(()=>{
+  const nm=x=>String(x||'').toLowerCase().replace(/&/g,'and').replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
+  const byName={};
+  for(const s of D.seasons||[]) for(const r of s.standings||[]) byName[nm(r.team)]=r.owner;
+  for(const o of Object.values(D.owners||{})) byName[nm(o.team)]=o.id;
+  for(const t of Object.values(D.teams||{})) for(const h of (t.book&&t.book.history)||[]) byName[nm(h.team)]=t.owner;
+  const split=x=>{const m=String(x||'').match(/^(.*?)\s*\(via (.*)\)$/);return m?[m[1],m[2]]:[x,x];};
+  const byMgr={};
+  for(const se of H.seasons||[]) for(const t of se.teams){const [hn,on]=split(t.name),[hm,om]=split(t.mgr);if(byName[nm(hn)])byMgr[nm(hm)]=byName[nm(hn)];if(byName[nm(on)])byMgr[nm(om)]=byName[nm(on)];}
+  return (H.seasons||[]).map(se=>{
+    const used=new Set();
+    const teams=se.teams.map((t,i)=>{
+      const [hn,on]=split(t.name), [hm,om]=split(t.mgr);
+      let orig=byName[nm(on)]||byMgr[nm(on)]||byMgr[nm(om)], hold=byName[nm(hn)]||byMgr[nm(hn)]||byMgr[nm(hm)]||orig;
+      let key=orig&&!used.has(orig)?orig:'p'+i; used.add(key);
+      return {owner:key,team:on,balls:t.balls||0,holder:hn!==on&&hold?hold:key,holderTeam:hn};
+    });
+    const nums={}; for(const [n,i] of Object.entries(se.nums)) if(teams[i]) nums[n]=teams[i].owner;
+    return {year:se.year,what:se.what||'Lottery',teams,nums,entrants:{...se.entrants},order:se.order.map(i=>teams[i]&&teams[i].owner)};
+  });
+})();
+let pastCan=false;
+RU.init({L,owner,logoSrc,esc,onChange:()=>{refreshRumble();if(RU.canWrite()!==pastCan){pastCan=RU.canWrite();const pb=document.getElementById('pastbox');if(pb)pb.innerHTML=past();}},practice:PRACTICE});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-practice]');if(!b)return;RU.practice(+b.dataset.practice);const r=document.getElementById('rumble');if(r)r.scrollIntoView({behavior:'smooth',block:'start'});});
 render();
 })();
 </script>

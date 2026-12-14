@@ -36,9 +36,12 @@ let L, owner, logoSrc, esc, onChange;
 let S, TEAMS = [], TOTAL = 30;
 let canWrite = false, editing = false, view = 'number', sel = null, dbRef = null, live = false, oddsOpen = false, cardOpen = null;
 let handOpen = false, handVals = {};
+// Practice: a past lottery run on this board (owner only), saved to lottery/practice-<year>
+// and never touching the real one. P holds the real lottery's state while it runs.
+let P = null, PRACTICE = [], dbRoot = null, pTok = 0;
 let saveTimer = null, saving = Promise.resolve(), status = '';
 
-const blank = () => ({ season: +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {}, draws: [], revealAt: null, locked: false });
+const blank = () => ({ season: P ? P.year : +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {}, draws: [], revealAt: null, locked: false });
 function cleanOdds(o){
   if (!o || !Array.isArray(o.list)) return null;
   const list = o.list.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[0].trim() && +x[1] > 1).map(x => [x[0].trim(), +x[1]]);
@@ -367,6 +370,55 @@ setInterval(() => {
   el.innerHTML = cdCells();
 }, 1000);
 
+// ---------- practice runs ----------
+// Runs fn against the real lottery while a practice run is on screen.
+function withLive(fn){
+  if (!P) return fn();
+  const keep = [S, TEAMS, TOTAL];
+  S = P.live.S; TEAMS = P.live.TEAMS; TOTAL = P.live.TOTAL;
+  try { return fn(); } finally { P.live.S = S; [S, TEAMS, TOTAL] = keep; }
+}
+function practice(year){
+  const se = PRACTICE.find(x => x.year === +year); if (!se || !canWrite) return;
+  closeDraw(); hideTip();
+  if (!P) P = { live: { S, TEAMS, TOTAL, dbRef } };
+  P.year = se.year; P.se = se;
+  TEAMS = se.teams; TOTAL = TEAMS.reduce((t, e) => t + e.balls, 0) || 30;
+  S = clean(null); S.cards = { ...P.live.S.cards };
+  dbRef = dbRoot ? dbRoot.doc('lottery/practice-' + se.year) : null;
+  editing = false; sel = null; handOpen = false; cdEdit = false; status = ''; seen = drawKey();
+  const tok = ++pTok;
+  if (dbRef) dbRef.onSnapshot(snap => {
+    if (tok !== pTok || !P || !snap.exists || snap.metadata.hasPendingWrites) return;
+    const d = snap.data(); if (+d.season !== P.year) return;
+    S = clean(d); seen = drawKey(); onChange();
+  }, () => {});
+  onChange();
+}
+function leavePractice(){
+  if (!P) return;
+  pTok++; closeDraw(); hideTip();
+  S = P.live.S; TEAMS = P.live.TEAMS; TOTAL = P.live.TOTAL; dbRef = P.live.dbRef; P = null;
+  editing = false; sel = null; handOpen = false; status = ''; seen = drawKey();
+  onChange();
+}
+// In practice, a number takes the wrestler who really came out at it that year.
+const realEntrant = n => { if (P && !S.entrants[n] && P.se.entrants[n]) S.entrants[n] = P.se.entrants[n]; };
+function practiceBar(){
+  if (!canWrite) return '';
+  if (!P) return PRACTICE.length ? `<select id="rb-mode" class="rb-mode" aria-label="Practice a past lottery"><option value="">Practice…</option>${PRACTICE.map(x => `<option value="${x.year}">Run the ${x.year} lottery</option>`).join('')}</select>` : '';
+  return '';
+}
+function practiceBanner(){
+  if (!P) return '';
+  const st = standings(), real = P.se.order, done = st.picks.every(Boolean), same = done && st.picks.every((k, i) => k === real[i]);
+  return `<div class="rb-prac"><b>Practice · ${P.year} ${esc(P.se.what)}</b><span>Run it like the real night. Saved separately; nothing here touches the real ${esc(L.season)} lottery.</span>
+    <select id="rb-mode" class="rb-mode" aria-label="Lottery">${PRACTICE.map(x => `<option value="${x.year}"${x.year === P.year ? ' selected' : ''}>${x.year} practice</option>`).join('')}<option value="">Back to ${esc(L.season)}</option></select>
+    <button type="button" class="rbtn" data-act="preal"${S.locked ? ' disabled' : ''}>Use the real ${P.year} numbers</button>
+    <button type="button" class="rbtn gold" data-act="pleave">Back to the ${esc(L.season)} lottery</button></div>
+    <p class="rb-real">Real ${P.year} draft order: ${real.map((k, i) => `<b>${ordn(i + 1)}</b> ${esc(tname(team(k)))}`).join(' · ')}${done ? ` · <span class="${same ? 'ok' : 'no'}">${same ? 'Your Rumble matches it.' : "Your Rumble doesn't match it."}</span>` : ''}</p>`;
+}
+
 function html(){
   const done = assigned(), st = standings();
   const tools = editing ? `<div class="rb-tools">
@@ -377,7 +429,7 @@ function html(){
       <button type="button" class="rbtn" data-act="hand">Enter numbers by hand</button>
       <button type="button" class="rbtn" data-act="clearall">Reset numbers</button>
       <button type="button" class="rbtn gold" data-act="lock"${done ? '' : ' disabled'}>Lock numbers</button>`}</div>` : '';
-  return `${eventCd()}${countdown()}<div class="sh"><h2>Royal Rumble numbers</h2><span class="rb-hd">
+  return `${eventCd()}${P ? practiceBanner() : countdown()}<div class="sh"><h2>${P ? `${P.year} Rumble numbers` : 'Royal Rumble numbers'}</h2><span class="rb-hd">${practiceBar()}
       <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
       ${canWrite && done < TOTAL && !S.locked ? '<button type="button" class="rbtn gold" data-act="drawnext">Draw next number</button>' : ''}
       ${canWrite ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
@@ -386,13 +438,13 @@ function html(){
     ${oddsEditor()}${handEditor()}${cardModal()}<div class="rb-tip" id="rb-tip" role="tooltip" hidden></div>`;
 }
 // The betting favorites and the declared list, right under the numbers.
-const moreHtml = () => favs() + declared();
+const moreHtml = () => (P ? '' : favs() + declared());
 
 // ---------- actions ----------
 function setTeam(n, k){
   if (S.locked) { onChange(); return; }
   if (!k) { delete S.nums[n]; delete S.entrants[n]; S.elims = S.elims.filter(x => x !== n); S.draws = S.draws.filter(x => x !== n); }
-  else S.nums[n] = k;
+  else { S.nums[n] = k; realEntrant(n); }
   changed();
 }
 // The next number comes out, counting down from 30: the highest number nobody holds yet goes to a team
@@ -412,7 +464,7 @@ function drawNext(){
   const n = Array.from({ length: TOTAL }, (_, i) => TOTAL - i).find(x => !S.nums[x]);
   if (!n || !pool.length) return;
   const k = pool[pickRandom(pool.length)];
-  S.nums[n] = k; S.draws.push(n); seen = drawKey();
+  S.nums[n] = k; realEntrant(n); S.draws.push(n); seen = drawKey();
   reveal(n, k, true); changed();
 }
 function undoDraw(){
@@ -471,7 +523,7 @@ function fillRandom(){
   const pool = [];
   for (const t of TEAMS) for (let i = numsFor(t.owner).length; i < t.balls; i++) pool.push(t.owner);
   const open = Array.from({ length: TOTAL }, (_, i) => i + 1).filter(n => !S.nums[n]);
-  for (const n of open) { if (!pool.length) break; S.nums[n] = pool.splice(pickRandom(pool.length), 1)[0]; }
+  for (const n of open) { if (!pool.length) break; S.nums[n] = pool.splice(pickRandom(pool.length), 1)[0]; realEntrant(n); }
   changed();
 }
 let armed = null;
@@ -493,6 +545,8 @@ function onClick(e){
   if (act === 'cardclose') { cardOpen = null; onChange(); return; }
   if (!canWrite) return;
   if (act === 'edit') { editing = !editing; sel = null; onChange(); }
+  else if (act === 'pleave') leavePractice();
+  else if (act === 'preal') { if (!P || S.locked) return; S.nums = { ...P.se.nums }; S.entrants = { ...P.se.entrants }; S.elims = []; S.draws = []; sel = null; closeDraw(); seen = drawKey(); changed(); }
   else if (act === 'auto') setAuto(!auto);
   else if (act === 'cdset') { cdEdit = true; onChange(); const f = document.getElementById('rb-when'); f && f.focus(); }
   else if (act === 'cdcancel') { cdEdit = false; onChange(); }
@@ -519,6 +573,7 @@ function onClick(e){
   else if (act === 'bioreset') { delete S.cards[norm(cardOpen)]; changed(); }
 }
 function onChangeEvt(e){
+  if (e.target.id === 'rb-mode') { const v = e.target.value; e.target.blur(); setTimeout(() => { if (v) practice(+v); else leavePractice(); }); return; }
   if (!canWrite || !editing || !sel) return;
   if (e.target.id === 'rb-team') { const v = e.target.value; e.target.blur(); setTeam(sel, v); setTimeout(() => { const f = document.getElementById('rb-name'); f && !f.disabled && f.focus(); }); }
   else if (e.target.id === 'rb-name') { const v = e.target.value.trim().slice(0, 60); if (v) S.entrants[sel] = v; else delete S.entrants[sel]; changed(); }
@@ -560,7 +615,7 @@ function onKey(e){
 }
 
 function init(o){
-  ({ L, owner, logoSrc, esc, onChange } = o);
+  ({ L, owner, logoSrc, esc, onChange } = o); PRACTICE = o.practice || [];
   TEAMS = L.entries; TOTAL = TEAMS.reduce((t, e) => t + e.balls, 0) || 30;
   S = clean(window.LOTTERY_LIVE && String(window.LOTTERY_LIVE.season) === String(L.season) ? window.LOTTERY_LIVE : null);
   seen = drawKey(); loadAuto();
@@ -568,10 +623,11 @@ function init(o){
   (async () => {
     if (!window.claude || typeof window.claude.use !== 'function') return;
     const db = await window.claude.use('db'); if (!db) return;
-    dbRef = db.doc('lottery/live');
+    dbRoot = db; dbRef = db.doc('lottery/live');
     let first = true;
     dbRef.onSnapshot(snap => {
       live = true;
+      if (snap.exists && !snap.metadata.hasPendingWrites && P) { const d = snap.data(); if (String(d.season) === String(L.season)) { withLive(() => { S = clean(d); }); onChange(); } first = false; return; }
       if (snap.exists && !snap.metadata.hasPendingWrites) { const d = snap.data(); if (String(d.season) === String(L.season)) {
         const before = S.draws.length; S = clean(d); onChange();
         // A new number came out while this page was open: show the reveal here too.
@@ -601,5 +657,6 @@ function bind(root){
   root.addEventListener('input', e => { if (e.target.classList.contains('hn')) handVals[e.target.dataset.k] = e.target.value; });
   root.addEventListener('submit', onSubmit); root.addEventListener('keydown', onKey);
 }
-window.RumbleUI = { init, bind, html, moreHtml, numsFor: k => numsFor(k), elims: () => S.elims, entrant: n => entrant(n), standings: () => standings() };
+window.RumbleUI = { init, bind, html, moreHtml, practice, canWrite: () => canWrite,
+  numsFor: k => withLive(() => numsFor(k)), elims: () => withLive(() => S.elims), entrant: n => withLive(() => entrant(n)), standings: () => withLive(() => standings()) };
 })();
