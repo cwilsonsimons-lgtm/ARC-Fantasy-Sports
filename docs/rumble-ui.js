@@ -164,14 +164,19 @@ function changed(){
 const ENTRY_SECS = 3, ANIM_MS = 1600;
 const entering = {}, entered = {}, justOut = {};
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-function startEntry(n){ if (!calm()) { entering[n] = Date.now() + ENTRY_SECS * 1000; tickEntries(); } }
+// Only the newest entrant counts down: starting one ends any other countdown.
+function startEntry(n){ if (calm()) return; for (const k of Object.keys(entering)) delete entering[k]; entering[n] = Date.now() + ENTRY_SECS * 1000; tickEntries(); }
 function markOut(n){ if (!calm()) justOut[n] = Date.now(); }
 const entryLeft = n => (entering[n] ? Math.ceil((entering[n] - Date.now()) / 1000) : 0);
 const since = (m, n) => (m[n] ? Date.now() - m[n] : Infinity);
 // What a live update added since the last state this page saw.
+// A batch of changes at once (loading a saved run, catching up after a dropped
+// connection) isn't someone entering, so only a single new entrant or elimination animates.
 function animateDiff(a, b){
-  for (const [n, v] of Object.entries(b.entrants)) if (v && !a.entrants[n] && b.nums[n]) startEntry(+n);
-  for (const n of b.elims) if (!a.elims.includes(n)) markOut(n);
+  const ins = Object.entries(b.entrants).filter(([n, v]) => v && !a.entrants[n] && b.nums[n]).map(([n]) => +n);
+  const outs = b.elims.filter(n => !a.elims.includes(n));
+  if (ins.length === 1) startEntry(ins[0]);
+  if (outs.length === 1) markOut(outs[0]);
 }
 let entryTimer = null;
 function tickEntries(){
@@ -422,11 +427,12 @@ function practice(year){
   S = clean(null); S.cards = { ...P.live.S.cards };
   dbRef = dbRoot ? dbRoot.doc('lottery/practice-' + se.year) : null;
   editing = false; sel = null; handOpen = false; cdEdit = false; status = ''; seen = drawKey();
-  const tok = ++pTok;
+  const tok = ++pTok; let pFirst = true;
   if (dbRef) dbRef.onSnapshot(snap => {
-    if (tok !== pTok || !P || !snap.exists || snap.metadata.hasPendingWrites) return;
+    if (tok !== pTok || !P || !snap.exists || snap.metadata.hasPendingWrites) { pFirst = false; return; }
     const d = snap.data(); if (+d.season !== P.year) return;
-    const old = S; S = clean(d); if (old.season === S.season) animateDiff(old, S); seen = drawKey(); onChange();
+    // The first copy is the saved run loading: show it as it stands, no animations.
+    const old = S; S = clean(d); if (!pFirst && old.season === S.season) animateDiff(old, S); pFirst = false; seen = drawKey(); onChange();
   }, () => {});
   onChange();
 }
