@@ -340,6 +340,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-best-score-worst-timing",
+      "season": 2026,
+      "week": 14,
+      "when": "Sunday night",
+      "title": "Best Score, Worst Timing",
+      "blurb": "Klondike Mike hung 191.6, its best score of the season, behind Jordan Love's 35.3. Too late: Kincaid gave Romosexual 12.1, 4th and Downers held on 180.1 to 167.0, and Klondike Mike is eliminated.",
+      "image": "art/headlines/2026-w14-best-score-worst-timing.webp",
+      "cutout": true,
+      "alt": "Jordan Love celebrates with the ball raised while Dalton Kincaid lies face-down flat behind him."
+    },
+    {
       "key": "2026-w14-three-wishes",
       "season": 2026,
       "week": 14,
