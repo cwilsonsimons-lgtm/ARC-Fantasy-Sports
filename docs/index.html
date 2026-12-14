@@ -71,6 +71,10 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .past button:hover{border-color:rgba(247,201,72,.5)}
 .past b{font-family:var(--f-head);font-weight:600;text-transform:uppercase}
 .past span{font-family:var(--f-pixel);font-size:9px;color:var(--ink-3);white-space:nowrap}
+.lead a.lead-go{display:block;color:inherit;text-decoration:none}
+.lead a.lead-go:hover h1{filter:drop-shadow(0 4px 0 #4A0B07) drop-shadow(0 0 30px rgba(255,120,40,.6))}
+.lead-cta{display:inline-block;margin-top:14px;padding:9px 16px;border-radius:6px;background:linear-gradient(180deg,#FF5A3C,#C9220F);border:1px solid #FF8A6B;color:#fff;font-family:var(--f-head);font-weight:700;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none}
+.lead-cta:hover{filter:brightness(1.1)}
 .lead-fallback{aspect-ratio:auto;padding:60px 20px;display:grid;place-items:center;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.04) 0 4deg,transparent 4deg 12deg),linear-gradient(90deg,#3B1A08,#0B1B4A)}
 
 /* ---------- section heads ---------- */
@@ -380,9 +384,13 @@ function lead(h){
   if(!h) return `<section class="lead"><div class="lead-art lead-fallback"><span class="mono">CITY BOYS</span></div>
     <div class="lead-copy"><h1>Week ${H.week} is in the books</h1><p>${esc(H.star?`${H.star.name} led the league with ${f1(H.star.pts)}.`:'')}</p></div></section>`;
   const past=ART.headlines.filter(x=>x.key!==h.key);
+  // A headline with a link (e.g. the lottery on Rumble day): its art and title open that page.
+  const link=h.link&&/^[a-z0-9-]+\.html(#[\w-]+)?$/.test(h.link)?h.link:null;
+  const go=html=>link?`<a class="lead-go" href="${esc(link)}">${html}</a>`:html;
+  const cta=link?`<a class="lead-cta" href="${esc(link)}">${link.startsWith('lottery.html')?'Go to the lottery ▸':'Read more ▸'}</a><br>`:'';
   return `<section class="lead" aria-label="Headline">
-    <div class="lead-art${h.image?(h.cutout?' cut':''):' lead-fallback'}">${h.image?`<img src="${esc(h.image)}" alt="${esc(h.alt||'')}">`:'<span class="mono">CITY BOYS</span>'}<span class="wk">Week ${h.week} · ${h.when?esc(h.when):h.season}</span></div>
-    <div class="lead-copy"><h1>${esc(h.title)}</h1><p>${esc(h.blurb)}</p>
+    ${go(`<div class="lead-art${h.image?(h.cutout?' cut':''):' lead-fallback'}">${h.image?`<img src="${esc(h.image)}" alt="${esc(h.alt||'')}">`:'<span class="mono">CITY BOYS</span>'}<span class="wk">Week ${h.week} · ${h.when?esc(h.when):h.season}</span></div>`)}
+    <div class="lead-copy">${go(`<h1>${esc(h.title)}</h1>`)}<p>${esc(h.blurb)}</p>${cta}
       ${past.length?`<button class="past-btn" id="past-btn" aria-expanded="false">Past headlines ▸</button><div class="past" id="past" hidden>${past.map(x=>`<button data-hl="${esc(x.key)}"><b>${esc(x.title)}</b><span>W${x.week} ${x.season}</span></button>`).join('')}</div>`:''}
     </div></section>`;
 }

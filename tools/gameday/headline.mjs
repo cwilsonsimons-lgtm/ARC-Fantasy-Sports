@@ -6,7 +6,8 @@
 //
 // headline.json: { "key": "2026-w12-sun", "season": 2026, "week": 12,
 //   "when": "Sunday night", "title": "...", "blurb": "...",
-//   "scene": "who does what to whom, played for laughs", "players": ["<sleeper id>", ...up to 10] }
+//   "scene": "who does what to whom, played for laughs", "players": ["<sleeper id>", ...up to 10],
+//   "link": "lottery.html#rumble" (optional: the headline's art and title open that page) }
 //
 // check: title 2-5 words and at most 28 characters; blurb at most 200; no emoji;
 // no NFL team abbreviations. draw: the cartoon style sheet plus each player's
@@ -34,6 +35,8 @@ function check() {
   if (/\p{Extended_Pictographic}/u.test(text)) errs.push('no emoji');
   const ab = NFL.filter(a => new RegExp(`\\b${a}\\b`).test(text)); if (ab.length) errs.push(`no team abbreviations (${ab.join(', ')})`);
   if ((h.players || []).length > 10) errs.push('at most 10 players in the art');
+  if (h.link) { const pg = String(h.link).split('#')[0];
+    if (!/^[a-z0-9-]+\.html(#[\w-]+)?$/.test(h.link) || !fs.existsSync(path.join(ROOT, 'docs', pg))) errs.push(`link must be a site page like lottery.html#rumble (got ${h.link})`); }
   if (errs.length) { console.error('Headline rejected:\n- ' + errs.join('\n- ')); process.exit(1); }
   console.log(`OK: "${h.title}" (${h.title.length} chars) · blurb ${h.blurb.length} chars`);
 }
@@ -113,7 +116,7 @@ async function publish() {
     cutout = execFileSync('python3', ['-c', 'import sys;from PIL import Image;im=Image.open(sys.argv[1]);a="A" in im.getbands() and im.getchannel("A").getextrema()[0]<250;(im.convert("RGBA") if a else im.convert("RGB")).save(sys.argv[2],"WEBP",quality=85,method=6);print(int(a))', imgFile, path.join(ROOT, 'docs', rel)]).toString().trim() === '1';
     image = rel;
   }
-  const entry = { key: h.key, season: h.season, week: h.week, when: h.when || null, title: h.title, blurb: h.blurb, image, cutout: cutout || undefined, alt: image ? (h.alt || null) : null };
+  const entry = { key: h.key, season: h.season, week: h.week, when: h.when || null, title: h.title, blurb: h.blurb, image, cutout: cutout || undefined, alt: image ? (h.alt || null) : null, link: h.link || undefined };
   auto.headlines = old ? auto.headlines.map(x => (x.key === h.key ? entry : x)) : [entry, ...(auto.headlines || [])];
   const head = src.slice(0, src.indexOf('window.RECORDS_ART_AUTO'));
   fs.writeFileSync(autoFile, `${head}window.RECORDS_ART_AUTO = ${JSON.stringify(auto, null, 2)};\n`);

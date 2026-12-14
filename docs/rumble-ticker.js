@@ -1,7 +1,7 @@
 // The Royal Rumble ticker: a TV-style crawl along the bottom of the screen while the
 // match is on (someone has entered and there's no winner yet). Who's in the ring, how
 // many are left, who's next, the last one in and out, the iron man, each team's
-// survivors, the draft order so far and number history. Tapping it goes to the
+// survivors and the draft order so far. Tapping it goes to the
 // Lottery page's Rumble board.
 //
 // On the Lottery page, rumble-ui.js drives it (practice runs included). Every other
@@ -22,6 +22,7 @@ const css = `
 #rb-ticker .tk-i b{color:#fff} #rb-ticker .tk-i i{font-style:normal;color:var(--ink-2)}
 #rb-ticker .tk-lg{display:inline-block;width:24px;height:24px;object-fit:contain;vertical-align:middle;margin:0 1px 0 5px}
 #rb-ticker .tk-s{color:#E0322B;margin:0 16px;font-size:11px}
+#rb-ticker .tk-d{display:inline-block;width:2px;height:20px;margin:0 12px;background:#E0322B;vertical-align:middle;border-radius:1px}
 @keyframes tkcrawl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 body.has-ticker{padding-bottom:42px}
 @media (max-width:560px){#rb-ticker{height:38px;font-size:13px}#rb-ticker .tk-l{padding:0 10px;font-size:11px;letter-spacing:1px}#rb-ticker .tk-lg{width:21px;height:21px}body.has-ticker{padding-bottom:38px}}
@@ -29,8 +30,8 @@ body.has-ticker{padding-bottom:42px}
 function addCss(){ if (document.getElementById('rb-ticker-css')) return; const s = document.createElement('style'); s.id = 'rb-ticker-css'; s.textContent = css; document.head.appendChild(s); }
 
 // st = { nums: {n: key}, entrants: {n: name}, elims: [n...] }; teams = [{ owner, balls }];
-// name(key) and logo(key) describe the team holding a number; winsAt(n) = past Rumble wins.
-function items(st, teams, name, logo, winsAt){
+// name(key) and logo(key) describe the team holding a number.
+function items(st, teams, name, logo){
   const nums = st.nums || {}, ent = n => String((st.entrants || {})[n] || '').trim(), elims = st.elims || [], out = n => elims.includes(n);
   const drawn = Object.keys(nums).map(Number).sort((a, b) => a - b), total = teams.reduce((t, x) => t + (x.balls || 0), 0) || drawn.length;
   const numsOf = k => drawn.filter(n => nums[n] === k);
@@ -45,7 +46,9 @@ function items(st, teams, name, logo, winsAt){
   const who = n => `${num(n)}, <b>${esc(ent(n))}</b>`;
   const inRing = drawn.filter(n => ent(n) && !out(n)), toCome = drawn.filter(n => !ent(n));
   const L = [];
-  L.push(`<em>In the ring (${inRing.length})</em> ${inRing.map(who).join(' · ') || 'nobody'}`);
+  // A red line between entrants, so each logo clearly goes with the wrestler after it.
+  const sep = '<span class="tk-d" aria-hidden="true"></span>';
+  L.push(`<em>In the ring (${inRing.length})</em> ${inRing.map(who).join(sep) || 'nobody'}`);
   L.push(`<em>Entrants left</em> <b>${toCome.length}</b> still to come`);
   if (toCome.length) L.push(`<em>Next in</em> ${num(toCome[0])}`);
   const lastIn = drawn.filter(n => ent(n)).pop(); if (lastIn) L.push(`<em>Last in</em> ${who(lastIn)}`);
@@ -57,7 +60,6 @@ function items(st, teams, name, logo, winsAt){
   }
   const set = picks.map((k, i) => (k ? `${ordn(i + 1)} ${esc(name(k))}` : '')).filter(Boolean);
   if (set.length) L.push(`<em>Draft order so far</em> ${set.join(' · ')}`);
-  if (winsAt) for (const n of inRing) { const w = winsAt(n); if (w.length) L.push(`<em>History</em> Number ${n} has produced ${w.length} Rumble winner${w.length > 1 ? 's' : ''}, last ${esc(w[w.length - 1][2])} in ${w[w.length - 1][0]}`); }
   return L;
 }
 // On if someone has entered at a drawn number and there's no winner yet.
@@ -110,12 +112,11 @@ async function follow(){
   const via = t => t && t.holder && t.holder !== t.owner;
   const name = k => { const t = T[k]; return !t ? '' : via(t) ? `${t.holderTeam} (via ${t.team})` : t.team; };
   const logo = k => { const t = T[k]; return t ? logoOf(via(t) ? t.holder : t.owner) : null; };
-  const R = window.RUMBLE, winsAt = R && R.wins ? n => R.wins.filter(w => w[1] === n) : null;
   db.doc('lottery/live').onSnapshot(snap => {
     if (!snap.exists) { hide(); return; }
     const d = snap.data();
     if (String(d.season) !== String(L.season) || !underway(d)) { hide(); return; }
-    show('Royal Rumble live', items(d, L.entries, name, logo, winsAt));
+    show('Royal Rumble live', items(d, L.entries, name, logo));
   }, () => {});
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', follow); else follow();

@@ -467,7 +467,7 @@ function updateTicker(){
   const TK = window.RumbleTicker; if (!TK) return;
   if (!TK.underway(S)) { TK.hide(); return; }
   TK.show(P ? `${P.year} practice` : 'Royal Rumble live',
-    TK.items(S, TEAMS, k => { const t = team(k); return t ? tname(t) : ''; }, k => { const t = team(k); return t ? tlogo(t) : null; }, winsAt));
+    TK.items(S, TEAMS, k => { const t = team(k); return t ? tname(t) : ''; }, k => { const t = team(k); return t ? tlogo(t) : null; }));
 }
 
 function html(){
