@@ -61,8 +61,8 @@ league. The site already leans that way (the Royal Rumble draft lottery, the Gam
    - a lineup call that won or blew a game (`decidingCall`, or a lineup move plus the result);
    - a monster performance (top scorers, or `Since the last snapshot` for what's new);
    - when the week just went final: the result that finished the best story of the week.
-   If nothing changed since the last headline (no new NFL games final), write no headline: commit the snapshot
-   (step 8) and stop.
+   If nothing changed since the last headline (no new NFL games final), write no headline: still check the
+   season reports (step 7), commit the snapshot (step 8) and stop.
 5. **Write the headline** to `gameday/headlines/<key>.json`:
    - `key`: `<season>-w<NN>-<short-slug>`, e.g. `2026-w12-dakyard-feast`. Unique; it names the art file.
    - `season`, `week`, and `when`: "Thursday night", "Monday night", "Thanksgiving", ... (shown on Home as
@@ -95,16 +95,30 @@ league. The site already leans that way (the Royal Rumble draft lottery, the Gam
 7. **Publish.** `node tools/gameday/headline.mjs publish gameday/headlines/<key>.json [<the art you kept>]`, then
    `node tools/gameday/check-home.cjs "<title>"` (desktop and phone: no errors, no sideways scroll, the title shows).
    To swap the art on a headline that's already up (only when the owner asks): `headline.mjs reart <json> <png>`.
+   **Season reports.** Every run, after the scores refresh, `NODE_USE_ENV_PROXY=1 node tools/season-report.mjs status`.
+   For each team marked REPORT NEEDED (its season just ended: missed the playoffs once the regular season is final,
+   knocked out of the playoffs, or champion), `... stats <owner id>` and write its report to
+   `<scratchpad>/report-<owner id>.json` as `{"title": "...", "text": ["...", "..."]}`, then
+   `... write <owner id> <that file>`. No art. The page shows the numbers (record, points, max points, efficiency,
+   MVP, best and worst week, worst call, next year's picks); the text tells the story behind them:
+   - `title`: at most 40 characters, the season in one line, wrestling-announcer voice.
+   - `text`: three short paragraphs, 120-200 words in all: how the season went and the moment it turned; what
+     sank it or carried it (lineup calls, injuries, the efficiency rank, a trade); what next year looks like from
+     the picks and the roster. A champion gets a victory lap instead.
+   - Same rules as headlines: roast fantasy decisions, never people; every number from `stats` or the timeline; no
+     emoji, no team abbreviations. Klondike Mike's owner plans to compete every year, so don't tell any team to
+     tank or rebuild.
 8. **Commit and push**, in this order:
    - the snapshot(s): `git add gameday/snapshots` as `Data: game-day snapshot <Mon D, h:mm AM> CT; <state>`, e.g.
      `Data: game-day snapshot Nov 30, 11:47 PM CT; week 12 down to Monday night, 2 of 5 matchups decided`.
    - the headline: `gameday/headlines/<key>.json`, `docs/art-auto.js` and `docs/art/headlines/<key>.webp` as
      `News: <title>` with the blurb as the message body.
+   - any season reports: `docs/season-reports.js` as `Season report: <team>[, <team>...]`.
    End each with the `Co-Authored-By` line this session uses, then `git push -u origin claude/vigilant-tesla-dmcb3f`.
 9. **Refresh the preview.** `python3 tools/build-preview.py <scratchpad>/city-boys-record-book.html`, then publish
    that file with the Artifact tool to https://claude.ai/artifact/4i4GpMojWj2UPEZ2sCAda5 with `files`
    `data.js`, `cards.js`, `captions.js`, `weeks/index.js`, `weeks/<season>.js` (the refreshed scores) plus, if a headline was
-   written, `art-auto.js` and `art/headlines/<key>.webp`, each mapped to its absolute path under docs/.
+   written, `art-auto.js` and `art/headlines/<key>.webp`, plus `season-reports.js` if a report was written, each mapped to its absolute path under docs/.
    Always do this step, headline or not, so the scores update.
 10. **Report** in a few lines: the headline, why it won, the runner-up stories, how the art went (images drawn),
     and anything skipped or failed.

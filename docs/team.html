@@ -133,6 +133,21 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .wr .bar{height:4px;background:#1B2540;border-radius:2px;margin-top:8px;overflow:hidden}
 .wr .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-2),var(--gold))}
 
+/* season report */
+.sr-fin{text-align:center;font-family:var(--f-head);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:13px;color:var(--ink-2)}
+.sr-t{margin:8px 0 18px;text-align:center;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(26px,4vw,40px);line-height:1.05;color:#DCE4F5}
+.sr-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--blue);border-radius:8px;background:#05070D;overflow:hidden;margin-bottom:20px}
+.sr-tiles div{padding:12px 14px;border-left:1px solid var(--line)} .sr-tiles div:first-child{border-left:0}
+.sr-tiles b{display:block;font-family:var(--f-pixel);font-size:clamp(14px,1.8vw,20px);color:var(--gold);line-height:1.3;white-space:nowrap}
+.sr-tiles span{display:block;font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
+.sr-tiles i{font-style:normal;color:var(--ink-3);font-size:12px;font-weight:600}
+.sr-text{max-width:760px;margin:0 auto 22px}
+.sr-text p{margin:0 0 14px;font-size:16.5px;line-height:1.6}
+.sr-recs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sr-recs .rec b.nm{font-family:var(--f-head);font-weight:700;font-size:20px;text-transform:uppercase;line-height:1.15}
+.sr-picks{margin:18px 0 0;text-align:center;font-family:var(--f-head);font-size:15px;color:var(--ink-2)}
+.sr-picks b{color:var(--ink);font-weight:700}
+@media (max-width:820px){.sr-tiles,.sr-recs{grid-template-columns:repeat(2,minmax(0,1fr))}.sr-tiles div:nth-child(3){border-left:0}.sr-tiles div:nth-child(n+3){border-top:1px solid var(--line)}}
 /* team record book */
 .recs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .rec{border:2px solid var(--blue);border-radius:8px;background:#0D1428;padding:14px;text-align:center;text-decoration:none;display:block}
@@ -310,6 +325,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="sched.js"></script>
 <script src="card.js"></script>
 <script src="trades-ui.js"></script>
+<script src="season-reports.js"></script>
 <script>
 (function(){
 const D=window.RECORDS, app=document.getElementById('app');
@@ -399,7 +415,7 @@ function teamPage(T){
   <div class="histwrap"><div class="list"><h3>Season by season</h3><table class="hist"><thead><tr><th>Season</th><th>Team name</th><th>Record</th><th>Points for</th><th>Finish</th></tr></thead>
     <tbody>${B.history.map(h=>`<tr><td class="num">${h.season}</td><td>${esc(h.team)}</td><td class="num"><span data-sched="${esc(T.owner)}" data-season="${h.season}">${h.w}-${h.l}${h.t?'-'+h.t:''}</span></td><td class="num">${f1(h.pf)}</td><td class="f ${h.finish.split(' ')[0]}">${h.finish==='Champion'?'★ ':''}${esc(h.finish)}</td></tr>`).join('')}</tbody></table></div></div>`;
 
-  return head+
+  return head+seasonReport(T)+
     `<div class="ribbon"><h2>Starters</h2></div><div class="panel" data-now><div class="cards">${starters}</div></div>`+
     `<div class="ribbon"><h2>Bench</h2></div><div class="panel" data-now><div class="cards">${bench}</div></div>`+taxi+
     `<div class="ribbon"><h2>Who scored</h2></div><div class="panel" data-now>${who}</div>`+
@@ -409,6 +425,29 @@ function teamPage(T){
     `<div class="ribbon"><h2>Team record book</h2></div><div class="panel">${recs}<h3 class="lineup-h" style="margin-top:30px;font-family:var(--f-display);font-style:italic;font-size:30px;text-transform:uppercase;color:#DCE4F5">Top lineup ever</h3>${lineup}${lists}</div>`;
 }
 
+
+// ---------- season report ----------
+// Written once a team's season is over (tools/season-report.mjs). Shown this season,
+// and last season's until the new one has games.
+function seasonReport(T){
+  const R=window.SEASON_REPORTS||{};
+  const r=(R[T.season]||{})[T.owner]||(!T.strip.length&&(R[T.season-1]||{})[T.owner]);
+  if(!r) return '';
+  const g=(k,w,bad)=>w?`<a class="rec${bad?' bad':''}" href="${gameLink({season:r.season,week:w.week},T.owner)}"><div class="k">${k}</div><b class="num">${f1(w.pts)}</b><span>Week ${w.week} · ${w.res==='W'?'beat':'lost to'} ${esc(w.oppTeam)} ${f1(w.pts)}–${f1(w.opp)}</span></a>`:'';
+  const p=(k,x,v,sub,bad)=>x?`<div class="rec${bad?' bad':''}"><div class="k">${k}</div><b class="nm">${esc(x)}</b><span>${v}${sub?' · '+sub:''}</span></div>`:'';
+  const c=r.worstCall;
+  return `<div class="ribbon"><h2>${r.season} season report</h2></div><div class="panel">
+    <div class="sr-fin">${r.finish==='Champion'?'★ ':''}${esc(r.finish)}</div><h3 class="sr-t">${esc(r.title)}</h3>
+    <div class="sr-tiles"><div><b class="num">${esc(r.record)}</b><span>Record</span>${r.h2h?`<i>${esc(r.h2h)} head to head · ${esc(r.median)} vs median</i>`:''}</div>
+      <div><b class="num">${f1(r.pf)}</b><span>Points for</span><i>${ord(r.pfRank)} of ${r.teams}</i></div>
+      <div><b class="num">${f1(r.maxPf)}</b><span>Max points</span><i>${ord(r.maxRank)} of ${r.teams}</i></div>
+      <div><b class="num">${r.eff}%</b><span>Lineup efficiency</span><i>${ord(r.effRank)} of ${r.teams}</i></div></div>
+    <div class="sr-text">${r.text.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
+    <div class="recs sr-recs">${p('MVP',r.mvp&&r.mvp.name,r.mvp&&`${f1(r.mvp.pts)} pts`,r.mvp&&`${r.mvp.share}% of the team`)}${g('Best week',r.best)}${g('Worst week',r.worst,true)}
+      ${c?p('Worst call',`Started ${c.started}`,`Week ${c.week} · ${f1(c.spts)} pts`,`${esc(c.benched)} had ${f1(c.bpts)} on the bench`,true):p('Bench star',r.bench&&r.bench.name,r.bench&&`${f1(r.bench.pts)} pts on the bench`,'',true)}</div>
+    ${r.picks&&r.picks.list.length?`<p class="sr-picks">${r.picks.season} picks: <b>${r.picks.list.map(esc).join(' · ')}</b>${r.lottery?` · ${r.lottery.odds}% shot at the #1 pick${r.lottery.holderTeam?` (owned by ${esc(r.lottery.holderTeam)})`:''}`:''}</p>`:''}
+  </div>`;
+}
 
 // ---------- trades ----------
 // Best and worst trade (by how far this team is up or down on points since the
