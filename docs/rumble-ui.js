@@ -402,8 +402,6 @@ function leavePractice(){
   editing = false; sel = null; handOpen = false; status = ''; seen = drawKey();
   onChange();
 }
-// In practice, a number takes the wrestler who really came out at it that year.
-const realEntrant = n => { if (P && !S.entrants[n] && P.se.entrants[n]) S.entrants[n] = P.se.entrants[n]; };
 function practiceBar(){
   if (!canWrite) return '';
   if (!P) return PRACTICE.length ? `<select id="rb-mode" class="rb-mode" aria-label="Practice a past lottery"><option value="">Practice…</option>${PRACTICE.map(x => `<option value="${x.year}">Run the ${x.year} lottery</option>`).join('')}</select>` : '';
@@ -444,7 +442,7 @@ const moreHtml = () => (P ? '' : favs() + declared());
 function setTeam(n, k){
   if (S.locked) { onChange(); return; }
   if (!k) { delete S.nums[n]; delete S.entrants[n]; S.elims = S.elims.filter(x => x !== n); S.draws = S.draws.filter(x => x !== n); }
-  else { S.nums[n] = k; realEntrant(n); }
+  else S.nums[n] = k;
   changed();
 }
 // The next number comes out, counting down from 30: the highest number nobody holds yet goes to a team
@@ -464,7 +462,7 @@ function drawNext(){
   const n = Array.from({ length: TOTAL }, (_, i) => TOTAL - i).find(x => !S.nums[x]);
   if (!n || !pool.length) return;
   const k = pool[pickRandom(pool.length)];
-  S.nums[n] = k; realEntrant(n); S.draws.push(n); seen = drawKey();
+  S.nums[n] = k; S.draws.push(n); seen = drawKey();
   reveal(n, k, true); changed();
 }
 function undoDraw(){
@@ -523,7 +521,7 @@ function fillRandom(){
   const pool = [];
   for (const t of TEAMS) for (let i = numsFor(t.owner).length; i < t.balls; i++) pool.push(t.owner);
   const open = Array.from({ length: TOTAL }, (_, i) => i + 1).filter(n => !S.nums[n]);
-  for (const n of open) { if (!pool.length) break; S.nums[n] = pool.splice(pickRandom(pool.length), 1)[0]; realEntrant(n); }
+  for (const n of open) { if (!pool.length) break; S.nums[n] = pool.splice(pickRandom(pool.length), 1)[0]; }
   changed();
 }
 let armed = null;
@@ -546,7 +544,7 @@ function onClick(e){
   if (!canWrite) return;
   if (act === 'edit') { editing = !editing; sel = null; onChange(); }
   else if (act === 'pleave') leavePractice();
-  else if (act === 'preal') { if (!P || S.locked) return; S.nums = { ...P.se.nums }; S.entrants = { ...P.se.entrants }; S.elims = []; S.draws = []; sel = null; closeDraw(); seen = drawKey(); changed(); }
+  else if (act === 'preal') { if (!P || S.locked) return; S.nums = { ...P.se.nums }; S.entrants = {}; S.elims = []; S.draws = []; sel = null; closeDraw(); seen = drawKey(); changed(); }
   else if (act === 'auto') setAuto(!auto);
   else if (act === 'cdset') { cdEdit = true; onChange(); const f = document.getElementById('rb-when'); f && f.focus(); }
   else if (act === 'cdcancel') { cdEdit = false; onChange(); }
