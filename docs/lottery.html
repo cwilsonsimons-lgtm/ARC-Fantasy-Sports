@@ -98,6 +98,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 /* past lotteries */
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .tabs button{font-family:var(--f-pixel);font-size:10px;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);cursor:pointer}
+.ytabs{margin:20px 0 0}
 .tabs button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px var(--gold-glow) inset}
 .past-h{font-family:var(--f-head);font-size:16px;color:var(--ink-2);margin:0 0 12px}
 .past-h b{color:var(--ink);text-transform:uppercase;letter-spacing:.5px}
@@ -649,10 +650,13 @@ function mockDraft(){
     <p class="srcs">Picks 1-4 go to the lottery teams in order of their odds; the draw decides the real order. Picks 5-10 are the playoff teams in the order they're knocked out, the champion last; teams out in the same round pick lowest regular-season MPF first. Until a playoff game is played, the higher seed is projected to win it. Players are the top of the class above, in board order, except homer picks: a team takes its favorites whenever one is still on the board (${Object.entries(bias).map(([u,b])=>`${esc(Object.values(D.owners).find(o=>o.name===u)?.team||u)}: ${esc(b.why||'')}`).join(' · ')}). NFL-team favorites kick in once the NFL draft in April gives the prospects teams.</p>`;
 }
 
-let year=null;
-function past(){
-  const S=H.seasons||[]; if(!S.length) return '';
-  const se0=S.find(s=>s.year===year)||S[0]; year=se0.year;
+// Year tabs: the current lottery is the whole page; a past year is its Rumble board
+// (the result, ready to replay, when it was recorded) and each team's numbers.
+const YEARS=[+L.season,...(H.seasons||[]).map(s=>s.year).filter(y=>y!==+L.season).sort((a,b)=>b-a)];
+const pageYear=()=>RU.year()||+L.season;
+const yearTabs=()=>YEARS.length>1?`<div class="tabs ytabs" role="group" aria-label="Lottery year">${YEARS.map(y=>`<button type="button" data-ly="${y}" aria-pressed="${+y===pageYear()}">${y}</button>`).join('')}</div>`:'';
+function pastCards(y){
+  const se0=(H.seasons||[]).find(s=>s.year===y); if(!se0) return '';
   // A finished run of that year's Rumble (recorded on the board) is its record: who went
   // out, in what order, and the wrestlers' names as entered there.
   const res=RU.result(se0.year), se=res?{...se0,entrants:{...se0.entrants,...res.entrants},elims:(res.elims||[]).map(Number)}:se0;
@@ -663,14 +667,14 @@ function past(){
     const winNum=p===0&&se.elims.length?ns.find(n=>!se.elims.includes(n)):null;
     return `<article class="pt${p===0?' first':''}" style="--c:${esc(t.c)}"><div class="ph"><div><b>${esc(t.name)}</b><small>${t.mgr?esc(t.mgr)+' · ':''}${t.balls?t.balls+' entr'+(t.balls===1?'y':'ies'):''}</small></div>${p>=0?`<span class="pick">${ord(p+1)} pick</span>`:''}</div>
       <ul>${ns.map(n=>`<li class="${se.elims.includes(n)?'out':n===winNum&&se.entrants[n]?'won':''}"><b>#${n}</b><span>${esc(se.entrants[n]||'—')}</span></li>`).join('')}</ul></article>`;}).join('');
-  return `<div class="sh"><h2>Past lotteries</h2><span>From the Royal Rumble Lottery</span></div>
-    <div class="tabs" role="group" aria-label="Season">${S.map(s=>`<button data-year="${s.year}" aria-pressed="${s.year===se.year}">${s.year}</button>`).join('')}</div>
-    <p class="past-h"><b>${esc(se.what||'Lottery')}</b> · ${se.year}</p>${res?`<p class="past-run"><button type="button" class="rbtn gold" data-replay="${se.year}">▶ Watch the ${se.year} Rumble</button> <span>Replay it on the board above: every entrance, elimination and pick, through the winner.</span></p>`:''}${RU.canWrite()?`<p class="past-run"><button type="button" class="rbtn gold" data-practice="${se.year}">Run the ${se.year} lottery</button> <span>Practice it on the Rumble board above, like the real night: draws, reveals, eliminations. Nothing touches the real ${L.season} lottery.</span></p>`:''}<div class="pteams">${cards}</div>`;
+  return `<div class="sh"><h2>${y} lottery results</h2><span>${esc(se.what||'Royal Rumble Lottery')}</span></div><div class="pteams">${cards}</div>`;
 }
 
+let shown=null;
 function render(){
-  app.innerHTML=`<div id="rumble" class="rumble lead">${RU.html()}</div><div id="rumble-more" class="rumble">${RU.moreHtml()}</div>`+bowl()+meet()+current()+mockDraft()+classBoard()+`<div id="pastbox">${past()}</div>`+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
-  RU.bind(document.getElementById('rumble')); RU.bind(document.getElementById('rumble-more'));
+  const y=shown=pageYear(), cur=y===+L.season;
+  app.innerHTML=yearTabs()+`<div id="rumble" class="rumble lead">${RU.html()}</div>`+(cur?`<div id="rumble-more" class="rumble">${RU.moreHtml()}</div>`+bowl()+meet()+current()+mockDraft()+classBoard():`<div id="pastbox">${pastCards(y)}</div>`)+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+  RU.bind(document.getElementById('rumble')); const more=document.getElementById('rumble-more'); if(more) RU.bind(more);
 }
 // Mock version picker: blur and redraw once the picker closes (iOS).
 app.addEventListener('change',e=>{
@@ -678,7 +682,10 @@ app.addEventListener('change',e=>{
   const v=+e.target.value; e.target.blur();
   setTimeout(()=>{mockAt=v===MOCKS.length-1?null:v;const s=document.getElementById('mock'),top=s?s.getBoundingClientRect().top:0;render();const s2=document.getElementById('mock');if(s2)scrollBy(0,s2.getBoundingClientRect().top-top);},0);
 });
-app.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if(b){year=+b.dataset.year;const y=scrollY;render();scrollTo(0,y);}});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(!b)return;const y=+b.dataset.ly;if(y===pageYear())return;
+  if(y===+L.season) RU.leave(); else RU.view(y);
+  if(shown!==pageYear()) render();
+  const t=app.querySelector('.ytabs');if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'});});
 // The Rumble section re-renders on its own (edits, live updates) without touching the rest.
 function refreshRumble(){
   const pk=document.getElementById('lot-picks'), ru=document.getElementById('rumble');
@@ -711,11 +718,9 @@ const PRACTICE=(()=>{
   });
 })();
 let pastCan=false;
-RU.init({L,owner,logoSrc,esc,onChange:()=>{refreshRumble();const k=RU.canWrite()+':'+(H.seasons||[]).map(s=>!!RU.result(s.year)).join(',');if(k!==pastCan){pastCan=k;const pb=document.getElementById('pastbox');if(pb)pb.innerHTML=past();}},practice:PRACTICE});
+RU.init({L,owner,logoSrc,esc,onChange:()=>{if(shown!==null&&shown!==pageYear()){const y=scrollY;render();scrollTo(0,y);return;}refreshRumble();const k=RU.canWrite()+':'+(H.seasons||[]).map(s=>!!RU.result(s.year)).join(',');if(k!==pastCan){pastCan=k;const pb=document.getElementById('pastbox');if(pb)pb.innerHTML=pastCards(pageYear());}},practice:PRACTICE});
 // Arriving from the ticker on another page (lottery.html#rumble): the board is drawn by script, so jump to it once it's there.
 if(location.hash==='#rumble') requestAnimationFrame(()=>{const r=document.getElementById('rumble');if(r)r.scrollIntoView({block:'start'});});
-app.addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(!b)return;RU.replay(+b.dataset.replay);const r=document.getElementById('rumble');if(r)r.scrollIntoView({block:'start'});});
-app.addEventListener('click',e=>{const b=e.target.closest('[data-practice]');if(!b)return;RU.practice(+b.dataset.practice);const r=document.getElementById('rumble');if(r)r.scrollIntoView({behavior:'smooth',block:'start'});});
 render();
 })();
 </script>
