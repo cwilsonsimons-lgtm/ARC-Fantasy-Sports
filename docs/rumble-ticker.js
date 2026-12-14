@@ -6,8 +6,9 @@
 // the name, which stays up for 15 seconds (less when the next one is already waiting).
 // A big favorite's reveal goes gold, with a light sweep and sparks. A team's last
 // entrant gets a red "Last entrant" tag. An elimination pops up beside it for a few
-// seconds: the wrestler, then where their team stands. Tapping any of it goes to the
-// Rumble board.
+// seconds: the wrestler, then where their team stands. When that was the team's last
+// wrestler, its pick is official: a gold "Official" stamp with the pick, and the draft
+// order on the right of the bar fills in. Tapping any of it goes to the Rumble board.
 //
 // It follows the lottery live from the site's database (lottery/live), so it only
 // shows for viewers of the claude.ai preview. The site owner also sees their own
@@ -15,7 +16,7 @@
 (function(){
 if (document.getElementById('rumble')) return;            // the Lottery page has the board itself
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const COUNT = 3, HOLD_MS = 15000, QUICK_MS = 3000, FAV_FLASH_MS = 3000, ELIM_MS = 9000, ELIM_NAME_MS = 3000, FRESH_MS = 3 * 3600e3, HREF = 'lottery.html#rumble';
+const COUNT = 3, HOLD_MS = 15000, QUICK_MS = 3000, FAV_FLASH_MS = 3000, ELIM_NAME_MS = 3000, ELIM_TEAM_MS = 6000, ELIM_OFFICIAL_MS = 5000, NEW_PICK_MS = 8000, AFTER_MS = 60000, FRESH_MS = 3 * 3600e3, HREF = 'lottery.html#rumble';
 
 const css = `
 #rb-tk{position:fixed;left:0;right:0;bottom:0;z-index:55;pointer-events:none;font-family:var(--f-head);color:var(--ink,#F2F5FA)}
@@ -40,6 +41,25 @@ const css = `
 #rb-tk .tk-x.team img{filter:none}
 #rb-tk .tk-st{font-size:15px;color:var(--ink,#F2F5FA);white-space:nowrap;animation:tkpop .45s cubic-bezier(.2,1.6,.4,1)}
 #rb-tk .tk-x .tk-st b{color:#fff;font-size:17px}
+/* A pick going official: gold box, a stamp slams down. */
+#rb-tk .tk-x.official{position:relative;max-width:500px;padding-right:108px;border-color:#FFE27A;background:linear-gradient(90deg,#2A1E05,#05070D 75%);box-shadow:0 0 26px rgba(247,201,72,.7)}
+#rb-tk .tk-x.official .tk-tag{background:linear-gradient(180deg,#FFE27A,var(--gold-2,#FF9F1C));color:#1A0500}
+#rb-tk .tk-x.official .tk-st b{color:#FFE27A}
+#rb-tk .tk-x.official .tk-tm{flex:0 1 auto;color:#fff}
+#rb-tk .tk-stamp{position:absolute;right:10px;top:50%;padding:1px 8px;border:3px solid #E0322B;border-radius:4px;color:#E0322B;font:700 18px var(--f-display,Impact);letter-spacing:2px;text-transform:uppercase;background:rgba(5,7,13,.55);pointer-events:none;animation:tkstamp 5s ease-out both}
+@keyframes tkstamp{0%{opacity:0;transform:translateY(-50%) rotate(-14deg) scale(3)}10%{opacity:1;transform:translateY(-50%) rotate(-14deg) scale(.9)}14%{transform:translateY(-50%) rotate(-14deg) scale(1)}55%{opacity:1}75%,100%{opacity:0;transform:translateY(-50%) rotate(-14deg) scale(1)}}
+@keyframes tkstampm{0%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(3)}15%{opacity:1;transform:translate(-50%,-50%) rotate(-10deg) scale(.9)}22%{transform:translate(-50%,-50%) rotate(-10deg) scale(1)}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(1)}}
+/* The draft order, at the right end of the bar. */
+#rb-ticker .tk-o{flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;background:#0B1020;border-left:2px solid var(--gold,#F7C948)}
+#rb-ticker .tk-o[hidden]{display:none}
+#rb-ticker .tk-ol{font:700 11px var(--f-head);letter-spacing:1.2px;text-transform:uppercase;color:var(--gold,#F7C948);white-space:nowrap}
+#rb-ticker .tk-os{display:inline-flex;align-items:center;gap:2px;border-radius:4px;padding:1px 2px}
+#rb-ticker .tk-os small{font-size:10px;color:var(--ink-2,#9AA6BA)}
+#rb-ticker .tk-os img{width:24px;height:24px;object-fit:contain}
+#rb-ticker .tk-os i{display:inline-grid;place-items:center;width:22px;height:22px;border:1px dashed #34446A;border-radius:50%;font-style:normal;font-size:11px;color:#5F6B82}
+#rb-ticker .tk-os .tk-tf{font-size:11px;color:var(--ink,#F2F5FA)}
+#rb-ticker .tk-os.new{animation:tkslot .6s ease-in-out 8 alternate}
+@keyframes tkslot{from{box-shadow:0 0 0 rgba(247,201,72,0);background:transparent}to{box-shadow:0 0 14px rgba(247,201,72,.9);background:rgba(247,201,72,.25)}}
 #rb-tk .tk-box.last{border-color:#FF4A3C;box-shadow:0 0 18px rgba(255,74,60,.5)}
 #rb-tk .tk-box.last .tk-tag{background:#E0322B;color:#fff}
 #rb-tk .tk-box.on .tk-tag,#rb-tk .tk-box.last .tk-tag{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.1}
@@ -79,6 +99,8 @@ body.has-ticker{padding-bottom:104px}
   #rb-tk .tk-box{flex:0 1 auto;max-width:none;height:46px;gap:6px;padding-right:8px}
   #rb-tk .tk-box b{font-size:15px}#rb-tk .tk-box img{width:26px;height:26px}#rb-tk .tk-tag{padding:0 7px;font-size:10px;letter-spacing:.8px}
   #rb-tk .tk-box .tk-tm{display:none}
+  #rb-ticker .tk-o{gap:4px;padding:0 6px}#rb-ticker .tk-ol,#rb-ticker .tk-os.empty{display:none}#rb-ticker .tk-os img{width:20px;height:20px}
+  #rb-tk .tk-x.official{padding-right:8px}#rb-tk .tk-stamp{font-size:14px;right:auto;left:50%;animation:tkstampm 1.5s ease-out both}
   body.has-ticker{padding-bottom:96px}}
 @media (prefers-reduced-motion:reduce){#rb-ticker .tk-t{animation:none}#rb-ticker .tk-w{overflow-x:auto}#rb-ticker .tk-c+.tk-c{display:none}#rb-tk *{animation:none!important}}`;
 
@@ -120,23 +142,46 @@ function teamNow(st, k){
     .filter(Boolean).sort((a, b) => a.at - b.at);
   return { inRing: 0, toCome: 0, pick: keys.length - gone.findIndex(g => g.x === k) };
 }
+// The draft order so far: picks[i] is the team with the (i+1)th pick, once it's official.
+// A team's pick is official when all its wrestlers are out (the first team out picks
+// last); when every team but one is out, the last one standing has the 1st pick.
+function officialPicks(st){
+  const drawn = drawnOf(st), elims = st.elims || [], nums = st.nums || {};
+  const keys = [...new Set(drawn.map(n => nums[n]))], N = keys.length, picks = Array(N).fill(null);
+  const gone = keys.map(x => { const ns = drawn.filter(n => nums[n] === x); return ns.length && ns.every(n => elims.includes(n)) ? { x, at: Math.max(...ns.map(n => elims.indexOf(n))) } : null; })
+    .filter(Boolean).sort((a, b) => a.at - b.at);
+  gone.forEach((g, i) => { picks[N - 1 - i] = g.x; });
+  if (N > 1 && gone.length === N - 1) picks[0] = keys.find(x => !gone.some(g => g.x === x));
+  return picks;
+}
 // Is n its team's last number to come (counting n itself, named or not)?
 const lastOne = (st, n) => drawnOf(st).filter(x => st.nums[x] === st.nums[n] && (x === n || !ent(st, x))).length === 1;
-const animating = () => !!(reveal || queue.length || (elimPop && now() - elimPop.t0 < ELIM_MS));
+const animating = () => !!(reveal || queue.length || (elimPop && now() - elimPop.t0 < elimPop.ms));
+let endAt = 0;
+const newPick = {};   // team -> when its pick became official (seen live)
 
 function update(src, label, st, name, logo){
   const fresh = !prev || prev.src !== src;
-  if (fresh) { queue.length = 0; reveal = null; elimPop = null; }
+  const picks = officialPicks(st);
+  if (fresh) { queue.length = 0; reveal = null; elimPop = null; endAt = 0; for (const k of Object.keys(newPick)) delete newPick[k]; }
   else {
     // Newly named entrants get the countdown, in number order; new eliminations pop up.
     for (const n of drawnOf(st)) if (ent(st, n) && !prev.ent[n] && !queue.includes(n) && !(reveal && reveal.n === n)) queue.push(n);
     const gone = (st.elims || []).filter(n => !prev.elims.includes(n));
-    if (gone.length) elimPop = { n: gone[gone.length - 1], t0: now() };
+    // Picks that just became official: the stamp, and the draft order slot lights up.
+    const fresh1 = picks.map((k, i) => (k && prev.picks[i] !== k ? i : -1)).filter(i => i >= 0);
+    fresh1.forEach(i => { newPick[picks[i]] = now(); });
+    if (gone.length) {
+      const n = gone[gone.length - 1], i = picks.indexOf((st.nums || {})[n]), first = picks[0] && fresh1.includes(0) && i !== 0 ? picks[0] : null;
+      elimPop = { n, t0: now(), pick: i >= 0 && fresh1.includes(i) ? i + 1 : 0, first,
+        ms: ELIM_NAME_MS + (i >= 0 && fresh1.includes(i) ? ELIM_OFFICIAL_MS : ELIM_TEAM_MS) + (first ? ELIM_OFFICIAL_MS : 0) };
+    }
+    if (prev.on && !underway(st)) { endAt = now(); setTimeout(render, AFTER_MS + 100); }
   }
   // A name taken back before its reveal comes off the queue.
   for (let i = queue.length - 1; i >= 0; i--) if (!ent(st, queue[i])) queue.splice(i, 1);
   if (reveal && !ent(st, reveal.n)) reveal = null;
-  prev = { src, ent: Object.fromEntries(drawnOf(st).map(n => [n, ent(st, n)])), elims: [...(st.elims || [])] };
+  prev = { src, ent: Object.fromEntries(drawnOf(st).map(n => [n, ent(st, n)])), elims: [...(st.elims || [])], picks, on: underway(st) };
   cur = { src, label, st, name, logo };
   render();
 }
@@ -149,21 +194,23 @@ function root(){
   addCss();
   el = document.createElement('div'); el.id = 'rb-tk';
   el.innerHTML = `<div class="tk-row"><a class="tk-box tk-next" href="${HREF}" hidden></a><a class="tk-box tk-x" href="${HREF}" hidden></a></div>
-    <a id="rb-ticker" href="${HREF}" aria-label="Royal Rumble ticker. Go to the Rumble board on the Lottery page"><span class="tk-l"></span><div class="tk-w" role="marquee"><div class="tk-t"></div></div></a>`;
+    <a id="rb-ticker" href="${HREF}" aria-label="Royal Rumble ticker. Go to the Rumble board on the Lottery page"><span class="tk-l"></span><div class="tk-w" role="marquee"><div class="tk-t"></div></div><span class="tk-o" hidden></span></a>`;
   document.body.appendChild(el); document.body.classList.add('has-ticker');
   return el;
 }
 function hide(){ const el = document.getElementById('rb-tk'); if (el) el.remove(); document.body.classList.remove('has-ticker'); clearInterval(timer); timer = null; }
 
 function render(){
-  if (!cur || !(underway(cur.st) || animating())) { hide(); return; }
+  // On while the match is on, while something is animating, and for a minute after the end.
+  if (!cur || !(underway(cur.st) || animating() || (endAt && now() - endAt < AFTER_MS))) { hide(); return; }
   const { st, name, logo } = cur, el = root(), t = now();
   // Move the reveal along: countdown, then the name for a moment, then the next one.
   if (reveal && t - reveal.t0 >= COUNT * 1000 + (queue.length ? QUICK_MS : HOLD_MS)) reveal = null;
   if (!reveal && queue.length) reveal = { n: queue.shift(), t0: t };
-  if (elimPop && t - elimPop.t0 >= ELIM_MS) elimPop = null;
-  if (animating() && !timer) timer = setInterval(render, 150);
-  if (!animating() && timer) { clearInterval(timer); timer = null; }
+  if (elimPop && t - elimPop.t0 >= elimPop.ms) elimPop = null;
+  const lit = Object.values(newPick).some(x => t - x < NEW_PICK_MS);
+  if ((animating() || lit) && !timer) timer = setInterval(render, 150);
+  if (!(animating() || lit) && timer) { clearInterval(timer); timer = null; }
 
   const drawn = drawnOf(st), elims = st.elims || [], nums = st.nums || {};
   const hidden = new Set([...queue, ...(reveal && t - reveal.t0 < COUNT * 1000 ? [reveal.n] : [])]);
@@ -175,6 +222,13 @@ function render(){
     return `<span class="tk-e${elims.includes(n) ? ' out' : w && bigFav(st, w) ? ' fav' : ''}"><b class="tk-n">#${n}</b>${lg(n)}${w ? `<b>${esc(w)}</b>` : ''}</span>`; }).join('<span class="tk-d" aria-hidden="true"></span>');
   const bar = el.querySelector('#rb-ticker');
   if (bar.dataset.body !== body) fill(bar, body);
+
+  // The draft order on the right, once a pick is official. Empty slots wait as "?".
+  const picks = officialPicks(st), ob = bar.querySelector('.tk-o');
+  const tl = k => { const s = logo(k), nm = name(k); return s ? `<img src="${esc(s)}" alt="${esc(nm)}" title="${esc(nm)}">` : `<span class="tk-tf">${esc(nm)}</span>`; };
+  const ohtml = picks.some(Boolean) ? `<span class="tk-ol">Draft order</span>${picks.map((k, i) => `<span class="tk-os${k ? '' : ' empty'}${k && t - (newPick[k] || 0) < NEW_PICK_MS ? ' new' : ''}"><small>${ordn(i + 1)}</small>${k ? tl(k) : '<i>?</i>'}</span>`).join('')}` : '';
+  if (ob.dataset.html !== ohtml) { ob.dataset.html = ohtml; ob.innerHTML = ohtml; }
+  ob.hidden = !ohtml;
 
   // Next in: the number coming up and its team; on a reveal, the countdown then the name.
   const nx = el.querySelector('.tk-next');
@@ -201,14 +255,20 @@ function render(){
 
   // Eliminated: only for a few seconds after it happens. First the wrestler, then where
   // their team stands: still in the ring and still to come, or all out and where it picks.
-  const xb = el.querySelector('.tk-x'), phase = elimPop && t - elimPop.t0 >= ELIM_NAME_MS ? 2 : 1;
+  const xb = el.querySelector('.tk-x'), since = elimPop ? t - elimPop.t0 : 0;
+  const phase = !elimPop ? 0 : since < ELIM_NAME_MS ? 1 : elimPop.first && since >= ELIM_NAME_MS + (elimPop.pick ? ELIM_OFFICIAL_MS : ELIM_TEAM_MS) ? 3 : 2;
   const xk = elimPop ? `x${elimPop.n}-${elimPop.t0}-${phase}` : '';
   if (xb.dataset.key !== xk) { xb.dataset.key = xk;
     const n = elimPop && elimPop.n, k = n && nums[n], tm = k && teamNow(st, k);
     const tag = '<span class="tk-tag"><span class="tk-lt">Eliminated</span><span class="tk-sh">Out</span></span>';
-    xb.innerHTML = !elimPop ? '' : phase === 1 ? `${tag}<b class="tk-n">#${n}</b>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b>`
+    const official = (key, pk, what) => `<span class="tk-tag">Official</span>${tl(key)}<span class="tk-tm">${esc(name(key))}</span><span class="tk-st">${what} <b>${ordn(pk)}</b> pick</span><span class="tk-stamp" aria-hidden="true">Official</span>`;
+    xb.innerHTML = !elimPop ? ''
+      : phase === 1 ? `${tag}<b class="tk-n">#${n}</b>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b>`
+      : phase === 3 ? official(elimPop.first, 1, 'Gets the')
+      : elimPop.pick ? official(k, elimPop.pick, 'Has the')
       : `${tag}${lg(n)}<span class="tk-tm">${esc(name(k))}</span><span class="tk-st">${tm.pick ? `All out · picks <b>${ordn(tm.pick)}</b>` : `<b>${tm.inRing}</b> in the ring · <b>${tm.toCome}</b> to come`}</span>`;
-    xb.classList.toggle('team', phase === 2); }
+    xb.classList.toggle('team', phase >= 2);
+    xb.classList.toggle('official', phase === 3 || (phase === 2 && !!elimPop.pick)); }
   xb.hidden = !elimPop;
 }
 // New text keeps the crawl's place instead of jumping back to the start.
