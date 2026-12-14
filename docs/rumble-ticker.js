@@ -89,6 +89,10 @@ const css = `
 #rb-ticker .tk-e.out{filter:grayscale(1);opacity:.5}
 #rb-ticker .tk-d{display:inline-block;width:2px;height:20px;margin:0 14px;background:#E0322B;border-radius:1px}
 @keyframes tkcrawl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#rb-tk .tk-close{position:absolute;right:0;bottom:0;z-index:2;width:38px;height:42px;border:0;border-left:1px solid #1F2A40;background:#05070D;color:var(--ink-2,#9AA6BA);font:400 26px/1 system-ui,sans-serif;cursor:pointer;pointer-events:auto}
+#rb-tk .tk-close:hover{color:#fff;background:#1A0A0A}
+#rb-ticker{padding-right:38px}
+#rb-tk-open{position:fixed;right:10px;bottom:10px;z-index:55;padding:7px 11px;border:1px solid #FF8A6B;border-radius:6px;background:#E0322B;color:#fff;font:700 11px var(--f-head);letter-spacing:1.2px;text-transform:uppercase;box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer}
 body.has-ticker{padding-bottom:104px}
 @media (max-width:560px){
   #rb-ticker{height:38px;font-size:13px}#rb-ticker .tk-l{padding:0 10px;font-size:11px;letter-spacing:1px}#rb-ticker .tk-e img{width:21px;height:21px}
@@ -97,6 +101,7 @@ body.has-ticker{padding-bottom:104px}
   #rb-tk .tk-box b{font-size:15px}#rb-tk .tk-box img{width:26px;height:26px}#rb-tk .tk-tag{padding:0 7px;font-size:10px;letter-spacing:.8px}
   #rb-tk .tk-box .tk-tm{display:none}
   #rb-ticker .tk-o{gap:4px;padding:0 6px}#rb-ticker .tk-ol,#rb-ticker .tk-os.empty{display:none}#rb-ticker .tk-os img{width:20px;height:20px}
+  #rb-tk .tk-close{width:34px;height:38px;font-size:24px}#rb-ticker{padding-right:34px}
   body.has-ticker{padding-bottom:96px}}
 @media (prefers-reduced-motion:reduce){#rb-ticker .tk-t{animation:none}#rb-ticker .tk-w{overflow-x:auto}#rb-ticker .tk-c+.tk-c{display:none}#rb-tk *{animation:none!important}}`;
 
@@ -197,21 +202,48 @@ function root(){
   addCss();
   el = document.createElement('div'); el.id = 'rb-tk';
   el.innerHTML = `<div class="tk-row"><a class="tk-box tk-next" href="${HREF}" hidden></a><a class="tk-box tk-x" href="${HREF}" hidden></a></div>
-    <a id="rb-ticker" href="${HREF}" aria-label="Royal Rumble ticker. Go to the Rumble board on the Lottery page"><span class="tk-l"></span><div class="tk-w" role="marquee"><div class="tk-t"></div></div><span class="tk-o" hidden></span></a>`;
+    <a id="rb-ticker" href="${HREF}" aria-label="Royal Rumble ticker. Go to the Rumble board on the Lottery page"><span class="tk-l"></span><div class="tk-w" role="marquee"><div class="tk-t"></div></div><span class="tk-o" hidden></span></a>
+    <button type="button" class="tk-close" aria-label="Hide the Rumble ticker" title="Hide the ticker">×</button>`;
+  el.querySelector('.tk-close').addEventListener('click', e => { e.preventDefault(); setClosed(true); render(); });
   document.body.appendChild(el); document.body.classList.add('has-ticker');
   return el;
 }
-function hide(){ const el = document.getElementById('rb-tk'); if (el) el.remove(); document.body.classList.remove('has-ticker'); clearInterval(timer); timer = null; }
+function hide(){ const el = document.getElementById('rb-tk'); if (el) el.remove(); pill(false); document.body.classList.remove('has-ticker'); clearInterval(timer); timer = null; }
+
+// The X hides the ticker for this run (remembered on this device); a small tab in the
+// corner brings it back.
+const CLOSED_KEY = 'rb-ticker-closed', runId = () => (cur ? `${cur.src}:${cur.st.season}` : '');
+function isClosed(){ try { return !!cur && localStorage.getItem(CLOSED_KEY) === runId(); } catch (e) { return false; } }
+let closedHere = '';   // fallback when storage isn't available
+function setClosed(on){ closedHere = on ? runId() : ''; try { on ? localStorage.setItem(CLOSED_KEY, runId()) : localStorage.removeItem(CLOSED_KEY); } catch (e) { /* this page only */ } }
+function pill(on){
+  let b = document.getElementById('rb-tk-open');
+  if (!on) { if (b) b.remove(); return; }
+  if (b) return;
+  addCss();
+  b = document.createElement('button'); b.type = 'button'; b.id = 'rb-tk-open'; b.textContent = 'Rumble ticker ▴';
+  b.setAttribute('aria-label', 'Show the Rumble ticker');
+  b.addEventListener('click', () => { setClosed(false); render(); });
+  document.body.appendChild(b);
+}
 
 function render(){
   // On while the match is on, while something is animating, and for a minute after the end.
   if (!cur || !(underway(cur.st) || animating() || (endAt && now() - endAt < AFTER_MS) || (finished(cur.st) && recent(cur.st, cur.keep)))) { hide(); return; }
-  const { st, name, logo } = cur, el = root(), t = now();
+  const { st, name, logo } = cur, t = now();
   // Move the reveal along: countdown, then the name for a moment, then the next one.
   if (reveal && t - reveal.t0 >= COUNT * 1000 + (queue.length ? QUICK_MS : HOLD_MS)) reveal = null;
   if (!reveal && queue.length) reveal = { n: queue.shift(), t0: t };
   if (elimPop && t - elimPop.t0 >= elimPop.ms) elimPop = null;
   const lit = Object.values(newPick).some(x => t - x < NEW_PICK_MS);
+  // Hidden with the X: just the little tab to bring it back.
+  if (isClosed() || closedHere === runId()) {
+    clearInterval(timer); timer = null;
+    const old = document.getElementById('rb-tk'); if (old) old.remove(); document.body.classList.remove('has-ticker');
+    pill(true); return;
+  }
+  pill(false);
+  const el = root();
   if ((animating() || lit) && !timer) timer = setInterval(render, 150);
   if (!(animating() || lit) && timer) { clearInterval(timer); timer = null; }
 
