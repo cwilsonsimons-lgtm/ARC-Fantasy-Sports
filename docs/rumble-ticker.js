@@ -4,8 +4,10 @@
 // out once eliminated. Above it, a "Next in" box shows the next number and the team
 // that holds it; when that entrant is named, the box counts down 3, 2, 1 and reveals
 // the name, which stays up for 15 seconds (less when the next one is already waiting).
-// A big favorite's reveal goes gold, with a light sweep and sparks. An elimination pops up beside it for a few seconds. Tapping any of it goes
-// to the Rumble board.
+// A big favorite's reveal goes gold, with a light sweep and sparks. A team's last
+// entrant gets a red "Last entrant" tag. An elimination pops up beside it for a few
+// seconds: the wrestler, then where their team stands. Tapping any of it goes to the
+// Rumble board.
 //
 // It follows the lottery live from the site's database (lottery/live), so it only
 // shows for viewers of the claude.ai preview. The site owner also sees their own
@@ -13,7 +15,7 @@
 (function(){
 if (document.getElementById('rumble')) return;            // the Lottery page has the board itself
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const COUNT = 3, HOLD_MS = 15000, QUICK_MS = 3000, FAV_FLASH_MS = 3000, ELIM_MS = 6000, FRESH_MS = 3 * 3600e3, HREF = 'lottery.html#rumble';
+const COUNT = 3, HOLD_MS = 15000, QUICK_MS = 3000, FAV_FLASH_MS = 3000, ELIM_MS = 9000, ELIM_NAME_MS = 3000, FRESH_MS = 3 * 3600e3, HREF = 'lottery.html#rumble';
 
 const css = `
 #rb-tk{position:fixed;left:0;right:0;bottom:0;z-index:55;pointer-events:none;font-family:var(--f-head);color:var(--ink,#F2F5FA)}
@@ -35,6 +37,12 @@ const css = `
 #rb-tk .tk-x .tk-tag{background:#E0322B;color:#fff}
 #rb-tk .tk-x img{filter:grayscale(1)}
 #rb-tk .tk-x b{color:#B8C0CC}
+#rb-tk .tk-x.team img{filter:none}
+#rb-tk .tk-st{font-size:15px;color:var(--ink,#F2F5FA);white-space:nowrap;animation:tkpop .45s cubic-bezier(.2,1.6,.4,1)}
+#rb-tk .tk-x .tk-st b{color:#fff;font-size:17px}
+#rb-tk .tk-box.last{border-color:#FF4A3C;box-shadow:0 0 18px rgba(255,74,60,.5)}
+#rb-tk .tk-box.last .tk-tag{background:#E0322B;color:#fff}
+#rb-tk .tk-box.on .tk-tag,#rb-tk .tk-box.last .tk-tag{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.1}
 /* A big favorite's reveal: gold box, a light sweeping across, sparks; the bar flashes gold. */
 #rb-tk .tk-box.fav{position:relative;border-color:#FFE27A;background:linear-gradient(90deg,#2A1E05,#05070D 70%);animation:tkfav 1.6s ease-out infinite alternate}
 #rb-tk .tk-box.fav .tk-tag{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.1;background:linear-gradient(180deg,#FFE27A,var(--gold-2,#FF9F1C));color:#1A0500}
@@ -99,6 +107,21 @@ function underway(st){
   return !(drawn.length > 1 && drawn.filter(n => !elims.includes(n)).length === 1);
 }
 const now = () => Date.now();
+const ordn = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+// A team's standing: wrestlers still in the ring, entrants still to come, and once
+// everyone is out, where it picks (the first team out picks last).
+function teamNow(st, k){
+  const drawn = drawnOf(st), elims = st.elims || [], nums = st.nums || {};
+  const mine = drawn.filter(n => nums[n] === k), out = n => elims.includes(n);
+  const inRing = mine.filter(n => ent(st, n) && !out(n)).length, toCome = mine.filter(n => !ent(st, n)).length;
+  if (inRing || toCome) return { inRing, toCome };
+  const keys = [...new Set(drawn.map(n => nums[n]))];
+  const gone = keys.map(x => { const ns = drawn.filter(n => nums[n] === x); return ns.every(out) ? { x, at: Math.max(...ns.map(n => elims.indexOf(n))) } : null; })
+    .filter(Boolean).sort((a, b) => a.at - b.at);
+  return { inRing: 0, toCome: 0, pick: keys.length - gone.findIndex(g => g.x === k) };
+}
+// Is n its team's last number to come (counting n itself, named or not)?
+const lastOne = (st, n) => drawnOf(st).filter(x => st.nums[x] === st.nums[n] && (x === n || !ent(st, x))).length === 1;
 const animating = () => !!(reveal || queue.length || (elimPop && now() - elimPop.t0 < ELIM_MS));
 
 function update(src, label, st, name, logo){
@@ -156,28 +179,36 @@ function render(){
   // Next in: the number coming up and its team; on a reveal, the countdown then the name.
   const nx = el.querySelector('.tk-next');
   let html = '', key = '';
-  let fav = 0;
+  let fav = 0, last = false;
   if (reveal) {
     const left = Math.ceil(COUNT - (t - reveal.t0) / 1000), n = reveal.n;
-    fav = left > 0 ? 0 : bigFav(st, ent(st, n));
+    fav = left > 0 ? 0 : bigFav(st, ent(st, n)); last = left > 0 && lastOne(st, n);
     key = left > 0 ? `cd${n}-${left}` : `in${n}${fav ? 'f' : ''}`;
-    html = left > 0 ? `<span class="tk-tag">Entering</span><b class="tk-n">#${n}</b>${lg(n)}<span class="tk-cd">${left}</span>`
+    html = left > 0 ? `<span class="tk-tag">Entering${lastOne(st, n) ? '<small>Last entrant</small>' : ''}</span><b class="tk-n">#${n}</b>${lg(n)}<span class="tk-cd">${left}</span>`
       : fav ? `<span class="tk-tag">Favorite${fav > 0 ? `<small>${fav}% to win</small>` : ''}</span>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b><span class="tk-shine" aria-hidden="true"></span><span class="tk-fx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span>`
       : `<span class="tk-tag">#${n} is</span>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b>`;
     nx.classList.add('on');
   } else {
     const n = drawn.find(x => !ent(st, x)); nx.classList.remove('on');
-    if (n != null) { key = `nx${n}`; html = `<span class="tk-tag">Next in</span><b class="tk-n">#${n}</b>${lg(n)}${logo(nums[n]) ? `<span class="tk-tm">${esc(name(nums[n]))}</span>` : ''}`; }
+    last = n != null && lastOne(st, n);
+    if (n != null) { key = `nx${n}${last ? 'l' : ''}`; html = `<span class="tk-tag">Next in${last ? '<small>Last entrant</small>' : ''}</span><b class="tk-n">#${n}</b>${lg(n)}${logo(nums[n]) ? `<span class="tk-tm">${esc(name(nums[n]))}</span>` : ''}`; }
   }
   if (nx.dataset.key !== key) { nx.dataset.key = key; nx.innerHTML = html; }
   nx.classList.toggle('fav', !!fav);
+  nx.classList.toggle('last', last);
   bar.classList.toggle('favflash', !!fav && t - reveal.t0 - COUNT * 1000 < FAV_FLASH_MS);
   nx.hidden = !html;
 
-  // Eliminated: only for a few seconds after it happens.
-  const xb = el.querySelector('.tk-x'), xk = elimPop ? `x${elimPop.n}-${elimPop.t0}` : '';
+  // Eliminated: only for a few seconds after it happens. First the wrestler, then where
+  // their team stands: still in the ring and still to come, or all out and where it picks.
+  const xb = el.querySelector('.tk-x'), phase = elimPop && t - elimPop.t0 >= ELIM_NAME_MS ? 2 : 1;
+  const xk = elimPop ? `x${elimPop.n}-${elimPop.t0}-${phase}` : '';
   if (xb.dataset.key !== xk) { xb.dataset.key = xk;
-    xb.innerHTML = elimPop ? `<span class="tk-tag"><span class="tk-lt">Eliminated</span><span class="tk-sh">Out</span></span><b class="tk-n">#${elimPop.n}</b>${lg(elimPop.n)}<b class="tk-nm">${esc(ent(st, elimPop.n))}</b>` : ''; }
+    const n = elimPop && elimPop.n, k = n && nums[n], tm = k && teamNow(st, k);
+    const tag = '<span class="tk-tag"><span class="tk-lt">Eliminated</span><span class="tk-sh">Out</span></span>';
+    xb.innerHTML = !elimPop ? '' : phase === 1 ? `${tag}<b class="tk-n">#${n}</b>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b>`
+      : `${tag}${lg(n)}<span class="tk-tm">${esc(name(k))}</span><span class="tk-st">${tm.pick ? `All out · picks <b>${ordn(tm.pick)}</b>` : `<b>${tm.inRing}</b> in the ring · <b>${tm.toCome}</b> to come`}</span>`;
+    xb.classList.toggle('team', phase === 2); }
   xb.hidden = !elimPop;
 }
 // New text keeps the crawl's place instead of jumping back to the start.
