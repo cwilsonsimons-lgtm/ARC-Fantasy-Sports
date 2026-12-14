@@ -322,6 +322,20 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .rt.hasr .rn,.rt.hasr .rtm,.rt.hasr .rvia,.rt.hasr .rw{text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.9)}
 .rt.hasr .rw{margin-top:auto;max-width:72%;font-size:14px}
 .rt.out .rrend,.rt.out .rbg{filter:grayscale(1)}
+
+/* Rumble ticker (rumble-ui.js updateTicker) */
+#rb-ticker{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;align-items:stretch;height:42px;background:#05070D;border-top:2px solid #E0322B;box-shadow:0 -6px 24px rgba(0,0,0,.6);font:600 14px var(--f-head);color:var(--ink)}
+#rb-ticker .tk-l{flex:none;display:flex;align-items:center;padding:0 14px;background:#E0322B;color:#fff;font:700 13px var(--f-head);letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
+#rb-ticker .tk-w{flex:1;overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+#rb-ticker .tk-t{display:flex;width:max-content;height:100%;align-items:center;animation:tkcrawl 40s linear infinite}
+#rb-ticker .tk-c{display:flex;align-items:center;white-space:nowrap;padding-left:20px}
+#rb-ticker .tk-i em{font-style:normal;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-right:6px}
+#rb-ticker .tk-i b{color:#fff} #rb-ticker .tk-i i{font-style:normal;color:var(--ink-2)}
+#rb-ticker .tk-s{color:#E0322B;margin:0 16px;font-size:11px}
+@keyframes tkcrawl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+body.has-ticker{padding-bottom:42px}
+@media (max-width:560px){#rb-ticker{height:38px;font-size:13px}#rb-ticker .tk-l{padding:0 10px;font-size:11px;letter-spacing:1px}body.has-ticker{padding-bottom:38px}}
+@media (prefers-reduced-motion:reduce){#rb-ticker .tk-t{animation:none}#rb-ticker .tk-w{overflow-x:auto}#rb-ticker .tk-c+.tk-c{display:none}}
 /* entrant countdown and elimination X */
 .rt.entering{border-color:#E0322B!important;box-shadow:0 0 20px rgba(224,50,43,.55),inset 0 0 18px rgba(224,50,43,.3)!important}
 .rt .rcd{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none;background:radial-gradient(circle,rgba(224,50,43,.45),rgba(5,7,13,.82) 72%)}
