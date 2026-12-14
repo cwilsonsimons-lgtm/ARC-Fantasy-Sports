@@ -156,15 +156,50 @@ function changed(){
   }, 350);
 }
 
+// ---------- entrances and eliminations ----------
+// A new entrant gets the Rumble clock: the number's box counts down from ENTRY_SECS,
+// then the wrestler is revealed. An elimination slams a big red X over the box. Viewers
+// watching live see both. Animations carry a negative delay for the time already
+// passed, so a re-render mid-animation doesn't restart them.
+const ENTRY_SECS = 10, ANIM_MS = 1600;
+const entering = {}, entered = {}, justOut = {};
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function startEntry(n){ if (!calm()) { entering[n] = Date.now() + ENTRY_SECS * 1000; tickEntries(); } }
+function markOut(n){ if (!calm()) justOut[n] = Date.now(); }
+const entryLeft = n => (entering[n] ? Math.ceil((entering[n] - Date.now()) / 1000) : 0);
+const since = (m, n) => (m[n] ? Date.now() - m[n] : Infinity);
+// What a live update added since the last state this page saw.
+function animateDiff(a, b){
+  for (const [n, v] of Object.entries(b.entrants)) if (v && !a.entrants[n] && b.nums[n]) startEntry(+n);
+  for (const n of b.elims) if (!a.elims.includes(n)) markOut(n);
+}
+let entryTimer = null;
+function tickEntries(){
+  clearTimeout(entryTimer);
+  let redraw = false;
+  for (const n of Object.keys(entering)) {
+    const left = entryLeft(n);
+    if (left <= 0) { delete entering[n]; entered[n] = Date.now(); redraw = true; continue; }
+    document.querySelectorAll(`[data-entct="${n}"]`).forEach(el => { if (el.textContent !== String(left)) el.textContent = left; });
+  }
+  if (redraw) onChange();
+  if (Object.keys(entering).length) entryTimer = setTimeout(tickEntries, 200);
+}
+
 // ---------- markup ----------
 function tile(n){
   const k = S.nums[n], t = k && team(k), nm = entrant(n), st = standings();
   const rend = nm ? renderOf(nm) : null, logo = t && tlogo(t), orig = t && via(t) && logoSrc(t.owner);
-  const cls = ['rt', k ? 'has' : 'open', rend != null ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : ''].join(' ');
-  return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}" aria-label="Number ${n}${winsAt(n).length ? `, ${winsAt(n).length} past Rumble win${winsAt(n).length > 1 ? 's' : ''}` : ''}">
+  const left = k ? entryLeft(n) : 0, ent = since(entered, n), xo = since(justOut, n);
+  const cls = ['rt', k ? 'has' : 'open', rend != null && !left ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : '', left ? 'entering' : '', ent < ANIM_MS ? 'entered' : ''].join(' ');
+  const xmark = isOut(n) ? `<span class="rx${xo < ANIM_MS ? ' slam' : ''}" aria-hidden="true"${xo < ANIM_MS ? ` style="--xd:-${xo}ms"` : ''}><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M14 14 L86 86"/><path pathLength="1" d="M86 14 L14 86"/></svg></span>` : '';
+  if (left) return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${colorOf(k)}" aria-label="Number ${n}, entrant coming in ${left}">
+    <span class="rn num">${n}</span><span class="sr">${esc(via(t) ? `${t.holderTeam}, via ${t.team}` : t.team)}</span>
+    ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}<span class="rcd" aria-hidden="true"><b class="num" data-entct="${n}">${left}</b><small>Next entrant</small></span></button>`;
+  return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}${ent < ANIM_MS ? `;--ed:-${ent}ms` : ''}" aria-label="Number ${n}${winsAt(n).length ? `, ${winsAt(n).length} past Rumble win${winsAt(n).length > 1 ? 's' : ''}` : ''}">
     <span class="rn num">${n}</span>
     ${k ? `<span class="sr">${esc(via(t) ? `${t.holderTeam}, via ${t.team}` : t.team)}</span>` : '<span class="rtm none">Not drawn</span>'}
-    ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}${orig ? `<img class="rorig" src="${esc(orig)}" alt="" title="Originally ${esc(t.team)}'s pick">` : ''}${rend != null ? `<span class="rrend" aria-hidden="true" style="${rendStyle(rend)}"></span>` : nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}</button>`;
+    ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}${orig ? `<img class="rorig" src="${esc(orig)}" alt="" title="Originally ${esc(t.team)}'s pick">` : ''}${rend != null ? `<span class="rrend" aria-hidden="true" style="${rendStyle(rend)}"></span>` : nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}${xmark}</button>`;
 }
 // Names once each, ignoring case and punctuation (first spelling wins).
 const uniqNames = a => { const seen = new Set(); return a.filter(x => { const k = norm(x); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
@@ -391,7 +426,7 @@ function practice(year){
   if (dbRef) dbRef.onSnapshot(snap => {
     if (tok !== pTok || !P || !snap.exists || snap.metadata.hasPendingWrites) return;
     const d = snap.data(); if (+d.season !== P.year) return;
-    S = clean(d); seen = drawKey(); onChange();
+    const old = S; S = clean(d); if (old.season === S.season) animateDiff(old, S); seen = drawKey(); onChange();
   }, () => {});
   onChange();
 }
@@ -551,7 +586,7 @@ function onClick(e){
   else if (act === 'cdclear') { S.revealAt = null; cdEdit = false; changed(); }
   else if (act === 'done') { sel = null; onChange(); }
   else if (act === 'prev' || act === 'next') { sel = ((sel - 1 + (act === 'next' ? 1 : -1) + TOTAL) % TOTAL) + 1; onChange(); }
-  else if (act === 'elim') { if (isOut(sel)) S.elims = S.elims.filter(x => x !== sel); else S.elims.push(sel); changed(); }
+  else if (act === 'elim') { if (isOut(sel)) S.elims = S.elims.filter(x => x !== sel); else { S.elims.push(sel); markOut(sel); } changed(); }
   else if (act === 'undo') { S.elims.pop(); changed(); }
   else if (act === 'lock') { S.locked = true; handOpen = false; setAuto(false); closeDraw(); changed(); }
   else if (act === 'unlock') confirmTwice(a, act, () => { S.locked = false; changed(); });
@@ -574,7 +609,7 @@ function onChangeEvt(e){
   if (e.target.id === 'rb-mode') { const v = e.target.value; e.target.blur(); setTimeout(() => { if (v) practice(+v); else leavePractice(); }); return; }
   if (!canWrite || !editing || !sel) return;
   if (e.target.id === 'rb-team') { const v = e.target.value; e.target.blur(); setTeam(sel, v); setTimeout(() => { const f = document.getElementById('rb-name'); f && !f.disabled && f.focus(); }); }
-  else if (e.target.id === 'rb-name') { const v = e.target.value.trim().slice(0, 60); if (v) S.entrants[sel] = v; else delete S.entrants[sel]; changed(); }
+  else if (e.target.id === 'rb-name') { const v = e.target.value.trim().slice(0, 60), had = S.entrants[sel]; if (v) S.entrants[sel] = v; else delete S.entrants[sel]; if (v && !had && S.nums[sel]) startEntry(sel); changed(); }
 }
 function onSubmit(e){
   const f = e.target.closest('[data-form]'); if (!f || !canWrite) return;
@@ -627,7 +662,7 @@ function init(o){
       live = true;
       if (snap.exists && !snap.metadata.hasPendingWrites && P) { const d = snap.data(); if (String(d.season) === String(L.season)) { withLive(() => { S = clean(d); }); onChange(); } first = false; return; }
       if (snap.exists && !snap.metadata.hasPendingWrites) { const d = snap.data(); if (String(d.season) === String(L.season)) {
-        const before = S.draws.length; S = clean(d); onChange();
+        const before = S.draws.length, old = S; S = clean(d); if (!first) animateDiff(old, S); onChange();
         // A new number came out while this page was open: show the reveal here too.
         if (first) seen = drawKey();
         else if (drawKey() !== seen) { seen = drawKey(); if (S.draws.length > before) { const n = S.draws[S.draws.length - 1]; reveal(n, S.nums[n], true); } else closeDraw(); }
