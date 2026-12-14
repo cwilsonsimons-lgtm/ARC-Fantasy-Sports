@@ -92,7 +92,7 @@ const css = `
 body.has-ticker{padding-bottom:104px}
 @media (max-width:560px){
   #rb-ticker{height:38px;font-size:13px}#rb-ticker .tk-l{padding:0 10px;font-size:11px;letter-spacing:1px}#rb-ticker .tk-e img{width:21px;height:21px}
-  #rb-tk .tk-row{gap:6px;padding:0 6px 6px}#rb-tk .tk-lt{display:none}#rb-tk .tk-sh{display:inline}
+  #rb-tk .tk-row{gap:6px;padding:0 6px 6px;flex-wrap:wrap-reverse}#rb-tk .tk-lt{display:none}#rb-tk .tk-sh{display:inline}
   #rb-tk .tk-box{flex:0 1 auto;max-width:none;height:46px;gap:6px;padding-right:8px}
   #rb-tk .tk-box b{font-size:15px}#rb-tk .tk-box img{width:26px;height:26px}#rb-tk .tk-tag{padding:0 7px;font-size:10px;letter-spacing:.8px}
   #rb-tk .tk-box .tk-tm{display:none}
@@ -239,14 +239,17 @@ function render(){
       : `<span class="tk-tag">#${n} is</span>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b>`;
     nx.classList.add('on');
   } else {
-    const n = drawn.find(x => !ent(st, x)); nx.classList.remove('on');
+    // Once one wrestler is left, the box shows the winner instead of a next entrant.
+    const alive = drawn.filter(x => !elims.includes(x)), won = drawn.length > 1 && alive.length === 1 ? alive[0] : null;
+    const n = won != null ? null : drawn.find(x => !ent(st, x) && !elims.includes(x)); nx.classList.remove('on');
+    if (won != null) { key = `won${won}`; fav = 1; html = `<span class="tk-tag">Winner</span><b class="tk-n">#${won}</b>${lg(won)}<b class="tk-nm">${esc(ent(st, won))}</b>`; }
     last = n != null && lastOne(st, n);
     if (n != null) { key = `nx${n}${last ? 'l' : ''}`; html = `<span class="tk-tag">Next in${last ? '<small>Last entrant</small>' : ''}</span><b class="tk-n">#${n}</b>${lg(n)}${logo(nums[n]) ? `<span class="tk-tm">${esc(name(nums[n]))}</span>` : ''}`; }
   }
   if (nx.dataset.key !== key) { nx.dataset.key = key; nx.innerHTML = html; }
   nx.classList.toggle('fav', !!fav);
   nx.classList.toggle('last', last);
-  bar.classList.toggle('favflash', !!fav && t - reveal.t0 - COUNT * 1000 < FAV_FLASH_MS);
+  bar.classList.toggle('favflash', !!fav && !!reveal && t - reveal.t0 - COUNT * 1000 < FAV_FLASH_MS);
   nx.hidden = !html;
 
   // Eliminated: only for a few seconds after it happens. First the wrestler, then where
@@ -294,11 +297,15 @@ async function follow(){
     logo: k => { const t = T[k]; return t ? logoOf(via(t) ? t.holder : t.owner) : null; } };
   const docs = {};
   // The real lottery first; otherwise the owner's most recent practice run.
+  // A run that just ended stays on screen (its winner and final order) instead of the
+  // ticker jumping to some other run.
+  const holding = p => cur && cur.src === p && (animating() || (endAt && now() - endAt < AFTER_MS));
   const pick = () => {
     const lv = docs['lottery/live'];
-    if (lv && String(lv.season) === String(L.season) && (underway(lv) || (cur && cur.src === 'lottery/live' && animating())))
+    if (lv && String(lv.season) === String(L.season) && (underway(lv) || holding('lottery/live')))
       return update('lottery/live', `${lv.season} Lottery`, lv, live.name, live.logo);
-    const pr = Object.entries(docs).filter(([p, d]) => p !== 'lottery/live' && d && now() - Date.parse(d.updated || 0) < FRESH_MS && (underway(d) || (cur && cur.src === p && animating())))
+    // Practice: only the run touched most recently (in the last 3 hours), never an older one.
+    const pr = Object.entries(docs).filter(([p, d]) => p !== 'lottery/live' && d && now() - Date.parse(d.updated || 0) < FRESH_MS)
       .sort((a, b) => Date.parse(b[1].updated) - Date.parse(a[1].updated))[0];
     if (!pr) return clear();
     const [p, d] = pr, tm = d.teams || {};
