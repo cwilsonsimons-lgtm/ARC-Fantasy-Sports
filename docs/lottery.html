@@ -118,6 +118,15 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .past-run{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px} .past-run span{font-size:13px;color:var(--ink-2);flex:1;min-width:200px}
 .rb-prac{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:18px 0 0;padding:12px 14px;border:2px dashed var(--gold);border-radius:12px;background:rgba(247,201,72,.06)}
 .rb-prac b{font:700 15px var(--f-head);text-transform:uppercase;letter-spacing:1px;color:var(--gold)} .rb-prac span{flex:1;min-width:200px;font-size:13px;color:var(--ink-2)}
+/* Replay: the controls and a progress bar along the bottom of the banner. */
+.rb-replay{position:relative;border-style:solid;border-color:#E0322B;background:rgba(224,50,43,.07);padding-bottom:16px}
+.rb-replay>span:first-of-type{color:var(--ink);font-weight:600}
+.rb-replay .rb-rc{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:560px){.rb-replay .rb-rc .rbtn{min-width:36px;padding-inline:9px}.rb-replay .rb-rc{flex-basis:100%}}
+.rb-replay .rb-rc .rbtn{min-width:40px}
+.rb-replay .rb-sp[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.rb-replay .rb-prog{position:absolute;left:0;right:0;bottom:0;min-width:0;height:5px;background:#1B2540;border-radius:0 0 10px 10px;overflow:hidden}
+.rb-replay .rb-prog i{display:block;height:100%;background:linear-gradient(90deg,#E0322B,var(--gold));transition:width .4s}
 .rb-mode{width:auto!important;padding:7px 10px!important;font:700 12px var(--f-head)!important;letter-spacing:1px;text-transform:uppercase}
 .rb-real{margin:-4px 0 12px;font-size:13px;color:var(--ink-2)} .rb-real b{color:var(--ink)} .rb-real .ok{color:#8CE04A;font-weight:700} .rb-real .no{color:#FF6A5E;font-weight:700}
 
@@ -480,6 +489,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="art-auto.js"></script>
 <script src="rumble.js"></script>
 <script src="lottery-live.js"></script>
+<script src="rumble-results.js"></script>
 <script src="rumble-ui.js"></script>
 <script>
 (function(){
@@ -642,7 +652,10 @@ function mockDraft(){
 let year=null;
 function past(){
   const S=H.seasons||[]; if(!S.length) return '';
-  const se=S.find(s=>s.year===year)||S[0]; year=se.year;
+  const se0=S.find(s=>s.year===year)||S[0]; year=se0.year;
+  // A finished run of that year's Rumble (recorded on the board) is its record: who went
+  // out, in what order, and the wrestlers' names as entered there.
+  const res=RU.result(se0.year), se=res?{...se0,entrants:{...se0.entrants,...res.entrants},elims:(res.elims||[]).map(Number)}:se0;
   const pickOf=i=>se.order.indexOf(i);
   const cards=se.teams.map((t,i)=>({t,i,p:pickOf(i)})).sort((a,b)=>(a.p<0?99:a.p)-(b.p<0?99:b.p)).map(({t,i,p})=>{
     const ns=Object.keys(se.nums).map(Number).filter(n=>se.nums[n]===i).sort((a,b)=>a-b);
@@ -652,7 +665,7 @@ function past(){
       <ul>${ns.map(n=>`<li class="${se.elims.includes(n)?'out':n===winNum&&se.entrants[n]?'won':''}"><b>#${n}</b><span>${esc(se.entrants[n]||'—')}</span></li>`).join('')}</ul></article>`;}).join('');
   return `<div class="sh"><h2>Past lotteries</h2><span>From the Royal Rumble Lottery</span></div>
     <div class="tabs" role="group" aria-label="Season">${S.map(s=>`<button data-year="${s.year}" aria-pressed="${s.year===se.year}">${s.year}</button>`).join('')}</div>
-    <p class="past-h"><b>${esc(se.what||'Lottery')}</b> · ${se.year}</p>${RU.canWrite()?`<p class="past-run"><button type="button" class="rbtn gold" data-practice="${se.year}">Run the ${se.year} lottery</button> <span>Practice it on the Rumble board above, like the real night: draws, reveals, eliminations. Nothing touches the real ${L.season} lottery.</span></p>`:''}<div class="pteams">${cards}</div>`;
+    <p class="past-h"><b>${esc(se.what||'Lottery')}</b> · ${se.year}</p>${res?`<p class="past-run"><button type="button" class="rbtn gold" data-replay="${se.year}">▶ Watch the ${se.year} Rumble</button> <span>Replay it on the board above: every entrance, elimination and pick, through the winner.</span></p>`:''}${RU.canWrite()?`<p class="past-run"><button type="button" class="rbtn gold" data-practice="${se.year}">Run the ${se.year} lottery</button> <span>Practice it on the Rumble board above, like the real night: draws, reveals, eliminations. Nothing touches the real ${L.season} lottery.</span></p>`:''}<div class="pteams">${cards}</div>`;
 }
 
 function render(){
@@ -698,9 +711,10 @@ const PRACTICE=(()=>{
   });
 })();
 let pastCan=false;
-RU.init({L,owner,logoSrc,esc,onChange:()=>{refreshRumble();if(RU.canWrite()!==pastCan){pastCan=RU.canWrite();const pb=document.getElementById('pastbox');if(pb)pb.innerHTML=past();}},practice:PRACTICE});
+RU.init({L,owner,logoSrc,esc,onChange:()=>{refreshRumble();const k=RU.canWrite()+':'+(H.seasons||[]).map(s=>!!RU.result(s.year)).join(',');if(k!==pastCan){pastCan=k;const pb=document.getElementById('pastbox');if(pb)pb.innerHTML=past();}},practice:PRACTICE});
 // Arriving from the ticker on another page (lottery.html#rumble): the board is drawn by script, so jump to it once it's there.
 if(location.hash==='#rumble') requestAnimationFrame(()=>{const r=document.getElementById('rumble');if(r)r.scrollIntoView({block:'start'});});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(!b)return;RU.replay(+b.dataset.replay);const r=document.getElementById('rumble');if(r)r.scrollIntoView({block:'start'});});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-practice]');if(!b)return;RU.practice(+b.dataset.practice);const r=document.getElementById('rumble');if(r)r.scrollIntoView({behavior:'smooth',block:'start'});});
 render();
 })();

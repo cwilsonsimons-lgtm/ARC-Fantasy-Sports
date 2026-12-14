@@ -41,7 +41,7 @@ let handOpen = false, handVals = {};
 let P = null, PRACTICE = [], dbRoot = null, pTok = 0;
 let saveTimer = null, saving = Promise.resolve(), status = '';
 
-const blank = () => ({ season: P ? P.year : +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {}, draws: [], revealAt: null, locked: false });
+const blank = () => ({ season: P ? P.year : +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {}, draws: [], revealAt: null, locked: false, at: { e: {}, x: {} } });
 function cleanOdds(o){
   if (!o || !Array.isArray(o.list)) return null;
   const list = o.list.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[0].trim() && +x[1] > 1).map(x => [x[0].trim(), +x[1]]);
@@ -60,6 +60,9 @@ function clean(o){
   // Locked: which team holds each number can't change (no draws, resets or re-entry) until
   // the owner unlocks. Wrestlers and eliminations stay editable for Rumble night.
   s.locked = o.locked === true;
+  // When each wrestler came in (e) and went out (x), as they were recorded, so a replay
+  // can play the night back in the order it happened.
+  for (const w of ['e', 'x']) for (const [n, v] of Object.entries((o.at && o.at[w]) || {})) if (s.nums[n] && Number.isFinite(+v)) s.at[w][+n] = +v;
   s.odds = cleanOdds(o.odds);
   s.declared = (Array.isArray(o.declared) ? o.declared : []).filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 60));
   for (const [k, v] of Object.entries(o.cards || {})) if (typeof v === 'string' && v.trim()) s.cards[norm(k)] = v.trim().slice(0, 400);
@@ -157,6 +160,7 @@ const wlink = name => `<span class="wlink" data-wr="${esc(name)}" tabindex="0" r
 
 // ---------- saving ----------
 function changed(){
+  if (P && P.replay) return;   // a replay is read-only
   S.updated = new Date().toISOString();
   onChange();
   if (!dbRef || !canWrite) return;
@@ -439,6 +443,7 @@ function withLive(fn){
 }
 function practice(year){
   const se = PRACTICE.find(x => x.year === +year); if (!se || !canWrite) return;
+  if (P && P.replay) { clearTimeout(P.replay.timer); P.replay = null; }
   closeDraw(); hideTip();
   if (!P) P = { live: { S, TEAMS, TOTAL, dbRef } };
   P.year = se.year; P.se = se;
@@ -457,18 +462,121 @@ function practice(year){
 }
 function leavePractice(){
   if (!P) return;
+  if (P.replay) { clearTimeout(P.replay.timer); P.replay = null; }
   pTok++; closeDraw(); hideTip();
   S = P.live.S; TEAMS = P.live.TEAMS; TOTAL = P.live.TOTAL; dbRef = P.live.dbRef; P = null;
   editing = false; sel = null; handOpen = false; status = ''; seen = drawKey();
   onChange();
 }
+// ---------- replays ----------
+// A finished run of a past Rumble (the owner's practice run for that year, which is
+// the record of how it went) played back on the board: each entrant counts down and
+// comes in, eliminations happen between them, picks go official, until the winner.
+// Anyone can watch. With recorded times the events come in the order they happened;
+// without them, a wrestler goes out after at least one more entrant has come in.
+const RES = {};          // year -> the finished run, from the database (preview viewers)
+const finishedRun = d => { if (!d) return false; const ns = Object.keys(d.nums || {}); const out = new Set((d.elims || []).map(Number));
+  return ns.length > 1 && ns.every(n => String((d.entrants || {})[n] || '').trim()) && ns.filter(n => !out.has(+n)).length === 1; };
+// The record of a year's Rumble: the database's finished run, else the copy saved with the site.
+function result(year){
+  const r = RES[year] || ((window.RUMBLE_RESULTS || {})[year]);
+  return finishedRun(r) ? r : null;
+}
+function replaySteps(r){
+  const ns = Object.keys(r.nums).map(Number).sort((a, b) => a - b), elims = r.elims.map(Number), at = r.at || {};
+  const timed = ns.every(n => at.e && at.e[n]) && elims.every(n => at.x && at.x[n]);
+  if (timed) return [...ns.map(n => ({ t: 'e', n, at: +at.e[n] })), ...elims.map(n => ({ t: 'x', n, at: +at.x[n] }))].sort((a, b) => a.at - b.at || (a.t === 'e' ? -1 : 1));
+  const steps = [], idx = n => ns.indexOf(n); let ei = 0;
+  ns.forEach((n, i) => {
+    steps.push({ t: 'e', n });
+    while (ei < elims.length && idx(elims[ei]) <= i - 1) steps.push({ t: 'x', n: elims[ei++] });
+  });
+  while (ei < elims.length) steps.push({ t: 'x', n: elims[ei++] });
+  return steps;
+}
+const REPLAY_MS = { e: 5000, x: 2600 }, SPEEDS = [1, 2, 4];
+function replay(year){
+  const se = PRACTICE.find(x => x.year === +year), r = result(+year); if (!se || !r) return;
+  closeDraw(); hideTip();
+  if (!P) P = { live: { S, TEAMS, TOTAL, dbRef } };
+  pTok++; P.year = se.year; P.se = se;
+  TEAMS = se.teams; TOTAL = TEAMS.reduce((t, e) => t + e.balls, 0) || 30;
+  dbRef = null; editing = false; sel = null; handOpen = false; status = '';
+  const full = clean({ ...r, season: se.year });
+  P.replay = { full, steps: replaySteps(full), i: 0, playing: true, speed: (P.replay && P.replay.speed) || 1, timer: null };
+  frame(); seen = drawKey(); onChange(); schedule();
+}
+// The board as it stood after the first i steps.
+function frame(){
+  const R = P.replay, s = clean({ season: P.year, nums: R.full.nums, entrants: {}, elims: [] });
+  s.cards = { ...P.live.S.cards };
+  for (const st of R.steps.slice(0, R.i)) { if (st.t === 'e') s.entrants[st.n] = R.full.entrants[st.n]; else s.elims.push(st.n); }
+  S = s;
+}
+function schedule(){
+  const R = P && P.replay; if (!R) return;
+  clearTimeout(R.timer);
+  if (!R.playing || R.i >= R.steps.length) { R.playing = false; return; }
+  R.timer = setTimeout(() => step(1, true), (R.i === 0 ? 800 : REPLAY_MS[R.steps[R.i - 1].t]) / R.speed);
+}
+function step(d, animate){
+  const R = P && P.replay; if (!R) return;
+  const i = Math.max(0, Math.min(R.steps.length, R.i + d)); if (i === R.i) { schedule(); return; }
+  R.i = i; frame();
+  const st = R.steps[i - 1];
+  if (d > 0 && animate && st) {
+    if (st.t === 'x') markOut(st.n);
+    else if (R.speed === 1) startEntry(st.n); else entered[st.n] = Date.now();
+  }
+  onChange(); schedule();
+}
+function replayAct(act, a){
+  const R = P && P.replay; if (!R) return false;
+  if (act === 'rplay') { if (R.i >= R.steps.length) { R.i = 0; frame(); } R.playing = true; onChange(); schedule(); }
+  else if (act === 'rpause') { R.playing = false; clearTimeout(R.timer); onChange(); }
+  else if (act === 'rrestart') { R.i = 0; frame(); onChange(); schedule(); }
+  else if (act === 'rback') { R.playing = false; clearTimeout(R.timer); step(-1); }
+  else if (act === 'rfwd') { R.playing = false; clearTimeout(R.timer); step(1, true); }
+  else if (act === 'rend') { R.playing = false; clearTimeout(R.timer); R.i = R.steps.length; frame(); onChange(); }
+  else if (act === 'rspeed') { R.speed = +a.dataset.speed || 1; onChange(); schedule(); }
+  else if (act === 'rleave') { clearTimeout(R.timer); P.replay = null; leavePractice(); }
+  else return false;
+  return true;
+}
+function replayBanner(){
+  const R = P.replay, ins = R.steps.slice(0, R.i).filter(s => s.t === 'e').length, outs = R.i - ins, done = R.i >= R.steps.length;
+  const st = standings(), last = R.steps[R.i - 1];
+  const what = !R.i ? 'Ready' : done ? (st.winner ? `#${st.winner} ${esc(entrant(st.winner))} wins it` : 'Final') : last.t === 'e' ? `#${last.n} ${esc(entrant(last.n))} comes in` : `#${last.n} ${esc(entrant(last.n))} is out`;
+  return `<div class="rb-prac rb-replay"><b>Replay · ${P.year} ${esc(P.se.what)}</b><span>${what} · ${ins} of ${TOTAL} in · ${outs} out</span>
+    <span class="rb-rc" role="group" aria-label="Replay controls">
+      <button type="button" class="rbtn" data-act="rrestart" aria-label="Start over" title="Start over">⏮</button>
+      <button type="button" class="rbtn" data-act="rback" aria-label="Step back" title="Step back"${R.i ? '' : ' disabled'}>◀</button>
+      ${R.playing ? '<button type="button" class="rbtn gold" data-act="rpause">Pause</button>' : `<button type="button" class="rbtn gold" data-act="rplay">${done ? 'Watch again' : 'Play'}</button>`}
+      <button type="button" class="rbtn" data-act="rfwd" aria-label="Step forward" title="Step forward"${done ? ' disabled' : ''}>▶</button>
+      <button type="button" class="rbtn" data-act="rend" aria-label="Skip to the end" title="Skip to the end"${done ? ' disabled' : ''}>⏭</button>
+      ${SPEEDS.map(x => `<button type="button" class="rbtn rb-sp" data-act="rspeed" data-speed="${x}" aria-pressed="${R.speed === x}">${x}×</button>`).join('')}
+    </span>
+    <button type="button" class="rbtn" data-act="rleave">Back to the ${esc(L.season)} lottery</button>
+    <span class="rb-prog" aria-hidden="true"><i style="width:${(R.i / R.steps.length * 100).toFixed(1)}%"></i></span></div>`;
+}
+// Every viewer of the preview reads the owner's runs from the database; finished ones
+// are the record of their year.
+function watchResults(){
+  if (!dbRoot) return;
+  for (const se of PRACTICE) dbRoot.doc('lottery/practice-' + se.year).onSnapshot(snap => {
+    const d = snap.exists ? snap.data() : null, had = !!result(se.year);
+    RES[se.year] = d && +d.season === se.year ? d : null;
+    if (!!result(se.year) !== had || RES[se.year]) onChange();
+  }, () => {});
+}
+
 function practiceBar(){
-  if (!canWrite) return '';
+  if (!canWrite || (P && P.replay)) return '';
   if (!P) return PRACTICE.length ? `<select id="rb-mode" class="rb-mode" aria-label="Practice a past lottery"><option value="">Practice…</option>${PRACTICE.map(x => `<option value="${x.year}">Run the ${x.year} lottery</option>`).join('')}</select>` : '';
   return '';
 }
 function practiceBanner(){
-  if (!P) return '';
+  if (!P || P.replay) return '';
   const st = standings(), real = P.se.order, done = st.picks.every(Boolean), same = done && st.picks.every((k, i) => k === real[i]);
   return `<div class="rb-prac"><b>Practice · ${P.year} ${esc(P.se.what)}</b><span>Run it like the real night. Saved separately; nothing here touches the real ${esc(L.season)} lottery.</span>
     <select id="rb-mode" class="rb-mode" aria-label="Lottery">${PRACTICE.map(x => `<option value="${x.year}"${x.year === P.year ? ' selected' : ''}>${x.year} practice</option>`).join('')}<option value="">Back to ${esc(L.season)}</option></select>
@@ -487,10 +595,11 @@ function html(){
       <button type="button" class="rbtn" data-act="hand">Enter numbers by hand</button>
       <button type="button" class="rbtn" data-act="clearall">Reset numbers</button>
       <button type="button" class="rbtn gold" data-act="lock"${done ? '' : ' disabled'}>Lock numbers</button>`}</div>` : '';
-  return `${eventCd()}${P ? practiceBanner() : countdown()}<div class="sh"><h2>${P ? `${P.year} Rumble numbers` : 'Royal Rumble numbers'}</h2><span class="rb-hd">${practiceBar()}
+  const RP = !!(P && P.replay), own = canWrite && !RP;
+  return `${eventCd()}${RP ? replayBanner() : P ? practiceBanner() : countdown()}<div class="sh"><h2>${P ? `${P.year} Rumble numbers` : 'Royal Rumble numbers'}</h2><span class="rb-hd">${practiceBar()}
       <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
-      ${canWrite && done < TOTAL && !S.locked ? '<button type="button" class="rbtn gold" data-act="drawnext">Draw next number</button>' : ''}
-      ${canWrite ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
+      ${own && done < TOTAL && !S.locked ? '<button type="button" class="rbtn gold" data-act="drawnext">Draw next number</button>' : ''}
+      ${own ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
     <p class="srcs rb-stat">${editing ? '' : 'Hover or tap a number to see who has won the Rumble from it. ★ = past wins. '}${done ? `${done} of ${TOTAL} numbers drawn${lastDrawn()} · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(tname(t))} ${t.balls}`).join(', ')} entries.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite ? ' · Last saved copy' : ''}</p>
     ${order()}${tools}${editor()}${board()}
     ${oddsEditor()}${handEditor()}${cardModal()}<div class="rb-tip" id="rb-tip" role="tooltip" hidden></div>`;
@@ -601,7 +710,8 @@ function onClick(e){
   const a = t.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
   if (act === 'cardclose') { cardOpen = null; onChange(); return; }
-  if (!canWrite) return;
+  if (replayAct(act, a)) return;
+  if (!canWrite || (P && P.replay)) return;
   if (act === 'edit') { editing = !editing; sel = null; onChange(); }
   else if (act === 'pleave') leavePractice();
   else if (act === 'preal') { if (!P || S.locked) return; S.nums = { ...P.se.nums }; S.entrants = {}; S.elims = []; S.draws = []; sel = null; closeDraw(); seen = drawKey(); changed(); }
@@ -611,8 +721,8 @@ function onClick(e){
   else if (act === 'cdclear') { S.revealAt = null; cdEdit = false; changed(); }
   else if (act === 'done') { sel = null; onChange(); }
   else if (act === 'prev' || act === 'next') { sel = ((sel - 1 + (act === 'next' ? 1 : -1) + TOTAL) % TOTAL) + 1; onChange(); }
-  else if (act === 'elim') { if (isOut(sel)) S.elims = S.elims.filter(x => x !== sel); else { S.elims.push(sel); markOut(sel); } changed(); }
-  else if (act === 'undo') { S.elims.pop(); changed(); }
+  else if (act === 'elim') { if (isOut(sel)) { S.elims = S.elims.filter(x => x !== sel); delete S.at.x[sel]; } else { S.elims.push(sel); S.at.x[sel] = Date.now(); markOut(sel); } changed(); }
+  else if (act === 'undo') { const n = S.elims.pop(); delete S.at.x[n]; changed(); }
   else if (act === 'lock') { S.locked = true; handOpen = false; setAuto(false); closeDraw(); changed(); }
   else if (act === 'unlock') confirmTwice(a, act, () => { S.locked = false; changed(); });
   else if (S.locked && /^(drawnext|undodraw|fill|clearall|hand|hrestore|auto)$/.test(act)) onChange();
@@ -634,7 +744,9 @@ function onChangeEvt(e){
   if (e.target.id === 'rb-mode') { const v = e.target.value; e.target.blur(); setTimeout(() => { if (v) practice(+v); else leavePractice(); }); return; }
   if (!canWrite || !editing || !sel) return;
   if (e.target.id === 'rb-team') { const v = e.target.value; e.target.blur(); setTeam(sel, v); setTimeout(() => { const f = document.getElementById('rb-name'); f && !f.disabled && f.focus(); }); }
-  else if (e.target.id === 'rb-name') { const v = e.target.value.trim().slice(0, 60), had = S.entrants[sel]; if (v) S.entrants[sel] = v; else delete S.entrants[sel]; if (v && !had && S.nums[sel]) startEntry(sel); changed(); }
+  else if (e.target.id === 'rb-name') { const v = e.target.value.trim().slice(0, 60), had = S.entrants[sel]; if (v) S.entrants[sel] = v; else delete S.entrants[sel];
+    if (v && !had) S.at.e[sel] = Date.now(); else if (!v) delete S.at.e[sel];
+    if (v && !had && S.nums[sel]) startEntry(sel); changed(); }
 }
 function onSubmit(e){
   const f = e.target.closest('[data-form]'); if (!f || !canWrite) return;
@@ -681,7 +793,7 @@ function init(o){
   (async () => {
     if (!window.claude || typeof window.claude.use !== 'function') return;
     const db = await window.claude.use('db'); if (!db) return;
-    dbRoot = db; dbRef = db.doc('lottery/live');
+    dbRoot = db; dbRef = db.doc('lottery/live'); watchResults();
     let first = true;
     dbRef.onSnapshot(snap => {
       live = true;
@@ -715,6 +827,7 @@ function bind(root){
   root.addEventListener('input', e => { if (e.target.classList.contains('hn')) handVals[e.target.dataset.k] = e.target.value; });
   root.addEventListener('submit', onSubmit); root.addEventListener('keydown', onKey);
 }
-window.RumbleUI = { init, bind, html, moreHtml, practice, canWrite: () => canWrite,
+window.RumbleUI = { init, bind, html, moreHtml, practice, replay, result, canWrite: () => canWrite,
+  replaying: () => !!(P && P.replay),
   numsFor: k => withLive(() => numsFor(k)), elims: () => withLive(() => S.elims), entrant: n => withLive(() => entrant(n)), standings: () => withLive(() => standings()) };
 })();
