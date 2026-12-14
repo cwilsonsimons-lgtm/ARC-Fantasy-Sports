@@ -467,13 +467,16 @@ function practiceBanner(){
 // It lives outside the section and keeps its place in the crawl when the text changes.
 function tickerItems(){
   const st = standings(), tn = n => { const t = team(S.nums[n]); return t ? tname(t) : ''; };
-  const who = n => `<b>#${n} ${esc(entrant(n))}</b> <i>– ${esc(tn(n))}</i>`;
+  // The number, then the logo of the team holding it (its name only when there's no logo).
+  const num = n => { const t = team(S.nums[n]), lg = t && tlogo(t);
+    return `<b>#${n}</b>${lg ? `<img class="tk-lg" src="${esc(lg)}" alt="${esc(tn(n))}" title="${esc(tn(n))}">` : ` <i>(${esc(tn(n))})</i> `}`; };
+  const who = n => `${num(n)}<b>${esc(entrant(n))}</b>`;
   const drawn = Object.keys(S.nums).map(Number).sort((a, b) => a - b);
   const inRing = drawn.filter(n => entrant(n) && !isOut(n)), toCome = drawn.filter(n => !entrant(n));
   const items = [];
   items.push(`<em>In the ring (${inRing.length})</em> ${inRing.map(who).join(', ') || 'nobody'}`);
   items.push(`<em>Entrants left</em> <b>${toCome.length}</b> still to come`);
-  if (toCome.length) items.push(`<em>Next in</em> <b>#${toCome[0]}</b> <i>– ${esc(tn(toCome[0]))}</i>`);
+  if (toCome.length) items.push(`<em>Next in</em> ${num(toCome[0])}`);
   const lastIn = drawn.filter(n => entrant(n)).pop(); if (lastIn) items.push(`<em>Last in</em> ${who(lastIn)}`);
   const lastOut = S.elims[S.elims.length - 1]; if (lastOut) items.push(`<em>Last eliminated</em> ${who(lastOut)} · ${S.elims.length} of ${TOTAL} gone`);
   if (inRing.length > 1) items.push(`<em>Iron man</em> ${who(inRing[0])} · in since number ${inRing[0]}`);
