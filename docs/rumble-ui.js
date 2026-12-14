@@ -472,7 +472,8 @@ function tickerItems(){
   const inRing = drawn.filter(n => entrant(n) && !isOut(n)), toCome = drawn.filter(n => !entrant(n));
   const items = [];
   items.push(`<em>In the ring (${inRing.length})</em> ${inRing.map(who).join(', ') || 'nobody'}`);
-  if (toCome.length) items.push(`<em>Next in</em> <b>#${toCome[0]}</b> <i>– ${esc(tn(toCome[0]))}</i> · ${toCome.length} still to come`);
+  items.push(`<em>Entrants left</em> <b>${toCome.length}</b> still to come`);
+  if (toCome.length) items.push(`<em>Next in</em> <b>#${toCome[0]}</b> <i>– ${esc(tn(toCome[0]))}</i>`);
   const lastIn = drawn.filter(n => entrant(n)).pop(); if (lastIn) items.push(`<em>Last in</em> ${who(lastIn)}`);
   const lastOut = S.elims[S.elims.length - 1]; if (lastOut) items.push(`<em>Last eliminated</em> ${who(lastOut)} · ${S.elims.length} of ${TOTAL} gone`);
   if (inRing.length > 1) items.push(`<em>Iron man</em> ${who(inRing[0])} · in since number ${inRing[0]}`);
@@ -506,7 +507,7 @@ function fillTicker(el, body){
   el.dataset.body = body;
   t.innerHTML = `<span class="tk-c">${body}<span class="tk-s" aria-hidden="true">◆</span></span><span class="tk-c" aria-hidden="true">${body}<span class="tk-s">◆</span></span>`;
   const w = t.firstElementChild.offsetWidth || 1000;
-  const dur = Math.max(20, w / 90);
+  const dur = Math.max(30, w / 50);
   t.style.animationDuration = dur + 's'; t.style.animationDelay = -(frac * dur) + 's';
 }
 
