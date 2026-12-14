@@ -1,108 +1,167 @@
-// The Royal Rumble ticker: a TV-style crawl along the bottom of the screen while the
-// match is on (someone has entered and there's no winner yet). Who's in the ring, how
-// many are left, who's next, the last one in and out, the iron man, each team's
-// survivors and the draft order so far. Tapping it goes to the
-// Lottery page's Rumble board.
+// The Royal Rumble ticker, on every page but the Lottery page (that page is the full
+// board). While the match is on, a crawl along the bottom lists every number:
+// "#4 [logo], Rey Mysterio" once the wrestler is in, just "#4 [logo]" before, greyed
+// out once eliminated. Above it, a "Next in" box shows the next number and the team
+// that holds it; when that entrant is named, the box counts down 3, 2, 1 and reveals
+// the name. An elimination pops up beside it for a few seconds. Tapping any of it goes
+// to the Rumble board.
 //
-// On the Lottery page, rumble-ui.js drives it (practice runs included). Every other
-// page follows the real lottery live from the site's database (lottery/live), so it
-// only shows there for viewers of the claude.ai preview.
+// It follows the lottery live from the site's database (lottery/live), so it only
+// shows for viewers of the claude.ai preview. The site owner also sees their own
+// practice runs (lottery/practice-<year>, touched in the last 3 hours).
 (function(){
+if (document.getElementById('rumble')) return;            // the Lottery page has the board itself
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ordn = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+const COUNT = 3, HOLD_MS = 2500, ELIM_MS = 6000, FRESH_MS = 3 * 3600e3, HREF = 'lottery.html#rumble';
 
 const css = `
-#rb-ticker{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;align-items:stretch;height:42px;background:#05070D;border-top:2px solid #E0322B;box-shadow:0 -6px 24px rgba(0,0,0,.6);font:600 14px var(--f-head);color:var(--ink);text-decoration:none;cursor:pointer}
+#rb-tk{position:fixed;left:0;right:0;bottom:0;z-index:55;pointer-events:none;font-family:var(--f-head);color:var(--ink,#F2F5FA)}
+#rb-tk a{color:inherit;text-decoration:none;pointer-events:auto}
+#rb-tk .tk-row{display:flex;gap:8px;align-items:flex-end;padding:0 8px 8px}
+#rb-tk .tk-box{display:flex;align-items:center;gap:8px;min-width:0;max-width:340px;height:50px;padding:0 12px 0 0;border-radius:8px;background:#05070D;border:2px solid var(--gold,#F7C948);box-shadow:0 8px 24px rgba(0,0,0,.6);overflow:hidden}
+#rb-tk .tk-box[hidden]{display:none}
+#rb-tk .tk-sh{display:none}
+#rb-tk .tk-tag{align-self:stretch;display:flex;align-items:center;padding:0 10px;background:var(--gold,#F7C948);color:#1A0500;font:700 11px var(--f-head);letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
+#rb-tk .tk-box b{font:700 17px var(--f-head);color:#fff;white-space:nowrap}
+#rb-tk .tk-box .tk-n{font-family:var(--f-pixel,monospace);font-size:12px;color:var(--gold,#F7C948)}
+#rb-tk .tk-box img{width:32px;height:32px;object-fit:contain;flex:none}
+#rb-tk .tk-box .tk-tm,#rb-tk .tk-box .tk-tf{font-size:14px;color:var(--ink-2,#9AA6BA);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#rb-tk .tk-box .tk-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;animation:tkpop .5s cubic-bezier(.2,1.6,.4,1)}
+#rb-tk .tk-cd{font:700 30px var(--f-display,Impact);color:#FF4A3C;width:30px;text-align:center;animation:tkpop .45s cubic-bezier(.2,1.6,.4,1)}
+#rb-tk .tk-box.on{border-color:#FF4A3C;box-shadow:0 0 22px rgba(255,74,60,.55)}
+#rb-tk .tk-box.on .tk-tag{background:#FF4A3C;color:#fff}
+#rb-tk .tk-x{border-color:#E0322B;animation:tkin .35s ease-out}
+#rb-tk .tk-x .tk-tag{background:#E0322B;color:#fff}
+#rb-tk .tk-x img{filter:grayscale(1)}
+#rb-tk .tk-x b{color:#B8C0CC}
+@keyframes tkpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes tkin{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+#rb-ticker{display:flex;align-items:stretch;height:42px;background:#05070D;border-top:2px solid #E0322B;box-shadow:0 -6px 24px rgba(0,0,0,.6);font:600 14px var(--f-head);cursor:pointer}
 #rb-ticker .tk-l{flex:none;display:flex;align-items:center;padding:0 14px;background:#E0322B;color:#fff;font:700 13px var(--f-head);letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
-#rb-ticker .tk-w{flex:1;overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+#rb-ticker .tk-w{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
 #rb-ticker .tk-t{display:flex;width:max-content;height:100%;align-items:center;animation:tkcrawl 40s linear infinite}
 #rb-ticker:hover .tk-t{animation-play-state:paused}
-#rb-ticker .tk-c{display:flex;align-items:center;white-space:nowrap;padding-left:20px}
-#rb-ticker .tk-i em{font-style:normal;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-right:6px}
-#rb-ticker .tk-i b{color:#fff} #rb-ticker .tk-i i{font-style:normal;color:var(--ink-2)}
-#rb-ticker .tk-lg{display:inline-block;width:24px;height:24px;object-fit:contain;vertical-align:middle;margin:0 1px 0 5px}
-#rb-ticker .tk-s{color:#E0322B;margin:0 16px;font-size:11px}
-#rb-ticker .tk-d{display:inline-block;width:2px;height:20px;margin:0 12px;background:#E0322B;vertical-align:middle;border-radius:1px}
+#rb-ticker .tk-c{display:flex;align-items:center;white-space:nowrap}
+#rb-ticker .tk-e{display:inline-flex;align-items:center;gap:5px}
+#rb-ticker .tk-e b{color:#fff} #rb-ticker .tk-e .tk-n{color:var(--gold,#F7C948)}
+#rb-ticker .tk-e img{width:24px;height:24px;object-fit:contain}
+#rb-ticker .tk-e .tk-tf{color:var(--ink-2,#9AA6BA)}
+#rb-ticker .tk-e.out{filter:grayscale(1);opacity:.5}
+#rb-ticker .tk-d{display:inline-block;width:2px;height:20px;margin:0 14px;background:#E0322B;border-radius:1px}
 @keyframes tkcrawl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-body.has-ticker{padding-bottom:42px}
-@media (max-width:560px){#rb-ticker{height:38px;font-size:13px}#rb-ticker .tk-l{padding:0 10px;font-size:11px;letter-spacing:1px}#rb-ticker .tk-lg{width:21px;height:21px}body.has-ticker{padding-bottom:38px}}
-@media (prefers-reduced-motion:reduce){#rb-ticker .tk-t{animation:none}#rb-ticker .tk-w{overflow-x:auto}#rb-ticker .tk-c+.tk-c{display:none}}`;
-function addCss(){ if (document.getElementById('rb-ticker-css')) return; const s = document.createElement('style'); s.id = 'rb-ticker-css'; s.textContent = css; document.head.appendChild(s); }
+body.has-ticker{padding-bottom:104px}
+@media (max-width:560px){
+  #rb-ticker{height:38px;font-size:13px}#rb-ticker .tk-l{padding:0 10px;font-size:11px;letter-spacing:1px}#rb-ticker .tk-e img{width:21px;height:21px}
+  #rb-tk .tk-row{gap:6px;padding:0 6px 6px}#rb-tk .tk-lt{display:none}#rb-tk .tk-sh{display:inline}
+  #rb-tk .tk-box{flex:0 1 auto;max-width:none;height:46px;gap:6px;padding-right:8px}
+  #rb-tk .tk-box b{font-size:15px}#rb-tk .tk-box img{width:26px;height:26px}#rb-tk .tk-tag{padding:0 7px;font-size:10px;letter-spacing:.8px}
+  #rb-tk .tk-box .tk-tm{display:none}
+  body.has-ticker{padding-bottom:96px}}
+@media (prefers-reduced-motion:reduce){#rb-ticker .tk-t{animation:none}#rb-ticker .tk-w{overflow-x:auto}#rb-ticker .tk-c+.tk-c{display:none}#rb-tk *{animation:none!important}}`;
 
-// st = { nums: {n: key}, entrants: {n: name}, elims: [n...] }; teams = [{ owner, balls }];
-// name(key) and logo(key) describe the team holding a number.
-function items(st, teams, name, logo){
-  const nums = st.nums || {}, ent = n => String((st.entrants || {})[n] || '').trim(), elims = st.elims || [], out = n => elims.includes(n);
-  const drawn = Object.keys(nums).map(Number).sort((a, b) => a - b), total = teams.reduce((t, x) => t + (x.balls || 0), 0) || drawn.length;
-  const numsOf = k => drawn.filter(n => nums[n] === k);
-  // Draft order: a team is out once all its entrants are; first out picks last.
-  const N = teams.length, picks = Array(N).fill(null), gone = [];
-  teams.forEach(t => { const ns = numsOf(t.owner); if (ns.length && ns.every(out)) gone.push({ k: t.owner, at: Math.max(...ns.map(n => elims.indexOf(n))) }); });
-  gone.sort((a, b) => a.at - b.at).forEach((o, i) => { picks[N - 1 - i] = o.k; });
-  // "#4 [logo], Rey Mysterio": the number, the logo of the team holding it (its name
-  // when there's no logo), then the wrestler.
-  const num = n => { const lg = logo(nums[n]), nm = name(nums[n]);
-    return `<b>#${n}</b>${lg ? `<img class="tk-lg" src="${esc(lg)}" alt="${esc(nm)}" title="${esc(nm)}">` : ` <i>(${esc(nm)})</i>`}`; };
-  const who = n => `${num(n)}, <b>${esc(ent(n))}</b>`;
-  const inRing = drawn.filter(n => ent(n) && !out(n)), toCome = drawn.filter(n => !ent(n));
-  const L = [];
-  // A red line between entrants, so each logo clearly goes with the wrestler after it.
-  const sep = '<span class="tk-d" aria-hidden="true"></span>';
-  L.push(`<em>In the ring (${inRing.length})</em> ${inRing.map(who).join(sep) || 'nobody'}`);
-  L.push(`<em>Entrants left</em> <b>${toCome.length}</b> still to come`);
-  if (toCome.length) L.push(`<em>Next in</em> ${num(toCome[0])}`);
-  const lastIn = drawn.filter(n => ent(n)).pop(); if (lastIn) L.push(`<em>Last in</em> ${who(lastIn)}`);
-  const lastOut = elims[elims.length - 1]; if (lastOut) L.push(`<em>Last eliminated</em> ${who(lastOut)} · ${elims.length} of ${total} gone`);
-  if (inRing.length > 1) L.push(`<em>Iron man</em> ${who(inRing[0])} · in since number ${inRing[0]}`);
-  for (const t of teams) {
-    const alive = numsOf(t.owner).filter(n => !out(n)), pk = picks.indexOf(t.owner);
-    L.push(`<em>${esc(name(t.owner))}</em> ${pk >= 0 && !alive.length ? `out, picks ${ordn(pk + 1)}` : `${alive.filter(ent).length} in the ring, ${alive.filter(n => !ent(n)).length} to come`}`);
-  }
-  const set = picks.map((k, i) => (k ? `${ordn(i + 1)} ${esc(name(k))}` : '')).filter(Boolean);
-  if (set.length) L.push(`<em>Draft order so far</em> ${set.join(' · ')}`);
-  return L;
-}
-// On if someone has entered at a drawn number and there's no winner yet.
+// ---------- state ----------
+// cur = what's on screen: { src, label, st: { nums, entrants, elims }, name(key), logo(key) }
+let cur = null, prev = null, reveal = null, elimPop = null, timer = null;
+const queue = [];
+const ent = (st, n) => String((st.entrants || {})[n] || '').trim();
+const drawnOf = st => Object.keys(st.nums || {}).map(Number).sort((a, b) => a - b);
+// On once someone has entered and until one wrestler is left.
 function underway(st){
-  const nums = st.nums || {}, ent = st.entrants || {}, elims = st.elims || [];
-  const drawn = Object.keys(nums).map(Number), entered = drawn.filter(n => String(ent[n] || '').trim());
-  if (!entered.length) return false;
-  const alive = drawn.filter(n => !elims.includes(n));
-  return !(drawn.length > 1 && alive.length === 1);
+  const drawn = drawnOf(st), elims = st.elims || [];
+  if (!drawn.some(n => ent(st, n))) return false;
+  return !(drawn.length > 1 && drawn.filter(n => !elims.includes(n)).length === 1);
 }
+const now = () => Date.now();
+const animating = () => !!(reveal || queue.length || (elimPop && now() - elimPop.t0 < ELIM_MS));
 
-// Lottery page: scroll to the board. Elsewhere: go to the Lottery page.
-const onLottery = () => !!document.getElementById('rumble');
-function show(label, list){
-  addCss();
-  const body = list.map(x => `<span class="tk-i">${x}</span>`).join('<span class="tk-s" aria-hidden="true">◆</span>');
-  let el = document.getElementById('rb-ticker');
-  if (!el) {
-    el = document.createElement('a'); el.id = 'rb-ticker'; el.href = 'lottery.html#rumble';
-    el.setAttribute('aria-label', 'Royal Rumble ticker. Go to the Rumble board on the Lottery page');
-    el.innerHTML = `<span class="tk-l"></span><div class="tk-w" role="marquee"><div class="tk-t"></div></div>`;
-    el.addEventListener('click', e => { const r = document.getElementById('rumble'); if (r) { e.preventDefault(); r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
-    document.body.appendChild(el); document.body.classList.add('has-ticker');
+function update(src, label, st, name, logo){
+  const fresh = !prev || prev.src !== src;
+  if (fresh) { queue.length = 0; reveal = null; elimPop = null; }
+  else {
+    // Newly named entrants get the countdown, in number order; new eliminations pop up.
+    for (const n of drawnOf(st)) if (ent(st, n) && !prev.ent[n] && !queue.includes(n) && !(reveal && reveal.n === n)) queue.push(n);
+    const gone = (st.elims || []).filter(n => !prev.elims.includes(n));
+    if (gone.length) elimPop = { n: gone[gone.length - 1], t0: now() };
   }
-  el.querySelector('.tk-l').textContent = label;
-  if (el.dataset.body !== body) fill(el, body);
+  // A name taken back before its reveal comes off the queue.
+  for (let i = queue.length - 1; i >= 0; i--) if (!ent(st, queue[i])) queue.splice(i, 1);
+  if (reveal && !ent(st, reveal.n)) reveal = null;
+  prev = { src, ent: Object.fromEntries(drawnOf(st).map(n => [n, ent(st, n)])), elims: [...(st.elims || [])] };
+  cur = { src, label, st, name, logo };
+  render();
+}
+function clear(){ cur = null; prev = null; queue.length = 0; reveal = null; elimPop = null; render(); }
+
+// ---------- drawing ----------
+function addCss(){ if (document.getElementById('rb-ticker-css')) return; const s = document.createElement('style'); s.id = 'rb-ticker-css'; s.textContent = css; document.head.appendChild(s); }
+function root(){
+  let el = document.getElementById('rb-tk'); if (el) return el;
+  addCss();
+  el = document.createElement('div'); el.id = 'rb-tk';
+  el.innerHTML = `<div class="tk-row"><a class="tk-box tk-next" href="${HREF}" hidden></a><a class="tk-box tk-x" href="${HREF}" hidden></a></div>
+    <a id="rb-ticker" href="${HREF}" aria-label="Royal Rumble ticker. Go to the Rumble board on the Lottery page"><span class="tk-l"></span><div class="tk-w" role="marquee"><div class="tk-t"></div></div></a>`;
+  document.body.appendChild(el); document.body.classList.add('has-ticker');
+  return el;
+}
+function hide(){ const el = document.getElementById('rb-tk'); if (el) el.remove(); document.body.classList.remove('has-ticker'); clearInterval(timer); timer = null; }
+
+function render(){
+  if (!cur || !(underway(cur.st) || animating())) { hide(); return; }
+  const { st, name, logo } = cur, el = root(), t = now();
+  // Move the reveal along: countdown, then the name for a moment, then the next one.
+  if (reveal && t - reveal.t0 >= COUNT * 1000 + HOLD_MS) reveal = null;
+  if (!reveal && queue.length) reveal = { n: queue.shift(), t0: t };
+  if (elimPop && t - elimPop.t0 >= ELIM_MS) elimPop = null;
+  if (animating() && !timer) timer = setInterval(render, 150);
+  if (!animating() && timer) { clearInterval(timer); timer = null; }
+
+  const drawn = drawnOf(st), elims = st.elims || [], nums = st.nums || {};
+  const hidden = new Set([...queue, ...(reveal && t - reveal.t0 < COUNT * 1000 ? [reveal.n] : [])]);
+  const lg = n => { const s = logo(nums[n]), nm = name(nums[n]); return s ? `<img src="${esc(s)}" alt="${esc(nm)}" title="${esc(nm)}">` : `<span class="tk-tf">${esc(nm)}</span>`; };
+
+  // The crawl: every number in order.
+  el.querySelector('.tk-l').textContent = cur.label;
+  const body = drawn.map(n => { const w = hidden.has(n) ? '' : ent(st, n);
+    return `<span class="tk-e${elims.includes(n) ? ' out' : ''}"><b class="tk-n">#${n}</b>${lg(n)}${w ? `<b>${esc(w)}</b>` : ''}</span>`; }).join('<span class="tk-d" aria-hidden="true"></span>');
+  const bar = el.querySelector('#rb-ticker');
+  if (bar.dataset.body !== body) fill(bar, body);
+
+  // Next in: the number coming up and its team; on a reveal, the countdown then the name.
+  const nx = el.querySelector('.tk-next');
+  let html = '', key = '';
+  if (reveal) {
+    const left = Math.ceil(COUNT - (t - reveal.t0) / 1000), n = reveal.n;
+    key = left > 0 ? `cd${n}-${left}` : `in${n}`;
+    html = left > 0 ? `<span class="tk-tag">Entering</span><b class="tk-n">#${n}</b>${lg(n)}<span class="tk-cd">${left}</span>`
+      : `<span class="tk-tag">#${n} is</span>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b>`;
+    nx.classList.add('on');
+  } else {
+    const n = drawn.find(x => !ent(st, x)); nx.classList.remove('on');
+    if (n != null) { key = `nx${n}`; html = `<span class="tk-tag">Next in</span><b class="tk-n">#${n}</b>${lg(n)}${logo(nums[n]) ? `<span class="tk-tm">${esc(name(nums[n]))}</span>` : ''}`; }
+  }
+  if (nx.dataset.key !== key) { nx.dataset.key = key; nx.innerHTML = html; }
+  nx.hidden = !html;
+
+  // Eliminated: only for a few seconds after it happens.
+  const xb = el.querySelector('.tk-x'), xk = elimPop ? `x${elimPop.n}-${elimPop.t0}` : '';
+  if (xb.dataset.key !== xk) { xb.dataset.key = xk;
+    xb.innerHTML = elimPop ? `<span class="tk-tag"><span class="tk-lt">Eliminated</span><span class="tk-sh">Out</span></span><b class="tk-n">#${elimPop.n}</b>${lg(elimPop.n)}<b class="tk-nm">${esc(ent(st, elimPop.n))}</b>` : ''; }
+  xb.hidden = !elimPop;
 }
 // New text keeps the crawl's place instead of jumping back to the start.
-function fill(el, body){
-  const t = el.querySelector('.tk-t'), a = t.getAnimations ? t.getAnimations()[0] : null;
+function fill(bar, body){
+  const t = bar.querySelector('.tk-t'), a = t.getAnimations ? t.getAnimations()[0] : null;
   const dur0 = parseFloat(t.style.animationDuration) || 0;
   const frac = a && dur0 && a.currentTime != null ? (a.currentTime / 1000 % dur0) / dur0 : 0;
-  el.dataset.body = body;
-  t.innerHTML = `<span class="tk-c">${body}<span class="tk-s" aria-hidden="true">◆</span></span><span class="tk-c" aria-hidden="true">${body}<span class="tk-s">◆</span></span>`;
+  bar.dataset.body = body;
+  const end = '<span class="tk-d" aria-hidden="true"></span>';
+  t.innerHTML = `<span class="tk-c">${body}${end}</span><span class="tk-c" aria-hidden="true">${body}${end}</span>`;
   const w = t.firstElementChild.offsetWidth || 1000, dur = Math.max(30, w / 50);
   t.style.animationDuration = dur + 's'; t.style.animationDelay = -(frac * dur) + 's';
 }
-function hide(){ const el = document.getElementById('rb-ticker'); if (el) el.remove(); document.body.classList.remove('has-ticker'); }
-window.RumbleTicker = { items, underway, show, hide };
 
-// ---------- every page but the Lottery page ----------
+// ---------- following the database ----------
 async function follow(){
-  if (onLottery() || window.RumbleUI) return;
   const D = window.RECORDS, L = D && D.lottery;
   if (!L || !L.entries || !window.claude || typeof window.claude.use !== 'function') return;
   const db = await window.claude.use('db'); if (!db) return;
@@ -110,14 +169,28 @@ async function follow(){
   const logoOf = id => (HAND.logos || {})[owner(id).name] || owner(id).logo || null;
   const T = Object.fromEntries(L.entries.map(t => [t.owner, t]));
   const via = t => t && t.holder && t.holder !== t.owner;
-  const name = k => { const t = T[k]; return !t ? '' : via(t) ? `${t.holderTeam} (via ${t.team})` : t.team; };
-  const logo = k => { const t = T[k]; return t ? logoOf(via(t) ? t.holder : t.owner) : null; };
-  db.doc('lottery/live').onSnapshot(snap => {
-    if (!snap.exists) { hide(); return; }
-    const d = snap.data();
-    if (String(d.season) !== String(L.season) || !underway(d)) { hide(); return; }
-    show('Royal Rumble live', items(d, L.entries, name, logo));
-  }, () => {});
+  const live = {
+    name: k => { const t = T[k]; return !t ? '' : via(t) ? `${t.holderTeam} (via ${t.team})` : t.team; },
+    logo: k => { const t = T[k]; return t ? logoOf(via(t) ? t.holder : t.owner) : null; } };
+  const docs = {};
+  // The real lottery first; otherwise the owner's most recent practice run.
+  const pick = () => {
+    const lv = docs['lottery/live'];
+    if (lv && String(lv.season) === String(L.season) && (underway(lv) || (cur && cur.src === 'lottery/live' && animating())))
+      return update('lottery/live', 'Royal Rumble live', lv, live.name, live.logo);
+    const pr = Object.entries(docs).filter(([p, d]) => p !== 'lottery/live' && d && now() - Date.parse(d.updated || 0) < FRESH_MS && (underway(d) || (cur && cur.src === p && animating())))
+      .sort((a, b) => Date.parse(b[1].updated) - Date.parse(a[1].updated))[0];
+    if (!pr) return clear();
+    const [p, d] = pr, tm = d.teams || {};
+    update(p, `${d.season} practice`, d, k => (tm[k] && tm[k].name) || owner(k).team || '', k => (tm[k] ? tm[k].logo : logoOf(k)) || null);
+  };
+  const watch = p => db.doc(p).onSnapshot(snap => { docs[p] = snap.exists ? snap.data() : null; pick(); }, () => {});
+  watch('lottery/live');
+  try {
+    const user = await window.claude.use('user');
+    if (user && await user.isOwner()) for (let y = D.league.since || 2024; y <= (D.league.season || y); y++) watch('lottery/practice-' + y);
+  } catch (e) { /* not signed in */ }
 }
+window.RumbleTicker = { underway };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', follow); else follow();
 })();

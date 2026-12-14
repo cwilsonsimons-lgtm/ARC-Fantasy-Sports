@@ -151,6 +151,8 @@ function changed(){
   status = 'Saving…'; clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     const body = JSON.parse(JSON.stringify(S));
+    // A practice run carries its teams' names and logos, so the ticker on the other pages can show it.
+    if (P) body.teams = Object.fromEntries(TEAMS.map(t => [t.owner, { name: tname(t), logo: tlogo(t) }]));
     saving = saving.then(() => dbRef.set(body)).then(() => { status = 'Saved'; onChange(); },
       e => { status = e && e.code === 'invalid_argument' ? 'Only the site owner can save changes.' : 'Not saved. Try again in a moment.'; if (e && e.code === 'invalid_argument') canWrite = false; onChange(); });
   }, 350);
@@ -439,7 +441,6 @@ function practice(year){
 }
 function leavePractice(){
   if (!P) return;
-  if (window.RumbleTicker) window.RumbleTicker.hide();
   pTok++; closeDraw(); hideTip();
   S = P.live.S; TEAMS = P.live.TEAMS; TOTAL = P.live.TOTAL; dbRef = P.live.dbRef; P = null;
   editing = false; sel = null; handOpen = false; status = ''; seen = drawKey();
@@ -460,18 +461,7 @@ function practiceBanner(){
     <p class="rb-real">Real ${P.year} draft order: ${real.map((k, i) => `<b>${ordn(i + 1)}</b> ${esc(tname(team(k)))}`).join(' · ')}${done ? ` · <span class="${same ? 'ok' : 'no'}">${same ? 'Your Rumble matches it.' : "Your Rumble doesn't match it."}</span>` : ''}</p>`;
 }
 
-// ---------- the ticker ----------
-// The crawl along the bottom while the match is on (rumble-ticker.js). Here it follows
-// whatever this board shows, practice runs included.
-function updateTicker(){
-  const TK = window.RumbleTicker; if (!TK) return;
-  if (!TK.underway(S)) { TK.hide(); return; }
-  TK.show(P ? `${P.year} practice` : 'Royal Rumble live',
-    TK.items(S, TEAMS, k => { const t = team(k); return t ? tname(t) : ''; }, k => { const t = team(k); return t ? tlogo(t) : null; }));
-}
-
 function html(){
-  setTimeout(updateTicker);
   const done = assigned(), st = standings();
   const tools = editing ? `<div class="rb-tools">
       <button type="button" class="rbtn" data-act="undo"${S.elims.length ? '' : ' disabled'}>Undo last elimination</button>
