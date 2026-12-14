@@ -35,6 +35,7 @@ const COLORS = ['#F7C948', '#4C8DFF', '#FF6A5E', '#8CE04A', '#C77DFF', '#5AE6B5'
 let L, owner, logoSrc, esc, onChange;
 let S, TEAMS = [], TOTAL = 30;
 let canWrite = false, editing = false, view = 'number', sel = null, dbRef = null, live = false, oddsOpen = false, cardOpen = null;
+let handOpen = false, handVals = {};
 let saveTimer = null, saving = Promise.resolve(), status = '';
 
 const blank = () => ({ season: +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {}, draws: [], revealAt: null });
@@ -211,6 +212,51 @@ function oddsEditor(){
     <p class="rb-err" id="rb-oerr" hidden></p>
     <div class="rb-edb"><button type="submit" class="rbtn gold">Save odds</button><button type="button" class="rbtn" data-act="oreset">Use the built-in odds</button><button type="button" class="rbtn" data-act="oclose">Cancel</button></div></form></div>`;
 }
+// Enter the numbers by hand, team by team (to put them back after an accidental reset),
+// or restore everything from before the last reset on this device, or from the site's
+// last saved copy (docs/lottery-live.js).
+const BK_KEY = () => 'rb-backup-' + S.season;
+function saveBackup(){
+  if (!assigned()) return;
+  try { localStorage.setItem(BK_KEY(), JSON.stringify({ nums: S.nums, entrants: S.entrants, elims: S.elims, draws: S.draws, at: new Date().toISOString() })); } catch (e) {}
+}
+function backup(){
+  let b = null; try { b = JSON.parse(localStorage.getItem(BK_KEY()) || 'null'); } catch (e) {}
+  if (b && b.nums && Object.keys(b.nums).length) return { ...b, src: `from before the reset on ${new Date(b.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` };
+  const lv = window.LOTTERY_LIVE;
+  if (lv && String(lv.season) === String(S.season) && lv.nums && Object.keys(lv.nums).length) return { ...lv, src: "from the site's last saved copy" };
+  return null;
+}
+function handEditor(){
+  if (!handOpen) return '';
+  const b = backup(), bn = b ? clean({ ...S, ...b }) : null;
+  const same = bn && JSON.stringify(bn.nums) === JSON.stringify(S.nums) && JSON.stringify(bn.entrants) === JSON.stringify(S.entrants) && JSON.stringify(bn.elims) === JSON.stringify(S.elims);
+  return `<div class="rb-modal" id="rb-hand"><form class="rb-box" data-form="hand" autocomplete="off"><h3>Enter numbers by hand</h3>
+    <p class="srcs">Type each team's numbers, separated by commas. Leave a team blank if it has none yet. Wrestlers and eliminations stay on any number that keeps its team.</p>
+    ${bn && !same ? `<div class="rb-bk"><p>${Object.keys(bn.nums).length} numbers saved ${esc(b.src)}${Object.keys(bn.entrants).length ? `, with ${Object.keys(bn.entrants).length} wrestlers` : ''}${bn.elims.length ? ` and ${bn.elims.length} eliminations` : ''}.</p><button type="button" class="rbtn gold" data-act="hrestore">Restore all of it</button></div>` : ''}
+    <div class="rb-hrs">${TEAMS.map(t => `<label class="fld"><span>${esc(tname(t))} · ${t.balls} ${t.balls === 1 ? 'entry' : 'entries'}</span><input type="text" class="hn num" data-k="${esc(t.owner)}" inputmode="numeric" value="${esc(handVals[t.owner] ?? numsFor(t.owner).join(', '))}" placeholder="e.g. 4, 17, 29"></label>`).join('')}</div>
+    <p class="rb-err" id="rb-herr" hidden></p>
+    <div class="rb-edb"><button type="submit" class="rbtn gold">Save numbers</button><button type="button" class="rbtn" data-act="hclose">Cancel</button></div></form></div>`;
+}
+function saveHand(f){
+  const err = document.getElementById('rb-herr'), nums = {};
+  const fail = m => { err.textContent = m; err.hidden = false; };
+  for (const inp of f.querySelectorAll('.hn')) {
+    const t = team(inp.dataset.k), raw = inp.value.trim();
+    const bad = raw.split(/[\s,]+/).filter(x => x && !/^\d+$/.test(x));
+    if (bad.length) return fail(`${tname(t)}: "${bad[0]}" isn't a number.`);
+    const ns = raw.split(/[\s,]+/).filter(Boolean).map(Number);
+    for (const n of ns) {
+      if (n < 1 || n > TOTAL) return fail(`${tname(t)}: #${n} isn't between 1 and ${TOTAL}.`);
+      if (nums[n]) return fail(`#${n} is listed for both ${nums[n] === t.owner ? 'this team twice' : tname(team(nums[n])) + ' and ' + tname(t)}.`);
+      nums[n] = t.owner;
+    }
+    if (ns.length > t.balls) return fail(`${tname(t)} has ${ns.length} numbers but only ${t.balls} ${t.balls === 1 ? 'entry' : 'entries'}.`);
+  }
+  for (const n of Object.keys(S.nums).map(Number)) if (nums[n] !== S.nums[n]) delete S.entrants[n];
+  S.elims = S.elims.filter(n => nums[n] === S.nums[n]); S.draws = S.draws.filter(n => nums[n] === S.nums[n]);
+  S.nums = nums; sel = null; handOpen = false; handVals = {}; changed();
+}
 function declared(){
   const rows = S.declared.map((name, i) => ({ name, i, n: whereIs(name) }));
   const order = r => (!r.n ? 1 : isOut(r.n) ? 2 : 0);
@@ -300,6 +346,7 @@ function html(){
       <button type="button" class="rbtn" data-act="undo"${S.elims.length ? '' : ' disabled'}>Undo last elimination</button>
       <button type="button" class="rbtn" data-act="undodraw"${S.draws.length ? '' : ' disabled'}>Undo last draw</button>
       <button type="button" class="rbtn" data-act="fill"${done < TOTAL ? '' : ' disabled'}>Draw the rest at random</button>
+      <button type="button" class="rbtn" data-act="hand">Enter numbers by hand</button>
       <button type="button" class="rbtn" data-act="clearall">Reset numbers</button></div>` : '';
   return `${countdown()}<div class="sh"><h2>Royal Rumble numbers</h2><span class="rb-hd">
       <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
@@ -307,7 +354,7 @@ function html(){
       ${canWrite ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
     <p class="srcs rb-stat">${editing ? '' : 'Hover or tap a number to see who has won the Rumble from it. ★ = past wins. '}${done ? `${done} of ${TOTAL} numbers drawn${lastDrawn()} · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(tname(t))} ${t.balls}`).join(', ')} entries.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite ? ' · Last saved copy' : ''}</p>
     ${order()}${tools}${editor()}${board()}
-    ${oddsEditor()}${cardModal()}<div class="rb-tip" id="rb-tip" role="tooltip" hidden></div>`;
+    ${oddsEditor()}${handEditor()}${cardModal()}<div class="rb-tip" id="rb-tip" role="tooltip" hidden></div>`;
 }
 // The betting favorites and the declared list, right under the numbers.
 const moreHtml = () => favs() + declared();
@@ -408,7 +455,7 @@ function onClick(e){
   const tl0 = t.closest('[data-rn]'); if (tl0 && !editing) { if (tipFor === +tl0.dataset.rn) hideTip(); else showTip(tl0); return; }
   const tl = t.closest('[data-rn]'); if (tl && editing) { sel = +tl.dataset.rn; onChange(); const f = document.getElementById(S.nums[sel] ? 'rb-name' : 'rb-team'); f && f.focus(); return; }
   const ud = t.closest('[data-undeclare]'); if (ud && canWrite) { S.declared.splice(+ud.dataset.undeclare, 1); changed(); return; }
-  if (t.closest('.rb-modal') && t.classList.contains('rb-modal')) { oddsOpen = false; cardOpen = null; onChange(); return; }
+  if (t.closest('.rb-modal') && t.classList.contains('rb-modal')) { oddsOpen = false; handOpen = false; cardOpen = null; onChange(); return; }
   const a = t.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
   if (act === 'cardclose') { cardOpen = null; onChange(); return; }
@@ -425,7 +472,10 @@ function onClick(e){
   else if (act === 'drawnext') drawNext();
   else if (act === 'undodraw') confirmTwice(a, act, undoDraw);
   else if (act === 'fill') confirmTwice(a, act, fillRandom);
-  else if (act === 'clearall') confirmTwice(a, act, () => { S.nums = {}; S.entrants = {}; S.elims = []; S.draws = []; sel = null; closeDraw(); changed(); });
+  else if (act === 'clearall') confirmTwice(a, act, () => { saveBackup(); S.nums = {}; S.entrants = {}; S.elims = []; S.draws = []; sel = null; closeDraw(); changed(); });
+  else if (act === 'hand') { handOpen = true; handVals = {}; onChange(); const f = document.querySelector('#rb-hand .hn'); f && f.focus(); }
+  else if (act === 'hclose') { handOpen = false; handVals = {}; onChange(); }
+  else if (act === 'hrestore') confirmTwice(a, act, () => { const b = backup(); if (!b) return; saveBackup(); const r = clean({ ...S, ...b }); S.nums = r.nums; S.entrants = r.entrants; S.elims = r.elims; S.draws = r.draws; sel = null; handOpen = false; changed(); });
   else if (act === 'odds') { oddsOpen = true; onChange(); }
   else if (act === 'oclose') { oddsOpen = false; onChange(); }
   else if (act === 'oadd') { const box = root.querySelector('.rb-ors'); box.insertAdjacentHTML('beforeend', '<div class="rb-or"><input type="text" class="on" maxlength="60" placeholder="Wrestler"><input type="text" class="oo num" maxlength="8" placeholder="+250"><button type="button" class="rbtn" data-act="odel" aria-label="Remove">×</button></div>'); box.lastElementChild.querySelector('input').focus(); }
@@ -451,6 +501,7 @@ function onSubmit(e){
     const v = document.getElementById('rb-bio').value.trim().slice(0, 400);
     if (v) S.cards[norm(cardOpen)] = v; else delete S.cards[norm(cardOpen)];
     changed();
+  } else if (f.dataset.form === 'hand') { saveHand(f);
   } else if (f.dataset.form === 'odds') {
     const list = [], err = document.getElementById('rb-oerr');
     for (const r of f.querySelectorAll('.rb-or')) {
@@ -467,7 +518,7 @@ function onSubmit(e){
   }
 }
 function onKey(e){
-  if (e.key === 'Escape' && (oddsOpen || cardOpen)) { oddsOpen = false; cardOpen = null; onChange(); return; }
+  if (e.key === 'Escape' && (oddsOpen || handOpen || cardOpen)) { oddsOpen = false; handOpen = false; cardOpen = null; onChange(); return; }
   const wl = e.target.closest && e.target.closest('[data-wr]');
   if (wl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); cardOpen = wl.dataset.wr; onChange(); }
   if (e.target.id === 'rb-name' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
@@ -511,6 +562,8 @@ function bind(root){
   if (!window.__rbTipScroll) { window.__rbTipScroll = 1; addEventListener('scroll', () => { if (tipFor) { const el = document.querySelector(`[data-rn="${tipFor}"]`); el ? showTip(el) : hideTip(); } }, { passive: true }); }
   document.addEventListener('click', e => { if (tipFor && !e.target.closest('[data-rn]')) hideTip(); });
   root.addEventListener('click', onClick); root.addEventListener('change', onChangeEvt);
+  // Keep what's typed in the hand-entry form when a save or a live update redraws the section.
+  root.addEventListener('input', e => { if (e.target.classList.contains('hn')) handVals[e.target.dataset.k] = e.target.value; });
   root.addEventListener('submit', onSubmit); root.addEventListener('keydown', onKey);
 }
 window.RumbleUI = { init, bind, html, moreHtml, numsFor: k => numsFor(k), elims: () => S.elims, entrant: n => entrant(n), standings: () => standings() };
