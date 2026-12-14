@@ -103,6 +103,13 @@ function standings(){
 const favList = () => (S.odds && S.odds.list.length ? S.odds.list : R.favorites);
 const favNote = () => (S.odds ? `${S.odds.src || 'Sportsbook'} odds, updated ${S.odds.date}` : R.favAsOf);
 const american = d => (d >= 2 ? '+' + Math.round((d - 1) * 100) : '−' + Math.round(100 / (d - 1)));
+// A big favorite (the top of the odds, or at least a 15% chance) gets a gold entrance.
+// Returns its chance to win, in percent, or 0. rumble-ticker.js uses the same rule.
+function bigFav(name){
+  const k = norm(name), list = [...favList()].sort((a, b) => a[1] - b[1]); if (!k || !list.length) return 0;
+  const i = list.findIndex(f => norm(f[0]) === k); if (i < 0) return 0;
+  const p = 1 / list[i][1]; return i === 0 || p >= 0.15 ? Math.round(p * 100) : 0;
+}
 const favRank = name => { const k = norm(name); if (!k) return 0; return favList().findIndex(f => norm(f[0]) === k) + 1; };
 function parseOdds(v){   // "+250" or "-150" (American) or "3.5" (decimal) -> decimal odds
   const t = String(v || '').trim().replace('−', '-'); if (!t) return null;
@@ -153,6 +160,7 @@ function changed(){
     const body = JSON.parse(JSON.stringify(S));
     // A practice run carries its teams' names and logos, so the ticker on the other pages can show it.
     if (P) body.teams = Object.fromEntries(TEAMS.map(t => [t.owner, { name: tname(t), logo: tlogo(t) }]));
+    body.favs = favList();   // so the ticker knows the favorites
     saving = saving.then(() => dbRef.set(body)).then(() => { status = 'Saved'; onChange(); },
       e => { status = e && e.code === 'invalid_argument' ? 'Only the site owner can save changes.' : 'Not saved. Try again in a moment.'; if (e && e.code === 'invalid_argument') canWrite = false; onChange(); });
   }, 350);
@@ -163,7 +171,7 @@ function changed(){
 // then the wrestler is revealed. An elimination slams a big red X over the box. Viewers
 // watching live see both. Animations carry a negative delay for the time already
 // passed, so a re-render mid-animation doesn't restart them.
-const ENTRY_SECS = 3, ANIM_MS = 1600, X_MS = 1500;
+const ENTRY_SECS = 3, ANIM_MS = 1600, X_MS = 1500, FAV_MS = 4500;
 const entering = {}, entered = {}, justOut = {};
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Only the newest entrant counts down: starting one ends any other countdown.
@@ -198,16 +206,19 @@ function tile(n){
   const k = S.nums[n], t = k && team(k), nm = entrant(n), st = standings();
   const rend = nm ? renderOf(nm) : null, logo = t && tlogo(t), orig = t && via(t) && logoSrc(t.owner);
   const left = k ? entryLeft(n) : 0, ent = since(entered, n), xo = since(justOut, n);
-  const cls = ['rt', k ? 'has' : 'open', rend != null && !left ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : '', left ? 'entering' : '', ent < ANIM_MS ? 'entered' : ''].join(' ');
+  const fav = nm && !left && ent < FAV_MS ? bigFav(nm) : 0;
+  const cls = ['rt', k ? 'has' : 'open', rend != null && !left ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : '', left ? 'entering' : '', ent < ANIM_MS ? 'entered' : '', fav ? 'favin' : ''].join(' ');
+  // A big favorite's entrance: gold sweep, a burst of sparks and a badge with its chance to win.
+  const favfx = fav ? `<span class="rfx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span><span class="rshine" aria-hidden="true"></span><span class="rfav"><span class="fl">Favorite · ${fav}% to win</span><span class="fs">Fav · ${fav}%</span></span>` : '';
   // The red X only flashes when the elimination happens; after that the box is just grayed out.
   const xmark = isOut(n) && xo < X_MS ? `<span class="rx slam" aria-hidden="true" style="--xd:-${xo}ms"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M14 14 L86 86"/><path pathLength="1" d="M86 14 L14 86"/></svg></span>` : '';
   if (left) return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${colorOf(k)}" aria-label="Number ${n}, entrant coming in ${left}">
     <span class="rn num">${n}</span><span class="sr">${esc(via(t) ? `${t.holderTeam}, via ${t.team}` : t.team)}</span>
     ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}<span class="rcd" aria-hidden="true"><b class="num" data-entct="${n}">${left}</b><small>Next entrant</small></span></button>`;
-  return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}${ent < ANIM_MS ? `;--ed:-${ent}ms` : ''}" aria-label="Number ${n}${winsAt(n).length ? `, ${winsAt(n).length} past Rumble win${winsAt(n).length > 1 ? 's' : ''}` : ''}">
+  return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}${ent < FAV_MS ? `;--ed:-${ent}ms` : ''}" aria-label="Number ${n}${winsAt(n).length ? `, ${winsAt(n).length} past Rumble win${winsAt(n).length > 1 ? 's' : ''}` : ''}">
     <span class="rn num">${n}</span>
     ${k ? `<span class="sr">${esc(via(t) ? `${t.holderTeam}, via ${t.team}` : t.team)}</span>` : '<span class="rtm none">Not drawn</span>'}
-    ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}${orig ? `<img class="rorig" src="${esc(orig)}" alt="" title="Originally ${esc(t.team)}'s pick">` : ''}${rend != null ? `<span class="rrend" aria-hidden="true" style="${rendStyle(rend)}"></span>` : nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}${xmark}</button>`;
+    ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}${orig ? `<img class="rorig" src="${esc(orig)}" alt="" title="Originally ${esc(t.team)}'s pick">` : ''}${rend != null ? `<span class="rrend" aria-hidden="true" style="${rendStyle(rend)}"></span>` : nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}${favfx}${xmark}</button>`;
 }
 // Names once each, ignoring case and punctuation (first spelling wins).
 const uniqNames = a => { const seen = new Set(); return a.filter(x => { const k = norm(x); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };

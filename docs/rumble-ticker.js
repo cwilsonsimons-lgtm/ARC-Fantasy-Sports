@@ -3,7 +3,8 @@
 // "#4 [logo], Rey Mysterio" once the wrestler is in, just "#4 [logo]" before, greyed
 // out once eliminated. Above it, a "Next in" box shows the next number and the team
 // that holds it; when that entrant is named, the box counts down 3, 2, 1 and reveals
-// the name. An elimination pops up beside it for a few seconds. Tapping any of it goes
+// the name, which stays up for 15 seconds (less when the next one is already waiting).
+// A big favorite's reveal goes gold, with a light sweep and sparks. An elimination pops up beside it for a few seconds. Tapping any of it goes
 // to the Rumble board.
 //
 // It follows the lottery live from the site's database (lottery/live), so it only
@@ -12,7 +13,7 @@
 (function(){
 if (document.getElementById('rumble')) return;            // the Lottery page has the board itself
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const COUNT = 3, HOLD_MS = 2500, ELIM_MS = 6000, FRESH_MS = 3 * 3600e3, HREF = 'lottery.html#rumble';
+const COUNT = 3, HOLD_MS = 15000, QUICK_MS = 3000, FAV_FLASH_MS = 3000, ELIM_MS = 6000, FRESH_MS = 3 * 3600e3, HREF = 'lottery.html#rumble';
 
 const css = `
 #rb-tk{position:fixed;left:0;right:0;bottom:0;z-index:55;pointer-events:none;font-family:var(--f-head);color:var(--ink,#F2F5FA)}
@@ -34,6 +35,20 @@ const css = `
 #rb-tk .tk-x .tk-tag{background:#E0322B;color:#fff}
 #rb-tk .tk-x img{filter:grayscale(1)}
 #rb-tk .tk-x b{color:#B8C0CC}
+/* A big favorite's reveal: gold box, a light sweeping across, sparks; the bar flashes gold. */
+#rb-tk .tk-box.fav{position:relative;border-color:#FFE27A;background:linear-gradient(90deg,#2A1E05,#05070D 70%);animation:tkfav 1.6s ease-out infinite alternate}
+#rb-tk .tk-box.fav .tk-tag{flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.1;background:linear-gradient(180deg,#FFE27A,var(--gold-2,#FF9F1C));color:#1A0500}
+#rb-tk .tk-tag small{font-size:9px;letter-spacing:.5px}
+#rb-tk .tk-box.fav b{color:#FFE27A;text-shadow:0 0 12px rgba(247,201,72,.8)}
+#rb-tk .tk-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,240,180,.6) 48%,rgba(255,255,255,.85) 50%,rgba(255,240,180,.6) 52%,transparent 70%);transform:translateX(-110%);animation:tkshine 1.5s .15s ease-in-out 3 both}
+@keyframes tkshine{to{transform:translateX(110%)}}
+#rb-tk .tk-fx{position:absolute;left:70%;top:50%;pointer-events:none}
+#rb-tk .tk-fx i{position:absolute;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#FFE27A;box-shadow:0 0 8px 2px rgba(247,201,72,.9);opacity:0;animation:tkspark 1.2s ease-out 2 both}
+@keyframes tkspark{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1.4)}100%{opacity:0;transform:rotate(var(--a)) translateX(60px) scale(.3)}}
+@keyframes tkfav{from{box-shadow:0 0 14px rgba(247,201,72,.5)}to{box-shadow:0 0 34px 6px rgba(247,201,72,.95)}}
+#rb-ticker.favflash{border-top-color:#FFE27A;animation:tkbar .5s ease-in-out 6 alternate}
+@keyframes tkbar{to{box-shadow:0 -6px 30px rgba(247,201,72,.75);background:#1E1604}}
+#rb-ticker .tk-e.fav b:not(.tk-n){color:#FFE27A;text-shadow:0 0 10px rgba(247,201,72,.6)}
 @keyframes tkpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 @keyframes tkin{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 #rb-ticker{display:flex;align-items:stretch;height:42px;background:#05070D;border-top:2px solid #E0322B;box-shadow:0 -6px 24px rgba(0,0,0,.6);font:600 14px var(--f-head);cursor:pointer}
@@ -64,6 +79,15 @@ body.has-ticker{padding-bottom:104px}
 let cur = null, prev = null, reveal = null, elimPop = null, timer = null;
 const queue = [];
 const ent = (st, n) => String((st.entrants || {})[n] || '').trim();
+// A big favorite: the top of the odds, or at least a 15% chance (same rule as the
+// Lottery page). Returns the chance to win in percent, or 0.
+const norm = x => String(x || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
+const favsOf = st => (st.favs && st.favs.length ? st.favs : st.odds && st.odds.list && st.odds.list.length ? st.odds.list : (window.RUMBLE && window.RUMBLE.favorites) || []);
+function bigFav(st, name){
+  const k = norm(name), list = [...favsOf(st)].sort((a, b) => a[1] - b[1]); if (!k || !list.length) return 0;
+  const i = list.findIndex(f => norm(f[0]) === k); if (i < 0) return 0;
+  const p = 1 / list[i][1]; return i === 0 || p >= 0.15 ? Math.round(p * 100) : 0;
+}
 const drawnOf = st => Object.keys(st.nums || {}).map(Number).sort((a, b) => a - b);
 // On once someone has entered and until one wrestler is left.
 function underway(st){
@@ -109,7 +133,7 @@ function render(){
   if (!cur || !(underway(cur.st) || animating())) { hide(); return; }
   const { st, name, logo } = cur, el = root(), t = now();
   // Move the reveal along: countdown, then the name for a moment, then the next one.
-  if (reveal && t - reveal.t0 >= COUNT * 1000 + HOLD_MS) reveal = null;
+  if (reveal && t - reveal.t0 >= COUNT * 1000 + (queue.length ? QUICK_MS : HOLD_MS)) reveal = null;
   if (!reveal && queue.length) reveal = { n: queue.shift(), t0: t };
   if (elimPop && t - elimPop.t0 >= ELIM_MS) elimPop = null;
   if (animating() && !timer) timer = setInterval(render, 150);
@@ -122,17 +146,20 @@ function render(){
   // The crawl: every number in order.
   el.querySelector('.tk-l').textContent = cur.label;
   const body = drawn.map(n => { const w = hidden.has(n) ? '' : ent(st, n);
-    return `<span class="tk-e${elims.includes(n) ? ' out' : ''}"><b class="tk-n">#${n}</b>${lg(n)}${w ? `<b>${esc(w)}</b>` : ''}</span>`; }).join('<span class="tk-d" aria-hidden="true"></span>');
+    return `<span class="tk-e${elims.includes(n) ? ' out' : w && bigFav(st, w) ? ' fav' : ''}"><b class="tk-n">#${n}</b>${lg(n)}${w ? `<b>${esc(w)}</b>` : ''}</span>`; }).join('<span class="tk-d" aria-hidden="true"></span>');
   const bar = el.querySelector('#rb-ticker');
   if (bar.dataset.body !== body) fill(bar, body);
 
   // Next in: the number coming up and its team; on a reveal, the countdown then the name.
   const nx = el.querySelector('.tk-next');
   let html = '', key = '';
+  let fav = 0;
   if (reveal) {
     const left = Math.ceil(COUNT - (t - reveal.t0) / 1000), n = reveal.n;
-    key = left > 0 ? `cd${n}-${left}` : `in${n}`;
+    fav = left > 0 ? 0 : bigFav(st, ent(st, n));
+    key = left > 0 ? `cd${n}-${left}` : `in${n}${fav ? 'f' : ''}`;
     html = left > 0 ? `<span class="tk-tag">Entering</span><b class="tk-n">#${n}</b>${lg(n)}<span class="tk-cd">${left}</span>`
+      : fav ? `<span class="tk-tag">Favorite<small>${fav}% to win</small></span>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b><span class="tk-shine" aria-hidden="true"></span><span class="tk-fx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span>`
       : `<span class="tk-tag">#${n} is</span>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b>`;
     nx.classList.add('on');
   } else {
@@ -140,6 +167,8 @@ function render(){
     if (n != null) { key = `nx${n}`; html = `<span class="tk-tag">Next in</span><b class="tk-n">#${n}</b>${lg(n)}${logo(nums[n]) ? `<span class="tk-tm">${esc(name(nums[n]))}</span>` : ''}`; }
   }
   if (nx.dataset.key !== key) { nx.dataset.key = key; nx.innerHTML = html; }
+  nx.classList.toggle('fav', !!fav);
+  bar.classList.toggle('favflash', !!fav && t - reveal.t0 - COUNT * 1000 < FAV_FLASH_MS);
   nx.hidden = !html;
 
   // Eliminated: only for a few seconds after it happens.

@@ -342,6 +342,20 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .rt .rx.slam path+path{animation-delay:calc(var(--xd,0s) + .16s)}
 @keyframes rxdraw{to{stroke-dashoffset:0}}
 @keyframes rxslam{0%{transform:scale(1.7);opacity:0}12%{opacity:1}30%{transform:scale(1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+/* A big favorite's entrance: gold glow, a light sweeping across, sparks, and a badge. */
+.rt.favin{border-color:var(--gold)!important;animation:rfavglow 4.5s ease-out both;animation-delay:var(--ed,0s)}
+.rt.favin .rw{color:#FFE27A;text-shadow:0 0 12px rgba(247,201,72,.8)}
+@keyframes rfavglow{0%{box-shadow:0 0 0 0 rgba(247,201,72,0)}10%{box-shadow:0 0 44px 10px rgba(247,201,72,.95),inset 0 0 30px rgba(247,201,72,.5)}70%{box-shadow:0 0 26px 4px rgba(247,201,72,.6),inset 0 0 18px rgba(247,201,72,.3)}100%{box-shadow:inset 0 0 14px color-mix(in srgb,var(--tc) 35%,transparent)}}
+.rt .rshine{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,240,180,.75) 48%,rgba(255,255,255,.9) 50%,rgba(255,240,180,.75) 52%,transparent 70%);transform:translateX(-120%);animation:rshine 1.4s .2s ease-in-out 2 both;animation-delay:calc(var(--ed,0s) + .2s)}
+@keyframes rshine{to{transform:translateX(120%)}}
+.rt .rfx{position:absolute;left:50%;top:45%;z-index:4;pointer-events:none}
+.rt .rfx i{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#FFE27A;box-shadow:0 0 8px 2px rgba(247,201,72,.9);opacity:0;animation:rspark 1.3s ease-out both;animation-delay:var(--ed,0s)}
+@keyframes rspark{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1.4)}100%{opacity:0;transform:rotate(var(--a)) translateX(78px) scale(.3)}}
+.rt .rfav{position:absolute;top:6px;right:6px;z-index:5;padding:3px 7px;border-radius:4px;background:linear-gradient(180deg,#FFE27A,var(--gold-2));color:#1A0500;font:700 10px var(--f-head);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;box-shadow:0 0 12px rgba(247,201,72,.8);animation:rfavtag 4.5s ease-out both;animation-delay:var(--ed,0s)}
+@keyframes rfavtag{0%{opacity:0;transform:scale(2.2)}8%{opacity:1;transform:scale(.9)}14%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+.rt .rfav .fs{display:none}
+@media (max-width:560px){.rt .rfav{top:auto;bottom:5px;left:5px;right:5px;text-align:center;font-size:9px;padding:2px 4px}.rt .rfav .fl{display:none}.rt .rfav .fs{display:inline}}
+@media (prefers-reduced-motion:reduce){.rt .rfx,.rt .rshine{display:none}.rt.favin,.rt .rfav{animation:none}}
 @media (min-width:561px){.rt.entering{min-height:124px}}
 @media (max-width:560px){.rt .rcd b{font-size:34px}.rt.entering{min-height:112px}}
 @media (prefers-reduced-motion:reduce){.rt .rx.slam,.rt .rx.slam path,.rt.entered,.rt.entered .rrend,.rt.entered .rpic,.rt.entered .rw,.rt .rcd b{animation:none;stroke-dashoffset:0}}
