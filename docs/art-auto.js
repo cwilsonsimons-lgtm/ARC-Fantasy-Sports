@@ -340,6 +340,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-three-wishes",
+      "season": 2026,
+      "week": 14,
+      "when": "Sunday night",
+      "title": "Three Wishes at Lambeau",
+      "blurb": "It all rides on Bills at Packers. Romosexual trails 4th and Downers 180.1-154.9 and needs more than 25.2 from Dalton Kincaid. Klondike Mike leads Twin bowers 141.9-94.4 but needs that plus about 64.6 from Kraft and Love. Since 5 PM: 4th and Downers 93% to >99%, Klondike Mike 7% to under 1%.",
+      "image": "art/headlines/2026-w14-three-wishes.webp",
+      "cutout": true,
+      "alt": "Jordan Love readies a throw while Tucker Kraft points downfield, both grinning."
+    },
+    {
       "key": "2026-w14-tucker-out-of-nowhere",
       "season": 2026,
       "week": 14,
