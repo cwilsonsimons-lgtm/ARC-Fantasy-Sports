@@ -59,13 +59,15 @@ for (let i = 0; i < N; i++) {
 }
 // Clinched / eliminated for certain: every matchup winner and median result still
 // possible (a decided matchup keeps its winner; once every team is done the median
-// is fixed). A tie on wins that points for could still swing counts as not settled.
+// is fixed). A tie on wins counts as settled only when both teams are done, by points for.
 const decidedWin = {};
 for (const m of snap.matchups) if (m.decided) decidedWin[m.winA === 1 ? m.a : m.winA === 0 ? m.b : ''] = true;
 const pairs = snap.matchups.map(m => [m.a, m.b]);
 const settled = {};
 for (const t of T) settled[t.owner] = { in: true, out: true };
 const owners = T.map(t => t.owner), base = Object.fromEntries(T.map(t => [t.owner, t.w]));
+const done = Object.fromEntries(snap.teams.map(t => [t.owner, !t.left.length]));
+const finalPF = Object.fromEntries(T.map(t => [t.owner, Math.round((t.pf + t.pts) * 100)]));
 const combos = (arr, k, start = 0, cur = [], out = []) => { if (cur.length === k) { out.push(new Set(cur)); return out; } for (let i = start; i < arr.length; i++) { cur.push(arr[i]); combos(arr, k, i + 1, cur, out); cur.pop(); } return out; };
 const medSets = snap.allDone ? [new Set([...T].sort((a, b) => b.pts - a.pts).slice(0, half).map(t => t.owner))] : combos(owners, half);
 for (let mask = 0; mask < 1 << pairs.length; mask++) {
@@ -75,7 +77,10 @@ for (let mask = 0; mask < 1 << pairs.length; mask++) {
   for (const ms of medSets) {
     const fw = Object.fromEntries(owners.map(o => [o, base[o] + (ws.has(o) ? 1 : 0) + (ms.has(o) ? 1 : 0)]));
     for (const o of owners) {
-      const above = owners.filter(x => x !== o && fw[x] > fw[o]).length, tied = owners.filter(x => x !== o && fw[x] === fw[o]).length;
+      // A tie on wins between two teams that are both done is settled by points for.
+      const fixedPair = x => done[x] && done[o];
+      const above = owners.filter(x => x !== o && (fw[x] > fw[o] || (fw[x] === fw[o] && fixedPair(x) && finalPF[x] > finalPF[o]))).length;
+      const tied = owners.filter(x => x !== o && fw[x] === fw[o] && !(fixedPair(x) && finalPF[x] !== finalPF[o])).length;
       if (above + tied >= nPO) settled[o].in = false;   // could miss (or sit in a points tiebreak)
       if (above < nPO) settled[o].out = false;           // could still get in (or sit in a points tiebreak)
     }
