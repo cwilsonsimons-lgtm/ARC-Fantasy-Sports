@@ -340,6 +340,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-tucker-out-of-nowhere",
+      "season": 2026,
+      "week": 14,
+      "when": "Sunday night",
+      "title": "Tucker, Out of Nowhere",
+      "blurb": "Not McCaffrey, Corum or Deebo Samuel: Tre Tucker, with a 34-yard touchdown and the Raiders down 22 with 3:32 left. 4th and Downers leads Romosexual 180.1-154.9. Klondike Mike needs Dalton Kincaid to top 25.2 tonight, plus about 64 from Kraft and Love. Chances: under 1%.",
+      "image": "art/headlines/2026-w14-tucker-out-of-nowhere.webp",
+      "cutout": true,
+      "alt": "Tre Tucker shushes the crowd with a football while Dalton Kincaid stands ready with fists clenched."
+    },
+    {
       "key": "2026-w14-down-to-kincaid",
       "season": 2026,
       "week": 14,
