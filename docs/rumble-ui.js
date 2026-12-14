@@ -161,7 +161,7 @@ function changed(){
 // then the wrestler is revealed. An elimination slams a big red X over the box. Viewers
 // watching live see both. Animations carry a negative delay for the time already
 // passed, so a re-render mid-animation doesn't restart them.
-const ENTRY_SECS = 10, ANIM_MS = 1600;
+const ENTRY_SECS = 3, ANIM_MS = 1600;
 const entering = {}, entered = {}, justOut = {};
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function startEntry(n){ if (!calm()) { entering[n] = Date.now() + ENTRY_SECS * 1000; tickEntries(); } }
