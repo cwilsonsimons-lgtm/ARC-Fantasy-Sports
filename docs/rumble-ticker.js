@@ -7,7 +7,7 @@
 // A big favorite's reveal goes gold, with a light sweep and sparks. A team's last
 // entrant gets a red "Last entrant" tag. An elimination pops up beside it for a few
 // seconds: the wrestler, then where their team stands. When that was the team's last
-// wrestler, its pick is official: a gold "Official" stamp with the pick, and the draft
+// wrestler, its pick is official: the box turns gold with the pick, and the draft
 // order on the right of the bar fills in. Tapping any of it goes to the Rumble board.
 //
 // It follows the lottery live from the site's database (lottery/live), so it only
@@ -41,14 +41,11 @@ const css = `
 #rb-tk .tk-x.team img{filter:none}
 #rb-tk .tk-st{font-size:15px;color:var(--ink,#F2F5FA);white-space:nowrap;animation:tkpop .45s cubic-bezier(.2,1.6,.4,1)}
 #rb-tk .tk-x .tk-st b{color:#fff;font-size:17px}
-/* A pick going official: gold box, a stamp slams down. */
-#rb-tk .tk-x.official{position:relative;max-width:500px;padding-right:108px;border-color:#FFE27A;background:linear-gradient(90deg,#2A1E05,#05070D 75%);box-shadow:0 0 26px rgba(247,201,72,.7)}
+/* A pick going official: the box turns gold. */
+#rb-tk .tk-x.official{max-width:440px;border-color:#FFE27A;background:linear-gradient(90deg,#2A1E05,#05070D 75%);box-shadow:0 0 26px rgba(247,201,72,.7)}
 #rb-tk .tk-x.official .tk-tag{background:linear-gradient(180deg,#FFE27A,var(--gold-2,#FF9F1C));color:#1A0500}
 #rb-tk .tk-x.official .tk-st b{color:#FFE27A}
 #rb-tk .tk-x.official .tk-tm{flex:0 1 auto;color:#fff}
-#rb-tk .tk-stamp{position:absolute;right:10px;top:50%;padding:1px 8px;border:3px solid #E0322B;border-radius:4px;color:#E0322B;font:700 18px var(--f-display,Impact);letter-spacing:2px;text-transform:uppercase;background:rgba(5,7,13,.55);pointer-events:none;animation:tkstamp 5s ease-out both}
-@keyframes tkstamp{0%{opacity:0;transform:translateY(-50%) rotate(-14deg) scale(3)}10%{opacity:1;transform:translateY(-50%) rotate(-14deg) scale(.9)}14%{transform:translateY(-50%) rotate(-14deg) scale(1)}55%{opacity:1}75%,100%{opacity:0;transform:translateY(-50%) rotate(-14deg) scale(1)}}
-@keyframes tkstampm{0%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(3)}15%{opacity:1;transform:translate(-50%,-50%) rotate(-10deg) scale(.9)}22%{transform:translate(-50%,-50%) rotate(-10deg) scale(1)}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(1)}}
 /* The draft order, at the right end of the bar. */
 #rb-ticker .tk-o{flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;background:#0B1020;border-left:2px solid var(--gold,#F7C948)}
 #rb-ticker .tk-o[hidden]{display:none}
@@ -100,7 +97,6 @@ body.has-ticker{padding-bottom:104px}
   #rb-tk .tk-box b{font-size:15px}#rb-tk .tk-box img{width:26px;height:26px}#rb-tk .tk-tag{padding:0 7px;font-size:10px;letter-spacing:.8px}
   #rb-tk .tk-box .tk-tm{display:none}
   #rb-ticker .tk-o{gap:4px;padding:0 6px}#rb-ticker .tk-ol,#rb-ticker .tk-os.empty{display:none}#rb-ticker .tk-os img{width:20px;height:20px}
-  #rb-tk .tk-x.official{padding-right:8px}#rb-tk .tk-stamp{font-size:14px;right:auto;left:50%;animation:tkstampm 1.5s ease-out both}
   body.has-ticker{padding-bottom:96px}}
 @media (prefers-reduced-motion:reduce){#rb-ticker .tk-t{animation:none}#rb-ticker .tk-w{overflow-x:auto}#rb-ticker .tk-c+.tk-c{display:none}#rb-tk *{animation:none!important}}`;
 
@@ -168,7 +164,7 @@ function update(src, label, st, name, logo){
     // Newly named entrants get the countdown, in number order; new eliminations pop up.
     for (const n of drawnOf(st)) if (ent(st, n) && !prev.ent[n] && !queue.includes(n) && !(reveal && reveal.n === n)) queue.push(n);
     const gone = (st.elims || []).filter(n => !prev.elims.includes(n));
-    // Picks that just became official: the stamp, and the draft order slot lights up.
+    // Picks that just became official: the gold box, and the draft order slot lights up.
     const fresh1 = picks.map((k, i) => (k && prev.picks[i] !== k ? i : -1)).filter(i => i >= 0);
     fresh1.forEach(i => { newPick[picks[i]] = now(); });
     if (gone.length) {
@@ -254,19 +250,20 @@ function render(){
   nx.hidden = !html;
 
   // Eliminated: only for a few seconds after it happens. First the wrestler, then where
-  // their team stands: still in the ring and still to come, or all out and where it picks.
+  // their team stands: still in the ring and still to come (until the last number is in),
+// or all out and where it picks.
   const xb = el.querySelector('.tk-x'), since = elimPop ? t - elimPop.t0 : 0;
   const phase = !elimPop ? 0 : since < ELIM_NAME_MS ? 1 : elimPop.first && since >= ELIM_NAME_MS + (elimPop.pick ? ELIM_OFFICIAL_MS : ELIM_TEAM_MS) ? 3 : 2;
   const xk = elimPop ? `x${elimPop.n}-${elimPop.t0}-${phase}` : '';
   if (xb.dataset.key !== xk) { xb.dataset.key = xk;
     const n = elimPop && elimPop.n, k = n && nums[n], tm = k && teamNow(st, k);
     const tag = '<span class="tk-tag"><span class="tk-lt">Eliminated</span><span class="tk-sh">Out</span></span>';
-    const official = (key, pk, what) => `<span class="tk-tag">Official</span>${tl(key)}<span class="tk-tm">${esc(name(key))}</span><span class="tk-st">${what} <b>${ordn(pk)}</b> pick</span><span class="tk-stamp" aria-hidden="true">Official</span>`;
+    const official = (key, pk, what) => `<span class="tk-tag">Official</span>${tl(key)}<span class="tk-tm">${esc(name(key))}</span><span class="tk-st">${what} <b>${ordn(pk)}</b> pick</span>`;
     xb.innerHTML = !elimPop ? ''
       : phase === 1 ? `${tag}<b class="tk-n">#${n}</b>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b>`
       : phase === 3 ? official(elimPop.first, 1, 'Gets the')
       : elimPop.pick ? official(k, elimPop.pick, 'Has the')
-      : `${tag}${lg(n)}<span class="tk-tm">${esc(name(k))}</span><span class="tk-st">${tm.pick ? `All out · picks <b>${ordn(tm.pick)}</b>` : `<b>${tm.inRing}</b> in the ring · <b>${tm.toCome}</b> to come`}</span>`;
+      : `${tag}${lg(n)}<span class="tk-tm">${esc(name(k))}</span><span class="tk-st">${tm.pick ? `All out · picks <b>${ordn(tm.pick)}</b>` : `<b>${tm.inRing}</b> in the ring${drawn.some(x => !ent(st, x)) ? ` · <b>${tm.toCome}</b> to come` : ''}`}</span>`;
     xb.classList.toggle('team', phase >= 2);
     xb.classList.toggle('official', phase === 3 || (phase === 2 && !!elimPop.pick)); }
   xb.hidden = !elimPop;
