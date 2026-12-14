@@ -439,7 +439,7 @@ function practice(year){
 }
 function leavePractice(){
   if (!P) return;
-  const tk = document.getElementById('rb-ticker'); if (tk) tk.remove();
+  if (window.RumbleTicker) window.RumbleTicker.hide();
   pTok++; closeDraw(); hideTip();
   S = P.live.S; TEAMS = P.live.TEAMS; TOTAL = P.live.TOTAL; dbRef = P.live.dbRef; P = null;
   editing = false; sel = null; handOpen = false; status = ''; seen = drawKey();
@@ -461,57 +461,13 @@ function practiceBanner(){
 }
 
 // ---------- the ticker ----------
-// A TV-style crawl along the bottom of the screen while the match is on (someone has
-// entered and there's no winner yet): who's in the ring and whose number they hold,
-// who's next, the last elimination, each team's survivors, the draft order so far.
-// It lives outside the section and keeps its place in the crawl when the text changes.
-function tickerItems(){
-  const st = standings(), tn = n => { const t = team(S.nums[n]); return t ? tname(t) : ''; };
-  // The number, then the logo of the team holding it (its name only when there's no logo).
-  const num = n => { const t = team(S.nums[n]), lg = t && tlogo(t);
-    return `<b>#${n}</b>${lg ? `<img class="tk-lg" src="${esc(lg)}" alt="${esc(tn(n))}" title="${esc(tn(n))}">` : ` <i>(${esc(tn(n))})</i> `}`; };
-  const who = n => `${num(n)}<b>${esc(entrant(n))}</b>`;
-  const drawn = Object.keys(S.nums).map(Number).sort((a, b) => a - b);
-  const inRing = drawn.filter(n => entrant(n) && !isOut(n)), toCome = drawn.filter(n => !entrant(n));
-  const items = [];
-  items.push(`<em>In the ring (${inRing.length})</em> ${inRing.map(who).join(', ') || 'nobody'}`);
-  items.push(`<em>Entrants left</em> <b>${toCome.length}</b> still to come`);
-  if (toCome.length) items.push(`<em>Next in</em> ${num(toCome[0])}`);
-  const lastIn = drawn.filter(n => entrant(n)).pop(); if (lastIn) items.push(`<em>Last in</em> ${who(lastIn)}`);
-  const lastOut = S.elims[S.elims.length - 1]; if (lastOut) items.push(`<em>Last eliminated</em> ${who(lastOut)} · ${S.elims.length} of ${TOTAL} gone`);
-  if (inRing.length > 1) items.push(`<em>Iron man</em> ${who(inRing[0])} · in since number ${inRing[0]}`);
-  for (const t of TEAMS) {
-    const ns = numsFor(t.owner), alive = ns.filter(n => !isOut(n)), pk = st.picks.indexOf(t.owner);
-    items.push(`<em>${esc(tname(t))}</em> ${pk >= 0 && !alive.length ? `out, picks ${ordn(pk + 1)}` : `${alive.filter(n => entrant(n)).length} in the ring, ${alive.filter(n => !entrant(n)).length} to come`}`);
-  }
-  const set = st.picks.map((k, i) => (k ? `${ordn(i + 1)} ${esc(tname(team(k)))}` : '')).filter(Boolean);
-  if (set.length) items.push(`<em>Draft order so far</em> ${set.join(' · ')}`);
-  for (const n of inRing) { const w = winsAt(n); if (w.length) items.push(`<em>History</em> Number ${n} has produced ${w.length} Rumble winner${w.length > 1 ? 's' : ''}, last ${esc(w[w.length - 1][2])} in ${w[w.length - 1][0]}`); }
-  return items;
-}
+// The crawl along the bottom while the match is on (rumble-ticker.js). Here it follows
+// whatever this board shows, practice runs included.
 function updateTicker(){
-  const st = standings(), on = Object.keys(S.entrants).some(n => S.nums[n]) && !st.winner;
-  let el = document.getElementById('rb-ticker');
-  if (!on) { if (el) el.remove(); document.body.classList.remove('has-ticker'); return; }
-  const label = P ? `${P.year} practice` : 'Royal Rumble live';
-  const body = tickerItems().map(x => `<span class="tk-i">${x}</span>`).join('<span class="tk-s" aria-hidden="true">◆</span>');
-  if (!el) {
-    el = document.createElement('div'); el.id = 'rb-ticker'; el.setAttribute('role', 'marquee'); el.setAttribute('aria-label', 'Royal Rumble ticker');
-    el.innerHTML = `<span class="tk-l"></span><div class="tk-w"><div class="tk-t"></div></div>`;
-    document.body.appendChild(el); document.body.classList.add('has-ticker');
-  }
-  el.querySelector('.tk-l').textContent = label;
-  if (el.dataset.body !== body) fillTicker(el, body);
-}
-function fillTicker(el, body){
-  const t = el.querySelector('.tk-t'), a = t.getAnimations ? t.getAnimations()[0] : null;
-  const dur0 = parseFloat(t.style.animationDuration) || 0;
-  const frac = a && dur0 && a.currentTime != null ? (a.currentTime / 1000 % dur0) / dur0 : 0;
-  el.dataset.body = body;
-  t.innerHTML = `<span class="tk-c">${body}<span class="tk-s" aria-hidden="true">◆</span></span><span class="tk-c" aria-hidden="true">${body}<span class="tk-s">◆</span></span>`;
-  const w = t.firstElementChild.offsetWidth || 1000;
-  const dur = Math.max(30, w / 50);
-  t.style.animationDuration = dur + 's'; t.style.animationDelay = -(frac * dur) + 's';
+  const TK = window.RumbleTicker; if (!TK) return;
+  if (!TK.underway(S)) { TK.hide(); return; }
+  TK.show(P ? `${P.year} practice` : 'Royal Rumble live',
+    TK.items(S, TEAMS, k => { const t = team(k); return t ? tname(t) : ''; }, k => { const t = team(k); return t ? tlogo(t) : null; }, winsAt));
 }
 
 function html(){
