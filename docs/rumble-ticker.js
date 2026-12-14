@@ -16,7 +16,7 @@
 (function(){
 if (document.getElementById('rumble')) return;            // the Lottery page has the board itself
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const COUNT = 3, HOLD_MS = 15000, QUICK_MS = 3000, FAV_FLASH_MS = 3000, ELIM_NAME_MS = 3000, ELIM_TEAM_MS = 6000, ELIM_OFFICIAL_MS = 5000, NEW_PICK_MS = 8000, AFTER_MS = 60000, FRESH_MS = 3 * 3600e3, HREF = 'lottery.html#rumble';
+const COUNT = 3, HOLD_MS = 15000, QUICK_MS = 3000, FAV_FLASH_MS = 3000, ELIM_NAME_MS = 3000, ELIM_TEAM_MS = 6000, ELIM_OFFICIAL_MS = 5000, NEW_PICK_MS = 8000, AFTER_MS = 60000, FRESH_MS = 3 * 3600e3, FINAL_MS = 12 * 3600e3, HREF = 'lottery.html#rumble';
 
 const css = `
 #rb-tk{position:fixed;left:0;right:0;bottom:0;z-index:55;pointer-events:none;font-family:var(--f-head);color:var(--ink,#F2F5FA)}
@@ -119,6 +119,13 @@ function bigFav(st, name){
 }
 const drawnOf = st => Object.keys(st.nums || {}).map(Number).sort((a, b) => a - b);
 // On once someone has entered and until one wrestler is left.
+// Over: one wrestler left. A finished run keeps its ticker (the winner and the final
+// draft order) for a while: a practice run while it's fresh, the real one for 12 hours.
+function finished(st){
+  const drawn = drawnOf(st), elims = st.elims || [];
+  return drawn.length > 1 && drawn.some(n => ent(st, n)) && drawn.filter(n => !elims.includes(n)).length === 1;
+}
+const recent = (st, ms) => now() - Date.parse(st.updated || 0) < ms;
 function underway(st){
   const drawn = drawnOf(st), elims = st.elims || [];
   if (!drawn.some(n => ent(st, n))) return false;
@@ -156,7 +163,7 @@ const animating = () => !!(reveal || queue.length || (elimPop && now() - elimPop
 let endAt = 0;
 const newPick = {};   // team -> when its pick became official (seen live)
 
-function update(src, label, st, name, logo){
+function update(src, label, st, name, logo, keep){
   const fresh = !prev || prev.src !== src;
   const picks = officialPicks(st);
   if (fresh) { queue.length = 0; reveal = null; elimPop = null; endAt = 0; for (const k of Object.keys(newPick)) delete newPick[k]; }
@@ -178,7 +185,7 @@ function update(src, label, st, name, logo){
   for (let i = queue.length - 1; i >= 0; i--) if (!ent(st, queue[i])) queue.splice(i, 1);
   if (reveal && !ent(st, reveal.n)) reveal = null;
   prev = { src, ent: Object.fromEntries(drawnOf(st).map(n => [n, ent(st, n)])), elims: [...(st.elims || [])], picks, on: underway(st) };
-  cur = { src, label, st, name, logo };
+  cur = { src, label, st, name, logo, keep: keep || FRESH_MS };
   render();
 }
 function clear(){ cur = null; prev = null; queue.length = 0; reveal = null; elimPop = null; render(); }
@@ -198,7 +205,7 @@ function hide(){ const el = document.getElementById('rb-tk'); if (el) el.remove(
 
 function render(){
   // On while the match is on, while something is animating, and for a minute after the end.
-  if (!cur || !(underway(cur.st) || animating() || (endAt && now() - endAt < AFTER_MS))) { hide(); return; }
+  if (!cur || !(underway(cur.st) || animating() || (endAt && now() - endAt < AFTER_MS) || (finished(cur.st) && recent(cur.st, cur.keep)))) { hide(); return; }
   const { st, name, logo } = cur, el = root(), t = now();
   // Move the reveal along: countdown, then the name for a moment, then the next one.
   if (reveal && t - reveal.t0 >= COUNT * 1000 + (queue.length ? QUICK_MS : HOLD_MS)) reveal = null;
@@ -302,8 +309,8 @@ async function follow(){
   const holding = p => cur && cur.src === p && (animating() || (endAt && now() - endAt < AFTER_MS));
   const pick = () => {
     const lv = docs['lottery/live'];
-    if (lv && String(lv.season) === String(L.season) && (underway(lv) || holding('lottery/live')))
-      return update('lottery/live', `${lv.season} Lottery`, lv, live.name, live.logo);
+    if (lv && String(lv.season) === String(L.season) && (underway(lv) || holding('lottery/live') || (finished(lv) && recent(lv, FINAL_MS))))
+      return update('lottery/live', `${lv.season} Lottery`, lv, live.name, live.logo, FINAL_MS);
     // Practice: only the run touched most recently (in the last 3 hours), never an older one.
     const pr = Object.entries(docs).filter(([p, d]) => p !== 'lottery/live' && d && now() - Date.parse(d.updated || 0) < FRESH_MS)
       .sort((a, b) => Date.parse(b[1].updated) - Date.parse(a[1].updated))[0];
