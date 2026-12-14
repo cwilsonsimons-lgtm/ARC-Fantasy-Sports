@@ -297,12 +297,12 @@ async function follow(){
   const pick = () => {
     const lv = docs['lottery/live'];
     if (lv && String(lv.season) === String(L.season) && (underway(lv) || (cur && cur.src === 'lottery/live' && animating())))
-      return update('lottery/live', 'Royal Rumble live', lv, live.name, live.logo);
+      return update('lottery/live', `${lv.season} Lottery`, lv, live.name, live.logo);
     const pr = Object.entries(docs).filter(([p, d]) => p !== 'lottery/live' && d && now() - Date.parse(d.updated || 0) < FRESH_MS && (underway(d) || (cur && cur.src === p && animating())))
       .sort((a, b) => Date.parse(b[1].updated) - Date.parse(a[1].updated))[0];
     if (!pr) return clear();
     const [p, d] = pr, tm = d.teams || {};
-    update(p, `${d.season} practice`, d, k => (tm[k] && tm[k].name) || owner(k).team || '', k => (tm[k] ? tm[k].logo : logoOf(k)) || null);
+    update(p, `${d.season} Lottery`, d, k => (tm[k] && tm[k].name) || owner(k).team || '', k => (tm[k] ? tm[k].logo : logoOf(k)) || null);
   };
   const watch = p => db.doc(p).onSnapshot(snap => { docs[p] = snap.exists ? snap.data() : null; pick(); }, () => {});
   watch('lottery/live');
