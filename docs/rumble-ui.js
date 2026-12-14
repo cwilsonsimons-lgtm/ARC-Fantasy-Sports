@@ -38,7 +38,7 @@ let canWrite = false, editing = false, view = 'number', sel = null, dbRef = null
 let handOpen = false, handVals = {};
 let saveTimer = null, saving = Promise.resolve(), status = '';
 
-const blank = () => ({ season: +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {}, draws: [], revealAt: null });
+const blank = () => ({ season: +L.season, nums: {}, entrants: {}, elims: [], odds: null, declared: [], cards: {}, draws: [], revealAt: null, locked: false });
 function cleanOdds(o){
   if (!o || !Array.isArray(o.list)) return null;
   const list = o.list.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[0].trim() && +x[1] > 1).map(x => [x[0].trim(), +x[1]]);
@@ -54,6 +54,9 @@ function clean(o){
   s.draws = (Array.isArray(o.draws) ? o.draws : []).map(Number).filter((n, i, a) => s.nums[n] && a.indexOf(n) === i);
   // When the numbers get revealed (the owner sets it); the top of the page counts down to it.
   s.revealAt = typeof o.revealAt === 'string' && !isNaN(Date.parse(o.revealAt)) ? o.revealAt : null;
+  // Locked: which team holds each number can't change (no draws, resets or re-entry) until
+  // the owner unlocks. Wrestlers and eliminations stay editable for Rumble night.
+  s.locked = o.locked === true;
   s.odds = cleanOdds(o.odds);
   s.declared = (Array.isArray(o.declared) ? o.declared : []).filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 60));
   for (const [k, v] of Object.entries(o.cards || {})) if (typeof v === 'string' && v.trim()) s.cards[norm(k)] = v.trim().slice(0, 400);
@@ -171,7 +174,7 @@ function editor(){
   const names = uniqNames([...S.declared, ...favList().map(f => f[0]), ...R.wrestlers.map(w => w[0])]).filter(x => !taken.has(norm(x)));
   return `<div class="rb-ed" id="rb-ed">
     <div class="rb-edn num" style="--tc:${k ? colorOf(k) : '#2A3550'}">#${n}</div>
-    <label class="fld"><span>Team</span><select id="rb-team"><option value="">Not drawn yet</option>${TEAMS.map(t => `<option value="${esc(t.owner)}"${t.owner === k ? ' selected' : ''}${left(t) <= 0 ? ' disabled' : ''}>${esc(tname(t))} (${Math.max(0, left(t) - (t.owner === k ? 1 : 0))} left)</option>`).join('')}</select></label>
+    <label class="fld"><span>Team</span><select id="rb-team"${S.locked ? ' disabled title="Numbers are locked"' : ''}><option value="">Not drawn yet</option>${TEAMS.map(t => `<option value="${esc(t.owner)}"${t.owner === k ? ' selected' : ''}${left(t) <= 0 ? ' disabled' : ''}>${esc(tname(t))} (${Math.max(0, left(t) - (t.owner === k ? 1 : 0))} left)</option>`).join('')}</select></label>
     <label class="fld"><span>Wrestler</span><input id="rb-name" type="text" maxlength="60" value="${esc(nm)}" placeholder="Who came out?" list="rb-names" autocomplete="off" enterkeyhint="done"${k ? '' : ' disabled'}></label>
     <datalist id="rb-names">${names.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
     <div class="rb-edb">
@@ -239,6 +242,7 @@ function handEditor(){
     <div class="rb-edb"><button type="submit" class="rbtn gold">Save numbers</button><button type="button" class="rbtn" data-act="hclose">Cancel</button></div></form></div>`;
 }
 function saveHand(f){
+  if (S.locked) { handOpen = false; onChange(); return; }
   const err = document.getElementById('rb-herr'), nums = {};
   const fail = m => { err.textContent = m; err.hidden = false; };
   for (const inp of f.querySelectorAll('.hn')) {
@@ -342,7 +346,7 @@ async function keepAwake(){
 }
 document.addEventListener('visibilitychange', keepAwake);
 function autoTick(){
-  if (!auto || !canWrite || !S.revealAt || Date.parse(S.revealAt) > Date.now()) return;
+  if (!auto || !canWrite || S.locked || !S.revealAt || Date.parse(S.revealAt) > Date.now()) return;
   if (assigned() >= TOTAL) { setAuto(false); return; }
   if (drawing || Date.now() - lastAuto < AUTO_GAP) return;
   lastAuto = Date.now(); drawNext();
@@ -367,13 +371,15 @@ function html(){
   const done = assigned(), st = standings();
   const tools = editing ? `<div class="rb-tools">
       <button type="button" class="rbtn" data-act="undo"${S.elims.length ? '' : ' disabled'}>Undo last elimination</button>
-      <button type="button" class="rbtn" data-act="undodraw"${S.draws.length ? '' : ' disabled'}>Undo last draw</button>
+      ${S.locked ? `<span class="rb-lock">Numbers locked: draws, resets and team changes are off. Wrestlers and eliminations still work.</span>
+      <button type="button" class="rbtn" data-act="unlock">Unlock numbers</button>` : `<button type="button" class="rbtn" data-act="undodraw"${S.draws.length ? '' : ' disabled'}>Undo last draw</button>
       <button type="button" class="rbtn" data-act="fill"${done < TOTAL ? '' : ' disabled'}>Draw the rest at random</button>
       <button type="button" class="rbtn" data-act="hand">Enter numbers by hand</button>
-      <button type="button" class="rbtn" data-act="clearall">Reset numbers</button></div>` : '';
+      <button type="button" class="rbtn" data-act="clearall">Reset numbers</button>
+      <button type="button" class="rbtn gold" data-act="lock"${done ? '' : ' disabled'}>Lock numbers</button>`}</div>` : '';
   return `${eventCd()}${countdown()}<div class="sh"><h2>Royal Rumble numbers</h2><span class="rb-hd">
       <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
-      ${canWrite && done < TOTAL ? '<button type="button" class="rbtn gold" data-act="drawnext">Draw next number</button>' : ''}
+      ${canWrite && done < TOTAL && !S.locked ? '<button type="button" class="rbtn gold" data-act="drawnext">Draw next number</button>' : ''}
       ${canWrite ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
     <p class="srcs rb-stat">${editing ? '' : 'Hover or tap a number to see who has won the Rumble from it. ★ = past wins. '}${done ? `${done} of ${TOTAL} numbers drawn${lastDrawn()} · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(tname(t))} ${t.balls}`).join(', ')} entries.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite ? ' · Last saved copy' : ''}</p>
     ${order()}${tools}${editor()}${board()}
@@ -384,6 +390,7 @@ const moreHtml = () => favs() + declared();
 
 // ---------- actions ----------
 function setTeam(n, k){
+  if (S.locked) { onChange(); return; }
   if (!k) { delete S.nums[n]; delete S.entrants[n]; S.elims = S.elims.filter(x => x !== n); S.draws = S.draws.filter(x => x !== n); }
   else S.nums[n] = k;
   changed();
@@ -399,7 +406,7 @@ function lastDrawn(){
   return t && assigned() < TOTAL ? ` · last drawn: <b>#${n} to ${esc(tname(t))}</b>` : '';
 }
 function drawNext(){
-  if (!canWrite || drawing) return;
+  if (!canWrite || drawing || S.locked) return;
   const pool = [];
   for (const t of TEAMS) for (let i = numsFor(t.owner).length; i < t.balls; i++) pool.push(t.owner);
   const n = Array.from({ length: TOTAL }, (_, i) => TOTAL - i).find(x => !S.nums[x]);
@@ -409,6 +416,7 @@ function drawNext(){
   reveal(n, k, true); changed();
 }
 function undoDraw(){
+  if (S.locked) return;
   const n = S.draws.pop(); if (!n) return;
   delete S.nums[n]; delete S.entrants[n]; S.elims = S.elims.filter(x => x !== n);
   seen = drawKey(); closeDraw(); changed();
@@ -459,6 +467,7 @@ function reveal(n, k, animate){
 if (!window.__rbDrawKey) { window.__rbDrawKey = 1; addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('rb-draw')) closeDraw(); }); }
 
 function fillRandom(){
+  if (S.locked) return;
   const pool = [];
   for (const t of TEAMS) for (let i = numsFor(t.owner).length; i < t.balls; i++) pool.push(t.owner);
   const open = Array.from({ length: TOTAL }, (_, i) => i + 1).filter(n => !S.nums[n]);
@@ -492,6 +501,9 @@ function onClick(e){
   else if (act === 'prev' || act === 'next') { sel = ((sel - 1 + (act === 'next' ? 1 : -1) + TOTAL) % TOTAL) + 1; onChange(); }
   else if (act === 'elim') { if (isOut(sel)) S.elims = S.elims.filter(x => x !== sel); else S.elims.push(sel); changed(); }
   else if (act === 'undo') { S.elims.pop(); changed(); }
+  else if (act === 'lock') { S.locked = true; handOpen = false; setAuto(false); closeDraw(); changed(); }
+  else if (act === 'unlock') confirmTwice(a, act, () => { S.locked = false; changed(); });
+  else if (S.locked && /^(drawnext|undodraw|fill|clearall|hand|hrestore|auto)$/.test(act)) onChange();
   else if (act === 'drawnext') drawNext();
   else if (act === 'undodraw') confirmTwice(a, act, undoDraw);
   else if (act === 'fill') confirmTwice(a, act, fillRandom);
