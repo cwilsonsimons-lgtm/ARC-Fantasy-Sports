@@ -104,11 +104,16 @@ const favList = () => (S.odds && S.odds.list.length ? S.odds.list : R.favorites)
 const favNote = () => (S.odds ? `${S.odds.src || 'Sportsbook'} odds, updated ${S.odds.date}` : R.favAsOf);
 const american = d => (d >= 2 ? '+' + Math.round((d - 1) * 100) : '−' + Math.round(100 / (d - 1)));
 // A big favorite (the top of the odds, or at least a 15% chance) gets a gold entrance.
-// Returns its chance to win, in percent, or 0. rumble-ticker.js uses the same rule.
+// A practice run uses that year's favorites (names only, no odds: every one counts).
+// Returns its chance to win in percent, -1 for a favorite with no odds, or 0.
+// rumble-ticker.js uses the same rule.
+const fxFavs = () => (P ? ((R.pastFavorites || {})[P.year] || []).map(n => [n, null]) : favList());
 function bigFav(name){
-  const k = norm(name), list = [...favList()].sort((a, b) => a[1] - b[1]); if (!k || !list.length) return 0;
-  const i = list.findIndex(f => norm(f[0]) === k); if (i < 0) return 0;
-  const p = 1 / list[i][1]; return i === 0 || p >= 0.15 ? Math.round(p * 100) : 0;
+  const k = norm(name), all = fxFavs(); if (!k || !all.length) return 0;
+  const hit = all.find(f => norm(f[0]) === k); if (!hit) return 0;
+  if (hit[1] == null) return -1;
+  const list = all.filter(f => f[1] != null).sort((a, b) => a[1] - b[1]), p = 1 / hit[1];
+  return list[0] === hit || p >= 0.15 ? Math.round(p * 100) : 0;
 }
 const favRank = name => { const k = norm(name); if (!k) return 0; return favList().findIndex(f => norm(f[0]) === k) + 1; };
 function parseOdds(v){   // "+250" or "-150" (American) or "3.5" (decimal) -> decimal odds
@@ -160,7 +165,7 @@ function changed(){
     const body = JSON.parse(JSON.stringify(S));
     // A practice run carries its teams' names and logos, so the ticker on the other pages can show it.
     if (P) body.teams = Object.fromEntries(TEAMS.map(t => [t.owner, { name: tname(t), logo: tlogo(t) }]));
-    body.favs = favList();   // so the ticker knows the favorites
+    body.favs = fxFavs();   // so the ticker knows the favorites
     saving = saving.then(() => dbRef.set(body)).then(() => { status = 'Saved'; onChange(); },
       e => { status = e && e.code === 'invalid_argument' ? 'Only the site owner can save changes.' : 'Not saved. Try again in a moment.'; if (e && e.code === 'invalid_argument') canWrite = false; onChange(); });
   }, 350);
@@ -209,7 +214,7 @@ function tile(n){
   const fav = nm && !left && ent < FAV_MS ? bigFav(nm) : 0;
   const cls = ['rt', k ? 'has' : 'open', rend != null && !left ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : '', left ? 'entering' : '', ent < ANIM_MS ? 'entered' : '', fav ? 'favin' : ''].join(' ');
   // A big favorite's entrance: gold sweep, a burst of sparks and a badge with its chance to win.
-  const favfx = fav ? `<span class="rfx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span><span class="rshine" aria-hidden="true"></span><span class="rfav"><span class="fl">Favorite · ${fav}% to win</span><span class="fs">Fav · ${fav}%</span></span>` : '';
+  const favfx = fav ? `<span class="rfx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span><span class="rshine" aria-hidden="true"></span><span class="rfav"><span class="fl">Favorite${fav > 0 ? ` · ${fav}% to win` : ''}</span><span class="fs">Fav${fav > 0 ? ` · ${fav}%` : 'orite'}</span></span>` : '';
   // The red X only flashes when the elimination happens; after that the box is just grayed out.
   const xmark = isOut(n) && xo < X_MS ? `<span class="rx slam" aria-hidden="true" style="--xd:-${xo}ms"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M14 14 L86 86"/><path pathLength="1" d="M86 14 L14 86"/></svg></span>` : '';
   if (left) return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${colorOf(k)}" aria-label="Number ${n}, entrant coming in ${left}">

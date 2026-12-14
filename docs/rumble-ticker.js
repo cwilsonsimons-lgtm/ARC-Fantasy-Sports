@@ -82,11 +82,14 @@ const ent = (st, n) => String((st.entrants || {})[n] || '').trim();
 // A big favorite: the top of the odds, or at least a 15% chance (same rule as the
 // Lottery page). Returns the chance to win in percent, or 0.
 const norm = x => String(x || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
-const favsOf = st => (st.favs && st.favs.length ? st.favs : st.odds && st.odds.list && st.odds.list.length ? st.odds.list : (window.RUMBLE && window.RUMBLE.favorites) || []);
+const favsOf = st => (Array.isArray(st.favs) && (st.favs.length || st.teams) ? st.favs : st.odds && st.odds.list && st.odds.list.length ? st.odds.list : (window.RUMBLE && window.RUMBLE.favorites) || []);
+// A practice run's favorites can be names only (no odds): every one counts, and this returns -1.
 function bigFav(st, name){
-  const k = norm(name), list = [...favsOf(st)].sort((a, b) => a[1] - b[1]); if (!k || !list.length) return 0;
-  const i = list.findIndex(f => norm(f[0]) === k); if (i < 0) return 0;
-  const p = 1 / list[i][1]; return i === 0 || p >= 0.15 ? Math.round(p * 100) : 0;
+  const k = norm(name), all = favsOf(st); if (!k || !all.length) return 0;
+  const hit = all.find(f => norm(f[0]) === k); if (!hit) return 0;
+  if (hit[1] == null) return -1;
+  const list = all.filter(f => f[1] != null).sort((a, b) => a[1] - b[1]), p = 1 / hit[1];
+  return list[0] === hit || p >= 0.15 ? Math.round(p * 100) : 0;
 }
 const drawnOf = st => Object.keys(st.nums || {}).map(Number).sort((a, b) => a - b);
 // On once someone has entered and until one wrestler is left.
@@ -159,7 +162,7 @@ function render(){
     fav = left > 0 ? 0 : bigFav(st, ent(st, n));
     key = left > 0 ? `cd${n}-${left}` : `in${n}${fav ? 'f' : ''}`;
     html = left > 0 ? `<span class="tk-tag">Entering</span><b class="tk-n">#${n}</b>${lg(n)}<span class="tk-cd">${left}</span>`
-      : fav ? `<span class="tk-tag">Favorite<small>${fav}% to win</small></span>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b><span class="tk-shine" aria-hidden="true"></span><span class="tk-fx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span>`
+      : fav ? `<span class="tk-tag">Favorite${fav > 0 ? `<small>${fav}% to win</small>` : ''}</span>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b><span class="tk-shine" aria-hidden="true"></span><span class="tk-fx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span>`
       : `<span class="tk-tag">#${n} is</span>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b>`;
     nx.classList.add('on');
   } else {

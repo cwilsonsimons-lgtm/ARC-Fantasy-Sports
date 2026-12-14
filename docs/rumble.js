@@ -15,6 +15,11 @@ const RUMBLE_WINS = [
   [2019, 10, 'Seth Rollins'], [2020, 16, 'Drew McIntyre'], [2021, 1, 'Edge'], [2022, 30, 'Brock Lesnar'],
   [2023, 30, 'Cody Rhodes'], [2024, 15, 'Cody Rhodes'], [2025, 20, 'Jey Uso'], [2026, 26, 'Roman Reigns'],
 ];
+// The favorites going into past Rumbles, for practice runs of those lotteries (names
+// only, favorite first). A year not listed has no favorites in practice.
+const PAST_FAVORITES = {
+  2025: ['Roman Reigns', 'Jacob Fatu', 'CM Punk', 'John Cena', 'Jey Uso'],
+};
 const FAV_ASOF = 'Sportsbet odds, as reported in fall 2026';
 const FAVORITES = [
   ['Oba Femi', 3.5], ['Bron Breakker', 5], ['Gunther', 5], ['Cody Rhodes', 7],
@@ -148,5 +153,5 @@ const RENDERS = {
 // The Royal Rumble itself, for the countdown at the top of the Lottery page. From
 // wwe.com/shows/royalrumble/2027: Saturday, Feb 6, 2027, 6 ET / 5 PM CT. Update each year.
 const EVENT = { name: 'Royal Rumble 2027', at: '2027-02-06T23:00:00Z', venue: 'State Farm Stadium · Glendale, Arizona', hours: 5 };
-window.RUMBLE = { event: EVENT, wins: RUMBLE_WINS, favorites: FAVORITES, favAsOf: FAV_ASOF, wrestlers: WRESTLERS, portraits: PORTRAITS, renders: RENDERS, renderSheet: { ...RENDER_SHEET, cell: [330, 270], heads: RENDER_HEADS } };
+window.RUMBLE = { event: EVENT, wins: RUMBLE_WINS, favorites: FAVORITES, pastFavorites: PAST_FAVORITES, favAsOf: FAV_ASOF, wrestlers: WRESTLERS, portraits: PORTRAITS, renders: RENDERS, renderSheet: { ...RENDER_SHEET, cell: [330, 270], heads: RENDER_HEADS } };
 })();
