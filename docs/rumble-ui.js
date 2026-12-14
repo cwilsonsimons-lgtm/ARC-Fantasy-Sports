@@ -161,12 +161,12 @@ function changed(){
 // then the wrestler is revealed. An elimination slams a big red X over the box. Viewers
 // watching live see both. Animations carry a negative delay for the time already
 // passed, so a re-render mid-animation doesn't restart them.
-const ENTRY_SECS = 3, ANIM_MS = 1600;
+const ENTRY_SECS = 3, ANIM_MS = 1600, X_MS = 1500;
 const entering = {}, entered = {}, justOut = {};
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Only the newest entrant counts down: starting one ends any other countdown.
 function startEntry(n){ if (calm()) return; for (const k of Object.keys(entering)) delete entering[k]; entering[n] = Date.now() + ENTRY_SECS * 1000; tickEntries(); }
-function markOut(n){ if (!calm()) justOut[n] = Date.now(); }
+function markOut(n){ if (calm()) return; justOut[n] = Date.now(); setTimeout(onChange, X_MS + 50); }
 const entryLeft = n => (entering[n] ? Math.ceil((entering[n] - Date.now()) / 1000) : 0);
 const since = (m, n) => (m[n] ? Date.now() - m[n] : Infinity);
 // What a live update added since the last state this page saw.
@@ -197,7 +197,8 @@ function tile(n){
   const rend = nm ? renderOf(nm) : null, logo = t && tlogo(t), orig = t && via(t) && logoSrc(t.owner);
   const left = k ? entryLeft(n) : 0, ent = since(entered, n), xo = since(justOut, n);
   const cls = ['rt', k ? 'has' : 'open', rend != null && !left ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : '', left ? 'entering' : '', ent < ANIM_MS ? 'entered' : ''].join(' ');
-  const xmark = isOut(n) ? `<span class="rx${xo < ANIM_MS ? ' slam' : ''}" aria-hidden="true"${xo < ANIM_MS ? ` style="--xd:-${xo}ms"` : ''}><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M14 14 L86 86"/><path pathLength="1" d="M86 14 L14 86"/></svg></span>` : '';
+  // The red X only flashes when the elimination happens; after that the box is just grayed out.
+  const xmark = isOut(n) && xo < X_MS ? `<span class="rx slam" aria-hidden="true" style="--xd:-${xo}ms"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M14 14 L86 86"/><path pathLength="1" d="M86 14 L14 86"/></svg></span>` : '';
   if (left) return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${colorOf(k)}" aria-label="Number ${n}, entrant coming in ${left}">
     <span class="rn num">${n}</span><span class="sr">${esc(via(t) ? `${t.holderTeam}, via ${t.team}` : t.team)}</span>
     ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}<span class="rcd" aria-hidden="true"><b class="num" data-entct="${n}">${left}</b><small>Next entrant</small></span></button>`;
