@@ -145,5 +145,8 @@ const RENDERS = {
   'Royce Keys': 'royce-keys',
   'Cruz Montana': 'cruz-montana',
 };
-window.RUMBLE = { wins: RUMBLE_WINS, favorites: FAVORITES, favAsOf: FAV_ASOF, wrestlers: WRESTLERS, portraits: PORTRAITS, renders: RENDERS, renderSheet: { ...RENDER_SHEET, cell: [330, 270], heads: RENDER_HEADS } };
+// The Royal Rumble itself, for the countdown at the top of the Lottery page. From
+// wwe.com/shows/royalrumble/2027: Saturday, Feb 6, 2027, 6 ET / 5 PM CT. Update each year.
+const EVENT = { name: 'Royal Rumble 2027', at: '2027-02-06T23:00:00Z', venue: 'State Farm Stadium · Glendale, Arizona', hours: 5 };
+window.RUMBLE = { event: EVENT, wins: RUMBLE_WINS, favorites: FAVORITES, favAsOf: FAV_ASOF, wrestlers: WRESTLERS, portraits: PORTRAITS, renders: RENDERS, renderSheet: { ...RENDER_SHEET, cell: [330, 270], heads: RENDER_HEADS } };
 })();

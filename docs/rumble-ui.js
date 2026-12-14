@@ -281,6 +281,25 @@ function cardModal(){
       <div class="rb-edb"><button type="submit" class="rbtn gold">Save bio</button>${c.custom ? '<button type="button" class="rbtn" data-act="bioreset">Use the built-in bio</button>' : ''}<button type="button" class="rbtn" data-act="cardclose">Close</button></div></form>`
       : '<div class="rb-edb"><button type="button" class="rbtn" data-act="cardclose">Close</button></div>'}</div></div>`;
 }
+// ---------- countdown to the Royal Rumble itself ----------
+// Counts down to the show (R.event), says it's on during the show, and goes away after.
+function evParts(){
+  const ms = R.event ? Date.parse(R.event.at) - Date.now() : NaN;
+  if (!(ms > 0)) return null;
+  const s = Math.floor(ms / 1000);
+  return [[Math.floor(s / 86400), 'days'], [Math.floor(s / 3600) % 24, 'hours'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 'sec']];
+}
+const evCells = () => { const p = evParts(); return p ? p.map(([v, k]) => `<span class="cd-c"><b class="num">${k === 'days' ? v : String(v).padStart(2, '0')}</b><small>${k}</small></span>`).join('') : ''; };
+function eventCd(){
+  const E = R.event; if (!E || isNaN(Date.parse(E.at))) return '';
+  const start = Date.parse(E.at), now = Date.now();
+  if (now > start + (E.hours || 5) * 3600e3) return '';
+  const when = new Date(start).toLocaleString('en-US', { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+  const on = now >= start;
+  return `<div class="cd ev${on ? ' now' : ''}"><div class="cd-h">${on ? `${esc(E.name)} is on now` : `${esc(E.name)} starts in`}</div>
+    ${on ? '<p class="cd-live">The match decides the draft order. Watch the numbers below.</p>' : `<div class="cd-t" data-ecd role="timer" aria-live="off">${evCells()}</div>`}
+    <p class="cd-w">${esc(when)} · ${esc(E.venue)}</p></div>`;
+}
 // ---------- countdown to the reveal ----------
 let cdEdit = false;
 const pad2 = n => String(n).padStart(2, '0');
@@ -335,6 +354,10 @@ const autoHtml = () => !canWrite || !S.revealAt ? '' :
 // Tick the clock without re-rendering the section (so editing isn't interrupted).
 setInterval(() => {
   if (S) autoTick();
+  const ev = document.querySelector('[data-ecd]');
+  if (ev) { if (evParts()) ev.innerHTML = evCells(); else { onChange(); return; } }
+  else if (R.event && Date.now() >= Date.parse(R.event.at) && document.querySelector('.cd.ev:not(.now)')) { onChange(); return; }
+  if (R.event && document.querySelector('.cd.ev.now') && Date.now() > Date.parse(R.event.at) + (R.event.hours || 5) * 3600e3) { onChange(); return; }
   const el = document.querySelector('[data-cd]'); if (!el || !S || !S.revealAt) return;
   if (!cdParts()) { onChange(); return; }
   el.innerHTML = cdCells();
@@ -348,7 +371,7 @@ function html(){
       <button type="button" class="rbtn" data-act="fill"${done < TOTAL ? '' : ' disabled'}>Draw the rest at random</button>
       <button type="button" class="rbtn" data-act="hand">Enter numbers by hand</button>
       <button type="button" class="rbtn" data-act="clearall">Reset numbers</button></div>` : '';
-  return `${countdown()}<div class="sh"><h2>Royal Rumble numbers</h2><span class="rb-hd">
+  return `${eventCd()}${countdown()}<div class="sh"><h2>Royal Rumble numbers</h2><span class="rb-hd">
       <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
       ${canWrite && done < TOTAL ? '<button type="button" class="rbtn gold" data-act="drawnext">Draw next number</button>' : ''}
       ${canWrite ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
