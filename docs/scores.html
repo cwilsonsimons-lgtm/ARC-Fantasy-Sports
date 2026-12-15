@@ -304,7 +304,7 @@ function detail(S,W,g){
     if(k==='a'){const last=w.pop();return (w.length?esc(w.join(' '))+' ':'')+`<span class="nw">${esc(last)}${lg}</span>`;}
     const first=w.shift();return `<span class="nw">${lg}${esc(first)}</span>`+(w.length?' '+esc(w.join(' ')):'');};
   // The player's own NFL team logo beside his name (the opponent in the line below gets none).
-  const tmLogo=t=>{const c={LA:'LAR',WSH:'WAS',JAC:'JAX'}[t]||t;return /^[A-Z]{2,3}$/.test(c||'')?`<img class="nfl own" src="art/nfl/${c}.webp" alt="" onerror="this.remove()">`:'';};
+  const tmLogo=t=>{const c={LA:'LAR',WSH:'WAS',JAC:'JAX'}[t]||t;return /^[A-Z]{2,3}$/.test(c||'')?`<img class="nfl own" src="${window.NflLogos?NflLogos.src(c):`art/nfl/${c}.webp`}" alt="" onerror="this.remove()">`:'';};
   const cell=(id,pts,k)=>{
     if(!id) return [`<td class="p${k==='b'?' r':''}"><span class="pm">Empty</span></td>`,`<td class="p${k}"></td>`];
     const [n,pos,tm]=nm(id), tap=D.cards&&D.cards[id], lg=tmLogo(tm);
