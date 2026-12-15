@@ -1,3 +1,310 @@
 // End-of-season reports, one per team once its season is over. Written by
 // tools/season-report.mjs; shown at the top of each team page.
-window.SEASON_REPORTS = {};
+window.SEASON_REPORTS = {
+ "2026": {
+  "618149133118693376": {
+   "season": 2026,
+   "owner": "618149133118693376",
+   "team": "The zesty boyz",
+   "finish": "Missed the playoffs · 9th of 10",
+   "endedWeek": 14,
+   "record": "9-19",
+   "h2h": "5-9",
+   "median": "4-10",
+   "seed": 9,
+   "teams": 10,
+   "pf": 1928.5,
+   "pfRank": 8,
+   "pa": 2315.5,
+   "paRank": 4,
+   "maxPf": 2146,
+   "maxRank": 10,
+   "eff": 89.9,
+   "effRank": 1,
+   "best": {
+    "week": 7,
+    "pts": 180.8,
+    "opp": 124.8,
+    "oppTeam": "Barzal’s Balls",
+    "res": "W"
+   },
+   "worst": {
+    "week": 2,
+    "pts": 109,
+    "opp": 190.9,
+    "oppTeam": "Dakyard Football",
+    "res": "L"
+   },
+   "mvp": {
+    "id": "8151",
+    "name": "Kenneth Walker III",
+    "pos": "RB",
+    "nfl": "KC",
+    "pts": 261.2,
+    "share": 14
+   },
+   "bench": {
+    "id": "11565",
+    "name": "J.J. McCarthy",
+    "pos": "QB",
+    "nfl": "NYG",
+    "pts": 67.3
+   },
+   "worstCall": null,
+   "lottery": {
+    "odds": 40,
+    "holderTeam": null
+   },
+   "picks": {
+    "season": 2027,
+    "list": [
+     "1st (Saquon My Balls)",
+     "1st (own)",
+     "2nd (Twin bowers)",
+     "3rd (4th and Downers)",
+     "3rd (own)",
+     "4th (own)"
+    ]
+   },
+   "title": "Perfect Lineups, Not Enough Roster",
+   "text": [
+    "The Zesty Boyz set the best lineups in the league: 89.9% of their max points, first of ten. The trouble was the max itself, 2,146, the lowest in the league. They finished 9-19, ninth, and 4-10 against the median. The high came in week 7, 180.8 on Barzal's Balls; the low came in week 2, 109 against Dakyard Football's 190.9.",
+    "Kenneth Walker III carried them with 261.2 points, 14% of everything they scored. There was no lineup blunder to blame: no benched star, no zero in the flex. When the right names start every week and it still isn't enough, the fix is the roster, not the lineup.",
+    "The bright side: the lowest max points brings the best lottery odds, 40% at the 1st pick. They hold two 1sts, their own and Saquon My Balls', plus Twin bowers' 2nd, two 3rds and a 4th. The Rumble decides the rest."
+   ],
+   "written": "2026-12-15T05:51:46.572Z"
+  },
+  "1046878009501872128": {
+   "season": 2026,
+   "owner": "1046878009501872128",
+   "team": "Texas Longhorns",
+   "finish": "Missed the playoffs · 8th of 10",
+   "endedWeek": 14,
+   "record": "10-18",
+   "h2h": "6-8",
+   "median": "4-10",
+   "seed": 8,
+   "teams": 10,
+   "pf": 1904.7,
+   "pfRank": 9,
+   "pa": 2162.4,
+   "paRank": 8,
+   "maxPf": 2308.9,
+   "maxRank": 9,
+   "eff": 82.5,
+   "effRank": 6,
+   "best": {
+    "week": 1,
+    "pts": 199,
+    "opp": 148.1,
+    "oppTeam": "Twin bowers",
+    "res": "W"
+   },
+   "worst": {
+    "week": 11,
+    "pts": 75.3,
+    "opp": 177.6,
+    "oppTeam": "Saquon My Balls",
+    "res": "L"
+   },
+   "mvp": {
+    "id": "9509",
+    "name": "Bijan Robinson",
+    "pos": "RB",
+    "nfl": "ATL",
+    "pts": 286.6,
+    "share": 15
+   },
+   "bench": {
+    "id": "13296",
+    "name": "Caleb Douglas",
+    "pos": "WR",
+    "nfl": "MIA",
+    "pts": 84.5
+   },
+   "worstCall": {
+    "week": 8,
+    "benched": "Adonai Mitchell",
+    "bpts": 31.5,
+    "started": "Zay Flowers",
+    "spts": 0
+   },
+   "lottery": {
+    "odds": 30,
+    "holderTeam": null
+   },
+   "picks": {
+    "season": 2027,
+    "list": [
+     "1st (own)",
+     "1st (Barzal’s Balls)",
+     "2nd (Klondike Mike)",
+     "2nd (own)",
+     "3rd (own)",
+     "4th (own)",
+     "4th (Barzal’s Balls)"
+    ]
+   },
+   "title": "Opened at 199, Never Found It Again",
+   "text": [
+    "The Longhorns came out swinging: 199 on Twin bowers in week 1, their best score of the year. It never came back. They finished 10-18, eighth, 4-10 against the median and ninth of ten in points. The bottom came in week 11: 75.3 against Saquon My Balls' 177.6.",
+    "Bijan Robinson did his part with 286.6 points, 15% of the team's total. The killer was week 8: Adonai Mitchell scored 31.5 on the bench while Zay Flowers put up a zero in the lineup. Caleb Douglas added 84.5 points the lineup never saw. Lineup efficiency: 82.5%, sixth.",
+    "Next year looks loaded. Their own 1st carries 30% odds at the top pick, and they also hold Barzal's Balls' 1st, with 20% odds of its own. Add their own 2nd, Klondike Mike's 2nd, a 3rd and two 4ths: seven picks and two tickets in the Rumble."
+   ],
+   "written": "2026-12-15T05:51:46.962Z"
+  },
+  "617444516428853248": {
+   "season": 2026,
+   "owner": "617444516428853248",
+   "team": "Klondike Mike",
+   "finish": "Missed the playoffs · 7th of 10",
+   "endedWeek": 14,
+   "record": "10-18",
+   "h2h": "7-7",
+   "median": "3-11",
+   "seed": 7,
+   "teams": 10,
+   "pf": 2076.5,
+   "pfRank": 7,
+   "pa": 2173.3,
+   "paRank": 7,
+   "maxPf": 2716.2,
+   "maxRank": 4,
+   "eff": 76.4,
+   "effRank": 9,
+   "best": {
+    "week": 14,
+    "pts": 191.6,
+    "opp": 137.6,
+    "oppTeam": "Twin bowers",
+    "res": "W"
+   },
+   "worst": {
+    "week": 9,
+    "pts": 121.8,
+    "opp": 112,
+    "oppTeam": "4th and Downers",
+    "res": "W"
+   },
+   "mvp": {
+    "id": "8183",
+    "name": "Brock Purdy",
+    "pos": "QB",
+    "nfl": "SF",
+    "pts": 353,
+    "share": 17
+   },
+   "bench": {
+    "id": "5846",
+    "name": "DK Metcalf",
+    "pos": "WR",
+    "nfl": "PIT",
+    "pts": 127.2
+   },
+   "worstCall": {
+    "week": 13,
+    "benched": "Pat Bryant",
+    "bpts": 34,
+    "started": "Germie Bernard",
+    "spts": 0.8
+   },
+   "lottery": {
+    "odds": 10,
+    "holderTeam": "Barzal’s Balls"
+   },
+   "picks": {
+    "season": 2027,
+    "list": [
+     "1st (Romosexual)",
+     "3rd (Brady Bunch)",
+     "3rd (own)",
+     "3rd (Barzal’s Balls)",
+     "4th (Dakyard Football)",
+     "4th (own)"
+    ]
+   },
+   "title": "Fourth in Max, Ninth in Lineups",
+   "text": [
+    "Klondike Mike had the fourth-best roster in the league by max points, 2,716.2, and finished seventh at 10-18. The gap was the lineup: 76.4% efficiency, ninth of ten. A 7-7 record head to head says the matchups broke even; 3-11 against the median says the scores didn't.",
+    "Brock Purdy carried the load with 353 points, 17% of the team's total. DK Metcalf put 127.2 points on the bench. The call that stung most came in week 13: Pat Bryant scored 34 on the bench while Germie Bernard started and scored 0.8. The best score of the season, 191.6 on Twin bowers, came in week 14, the week the playoff hopes ran out.",
+    "Klondike Mike's own 1st belongs to Barzal's Balls, with 10% lottery odds. In return they hold Romosexual's 1st, three 3rds and two 4ths. The ceiling is already on the roster; next year it's about getting the right names into the lineup."
+   ],
+   "written": "2026-12-15T05:51:47.360Z"
+  },
+  "618148744239599616": {
+   "season": 2026,
+   "owner": "618148744239599616",
+   "team": "Barzal’s Balls",
+   "finish": "Missed the playoffs · 10th of 10",
+   "endedWeek": 14,
+   "record": "6-22",
+   "h2h": "4-10",
+   "median": "2-12",
+   "seed": 10,
+   "teams": 10,
+   "pf": 1850.7,
+   "pfRank": 10,
+   "pa": 2324.9,
+   "paRank": 3,
+   "maxPf": 2427.4,
+   "maxRank": 8,
+   "eff": 76.2,
+   "effRank": 10,
+   "best": {
+    "week": 1,
+    "pts": 173.4,
+    "opp": 189.4,
+    "oppTeam": "Brady Bunch",
+    "res": "L"
+   },
+   "worst": {
+    "week": 14,
+    "pts": 97.2,
+    "opp": 224.1,
+    "oppTeam": "Saquon My Balls",
+    "res": "L"
+   },
+   "mvp": {
+    "id": "11566",
+    "name": "Jayden Daniels",
+    "pos": "QB",
+    "nfl": "WAS",
+    "pts": 211.2,
+    "share": 11
+   },
+   "bench": {
+    "id": "12522",
+    "name": "Cam Ward",
+    "pos": "QB",
+    "nfl": "TEN",
+    "pts": 180.6
+   },
+   "worstCall": {
+    "week": 12,
+    "benched": "Cam Ward",
+    "bpts": 30.4,
+    "started": "Bo Nix",
+    "spts": -2.5
+   },
+   "lottery": {
+    "odds": 20,
+    "holderTeam": "Texas Longhorns"
+   },
+   "picks": {
+    "season": 2027,
+    "list": [
+     "1st (Klondike Mike)",
+     "2nd (Romosexual)",
+     "2nd (4th and Downers)"
+    ]
+   },
+   "title": "Cam Ward Was on the Bench",
+   "text": [
+    "Barzal's Balls finished last at 6-22, 2-12 against the median and tenth in points. The best night came in week 1, 173.4, and it still lost to Brady Bunch's 189.4. The last one was the worst: 97.2 against Saquon My Balls' 224.1 in week 14.",
+    "Jayden Daniels led the team with 211.2 points. The other quarterback was the story: Cam Ward scored 180.6 points on the bench, and in week 12 he put up 30.4 there while Bo Nix started and scored -2.5. Lineup efficiency: 76.2%, tenth of ten, from a max of 2,427.4 that ranked eighth.",
+    "Their own 1st went to the Texas Longhorns, with 20% odds at the top pick. Barzal's Balls hold Klondike Mike's 1st instead, with 10% odds, plus 2nds from Romosexual and 4th and Downers. Three picks, one Rumble ticket and a quarterback room that only needs the right name on Sunday."
+   ],
+   "written": "2026-12-15T05:51:47.768Z"
+  }
+ }
+};
