@@ -31,7 +31,8 @@ for (const f of fs.readdirSync(dir).filter(f => /^practice-\d{4}\.json$/.test(f)
   if (+d.season !== year || ns.length < 2 || !named || left.length !== 1) { console.log(`${year}: not finished, skipped (${ns.length} numbers, ${elims.length} out)`); continue; }
   const at = { e: {}, x: {} };
   for (const w of ['e', 'x']) for (const [n, v] of Object.entries((d.at && d.at[w]) || {})) if (nums[n] && Number.isFinite(+v)) at[w][n] = +v;
-  results[year] = { season: year, nums, entrants: Object.fromEntries(ns.map(n => [n, String(d.entrants[n]).trim()])), elims, at, updated: d.updated || null };
+  const keep = results[year] && results[year].after ? { after: results[year].after } : {};   // remembered facts stay
+  results[year] = { ...keep, season: year, nums, entrants: Object.fromEntries(ns.map(n => [n, String(d.entrants[n]).trim()])), elims, at, updated: d.updated || null };
   console.log(`${year}: saved, #${left[0]} ${d.entrants[left[0]]} wins, ${elims.length} eliminations${Object.keys(at.x).length ? ', with times' : ''}`);
 }
 

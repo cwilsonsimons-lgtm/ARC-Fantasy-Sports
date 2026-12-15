@@ -491,9 +491,12 @@ const RES = {};          // year -> the finished run, from the database (preview
 const finishedRun = d => { if (!d) return false; const ns = Object.keys(d.nums || {}); const out = new Set((d.elims || []).map(Number));
   return ns.length > 1 && ns.every(n => String((d.entrants || {})[n] || '').trim()) && ns.filter(n => !out.has(+n)).length === 1; };
 // The record of a year's Rumble: the database's finished run, else the copy saved with the site.
+// Facts the owner remembers about a Rumble recorded without times ("after": wrestler's
+// number -> the last number in when they went out) live in the saved copy and apply
+// to the database's run too.
 function result(year){
-  const r = RES[year] || ((window.RUMBLE_RESULTS || {})[year]);
-  return finishedRun(r) ? r : null;
+  const saved = (window.RUMBLE_RESULTS || {})[year], r = RES[year] || saved;
+  return finishedRun(r) ? (saved && saved.after && r !== saved ? { ...r, after: saved.after } : r) : null;
 }
 // How many entrants are in when the k-th elimination (of 29) happens, from the two
 // Rumbles recorded with times (2024 and 2026, averaged): a few early ones, most from
@@ -517,11 +520,18 @@ function replaySteps(r){
   }
   // No times: keep the order they went out, at a real Rumble's pace (ELIM_PACE),
   // never before the wrestler has come in.
-  const steps = [], idx = n => ns.indexOf(n), scale = ns.length / 30; let ei = 0, after = 0;
-  const due = k => Math.max(after, idx(elims[k]) + 1, Math.round((ELIM_PACE[Math.round(k * 28 / Math.max(1, elims.length - 1))] || 30) * scale));
+  // A remembered fact (r.after) puts that elimination right before the next entrant:
+  // those before it in the order go no later, and those after it wait for that entrant.
+  const steps = [], idx = n => ns.indexOf(n), scale = ns.length / 30, hint = r.after || {}; let ei = 0, after = 0;
+  const due = k => Math.max(after, idx(elims[k]) + 1, +hint[elims[k]] || 0, Math.round((ELIM_PACE[Math.round(k * 28 / Math.max(1, elims.length - 1))] || 30) * scale));
   ns.forEach((n, i) => {
     steps.push({ t: 'e', n });
-    while (ei < elims.length && due(ei) <= i + 1) { after = i + 1; steps.push({ t: 'x', n: elims[ei++] }); }
+    const c = i + 1; let force = -1;
+    elims.forEach((m, j) => { if (j >= ei && hint[m] && +hint[m] <= c) force = j; });
+    while (ei < elims.length && (ei <= force || due(ei) <= c)) {
+      const m = elims[ei++]; after = c; steps.push({ t: 'x', n: m });
+      if (hint[m]) { after = c + 1; if (ei > force) break; }
+    }
   });
   while (ei < elims.length) steps.push({ t: 'x', n: elims[ei++] });
   return steps;
