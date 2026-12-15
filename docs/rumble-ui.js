@@ -218,7 +218,9 @@ function tile(n){
   const rend = nm ? renderOf(nm) : null, logo = t && tlogo(t), orig = t && via(t) && logoSrc(t.owner);
   const left = k ? entryLeft(n) : 0, ent = since(entered, n), xo = since(justOut, n);
   const fav = nm && !left && ent < FAV_MS ? bigFav(nm) : 0;
-  const cls = ['rt', k ? 'has' : 'open', rend != null && !left ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : '', left ? 'entering' : '', ent < ANIM_MS ? 'entered' : '', fav ? 'favin' : ''].join(' ');
+  // The owner knocks a wrestler out straight from the box (Undo is next to Edit lottery).
+  const qx = quickX() && k && nm && !left && !isOut(n) && !st.winner;
+  const cls = ['rt', qx ? 'hasqx' : '', k ? 'has' : 'open', rend != null && !left ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : '', left ? 'entering' : '', ent < ANIM_MS ? 'entered' : '', fav ? 'favin' : ''].join(' ');
   // A big favorite's entrance: gold sweep, a burst of sparks and a badge with its chance to win.
   const favfx = fav ? `<span class="rfx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span><span class="rshine" aria-hidden="true"></span><span class="rfav"><span class="fl">Favorite${fav > 0 ? ` · ${fav}% to win` : ''}</span><span class="fs">Fav${fav > 0 ? ` · ${fav}%` : 'orite'}</span></span>` : '';
   // The red X only flashes when the elimination happens; after that the box is just grayed out.
@@ -229,8 +231,11 @@ function tile(n){
   return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}${ent < FAV_MS ? `;--ed:-${ent}ms` : ''}" aria-label="Number ${n}${winsAt(n).length ? `, ${winsAt(n).length} past Rumble win${winsAt(n).length > 1 ? 's' : ''}` : ''}">
     <span class="rn num">${n}</span>
     ${k ? `<span class="sr">${esc(via(t) ? `${t.holderTeam}, via ${t.team}` : t.team)}</span>` : '<span class="rtm none">Not drawn</span>'}
-    ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}${orig ? `<img class="rorig" src="${esc(orig)}" alt="" title="Originally ${esc(t.team)}'s pick">` : ''}${rend != null ? `<span class="rrend" aria-hidden="true" style="${rendStyle(rend)}"></span>` : nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}${favfx}${xmark}</button>`;
+    ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}${orig ? `<img class="rorig" src="${esc(orig)}" alt="" title="Originally ${esc(t.team)}'s pick">` : ''}${rend != null ? `<span class="rrend" aria-hidden="true" style="${rendStyle(rend)}"></span>` : nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}${favfx}${xmark}${qx ? `<span class="rqx" role="button" data-qx="${n}" aria-label="Eliminate #${n} ${esc(nm)}" title="Eliminate ${esc(nm)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>` : ''}</button>`;
 }
+const quickX = () => canWrite && !(P && (P.replay || P.still));
+function eliminate(n){ if (!n || isOut(n)) return; S.elims.push(n); S.at.x[n] = Date.now(); markOut(n); changed(); }
+function undoElim(){ const n = S.elims.pop(); if (n == null) return; delete S.at.x[n]; delete justOut[n]; changed(); }
 // Names once each, ignoring case and punctuation (first spelling wins).
 const uniqNames = a => { const seen = new Set(); return a.filter(x => { const k = norm(x); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
 function editor(){
@@ -623,6 +628,7 @@ function html(){
   return `${P ? '' : eventCd()}${RP ? replayBanner() : P && P.still ? stillBanner() : P ? practiceBanner() : countdown()}<div class="sh"><h2>${P ? `${P.year} Rumble numbers` : 'Royal Rumble numbers'}</h2><span class="rb-hd">${practiceBar()}
       <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
       ${own && done < TOTAL && !S.locked ? '<button type="button" class="rbtn gold" data-act="drawnext">Draw next number</button>' : ''}
+      ${own && !editing && S.elims.length ? `<button type="button" class="rbtn" data-act="undo" title="Bring back #${S.elims[S.elims.length - 1]} ${esc(entrant(S.elims[S.elims.length - 1]) || '')}">Undo elimination</button>` : ''}
       ${own ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
     <p class="srcs rb-stat">${editing ? '' : 'Hover or tap a number to see who has won the Rumble from it. ★ = past wins. '}${done ? `${done} of ${TOTAL} numbers drawn${lastDrawn()} · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(tname(t))} ${t.balls}`).join(', ')} entries.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite && !P ? ' · Last saved copy' : ''}</p>
     ${order()}${tools}${editor()}${board()}
@@ -727,6 +733,7 @@ function onClick(e){
   const root = e.currentTarget, t = e.target;
   const wl = t.closest('[data-wr]'); if (wl) { cardOpen = wl.dataset.wr; onChange(); return; }
   const v = t.closest('[data-view]'); if (v) { view = v.dataset.view; onChange(); return; }
+  const qx = t.closest('[data-qx]'); if (qx) { e.stopPropagation(); hideTip(); if (quickX()) eliminate(+qx.dataset.qx); return; }
   const tl0 = t.closest('[data-rn]'); if (tl0 && !editing) { if (tipFor === +tl0.dataset.rn) hideTip(); else showTip(tl0); return; }
   const tl = t.closest('[data-rn]'); if (tl && editing) { sel = +tl.dataset.rn; onChange(); const f = document.getElementById(S.nums[sel] ? 'rb-name' : 'rb-team'); f && f.focus(); return; }
   const ud = t.closest('[data-undeclare]'); if (ud && canWrite) { S.declared.splice(+ud.dataset.undeclare, 1); changed(); return; }
@@ -747,8 +754,8 @@ function onClick(e){
   else if (act === 'cdclear') { S.revealAt = null; cdEdit = false; changed(); }
   else if (act === 'done') { sel = null; onChange(); }
   else if (act === 'prev' || act === 'next') { sel = ((sel - 1 + (act === 'next' ? 1 : -1) + TOTAL) % TOTAL) + 1; onChange(); }
-  else if (act === 'elim') { if (isOut(sel)) { S.elims = S.elims.filter(x => x !== sel); delete S.at.x[sel]; } else { S.elims.push(sel); S.at.x[sel] = Date.now(); markOut(sel); } changed(); }
-  else if (act === 'undo') { const n = S.elims.pop(); delete S.at.x[n]; changed(); }
+  else if (act === 'elim') { if (isOut(sel)) { S.elims = S.elims.filter(x => x !== sel); delete S.at.x[sel]; changed(); } else eliminate(sel); }
+  else if (act === 'undo') undoElim();
   else if (act === 'lock') { S.locked = true; handOpen = false; setAuto(false); closeDraw(); changed(); }
   else if (act === 'unlock') confirmTwice(a, act, () => { S.locked = false; changed(); });
   else if (S.locked && /^(drawnext|undodraw|fill|clearall|hand|hrestore|auto)$/.test(act)) onChange();
