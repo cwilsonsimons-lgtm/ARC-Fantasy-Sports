@@ -28,6 +28,12 @@ const headStyle = (i, px) => { const h = SHEET.heads && SHEET.heads[SLUGS[i]], [
 const thumb = (name, cls) => { const p = picOf(name), r = p ? null : renderOf(name), hs = r != null ? headStyle(r, 36) : '';
   return p ? `<span class="wpic ${cls}" data-wr="${esc(name)}"><img src="${esc(p)}" alt="" loading="lazy"></span>`
     : hs ? `<span class="wpic ${cls} hd" data-wr="${esc(name)}" style="${hs}"></span>` : ''; };
+// Past years show each wrestler as they looked at that Rumble (docs/rumble-past.js), not today's render.
+const PAST = window.RUMBLE_PAST || null;
+const PASTN = PAST ? Object.fromEntries(Object.entries(PAST.years).map(([y, m]) => [y, Object.fromEntries(Object.entries(m).map(([n, v]) => [norm(n), v]))])) : {};
+const pastOf = (year, name) => (year && name && PASTN[year] && PASTN[year][norm(name)]) || null;
+const pastStyle = i => { const c = PAST.cols, r = PAST.rows;
+  return `background-image:url('${PAST.src}');background-size:${c * 100}% ${r * 100}%;background-position:${c > 1 ? (i % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(i / c) / (r - 1) * 100 : 0}%`; };
 const rendStyle = i => { const c = SHEET.cols, r = SHEET.rows;
   return `background-image:url('${SHEET.src}');background-size:${c * 100}% ${r * 100}%;background-position:${c > 1 ? (i % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(i / c) / (r - 1) * 100 : 0}%`; };
 const CARD = Object.fromEntries(R.wrestlers.map(([n, about, move]) => [norm(n), { n, about, move }]));
@@ -215,12 +221,12 @@ function tickEntries(){
 // ---------- markup ----------
 function tile(n){
   const k = S.nums[n], t = k && team(k), nm = entrant(n), st = standings();
-  const rend = nm ? renderOf(nm) : null, logo = t && tlogo(t), orig = t && via(t) && logoSrc(t.owner);
+  const past = P ? pastOf(P.year, nm) : null, rend = nm && !past ? renderOf(nm) : null, logo = t && tlogo(t), orig = t && via(t) && logoSrc(t.owner);
   const left = k ? entryLeft(n) : 0, ent = since(entered, n), xo = since(justOut, n);
   const fav = nm && !left && ent < FAV_MS ? bigFav(nm) : 0;
   // The owner knocks a wrestler out straight from the box (Undo is next to Edit lottery).
   const qx = quickX() && k && nm && !left && !isOut(n) && !st.winner;
-  const cls = ['rt', qx ? 'hasqx' : '', k ? 'has' : 'open', rend != null && !left ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : '', left ? 'entering' : '', ent < ANIM_MS ? 'entered' : '', fav ? 'favin' : ''].join(' ');
+  const cls = ['rt', qx ? 'hasqx' : '', k ? 'has' : 'open', (rend != null || past) && !left ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : '', left ? 'entering' : '', ent < ANIM_MS ? 'entered' : '', fav ? 'favin' : ''].join(' ');
   // A big favorite's entrance: gold sweep, a burst of sparks and a badge with its chance to win.
   const favfx = fav ? `<span class="rfx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span><span class="rshine" aria-hidden="true"></span><span class="rfav"><span class="fl">Favorite${fav > 0 ? ` · ${fav}% to win` : ''}</span><span class="fs">Fav${fav > 0 ? ` · ${fav}%` : 'orite'}</span></span>` : '';
   // The red X only flashes when the elimination happens; after that the box is just grayed out.
@@ -231,7 +237,7 @@ function tile(n){
   return `<button type="button" class="${cls}" data-rn="${n}" style="--tc:${k ? colorOf(k) : '#2A3550'}${ent < FAV_MS ? `;--ed:-${ent}ms` : ''}" aria-label="Number ${n}${winsAt(n).length ? `, ${winsAt(n).length} past Rumble win${winsAt(n).length > 1 ? 's' : ''}` : ''}">
     <span class="rn num">${n}</span>
     ${k ? `<span class="sr">${esc(via(t) ? `${t.holderTeam}, via ${t.team}` : t.team)}</span>` : '<span class="rtm none">Not drawn</span>'}
-    ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}${orig ? `<img class="rorig" src="${esc(orig)}" alt="" title="Originally ${esc(t.team)}'s pick">` : ''}${rend != null ? `<span class="rrend" aria-hidden="true" style="${rendStyle(rend)}"></span>` : nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}${favfx}${xmark}${qx ? `<span class="rqx" role="button" data-qx="${n}" aria-label="Eliminate #${n} ${esc(nm)}" title="Eliminate ${esc(nm)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>` : ''}</button>`;
+    ${logo ? `<span class="rbg" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : ''}${orig ? `<img class="rorig" src="${esc(orig)}" alt="" title="Originally ${esc(t.team)}'s pick">` : ''}${past ? `<span class="rrend rbust" aria-hidden="true" style="${pastStyle(past[0])}"></span>` : rend != null ? `<span class="rrend" aria-hidden="true" style="${rendStyle(rend)}"></span>` : nm && picOf(nm) ? `<img class="rpic" src="${esc(picOf(nm))}" alt="" loading="lazy">` : ''}<span class="rw${nm ? '' : ' empty'}">${nm ? esc(nm) : (k ? 'Wrestler TBA' : '')}</span>${winsAt(n).length ? `<span class="rwins" aria-hidden="true">${'★'.repeat(Math.min(winsAt(n).length, 5))}</span>` : ''}${favfx}${xmark}${qx ? `<span class="rqx" role="button" data-qx="${n}" aria-label="Eliminate #${n} ${esc(nm)}" title="Eliminate ${esc(nm)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>` : ''}</button>`;
 }
 const quickX = () => canWrite && !(P && (P.replay || P.still));
 function eliminate(n){ if (!n || isOut(n)) return; S.elims.push(n); S.at.x[n] = Date.now(); markOut(n); changed(); }
