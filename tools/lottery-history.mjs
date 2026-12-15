@@ -21,6 +21,10 @@ const read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch
 const str = v => String(v ?? '').trim();
 const color = c => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888');
 
+// Corrections to names as entered in the app, by year and number (owner, 2026-12-15:
+// Chad Gable came out as the "Original" El Grande Americano at the 2026 Rumble).
+const RENAME = { 2026: { 13: 'Original El Grande Americano' } };
+
 // Past seasons, as the lottery app saves them.
 const seasons = [];
 const sdir = path.join(dir, 'seasons');
@@ -32,6 +36,7 @@ for (const f of fs.existsSync(sdir) ? fs.readdirSync(sdir) : []) {
   for (const [n, v] of Object.entries(o.entrants || {})) if (nums[n] !== undefined && str(v)) entrants[+n] = str(v);
   const elims = (o.elims || []).map(Number).filter((n, k, a) => nums[n] !== undefined && a.indexOf(n) === k);
   const order = (o.order || []).map(Number).filter((i, k, a) => Number.isInteger(i) && i >= 0 && i < teams.length && a.indexOf(i) === k);
+  for (const [n, v] of Object.entries(RENAME[+o.year] || {})) if (entrants[n]) entrants[n] = v;
   seasons.push({ year: +o.year, what: str(o.what), teams, nums, entrants, elims, order: order.length === teams.length ? order : [] });
 }
 seasons.sort((a, b) => b.year - a.year);
