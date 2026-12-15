@@ -486,7 +486,7 @@ function leavePractice(){
 // the record of how it went) played back on the board: each entrant counts down and
 // comes in, eliminations happen between them, picks go official, until the winner.
 // Anyone can watch. With recorded times the events come in the order they happened;
-// without them, a wrestler goes out after at least one more entrant has come in.
+// without them, at a real Rumble's pace (ELIM_PACE), keeping the order they went out.
 const RES = {};          // year -> the finished run, from the database (preview viewers)
 const finishedRun = d => { if (!d) return false; const ns = Object.keys(d.nums || {}); const out = new Set((d.elims || []).map(Number));
   return ns.length > 1 && ns.every(n => String((d.entrants || {})[n] || '').trim()) && ns.filter(n => !out.has(+n)).length === 1; };
@@ -495,14 +495,33 @@ function result(year){
   const r = RES[year] || ((window.RUMBLE_RESULTS || {})[year]);
   return finishedRun(r) ? r : null;
 }
+// How many entrants are in when the k-th elimination (of 29) happens, from the two
+// Rumbles recorded with times (2024 and 2026, averaged): a few early ones, most from
+// the teens on, and the last six or seven after #30 is in.
+const ELIM_PACE = [3, 7, 8, 8, 8, 12, 14, 14, 15, 15, 19, 20, 20, 21, 21, 22, 23, 23, 24, 26, 27, 29, 29, 30, 30, 30, 30, 30, 30];
 function replaySteps(r){
   const ns = Object.keys(r.nums).map(Number).sort((a, b) => a - b), elims = r.elims.map(Number), at = r.at || {};
-  const timed = ns.every(n => at.e && at.e[n]) && elims.every(n => at.x && at.x[n]);
-  if (timed) return [...ns.map(n => ({ t: 'e', n, at: +at.e[n] })), ...elims.map(n => ({ t: 'x', n, at: +at.x[n] }))].sort((a, b) => a.at - b.at || (a.t === 'e' ? -1 : 1));
-  const steps = [], idx = n => ns.indexOf(n); let ei = 0;
+  const E = { ...(at.e || {}) }, X = at.x || {};
+  // Times recorded for every elimination: the replay follows them. An entrant whose
+  // time is missing (the first two are often in before recording starts) comes in
+  // just before the next one recorded, and before their own elimination.
+  if (elims.length && elims.every(n => X[n]) && ns.some(n => E[n])) {
+    for (let i = ns.length - 1; i >= 0; i--) {
+      const n = ns[i]; if (E[n]) continue;
+      const next = i + 1 < ns.length ? +E[ns[i + 1]] : Infinity;
+      E[n] = Math.min(next, X[n] ? +X[n] : Infinity) - 1;
+      if (!Number.isFinite(E[n])) E[n] = Math.max(...elims.map(m => +X[m])) + 1;
+    }
+    for (let i = 1; i < ns.length; i++) if (+E[ns[i]] < +E[ns[i - 1]]) E[ns[i]] = +E[ns[i - 1]];
+    return [...ns.map(n => ({ t: 'e', n, at: +E[n] })), ...elims.map(n => ({ t: 'x', n, at: +X[n] }))].sort((a, b) => a.at - b.at || (a.t === 'e' ? -1 : 1));
+  }
+  // No times: keep the order they went out, at a real Rumble's pace (ELIM_PACE),
+  // never before the wrestler has come in.
+  const steps = [], idx = n => ns.indexOf(n), scale = ns.length / 30; let ei = 0, after = 0;
+  const due = k => Math.max(after, idx(elims[k]) + 1, Math.round((ELIM_PACE[Math.round(k * 28 / Math.max(1, elims.length - 1))] || 30) * scale));
   ns.forEach((n, i) => {
     steps.push({ t: 'e', n });
-    while (ei < elims.length && idx(elims[ei]) <= i - 1) steps.push({ t: 'x', n: elims[ei++] });
+    while (ei < elims.length && due(ei) <= i + 1) { after = i + 1; steps.push({ t: 'x', n: elims[ei++] }); }
   });
   while (ei < elims.length) steps.push({ t: 'x', n: elims[ei++] });
   return steps;
