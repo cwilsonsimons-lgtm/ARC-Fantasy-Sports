@@ -57,7 +57,7 @@ window.RECORDS_ART = {
   // viewer straight on, so cutoutsFaceLeft doesn't apply to them. Kittle (4217) wears his lucha mask
   // under the Santa hat (added Dec 10).
   cutoutsXmas: Object.fromEntries(['11563', '11566', '12501', '3163', '4034', '4046', '4217', '4984', '6770',
-    '6804', '7564', '8137', '8138', '8151', '8183', '9221', '9228', '9488', '9509', '9758']
+    '6804', '7564', '7588', '8137', '8138', '8151', '8167', '8183', '9221', '9228', '9488', '9509', '9758']
     .map(function (id) { return [id, 'art/cutouts-xmas/' + id + '.webp']; })),
 
   // Owner caricatures, keyed by Sleeper username.
