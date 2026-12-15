@@ -19,6 +19,7 @@ const RUMBLE_WINS = [
 // only, favorite first). A year not listed has no favorites in practice.
 const PAST_FAVORITES = {
   2025: ['Roman Reigns', 'Jacob Fatu', 'CM Punk', 'John Cena', 'Jey Uso'],
+  2026: ['LA Knight', 'Bron Breakker', 'Cody Rhodes'],
 };
 const FAV_ASOF = 'Sportsbet odds, as reported in fall 2026';
 const FAVORITES = [
