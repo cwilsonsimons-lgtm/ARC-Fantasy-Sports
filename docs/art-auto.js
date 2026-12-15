@@ -340,6 +340,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w14-perfect-vs-median",
+      "season": 2026,
+      "week": 14,
+      "when": "Monday night",
+      "title": "Undefeated vs. the Median",
+      "blurb": "Saquon My Balls never once finished below the median: 14-0 against it, 26-2 overall after a 224.1 on Barzal's Balls. Hubbard 49.5, Smith-Njigba 44.9. The 1 seed is coming.",
+      "image": "art/headlines/2026-w14-perfect-vs-median.webp",
+      "cutout": true,
+      "alt": "Chuba Hubbard and Jaxon Smith-Njigba hold a gold championship belt over their heads."
+    },
+    {
       "key": "2026-w14-best-score-worst-timing",
       "season": 2026,
       "week": 14,
