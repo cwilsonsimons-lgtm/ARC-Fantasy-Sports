@@ -457,7 +457,7 @@ function practice(year){
   TEAMS = se.teams; TOTAL = TEAMS.reduce((t, e) => t + e.balls, 0) || 30;
   S = clean(null); S.cards = { ...P.live.S.cards };
   dbRef = dbRoot ? dbRoot.doc('lottery/practice-' + se.year) : null;
-  editing = false; sel = null; handOpen = false; cdEdit = false; status = ''; seen = drawKey();
+  editing = true; sel = null; handOpen = false; cdEdit = false; status = ''; seen = drawKey();
   const tok = ++pTok; let pFirst = true;
   if (dbRef) dbRef.onSnapshot(snap => {
     if (tok !== pTok || !P || !snap.exists || snap.metadata.hasPendingWrites) { pFirst = false; return; }
@@ -629,7 +629,7 @@ function html(){
       <span class="rb-flow" role="group" aria-label="View"><button type="button" data-view="number" aria-pressed="${view === 'number'}">By number</button><button type="button" data-view="team" aria-pressed="${view === 'team'}">By team</button></span>
       ${own && done < TOTAL && !S.locked ? '<button type="button" class="rbtn gold" data-act="drawnext">Draw next number</button>' : ''}
       ${own && !editing && S.elims.length ? `<button type="button" class="rbtn" data-act="undo" title="Bring back #${S.elims[S.elims.length - 1]} ${esc(entrant(S.elims[S.elims.length - 1]) || '')}">Undo elimination</button>` : ''}
-      ${own ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
+      ${own && !P ? `<button type="button" class="rbtn${editing ? ' gold' : ''}" data-act="edit">${editing ? 'Done editing' : 'Edit lottery'}</button>` : ''}</span></div>
     <p class="srcs rb-stat">${editing ? '' : 'Hover or tap a number to see who has won the Rumble from it. ★ = past wins. '}${done ? `${done} of ${TOTAL} numbers drawn${lastDrawn()} · ${S.elims.length} eliminated${st.winner ? ` · <b>#${st.winner} ${esc(entrant(st.winner) || '')} wins it</b>` : ''}` : `Numbers are drawn at the lottery: ${TEAMS.map(t => `${esc(tname(t))} ${t.balls}`).join(', ')} entries.`}${editing ? ` · Tap a number to set its team, wrestler or elimination.${status ? ` <b>${esc(status)}</b>` : ''}` : ''}${!live && !canWrite && !P ? ' · Last saved copy' : ''}</p>
     ${order()}${tools}${editor()}${board()}
     ${oddsEditor()}${handEditor()}${cardModal()}<div class="rb-tip" id="rb-tip" role="tooltip" hidden></div>`;
