@@ -230,6 +230,12 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .mk .ow img{width:22px;height:22px;object-fit:contain}
 .mk .homer{justify-self:start;font-family:var(--f-head);font-weight:700;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:#B3261E;color:#fff}
 .mk .via{font-size:11px;color:var(--gold);font-weight:600}
+.mk .real{margin-top:5px;padding-top:6px;border-top:1px solid #1B2540;font-size:11px;font-weight:600;color:var(--ink-2);line-height:1.35}
+.mk .real b{font-family:var(--f-head);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3);display:block}
+.mk .real.hit{color:var(--gold)}
+.mgfx{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:#0B1020}
+.mgfx summary{cursor:pointer;padding:10px 12px;font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink)}
+.mgfx img{display:block;width:100%;max-width:720px;height:auto;margin:0 auto 12px;border-radius:6px}
 .rest{margin-top:16px;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
 .rest table{width:100%;border-collapse:collapse;min-width:640px}
 .rest th{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);padding:9px 10px;background:#05070D;text-align:left}
@@ -493,6 +499,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="lottery-history.js"></script>
 <script src="prospects.js"></script>
 <script src="mock-history.js"></script>
+<script src="mock-archive.js"></script>
 <script src="art-auto.js"></script>
 <script src="rumble.js"></script>
 <script src="rumble-past.js"></script>
@@ -677,14 +684,44 @@ function pastCards(y){
   return `<div class="sh"><h2>${y} lottery results</h2><span>${esc(se.what||'Royal Rumble Lottery')}</span></div><div class="pteams">${cards}</div>`;
 }
 
+// Mock drafts Wilson made by hand in past years (mock-archive.js): each pick as drawn,
+// with the team's name then, and where that player really went.
+const ARCH=window.MOCK_ARCHIVE||{}, archAt={};
+function realPick(id){
+  for(const d of (D.drafts||[]).filter(x=>x.kind==='Rookie')){const p=d.picks.find(x=>x.id===id);
+    if(p){const c=(d.columns||[]).find(c=>c.owner===p.owner);return {year:d.year,label:p.label,team:c?c.team:owner(p.owner).team};}}
+  return null;
+}
+function mockArchive(y){
+  const list=ARCH[y]||[]; if(!list.length) return '';
+  const at=archAt[y]??list.length-1, m=list[at], made=new Date(m.date+'T12:00:00'), was=made.getFullYear();
+  const day=made.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const cards=m.picks.map((x,i)=>{const o=owner(x.owner),era=(HAND.eraLogos||{})[`${o.name}:${was}`],s=era||logoSrc(x.owner),r=realPick(x.id);
+    const pic=(HAND.players||{})[x.id]||`https://sleepercdn.com/content/nfl/players/${x.id}.jpg`;
+    const real=!r?'Not drafted in the league yet':r.year!==y?`${r.year} draft, ${r.label} · ${esc(r.team)}`:`${r.label} · ${esc(r.team)}`;
+    return `<article class="mk${i<4?' lot':''}"><div class="mtop"><b>${esc(x.label)}</b><span>${x.unofficial?'Spot unofficial':'Spot set'}</span></div>
+      <div class="pic"><img src="${esc(pic)}" alt="" loading="lazy" onerror="this.remove()"></div>
+      <div class="bd"><div class="pn">${esc(x.name)}</div><div class="ps">${esc(x.pos)} · ${esc(x.school)}</div>
+        <div class="ow">${s?`<img src="${esc(s)}" alt="">`:''}<a href="${teamLink(x.owner)}" style="text-decoration:none">${esc(x.team)}</a></div>
+        <div class="real${r&&r.year===y&&r.label===x.label?' hit':''}"><b>Real draft</b>${real}</div></div></article>`;}).join('');
+  const sel=list.length>1?`<label for="marcsel" style="position:absolute;left:-9999px">Mock draft</label><select id="marcsel" class="mocksel" data-y="${y}">${list.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<option value="${i}"${i===at?' selected':''}>${esc(x.title)} · ${esc(new Date(x.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</option>`).join('')}</select>`
+    :`<span>${esc(m.title)} · ${esc(day)}</span>`;
+  return `<div class="sh" id="marc"><h2>${y} mock drafts</h2>${sel}</div>
+    <p class="srcs" style="margin:-6px 0 12px">Wilson's ${esc(m.title)}, made ${esc(day)}. ${esc(m.note||'')} Teams are named as they were then. "Spot unofficial" picks were marked on the graphic as not yet settled.</p>
+    <div class="mock">${cards}</div>
+    ${m.image?`<details class="mgfx"><summary>The original graphic</summary><img src="${esc(m.image)}" alt="${esc(y+' City Boys Dynasty '+m.title)}" loading="lazy"></details>`:''}`;
+}
+
 let shown=null;
 function render(){
   const y=shown=pageYear(), cur=y===+L.season;
-  app.innerHTML=yearTabs()+`<div id="rumble" class="rumble lead">${RU.html()}</div>`+(cur?`<div id="rumble-more" class="rumble">${RU.moreHtml()}</div>`+bowl()+meet()+current()+mockDraft()+classBoard():`<div id="pastbox">${pastCards(y)}</div>`)+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+  app.innerHTML=yearTabs()+`<div id="rumble" class="rumble lead">${RU.html()}</div>`+(cur?`<div id="rumble-more" class="rumble">${RU.moreHtml()}</div>`+bowl()+meet()+current()+mockDraft()+classBoard():`<div id="pastbox">${pastCards(y)}${mockArchive(y)}</div>`)+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
   RU.bind(document.getElementById('rumble')); const more=document.getElementById('rumble-more'); if(more) RU.bind(more);
 }
 // Mock version picker: blur and redraw once the picker closes (iOS).
 app.addEventListener('change',e=>{
+  if(e.target.id==='marcsel'){const y=+e.target.dataset.y,v=+e.target.value;e.target.blur();
+    setTimeout(()=>{archAt[y]=v;const s=document.getElementById('marc'),top=s?s.getBoundingClientRect().top:0;render();const s2=document.getElementById('marc');if(s2)scrollBy(0,s2.getBoundingClientRect().top-top);},0);return;}
   if(e.target.id!=='mocksel') return;
   const v=+e.target.value; e.target.blur();
   setTimeout(()=>{mockAt=v===MOCKS.length-1?null:v;const s=document.getElementById('mock'),top=s?s.getBoundingClientRect().top:0;render();const s2=document.getElementById('mock');if(s2)scrollBy(0,s2.getBoundingClientRect().top-top);},0);
