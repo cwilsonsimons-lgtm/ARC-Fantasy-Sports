@@ -165,18 +165,22 @@ function hideTip(){ const tip = document.getElementById('rb-tip'); if (tip) tip.
 const wlink = name => `<span class="wlink" data-wr="${esc(name)}" tabindex="0" role="button">${esc(name)}</span>`;
 
 // ---------- saving ----------
+let pendingSave = null;   // a save still waiting out its short delay
+const flushSave = () => { if (pendingSave) pendingSave(); };
 function changed(){
   if (P && P.replay) return;   // a replay is read-only
   S.updated = new Date().toISOString();
   onChange();
   if (!dbRef || !canWrite) return;
   status = 'Saving…'; clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
+  const ref = dbRef;
+  saveTimer = setTimeout(pendingSave = () => {
+    clearTimeout(saveTimer); pendingSave = null;
     const body = JSON.parse(JSON.stringify(S));
     // A practice run carries its teams' names and logos, so the ticker on the other pages can show it.
     if (P) body.teams = Object.fromEntries(TEAMS.map(t => [t.owner, { name: tname(t), logo: tlogo(t) }]));
     body.favs = fxFavs();   // so the ticker knows the favorites
-    saving = saving.then(() => dbRef.set(body)).then(() => { status = 'Saved'; onChange(); },
+    saving = saving.then(() => ref.set(body)).then(() => { status = 'Saved'; onChange(); },
       e => { status = e && e.code === 'invalid_argument' ? 'Only the site owner can save changes.' : 'Not saved. Try again in a moment.'; if (e && e.code === 'invalid_argument') canWrite = false; onChange(); });
   }, 350);
 }
@@ -455,6 +459,7 @@ function withLive(fn){
   try { return fn(); } finally { P.live.S = S; [S, TEAMS, TOTAL] = keep; }
 }
 function practice(year){
+  flushSave();   // a run's last taps are saved before the board changes
   const se = PRACTICE.find(x => x.year === +year); if (!se || !canWrite) return;
   if (P && P.replay) { clearTimeout(P.replay.timer); P.replay = null; }
   closeDraw(); hideTip();
@@ -474,6 +479,7 @@ function practice(year){
   onChange();
 }
 function leavePractice(){
+  flushSave();   // a run's last taps are saved before the board changes
   if (!P) return;
   if (P.replay) { clearTimeout(P.replay.timer); P.replay = null; }
   pTok++; closeDraw(); hideTip(); resetFx();
@@ -495,7 +501,8 @@ const finishedRun = d => { if (!d) return false; const ns = Object.keys(d.nums |
 // number -> the last number in when they went out) live in the saved copy and apply
 // to the database's run too.
 function result(year){
-  const saved = (window.RUMBLE_RESULTS || {})[year], r = RES[year] || saved;
+  // While a year is being re-recorded (the database's run unfinished), the saved copy stands.
+  const saved = (window.RUMBLE_RESULTS || {})[year], r = finishedRun(RES[year]) ? RES[year] : saved;
   return finishedRun(r) ? (saved && saved.after && r !== saved ? { ...r, after: saved.after } : r) : null;
 }
 // How many entrants are in when the k-th elimination (of 29) happens, from the two
@@ -554,6 +561,7 @@ function replay(year, atEnd){
 // A past year on the board: its finished run (ready to replay), else the numbers and
 // wrestlers as saved, with the real draft order (no eliminations were recorded).
 function showYear(year){
+  flushSave();   // a run's last taps are saved before the board changes
   year = +year;
   if (!PRACTICE.some(x => x.year === year)) { leavePractice(); return; }
   if (result(year)) { replay(year, true); return; }
@@ -640,10 +648,20 @@ function practiceBar(){
   if (!canWrite || (P && P.replay)) return '';
   return '';
 }
+// Recording a past year while rewatching it: the wrestlers are known already, so one tap
+// brings in the next number and the X on a wrestler puts them out. The replay plays
+// these back in the order they were tapped.
+const knownNames = () => { const r = result(P.year); return { ...(P.se.entrants || {}), ...((r && r.entrants) || {}) }; };
+const nextIn = () => { const names = knownNames(); return Object.keys(S.nums).map(Number).sort((a, b) => a - b).find(n => !S.entrants[n] && String(names[n] || '').trim()); };
+const lastIn = () => { let best = null; for (const [n, t] of Object.entries(S.at.e)) if (S.entrants[n] && !isOut(+n) && (!best || t > S.at.e[best])) best = n; return best && +best; };
 function practiceBanner(){
   if (!P || P.replay) return '';
   const st = standings(), real = P.se.order, done = st.picks.every(Boolean), same = done && st.picks.every((k, i) => k === real[i]);
-  return `<div class="rb-prac"><b>Recording · ${P.year} ${esc(P.se.what)}</b><span>Enter it as you rewatch it. Once it's finished, it's this year's result and replay. Nothing here touches the real ${esc(L.season)} lottery.</span>
+  const nx = nextIn(), li = lastIn(), started = Object.keys(S.entrants).length || S.elims.length;
+  return `<div class="rb-prac"><b>Recording · ${P.year} ${esc(P.se.what)}</b><span>Rewatch it and tap as it happens: the next entrant when they come out, the X on a wrestler when they're eliminated. Only the order counts, not the timing. Once it's finished, it's this year's result and replay. Nothing here touches the real ${esc(L.season)} lottery.</span>
+    ${nx ? `<button type="button" class="rbtn gold" data-act="pnext">Next in: #${nx} ${esc(knownNames()[nx])}</button>` : ''}
+    ${li ? `<button type="button" class="rbtn" data-act="punent" title="Take #${li} back out of the ring">Undo entry #${li}</button>` : ''}
+    ${started ? `<button type="button" class="rbtn" data-act="predo">Start the order over</button>` : ''}
     <button type="button" class="rbtn" data-act="preal"${S.locked ? ' disabled' : ''}>Use the real ${P.year} numbers</button>
     <button type="button" class="rbtn gold" data-act="pdone">Done recording</button></div>
     <p class="rb-real">Real ${P.year} draft order: ${real.map((k, i) => `<b>${ordn(i + 1)}</b> ${esc(tname(team(k)))}`).join(' · ')}${done ? ` · <span class="${same ? 'ok' : 'no'}">${same ? 'Your Rumble matches it.' : "Your Rumble doesn't match it."}</span>` : ''}</p>`;
@@ -782,7 +800,10 @@ function onClick(e){
   if (act === 'edit') { editing = !editing; sel = null; onChange(); }
   else if (act === 'pleave') leavePractice();
   else if (act === 'pdone') showYear(P.year);
-  else if (act === 'preal') { if (!P || S.locked) return; S.nums = { ...P.se.nums }; S.entrants = {}; S.elims = []; S.draws = []; sel = null; closeDraw(); seen = drawKey(); changed(); }
+  else if (act === 'pnext') { const n = nextIn(); if (!n) return; S.entrants[n] = String(knownNames()[n]).trim(); S.at.e[n] = Date.now(); changed(); }   // no countdown: the X is ready at once
+  else if (act === 'punent') { const n = lastIn(); if (!n) return; delete S.entrants[n]; delete S.at.e[n]; for (const m of [entering, entered]) delete m[n]; changed(); }
+  else if (act === 'predo') confirmTwice(a, act, () => { saveBackup(); S.entrants = {}; S.elims = []; S.at = { e: {}, x: {} }; sel = null; resetFx(); changed(); });
+  else if (act === 'preal') { if (!P || S.locked) return; S.nums = { ...P.se.nums }; S.entrants = {}; S.elims = []; S.at = { e: {}, x: {} }; S.draws = []; sel = null; closeDraw(); seen = drawKey(); changed(); }
   else if (act === 'auto') setAuto(!auto);
   else if (act === 'cdset') { cdEdit = true; onChange(); const f = document.getElementById('rb-when'); f && f.focus(); }
   else if (act === 'cdcancel') { cdEdit = false; onChange(); }
