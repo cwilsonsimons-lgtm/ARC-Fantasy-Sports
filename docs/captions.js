@@ -1,18 +1,16 @@
 // Matchup captions, one per team, written each Thursday (see .claude/skills/matchups/SKILL.md).
 window.MATCHUP_CAPTIONS = {
  "season": 2026,
- "week": 14,
- "written": "2026-12-10T17:53:12.824Z",
+ "week": 15,
+ "written": "2026-12-16T08:20:13.274Z",
  "teams": {
-  "883771051753209856": "Dropped 207.8 last week, the league's top score. Still not officially in.",
-  "618275434819313664": "Lost by 38.28 last week. McCaffrey has gone up three weeks in a row.",
-  "1046897735623884800": "Ended Saquon's ten-game streak by 1.47. Gibbs leads all backs with 413.1.",
-  "1046878009501872128": "0-6 in the last 3 weeks, median games included. Bijan can't pull it alone.",
-  "1035241247805460480": "5-1 in the last 3 weeks, and C.J. Stroud is QB5 with 299.3 points.",
-  "618149133118693376": "Lost by 2.45 last week while George Pickens slid from 43.8 to 4.8 in a month.",
-  "618149388669235200": "24-2 with the wins record in hand. Burrow still handed them 9.2 last week.",
-  "618148744239599616": "Jayden Daniels scored 0.4 last week. 1-5 in the last 3 weeks.",
-  "618158914759929856": "Won by 2.45 last week. Josh Allen bounced from 5.5 to 29.7.",
-  "617444516428853248": "Purdy put up 37.3 as they beat the Longhorns by 29.2 last week."
+  "618158914759929856": "5-0 all-time against Romosexual, but lost to Klondike Mike by 54.03 last week.",
+  "883771051753209856": "0-5 all-time against Twin bowers. Bryce Young hasn't scored lower in five straight.",
+  "1035241247805460480": "Won by 60.98 last week with Justin Herbert's 42.58 sitting on the bench.",
+  "618275434819313664": "Beat Romosexual by 13.1 with Sam Darnold's 39.36 on the bench. 3-3 against Brady Bunch.",
+  "617444516428853248": "Three straight wins and 5-1 over the last 3 weeks. Missed the Play-in anyway.",
+  "618148744239599616": "Benched Cam Ward three weeks straight while he scored 30.42, 30.1 and 28.54.",
+  "1046878009501872128": "Beat Dakyard by 2.88 last week with Anthony Richardson's 36.5 on the bench.",
+  "618149133118693376": "0-6 in the last 3 weeks. Kenneth Walker and Caleb Williams are both on cold streaks."
  }
 };
