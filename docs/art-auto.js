@@ -96,6 +96,7 @@ window.RECORDS_ART_AUTO = {
     "7594": "art/players/7594.webp",
     "7600": "art/players/7600.webp",
     "7611": "art/players/7611.webp",
+    "7694": "art/players/7694.webp",
     "8110": "art/players/8110.webp",
     "8111": "art/players/8111.webp",
     "8112": "art/players/8112.webp",
@@ -308,7 +309,8 @@ window.RECORDS_ART_AUTO = {
     "13420": "art/players/13420.webp",
     "13421": "art/players/13421.webp",
     "13424": "art/players/13424.webp",
-    "7694": "art/players/7694.webp"
+    "13297": "art/players/13297.webp",
+    "13670": "art/players/13670.webp"
   },
   "cutouts": {
     "1373": "art/cutouts/1373.webp",
@@ -334,6 +336,7 @@ window.RECORDS_ART_AUTO = {
     "9488": "art/cutouts/9488.webp",
     "9509": "art/cutouts/9509.webp",
     "9758": "art/cutouts/9758.webp",
+    "11560": "art/cutouts/11560.webp",
     "11563": "art/cutouts/11563.webp",
     "11566": "art/cutouts/11566.webp",
     "11604": "art/cutouts/11604.webp",

@@ -59,6 +59,8 @@ window.RECORDS_ARTICLES = {
   ]
  },
  "2026-w14": {
+  "season": 2026,
+  "week": 14,
   "posted": "2026-12-09",
   "kicker": "Week 13 recap",
   "title": "The Streak Dies, the Record Falls, and One Chair Is Left",

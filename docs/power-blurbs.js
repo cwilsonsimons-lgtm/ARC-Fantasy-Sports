@@ -155,5 +155,17 @@ window.RECORDS_POWER_BLURBS = {
   "618149133118693376": "139.6 points per game and a 9-17 record leave little margin for error. The last three have been rough, and losing to Twin bowers didn’t help.",
   "618148744239599616": "134.9 points per game and a 6-20 record are bottom-tier stuff. The last three have been patchy, and getting buried by Romosexual only adds to the misery.",
   "1046878009501872128": "135.4 points per game isn’t enough to offset a 9-17 record and a three-game skid. The last-three average has cratered to 105.3, which explains the basement."
+ },
+ "2026-w14": {
+  "618149388669235200": "Sitting atop the mountain with a 26-2 record and a league-best 203.4 points per game, they’re doing damage at both the season and weekly levels. The latest 224.1-point explosion barely looked fair.",
+  "1046897735623884800": "A 21-7 record and 187.1 points per game keep them in the title chase, even if the last three have been a little uneven. They were edged in a shootout this week, but the résumé still screams contender.",
+  "1035241247805460480": "At 19-9 with 177.9 points per game, they’ve been steady all year and are still piling up wins. A 174.3-point showing this week was another reminder they can beat you comfortably.",
+  "618158914759929856": "The 16-12 record says good-not-great, but 163.5 points per game keeps them in the upper tier. The recent dip in form hurts, especially after getting flattened by Klondike Mike.",
+  "883771051753209856": "A 12-16 record is not pretty, but 153.2 points per game shows there’s enough firepower to hang around. The recent stretch has been mixed, and another loss keeps the ceiling in check.",
+  "617444516428853248": "The record is still just 10-18, but three straight wins and 191.6 this week suggest the slump may be over. The scoring pace is climbing fast enough to scare somebody.",
+  "618275434819313664": "A 11-17 record and 149.4 points per game put them in the middle of the mess, but they’re trending the right way lately. Beating Romosexual helps, even if the season ledger is still ugly.",
+  "1046878009501872128": "A 10-18 record doesn’t inspire much faith, but 136.1 points per game and a win over Dakyard Football give them some credibility. They’re still fighting, even if the overall numbers are modest.",
+  "618149133118693376": "The 9-19 record and 137.8 points per game tell the story: too little, too late, too often. Three straight losses and a rough week keep them buried in the standings.",
+  "618148744239599616": "With a 6-22 record and 132.2 points per game, the season has gone sideways in a hurry. The latest loss to Saquon My Balls was another reminder this has been a rough ride."
  }
 };
