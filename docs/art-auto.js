@@ -281,6 +281,7 @@ window.RECORDS_ART_AUTO = {
     "13293": "art/players/13293.webp",
     "13294": "art/players/13294.webp",
     "13296": "art/players/13296.webp",
+    "13297": "art/players/13297.webp",
     "13298": "art/players/13298.webp",
     "13301": "art/players/13301.webp",
     "13303": "art/players/13303.webp",
@@ -309,7 +310,6 @@ window.RECORDS_ART_AUTO = {
     "13420": "art/players/13420.webp",
     "13421": "art/players/13421.webp",
     "13424": "art/players/13424.webp",
-    "13297": "art/players/13297.webp",
     "13670": "art/players/13670.webp"
   },
   "cutouts": {
@@ -343,6 +343,17 @@ window.RECORDS_ART_AUTO = {
     "12501": "art/cutouts/12501.webp"
   },
   "headlines": [
+    {
+      "key": "2026-w15-bucky-might-be-done",
+      "season": 2026,
+      "week": 15,
+      "when": "Play-in week",
+      "title": "Bucky Irving Might Be Done",
+      "blurb": "Brady Bunch's 4.07 steal might have played his last snap: 273.4 points this season, third on the roster. Life without Bucky starts now, in the Play-in against 4th and Downers.",
+      "image": "art/headlines/2026-w15-bucky-might-be-done.webp",
+      "cutout": true,
+      "alt": "Bucky Irving gives a two-finger salute as he walks off with his helmet and a gold trophy."
+    },
     {
       "key": "2026-w14-perfect-vs-median",
       "season": 2026,
