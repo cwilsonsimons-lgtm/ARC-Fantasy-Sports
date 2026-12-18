@@ -344,6 +344,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w15-mccaffrey-evens-odds",
+      "season": 2026,
+      "week": 15,
+      "when": "Thursday night",
+      "title": "McCaffrey Evens the Odds",
+      "blurb": "Christian McCaffrey has 31.2 with Thursday night still going. 4th and Downers lead Brady Bunch 40.2-0 and went from a 20% shot at the Play-in upset to 47%.",
+      "image": "art/headlines/2026-w15-mccaffrey-evens-odds.webp",
+      "cutout": true,
+      "alt": "Christian McCaffrey steps on a gold balance scale to even it out, pointing at the viewer."
+    },
+    {
       "key": "2026-w15-bucky-might-be-done",
       "season": 2026,
       "week": 15,
