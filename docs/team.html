@@ -296,6 +296,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 @media (min-width:641px) and (max-width:1000px){nav a{padding:8px 5px;font-size:11px;letter-spacing:.3px}nav{gap:0}}
 @keyframes tick{0%{color:#8CE04A}100%{color:inherit}}
 .tick{animation:tick 1.6s ease-out}
+#report{scroll-margin-top:84px}
 </style>
 </head>
 <body>
@@ -436,7 +437,7 @@ function seasonReport(T){
   const g=(k,w,bad)=>w?`<a class="rec${bad?' bad':''}" href="${gameLink({season:r.season,week:w.week},T.owner)}"><div class="k">${k}</div><b class="num">${f1(w.pts)}</b><span>Week ${w.week} · ${w.res==='W'?'beat':'lost to'} ${esc(w.oppTeam)} ${f1(w.pts)}–${f1(w.opp)}</span></a>`:'';
   const p=(k,x,v,sub,bad)=>x?`<div class="rec${bad?' bad':''}"><div class="k">${k}</div><b class="nm">${esc(x)}</b><span>${v}${sub?' · '+sub:''}</span></div>`:'';
   const c=r.worstCall;
-  return `<div class="ribbon"><h2>${r.season} season report</h2></div><div class="panel">
+  return `<div class="ribbon" id="report"><h2>${r.season} season report</h2></div><div class="panel">
     <div class="sr-fin">${r.finish==='Champion'?'★ ':''}${esc(r.finish)}</div><h3 class="sr-t">${esc(r.title)}</h3>
     <div class="sr-tiles"><div><b class="num">${esc(r.record)}</b><span>Record</span>${r.h2h?`<i>${esc(r.h2h)} head to head · ${esc(r.median)} vs median</i>`:''}</div>
       <div><b class="num">${f1(r.pf)}</b><span>Points for</span><i>${ord(r.pfRank)} of ${r.teams}</i></div>
@@ -539,12 +540,13 @@ document.addEventListener('click',e=>{
   const th=e.target.closest('.ever th[data-sort]'), mb=e.target.closest('#evermore');
   if(!th&&!mb) return;
   if(th) everSort.k=th.dataset.sort; else everSort.all=!everSort.all;
-  const key=decodeURIComponent(location.hash.slice(1)).split('~t')[0].toLowerCase(), id=byName[key]||key, T=D.teams[id];
+  const key=decodeURIComponent(location.hash.slice(1)).replace(/~report$/i,'').split('~t')[0].toLowerCase(), id=byName[key]||key, T=D.teams[id];
   if(T) document.getElementById('everbox').innerHTML=everTable(T);
 });
 
 function render(){
-  const [rawKey,tradeId]=decodeURIComponent(location.hash.slice(1)).split('~t');
+  const raw=decodeURIComponent(location.hash.slice(1)), toReport=/~report$/i.test(raw);
+  const [rawKey,tradeId]=raw.replace(/~report$/i,'').split('~t');
   const key=rawKey.toLowerCase();
   const id=byName[key]||(D.teams[key]?key:null);
   const T=id&&D.teams[id];
@@ -553,7 +555,8 @@ function render(){
   const sel=document.getElementById('teamsel'); if(sel) sel.addEventListener('change',()=>{const v=sel.value;sel.blur();setTimeout(()=>{location.hash=v;});});
   if(tradeId&&!tradesAll){const at=document.getElementById('alltrades');if(at&&at.querySelector('#t'+CSS.escape(tradeId))){tradesAll=true;at.hidden=false;const mb=document.getElementById('tradesmore');if(mb)mb.textContent='Hide the rest';}}
   const land=tradeId&&document.getElementById('t'+tradeId);
-  if(land){land.classList.add('landed');land.scrollIntoView({block:'center'});}else window.scrollTo(0,0);
+  const rep=toReport&&document.getElementById('report');
+  if(land){land.classList.add('landed');land.scrollIntoView({block:'center'});}else if(rep)rep.scrollIntoView({block:'start'});else window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',()=>{if(!/^#p\d/.test(location.hash))render();});
 render();

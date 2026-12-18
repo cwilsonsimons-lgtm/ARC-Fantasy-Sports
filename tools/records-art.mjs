@@ -388,7 +388,8 @@ async function weekBlurbs(season, W, key) {
     const last = g ? `${g.won ? 'beat' : 'lost to'} ${team(g.oppOwner)} ${g.pts}-${g.opp}` : '';
     const mv = p.prev == null ? 'new' : p.prev > p.rank ? `moved UP ${p.prev - p.rank} from ${p.prev}` : p.prev < p.rank ? `moved DOWN ${p.rank - p.prev} from ${p.prev}` : `stayed at ${p.rank}`;
     return { rank: p.rank, movement_since_last_week: mv, team: p.team, owner: o(p.owner), record_counting_median_games: `${p.w}-${p.l}`, points_per_game: p.ppg,
-      points_per_game_rank: p.ppgR, last_3_avg: p.last3, last_3_rank: p.l3R, record_rank: p.wpR, last_3_results: p.strip, this_week: last };
+      points_per_game_rank: p.ppgR, last_3_avg: p.last3, last_3_rank: p.l3R, record_rank: p.wpR, last_3_results: p.strip, this_week: last,
+      ...(p.out ? { season_over: 'missed the playoffs' } : {}) };
   });
   process.stdout.write(`Writing week ${W.week} power ranking blurbs… `);
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -398,6 +399,7 @@ async function weekBlurbs(season, W, key) {
         'Use ONLY the facts given; never invent stats, players or results. Round points to one decimal. No profanity beyond the team names themselves.' },
       { role: 'user', content: 'Power rankings facts (rank 1 is best):\n' + JSON.stringify(facts, null, 1) +
         `\n\nThese are the rankings after week ${W.week} of ${season}; write as of then. Do not mention rank numbers or whether a team moved up or down; the page shows that. Say why they sit where they do: how they've scored, how they've played lately and their record.` +
+        ' A team marked season_over missed the playoffs: say its season is over. Never tell any team to tank or rebuild.' +
         '\nReturn JSON {"blurbs": {"<team name exactly as given>": "<one or two sentences, under 35 words>"}} with one blurb for every team.' },
     ] }),
   });

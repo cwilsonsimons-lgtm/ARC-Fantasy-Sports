@@ -1146,6 +1146,7 @@ lineupIQ();
 // record with the median game (30%), each scaled 0-1 across the league. Last
 // week's ranks come from the same formula through the week before.
 function powerRankings() {
+  const pws = cur.league.settings.playoff_week_start || 15, nPO = cur.league.settings.playoff_teams || 6;
   const reg = games.filter(g => g.season === curSeason && g.kind === 'Regular');
   const weeksPlayed = [...new Set(reg.map(g => g.week))].sort((a, b) => a - b);
   const rank = upTo => {
@@ -1165,7 +1166,11 @@ function powerRankings() {
     rows.forEach(r => (r.score = 0.4 * r.ppgN + 0.3 * r.l3N + 0.3 * r.wpN));
     // Where each team stands on each part of the formula, for the "why" line.
     for (const k of ['ppg', 'l3', 'wp']) [...rows].sort((a, b) => b[k] - a[k]).forEach((r, i) => (r[k + 'R'] = i + 1));
-    return rows.sort((a, b) => b.score - a.score).map((r, i) => ({ ...r, rank: i + 1 }));
+    // Once the regular season is over, a team that missed the playoffs is done: it
+    // ranks below every team still playing, however well it scored.
+    const done = upTo >= pws - 1;
+    rows.forEach(r => (r.out = done && (data.teams[r.owner]?.seed || 0) > nPO));
+    return rows.sort((a, b) => (a.out - b.out) || (b.score - a.score)).map((r, i) => ({ ...r, rank: i + 1 }));
   };
   const last = weeksPlayed[weeksPlayed.length - 1], now = rank(last), prev = weeksPlayed.length > 1 ? rank(weeksPlayed[weeksPlayed.length - 2]) : [];
   // Every week's rankings, saved so the page can show any week and why.
@@ -1175,13 +1180,13 @@ function powerRankings() {
     const cur_ = rank(wk);
     weeks.push({ week: wk, list: cur_.map(r => ({ owner: r.owner, team: data.teams[r.owner]?.team, rank: r.rank,
       prev: before.find(x => x.owner === r.owner)?.rank ?? null, score: r2(r.score * 100), ppg: r2(r.ppg), last3: r2(r.l3),
-      w: r.w, l: r.l, strip: r.strip, ppgR: r.ppgR, l3R: r.l3R, wpR: r.wpR, last: r.last })) });
+      w: r.w, l: r.l, strip: r.strip, ppgR: r.ppgR, l3R: r.l3R, wpR: r.wpR, last: r.last, out: r.out || undefined })) });
     before = cur_;
   }
   return { season: curSeason, week: last, weeks, list: now.map(r => {
     const t = data.teams[r.owner], p = prev.find(x => x.owner === r.owner);
     return { owner: r.owner, team: t?.team, rank: r.rank, prev: p ? p.rank : null, score: r2(r.score * 100), ppg: r2(r.ppg), last3: r2(r.l3),
-      w: t?.w, l: t?.l, seed: t?.seed, strip: (t?.strip || []).slice(-3).map(x => x.res).join('') };
+      w: t?.w, l: t?.l, seed: t?.seed, strip: (t?.strip || []).slice(-3).map(x => x.res).join(''), out: r.out || undefined };
   }) };
 }
 data.power = powerRankings();

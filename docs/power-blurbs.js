@@ -157,15 +157,15 @@ window.RECORDS_POWER_BLURBS = {
   "1046878009501872128": "135.4 points per game isn’t enough to offset a 9-17 record and a three-game skid. The last-three average has cratered to 105.3, which explains the basement."
  },
  "2026-w14": {
-  "618149388669235200": "Sitting atop the mountain with a 26-2 record and a league-best 203.4 points per game, they’re doing damage at both the season and weekly levels. The latest 224.1-point explosion barely looked fair.",
-  "1046897735623884800": "A 21-7 record and 187.1 points per game keep them in the title chase, even if the last three have been a little uneven. They were edged in a shootout this week, but the résumé still screams contender.",
-  "1035241247805460480": "At 19-9 with 177.9 points per game, they’ve been steady all year and are still piling up wins. A 174.3-point showing this week was another reminder they can beat you comfortably.",
-  "618158914759929856": "The 16-12 record says good-not-great, but 163.5 points per game keeps them in the upper tier. The recent dip in form hurts, especially after getting flattened by Klondike Mike.",
-  "883771051753209856": "A 12-16 record is not pretty, but 153.2 points per game shows there’s enough firepower to hang around. The recent stretch has been mixed, and another loss keeps the ceiling in check.",
-  "617444516428853248": "The record is still just 10-18, but three straight wins and 191.6 this week suggest the slump may be over. The scoring pace is climbing fast enough to scare somebody.",
-  "618275434819313664": "A 11-17 record and 149.4 points per game put them in the middle of the mess, but they’re trending the right way lately. Beating Romosexual helps, even if the season ledger is still ugly.",
-  "1046878009501872128": "A 10-18 record doesn’t inspire much faith, but 136.1 points per game and a win over Dakyard Football give them some credibility. They’re still fighting, even if the overall numbers are modest.",
-  "618149133118693376": "The 9-19 record and 137.8 points per game tell the story: too little, too late, too often. Three straight losses and a rough week keep them buried in the standings.",
-  "618148744239599616": "With a 6-22 record and 132.2 points per game, the season has gone sideways in a hurry. The latest loss to Saquon My Balls was another reminder this has been a rough ride."
+  "618149388669235200": "26-2, a league-best 203.4 points per week and 14-0 against the median. The 1 seed sits out the Play-in with a bye while everyone else fights.",
+  "1046897735623884800": "21-7 and 187.1 points per week earned the 2 seed and a bye. Losing the finale to the Longhorns by 2.9 stings, but the week off is theirs.",
+  "1035241247805460480": "19-9 with 177.9 points per week and wins in two of the last three. The 3 seed opens the Play-in against 4th and Downers.",
+  "618158914759929856": "The 4 seed at 16-12, but the last three averaged just 145.7, capped by a 54-point loss to Klondike Mike. Next up is Romosexual, a team they're 5-0 against.",
+  "883771051753209856": "12-16, but 168.4 points per week over the last three is the fourth-best stretch in the league. Justin Jefferson's 45.2 in week 13 all but locked up the 5 seed.",
+  "618275434819313664": "1-9 after week 5, 11-17 now and the 6 seed by one game. A 180.1 on Romosexual in the finale sealed it. Brady Bunch is next.",
+  "617444516428853248": "Season over. Three straight wins and a 191.6 on Twin bowers in the finale, one game short of the 6 seed. The fourth-best roster by max points never found its lineup.",
+  "1046878009501872128": "Season over at 10-18. They averaged 128.2 over the last three, but went out knocking off the 2 seed by 2.9.",
+  "618149133118693376": "Season over at 9-19. Lost all six games over the last three weeks while averaging 117.6, the lowest in the league over that stretch.",
+  "618148744239599616": "Season over at 6-22, last in the league. Benching Cam Ward three weeks straight while he scored 30.4, 30.1 and 28.5 says plenty."
  }
 };
