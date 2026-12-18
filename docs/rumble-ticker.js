@@ -87,6 +87,12 @@ const css = `
 #rb-ticker .tk-e img{width:24px;height:24px;object-fit:contain}
 #rb-ticker .tk-e .tk-tf{color:var(--ink-2,#9AA6BA)}
 #rb-ticker .tk-e.out{filter:grayscale(1);opacity:.5}
+/* The wrestler's head in front of the team logo, the way the board shows them. */
+#rb-tk .tk-pl{position:relative;display:inline-flex;align-items:center;flex:none;padding-right:18px}
+#rb-tk .tk-pl .tk-hd{position:absolute;right:0;bottom:-3px;width:30px;height:30px;border-radius:50%;background-color:#0B1020;background-repeat:no-repeat;border:2px solid #05070D;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+#rb-ticker .tk-e .tk-pl .tk-hd{width:27px;height:27px;bottom:-4px}
+#rb-tk .tk-box .tk-pl{padding-right:24px} #rb-tk .tk-box .tk-pl .tk-hd{width:40px;height:40px;bottom:-6px}
+#rb-tk .tk-x .tk-pl .tk-hd{filter:grayscale(1)}
 #rb-ticker .tk-d{display:inline-block;width:2px;height:20px;margin:0 14px;background:#E0322B;border-radius:1px}
 @keyframes tkcrawl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 #rb-tk .tk-close{position:absolute;right:0;bottom:0;z-index:2;width:38px;height:42px;border:0;border-left:1px solid #1F2A40;background:#05070D;color:var(--ink-2,#9AA6BA);font:400 26px/1 system-ui,sans-serif;cursor:pointer;pointer-events:auto}
@@ -98,7 +104,7 @@ body.has-ticker{padding-bottom:104px}
   #rb-ticker{height:38px;font-size:13px}#rb-ticker .tk-l{padding:0 10px;font-size:11px;letter-spacing:1px}#rb-ticker .tk-e img{width:21px;height:21px}
   #rb-tk .tk-row{gap:6px;padding:0 6px 6px;flex-wrap:wrap-reverse}#rb-tk .tk-lt{display:none}#rb-tk .tk-sh{display:inline}
   #rb-tk .tk-box{flex:0 1 auto;max-width:none;height:46px;gap:6px;padding-right:8px}
-  #rb-tk .tk-box b{font-size:15px}#rb-tk .tk-box img{width:26px;height:26px}#rb-tk .tk-tag{padding:0 7px;font-size:10px;letter-spacing:.8px}
+  #rb-tk .tk-box b{font-size:15px}#rb-tk .tk-box img{width:26px;height:26px}#rb-tk .tk-box .tk-pl .tk-hd{width:34px;height:34px;bottom:-4px}#rb-ticker .tk-e .tk-pl .tk-hd{width:24px;height:24px}#rb-tk .tk-pl{padding-right:15px}#rb-tk .tk-tag{padding:0 7px;font-size:10px;letter-spacing:.8px}
   #rb-tk .tk-box .tk-tm{display:none}
   #rb-ticker .tk-o{gap:4px;padding:0 6px}#rb-ticker .tk-ol,#rb-ticker .tk-os.empty{display:none}#rb-ticker .tk-os img{width:20px;height:20px}
   #rb-tk .tk-close{width:34px;height:38px;font-size:24px}#rb-ticker{padding-right:34px}
@@ -195,11 +201,40 @@ function update(src, label, st, name, logo, keep){
 }
 function clear(){ cur = null; prev = null; queue.length = 0; reveal = null; elimPop = null; render(); }
 
+// ---------- wrestler photos ----------
+// The same pictures as the Rumble board: a past year's run shows each wrestler as they
+// looked that year (rumble-past.js), otherwise the cartoon portrait or the head of the
+// WWE render (rumble.js). Both are loaded only once the ticker has something to show.
+let photosAsked = false;
+function loadPhotos(){
+  if (photosAsked) return; photosAsked = true;
+  for (const f of ['rumble.js', 'rumble-past.js']) {
+    if ((f === 'rumble.js' && window.RUMBLE) || (f === 'rumble-past.js' && window.RUMBLE_PAST)) continue;
+    const sc = document.createElement('script'); sc.src = f; sc.async = true; sc.onload = () => { if (cur) render(); }; document.head.appendChild(sc);
+  }
+}
+function headOf(st, w){
+  const k = norm(w), P = window.RUMBLE_PAST, R = window.RUMBLE;
+  const past = P && P.years && P.years[st.season] && Object.entries(P.years[st.season]).find(([n]) => norm(n) === k);
+  if (past) { const i = past[1][0], c = P.cols, r = P.rows;
+    return `background-image:url('${P.src}');background-size:${c * 100}% ${r * 100}%;background-position:${c > 1 ? (i % c) / (c - 1) * 100 : 0}% ${r > 1 ? Math.floor(i / c) / (r - 1) * 100 : 0}%`; }
+  if (!R) return '';
+  const pt = Object.entries(R.portraits || {}).find(([n]) => norm(n) === k);
+  if (pt) return `background-image:url('${pt[1]}');background-size:cover;background-position:center top`;
+  const S = R.renderSheet, names = Object.keys(R.renders || {}), i = names.findIndex(n => norm(n) === k);
+  if (!S || i < 0) return '';
+  const h = S.heads && S.heads[R.renders[names[i]]], [cw, ch] = S.cell || [330, 270];
+  if (!h) return '';
+  // Scaled in percent so the same cut fits any box size.
+  const W = S.cols * cw, H = S.rows * ch, x = (i % S.cols) * cw + h[0], y = Math.floor(i / S.cols) * ch + h[1];
+  return `background-image:url('${S.src}');background-size:${(W / h[2] * 100).toFixed(2)}% ${(H / h[2] * 100).toFixed(2)}%;background-position:${(x / (W - h[2]) * 100).toFixed(3)}% ${(y / (H - h[2]) * 100).toFixed(3)}%`;
+}
+
 // ---------- drawing ----------
 function addCss(){ if (document.getElementById('rb-ticker-css')) return; const s = document.createElement('style'); s.id = 'rb-ticker-css'; s.textContent = css; document.head.appendChild(s); }
 function root(){
   let el = document.getElementById('rb-tk'); if (el) return el;
-  addCss();
+  addCss(); loadPhotos();
   el = document.createElement('div'); el.id = 'rb-tk';
   el.innerHTML = `<div class="tk-row"><a class="tk-box tk-next" href="${HREF}" hidden></a><a class="tk-box tk-x" href="${HREF}" hidden></a></div>
     <a id="rb-ticker" href="${HREF}" aria-label="Royal Rumble ticker. Go to the Rumble board on the Lottery page"><span class="tk-l"></span><div class="tk-w" role="marquee"><div class="tk-t"></div></div><span class="tk-o" hidden></span></a>
@@ -249,12 +284,15 @@ function render(){
 
   const drawn = drawnOf(st), elims = st.elims || [], nums = st.nums || {};
   const hidden = new Set([...queue, ...(reveal && t - reveal.t0 < COUNT * 1000 ? [reveal.n] : [])]);
-  const lg = n => { const s = logo(nums[n]), nm = name(nums[n]); return s ? `<img src="${esc(s)}" alt="${esc(nm)}" title="${esc(nm)}">` : `<span class="tk-tf">${esc(nm)}</span>`; };
+  // The team's logo, with the wrestler's head in front of it once they're revealed (w).
+  const lg = (n, w) => { const s = logo(nums[n]), nm = name(nums[n]), h = w ? headOf(st, w) : '';
+    const l = s ? `<img src="${esc(s)}" alt="${esc(nm)}" title="${esc(nm)}">` : `<span class="tk-tf">${esc(nm)}</span>`;
+    return h ? `<span class="tk-pl">${l}<span class="tk-hd" aria-hidden="true" style="${h}"></span></span>` : l; };
 
   // The crawl: every number in order.
   el.querySelector('.tk-l').textContent = cur.label;
   const body = drawn.map(n => { const w = hidden.has(n) ? '' : ent(st, n);
-    return `<span class="tk-e${elims.includes(n) ? ' out' : w && bigFav(st, w) ? ' fav' : ''}"><b class="tk-n">#${n}</b>${lg(n)}${w ? `<b>${esc(w)}</b>` : ''}</span>`; }).join('<span class="tk-d" aria-hidden="true"></span>');
+    return `<span class="tk-e${elims.includes(n) ? ' out' : w && bigFav(st, w) ? ' fav' : ''}"><b class="tk-n">#${n}</b>${lg(n, w)}${w ? `<b>${esc(w)}</b>` : ''}</span>`; }).join('<span class="tk-d" aria-hidden="true"></span>');
   const bar = el.querySelector('#rb-ticker');
   if (bar.dataset.body !== body) fill(bar, body);
 
@@ -274,14 +312,14 @@ function render(){
     fav = left > 0 ? 0 : bigFav(st, ent(st, n)); last = left > 0 && lastOne(st, n);
     key = left > 0 ? `cd${n}-${left}` : `in${n}${fav ? 'f' : ''}`;
     html = left > 0 ? `<span class="tk-tag">Entering${lastOne(st, n) ? '<small>Last entrant</small>' : ''}</span><b class="tk-n">#${n}</b>${lg(n)}<span class="tk-cd">${left}</span>`
-      : fav ? `<span class="tk-tag">Favorite${fav > 0 ? `<small>${fav}% to win</small>` : ''}</span>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b><span class="tk-shine" aria-hidden="true"></span><span class="tk-fx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span>`
-      : `<span class="tk-tag">#${n} is</span>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b>`;
+      : fav ? `<span class="tk-tag">Favorite${fav > 0 ? `<small>${fav}% to win</small>` : ''}</span>${lg(n, ent(st, n))}<b class="tk-nm">${esc(ent(st, n))}</b><span class="tk-shine" aria-hidden="true"></span><span class="tk-fx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span>`
+      : `<span class="tk-tag">#${n} is</span>${lg(n, ent(st, n))}<b class="tk-nm">${esc(ent(st, n))}</b>`;
     nx.classList.add('on');
   } else {
     // Once one wrestler is left, the box shows the winner instead of a next entrant.
     const alive = drawn.filter(x => !elims.includes(x)), won = drawn.length > 1 && alive.length === 1 ? alive[0] : null;
     const n = won != null ? null : drawn.find(x => !ent(st, x) && !elims.includes(x)); nx.classList.remove('on');
-    if (won != null) { key = `won${won}`; fav = 1; html = `<span class="tk-tag">Winner</span><b class="tk-n">#${won}</b>${lg(won)}<b class="tk-nm">${esc(ent(st, won))}</b>`; }
+    if (won != null) { key = `won${won}`; fav = 1; html = `<span class="tk-tag">Winner</span><b class="tk-n">#${won}</b>${lg(won, ent(st, won))}<b class="tk-nm">${esc(ent(st, won))}</b>`; }
     last = n != null && lastOne(st, n);
     if (n != null) { key = `nx${n}${last ? 'l' : ''}`; html = `<span class="tk-tag">Next in${last ? '<small>Last entrant</small>' : ''}</span><b class="tk-n">#${n}</b>${lg(n)}${logo(nums[n]) ? `<span class="tk-tm">${esc(name(nums[n]))}</span>` : ''}`; }
   }
@@ -302,7 +340,7 @@ function render(){
     const tag = '<span class="tk-tag"><span class="tk-lt">Eliminated</span><span class="tk-sh">Out</span></span>';
     const official = (key, pk, what) => `<span class="tk-tag">Official</span>${tl(key)}<span class="tk-tm">${esc(name(key))}</span><span class="tk-st">${what} <b>${ordn(pk)}</b> pick</span>`;
     xb.innerHTML = !elimPop ? ''
-      : phase === 1 ? `${tag}<b class="tk-n">#${n}</b>${lg(n)}<b class="tk-nm">${esc(ent(st, n))}</b>`
+      : phase === 1 ? `${tag}<b class="tk-n">#${n}</b>${lg(n, ent(st, n))}<b class="tk-nm">${esc(ent(st, n))}</b>`
       : phase === 3 ? official(elimPop.first, 1, 'Gets the')
       : elimPop.pick ? official(k, elimPop.pick, 'Has the')
       : `${tag}${lg(n)}<span class="tk-tm">${esc(name(k))}</span><span class="tk-st">${tm.pick ? `All out · picks <b>${ordn(tm.pick)}</b>` : `<b>${tm.inRing}</b> in the ring${drawn.some(x => !ent(st, x)) ? ` · <b>${tm.toCome}</b> to come` : ''}`}</span>`;
