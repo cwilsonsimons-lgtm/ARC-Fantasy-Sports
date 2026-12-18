@@ -442,6 +442,22 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .rb-bk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(247,201,72,.4);border-radius:10px;background:rgba(247,201,72,.07);font-size:14px} .rb-bk p{flex:1;min-width:180px}
 @media (max-width:560px){.rb-hrs{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.rb-board{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Replays on phones: the controls stay pinned under the site header, and the board shrinks to
+   6 across with faces only, so all 30 numbers are on screen at once. The box the last call
+   touched gets a gold ring. Back to the full board when the replay ends. */
+@media (max-width:560px){
+  .rb-replay.going{position:sticky;top:calc(61px + env(safe-area-inset-top,0px));z-index:4;background:#1A0F16;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+  .rb-replay.going [data-act="rjump"]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+  .rb-board.compact{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .rb-board.compact .rt,.rb-board.compact .rt.hasr,.rb-board.compact .rt.entering{min-height:0;aspect-ratio:5/6;padding:3px 4px;border-left-width:3px;border-radius:7px;container-type:size}
+  .rb-board.compact .rt :is(.sr,.rtm,.rw,.rwins,.rorig,.rfav,.rqx,.rfx,.rshine){display:none}
+  .rb-board.compact .rt .rn{font-size:11px;position:relative;z-index:3;text-shadow:0 1px 3px #000}
+  .rb-board.compact .rt .rbg{width:100%;right:-20%;opacity:.7}
+  .rb-board.compact .rt .rpic{right:2px;bottom:2px;width:70%;height:auto;aspect-ratio:1}
+  .rb-board.compact .rt .rcd b{font-size:20px} .rb-board.compact .rt .rcd small{display:none}
+  .rb-board.compact .rt.out{opacity:.38;border-color:#3A2230;border-left-color:#5A2430} .rb-board.compact .rt.out.hit{opacity:.8}
+  .rb-board.compact .rt.hit{box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(247,201,72,.6)}
+}
 @media (max-width:560px){.rb-board{grid-template-columns:repeat(3,minmax(0,1fr))}.rt{min-height:78px;padding:7px}.rt.hasr{min-height:112px}.rt .rorig{top:27px;left:6px;width:28px;height:28px}.rt.hasr .rw{max-width:100%}.rb-ed{grid-template-columns:auto minmax(0,1fr)}.rb-ed .fld:last-of-type{grid-column:1/-1}}
 
 footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}

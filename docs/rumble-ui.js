@@ -230,7 +230,8 @@ function tile(n){
   const fav = nm && !left && ent < FAV_MS ? bigFav(nm) : 0;
   // The owner knocks a wrestler out straight from the box (Undo is next to Edit lottery).
   const qx = quickX() && k && nm && !left && !isOut(n) && !st.winner;
-  const cls = ['rt', qx ? 'hasqx' : '', k ? 'has' : 'open', (rend != null || past) && !left ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : '', left ? 'entering' : '', ent < ANIM_MS ? 'entered' : '', fav ? 'favin' : ''].join(' ');
+  const RS = P && P.replay, hit = RS && RS.i > 0 && RS.i < RS.steps.length && RS.steps[RS.i - 1].n === n;
+  const cls = ['rt', hit ? 'hit' : '', qx ? 'hasqx' : '', k ? 'has' : 'open', (rend != null || past) && !left ? 'hasr' : '', orig ? 'hasv' : '', isOut(n) ? 'out' : '', st.winner === n ? 'win' : '', sel === n ? 'sel' : '', left ? 'entering' : '', ent < ANIM_MS ? 'entered' : '', fav ? 'favin' : ''].join(' ');
   // A big favorite's entrance: gold sweep, a burst of sparks and a badge with its chance to win.
   const favfx = fav ? `<span class="rfx" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</span><span class="rshine" aria-hidden="true"></span><span class="rfav"><span class="fl">Favorite${fav > 0 ? ` · ${fav}% to win` : ''}</span><span class="fs">Fav${fav > 0 ? ` · ${fav}%` : 'orite'}</span></span>` : '';
   // The red X only flashes when the elimination happens; after that the box is just grayed out.
@@ -274,7 +275,10 @@ function board(){
     return `<div class="rb-trow" style="--tc:${colorOf(t.owner)}"><div class="rb-tl">${tcrest(t)}<div><b>${esc(tname(t))}</b><small>${t.balls} entries · ${ns.length} of ${t.balls} numbers drawn</small></div><span class="rb-pk${pk === 0 ? ' first' : ''}">${pk >= 0 ? ordn(pk + 1) : '—'}</span></div>
       <div class="rb-tt">${ns.length ? ns.map(tile).join('') : '<p class="rb-none">No numbers yet</p>'}</div></div>`;
   }).join('')}</div>`;
-  return `<div class="rb-board">${Array.from({ length: TOTAL }, (_, i) => tile(i + 1)).join('')}</div>`;
+  // While a replay is running, phones get a compact board (6 across, faces only) so all
+  // 30 fit on one screen and no entry or elimination happens out of sight.
+  const R = P && P.replay, mid = R && (R.playing || (R.i > 0 && R.i < R.steps.length));
+  return `<div class="rb-board${mid ? ' compact' : ''}">${Array.from({ length: TOTAL }, (_, i) => tile(i + 1)).join('')}</div>`;
 }
 function order(){
   const st = P && P.still ? { picks: P.se.order } : standings();
@@ -613,6 +617,7 @@ function replayAct(act, a){
   else if (act === 'rend') { R.playing = false; clearTimeout(R.timer); R.i = R.steps.length; frame(); onChange(); }
   else if (act === 'rspeed') { R.speed = +a.dataset.speed || 1; onChange(); schedule(); }
   else if (act === 'rleave') { clearTimeout(R.timer); P.replay = null; leavePractice(); }
+  else if (act === 'rjump') { const t = document.querySelector(`.rb-board [data-rn="${a.dataset.n}"]`); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   else return false;
   return true;
 }
@@ -620,7 +625,8 @@ function replayBanner(){
   const R = P.replay, ins = R.steps.slice(0, R.i).filter(s => s.t === 'e').length, outs = R.i - ins, done = R.i >= R.steps.length;
   const st = standings(), last = R.steps[R.i - 1];
   const what = !R.i ? 'Ready' : done ? (st.winner ? `#${st.winner} ${esc(entrant(st.winner))} wins it` : 'Final') : last.t === 'e' ? `#${last.n} ${esc(entrant(last.n))} comes in` : `#${last.n} ${esc(entrant(last.n))} is out`;
-  return `<div class="rb-prac rb-replay"><b>${P.year} ${esc(P.se.what)}</b><span>${what} · ${ins} of ${TOTAL} in · ${outs} out</span>
+  const jump = R.i && !done ? ` role="button" tabindex="0" data-act="rjump" data-n="${last.n}" title="Show #${last.n}"` : '';
+  return `<div class="rb-prac rb-replay${R.playing || (R.i && !done) ? ' going' : ''}"><b>${P.year} ${esc(P.se.what)}</b><span${jump}>${what} · ${ins} of ${TOTAL} in · ${outs} out</span>
     <span class="rb-rc" role="group" aria-label="Replay controls">
       <button type="button" class="rbtn" data-act="rrestart" aria-label="Start over" title="Start over">⏮</button>
       <button type="button" class="rbtn" data-act="rback" aria-label="Step back" title="Step back"${R.i ? '' : ' disabled'}>◀</button>
