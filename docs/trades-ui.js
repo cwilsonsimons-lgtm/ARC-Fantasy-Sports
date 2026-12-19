@@ -3,7 +3,8 @@
 // haul, what every piece has scored as a starter for its new team since, and who
 // is winning. focusOwner (optional) puts that team first and flags players it has
 // since moved on from. TradeUI.margin(trade, owner) is how far that team is up or
-// down on the deal. Needs data.js (and optionally cards.js, art-auto.js, art.js).
+// down on the deal. TradeUI.inSeason(trade, season) is the same trade counting
+// only the points scored in that season (for the Trades page's season filter). Needs data.js (and optionally cards.js, art-auto.js, art.js).
 (function(){
 const D=window.RECORDS||{owners:{}};
 const AUTO=window.RECORDS_ART_AUTO||{}, HAND=window.RECORDS_ART||{};
@@ -68,10 +69,10 @@ style.textContent=`
 .trade .who b a:hover{color:var(--gold)}`;
 document.head.appendChild(style);
 
-function item(g,side,focus){
+function item(g,side,focus,when){
   if(g.type==='faab') return `<div class="ti faab"><span class="ph">$</span><div><div class="n">$${g.amount} FAAB</div><div class="m">Waiver budget</div></div><span class="v">—</span></div>`;
   if(g.type==='player'){const ph=pic(g);
-    return `<div class="ti"${tap(g)}><span class="ph" style="background:${ph.bg}">${ph.html}</span><div><div class="n">${esc(g.name)}${side.owner===focus&&!g.kept?'<span class="gone">Gone</span>':''}</div><div class="m">${esc(g.pos)} · ${esc(g.nfl||'FA')} · ${g.starts} start${g.starts===1?'':'s'} since</div></div><span class="v num">${f1(g.pts)}<small>PTS</small></span></div>`;}
+    return `<div class="ti"${tap(g)}><span class="ph" style="background:${ph.bg}">${ph.html}</span><div><div class="n">${esc(g.name)}${side.owner===focus&&!g.kept?'<span class="gone">Gone</span>':''}</div><div class="m">${esc(g.pos)} · ${esc(g.nfl||'FA')} · ${g.starts} start${g.starts===1?'':'s'} ${when}</div></div><span class="v num">${f1(g.pts)}<small>PTS</small></span></div>`;}
   const via=g.from&&g.from!==side.owner?`${esc(owner(g.from).team)}'s pick`:'Own pick';
   // Flipped: link to the trade that sent it on, on the Trades page.
   const flip=g.flip?`<span class="pm">Flipped to <a class="fliplink" href="trades.html#t${esc(g.flip.trade)}">${esc(g.flip.team)}</a></span>`
@@ -79,7 +80,14 @@ function item(g,side,focus){
   if(!g.player) return `<div class="ti pick"><span class="ticket">${g.season}<br>RD ${g.round}</span><div><div class="n">${g.season} round ${g.round} pick</div><div class="m">${via} · ${flip||`<span class="pm">pending, the ${g.season} draft hasn't happened</span>`}</div></div><span class="v">—</span></div>`;
   const ph=pic(g.player);
   return `<div class="ti pick"${flip?'':tap(g.player)}><span class="ticket">${g.season}<br>${esc(g.pickNo||'RD '+g.round)}</span><div><div class="n">${esc(g.player.name)}</div>
-    <div class="m">${g.season} pick ${esc(g.pickNo||'round '+g.round)} · ${via} · ${flip||`${g.starts} start${g.starts===1?'':'s'}`}</div></div><span class="v num">${flip?'—':f1(g.pts)+'<small>PTS</small>'}</span></div>`;
+    <div class="m">${g.season} pick ${esc(g.pickNo||'round '+g.round)} · ${via} · ${flip||`${g.starts} start${g.starts===1?'':'s'}${when==='since'?'':' '+when}`}</div></div><span class="v num">${flip?'—':f1(g.pts)+'<small>PTS</small>'}</span></div>`;
+}
+// The trade counting only what each piece scored in one season (g.by from data.js).
+// The copy carries t.only = that season, so the card says "in 2025", not "since".
+function inSeason(t,season){
+  if(!season) return t;
+  const cut=g=>{if(g.type==='faab'||(g.type==='pick'&&!g.player)) return g;const b=(g.by||{})[season]||[0,0];return {...g,pts:b[0],starts:b[1]};};
+  return {...t,only:+season,sides:t.sides.map(s=>{const gets=s.gets.map(cut);return {...s,gets,total:Math.round(gets.reduce((x,g)=>x+(g.pts||0),0)*100)/100};})};
 }
 function margin(t,o){
   const me=t.sides.find(s=>s.owner===o); if(!me) return 0;
@@ -88,14 +96,15 @@ function margin(t,o){
 }
 function card(t,focus,{tag,tagCls}={}){
   const sides=[...t.sides].sort((a,b)=>(b.owner===focus)-(a.owner===focus));
+  const when=t.only?`in ${t.only}`:'since';
   const d=new Date(t.created), best=Math.max(...sides.map(s=>s.total));
   const win=sides.filter(s=>s.total===best).length===1?sides.findIndex(s=>s.total===best):-1;
-  const sideHtml=s=>{const src=logoSrc(s.owner);return `<div class="tside"><div class="who">${src?`<img src="${esc(src)}" alt="">`:`<span class="mono">${esc(initials(s.team))}</span>`}<div><b><a href="team.html#${esc(owner(s.owner).name)}" style="text-decoration:none">${esc(s.team)}</a></b><span>Receives</span></div></div>${s.gets.map(g=>item(g,s,focus)).join('')}</div>`;};
-  const foot=(S,i)=>`<div class="${win===i?'win':''}"><b class="num">${f1(S.total)}</b><span>${win===i?'Winning · ':''}pts for ${esc(S.team)} since</span></div>`;
+  const sideHtml=s=>{const src=logoSrc(s.owner);return `<div class="tside"><div class="who">${src?`<img src="${esc(src)}" alt="">`:`<span class="mono">${esc(initials(s.team))}</span>`}<div><b><a href="team.html#${esc(owner(s.owner).name)}" style="text-decoration:none">${esc(s.team)}</a></b><span>Receives</span></div></div>${s.gets.map(g=>item(g,s,focus,when)).join('')}</div>`;};
+  const foot=(S,i)=>`<div class="${win===i?'win':''}"><b class="num">${f1(S.total)}</b><span>${win===i?'Winning · ':''}pts for ${esc(S.team)} ${when}</span></div>`;
   const cols=sides.length>2?` style="grid-template-columns:${sides.map(()=>'minmax(0,1fr)').join(' 56px ')}"`:'';
   return `<article class="trade" id="t${esc(t.id)}"><div class="th">Trade${tag?`<span class="tag ${tagCls||''}">${esc(tag)}</span>`:''}<span>${d.getMonth()<8&&t.week<=1?'Offseason':'Week '+t.week}, ${t.season} · ${MONTH[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}</span></div>
     <div class="tb"${cols}>${sides.map((s,i)=>(i?'<div class="swap" aria-hidden="true">⇄</div>':'')+sideHtml(s)).join('')}</div>
     <div class="tf"${cols}>${sides.map((s,i)=>(i?'<div></div>':'')+foot(s,i)).join('')}</div></article>`;
 }
-window.TradeUI={card,margin};
+window.TradeUI={card,margin,inSeason};
 })();

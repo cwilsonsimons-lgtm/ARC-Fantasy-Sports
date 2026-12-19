@@ -628,7 +628,12 @@ async function tradeHistory() {
   }
   const scoredFor = (pid, o, season, week) => {
     const rows = started.filter(p => p.pid === pid && p.owner === o && (p.season > season || (p.season === season && p.week >= week)));
-    return { pts: r2(rows.reduce((t, p) => t + p.pts, 0)), starts: rows.length };
+    // by: points and starts per season ({ 2025: [pts, starts] }), so the Trades
+    // page can show only the season picked in its filter.
+    const by = {};
+    for (const p of rows) { const b = (by[p.season] ||= [0, 0]); b[0] += p.pts; b[1]++; }
+    for (const b of Object.values(by)) b[0] = r2(b[0]);
+    return { pts: r2(rows.reduce((t, p) => t + p.pts, 0)), starts: rows.length, by };
   };
   const curRoster = Object.fromEntries(cur.rosters.map(r => [r.owner_id, new Set(r.players || [])]));
   const out = [];

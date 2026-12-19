@@ -137,11 +137,14 @@ const byName=Object.fromEntries(Object.values(D.owners).map(o=>[o.name.toLowerCa
 // The gap between the side that's up most and the side that's down most.
 const lopsided=t=>{const v=t.sides.map(s=>s.total);return Math.max(...v)-Math.min(...v);};
 
-// Each team's ledger: trades, wins, losses and net points on all its deals.
-const ledger=Object.keys(D.teams||{}).map(o=>{
-  const mine=T.filter(t=>t.sides.some(s=>s.owner===o)), m=mine.map(t=>TradeUI.margin(t,o));
+// Each team's ledger: trades, wins, losses and net points on all its deals. With a
+// season picked, only that season's trades and the points scored that season.
+const ledgerFor=season=>Object.keys(D.teams||{}).map(o=>{
+  const mine=T.filter(t=>t.sides.some(s=>s.owner===o)&&(!season||t.season===+season)), m=mine.map(t=>TradeUI.margin(TradeUI.inSeason(t,season),o));
   return {o,n:mine.length,w:m.filter(x=>x>0).length,l:m.filter(x=>x<0).length,net:m.reduce((a,b)=>a+b,0)};
 }).sort((a,b)=>b.net-a.net);
+const ledgerBtn=x=>{const s=logoSrc(x.o);return `<button class="lg" data-team="${esc(x.o)}" aria-pressed="false"><span class="ic">${s?`<img src="${esc(s)}" alt="">`:esc(initials(owner(x.o).team))}</span>
+      <span><b>${esc(owner(x.o).team)}</b><span>${x.n} trade${x.n===1?'':'s'} · ${x.w}-${x.l}</span><br><span class="nt num ${x.net>=0?'up':'dn'}">${x.net>=0?'+':'−'}${f1(Math.abs(x.net))}</span></span></button>`;};
 
 const st={team:'',season:'',sort:'new'};
 const h=decodeURIComponent(location.hash.slice(1));
@@ -152,14 +155,13 @@ if(h&&!h.startsWith('t')&&byName[h.toLowerCase()]) st.team=byName[h.toLowerCase(
 // iPhone picker (it stayed attached to the old, removed dropdown).
 let built=false;
 function filtered(){
-  let list=T.filter(t=>(!st.team||t.sides.some(s=>s.owner===st.team))&&(!st.season||t.season===+st.season));
+  let list=T.filter(t=>(!st.team||t.sides.some(s=>s.owner===st.team))&&(!st.season||t.season===+st.season)).map(t=>TradeUI.inSeason(t,st.season));
   return [...list].sort(st.sort==='new'?(a,b)=>b.created-a.created:st.sort==='old'?(a,b)=>a.created-b.created:(a,b)=>lopsided(b)-lopsided(a));
 }
 function build(){
   const teams=Object.keys(D.teams||{}).sort((a,b)=>owner(a).team.localeCompare(owner(b).team));
-  app.innerHTML=`<div class="head"><h1>Trade history</h1><p><b class="num">${T.length}</b> trades since ${D.league.since}. Points are what each piece scored as a starter for its new team after the deal.</p></div>
-    <section class="ledger" aria-label="Every team's trade record">${ledger.map(x=>{const s=logoSrc(x.o);return `<button class="lg" data-team="${esc(x.o)}" aria-pressed="false"><span class="ic">${s?`<img src="${esc(s)}" alt="">`:esc(initials(owner(x.o).team))}</span>
-      <span><b>${esc(owner(x.o).team)}</b><span>${x.n} trades · ${x.w}-${x.l}</span><br><span class="nt num ${x.net>=0?'up':'dn'}">${x.net>=0?'+':'−'}${f1(Math.abs(x.net))}</span></span></button>`;}).join('')}</section>
+  app.innerHTML=`<div class="head"><h1>Trade history</h1><p><b class="num">${T.length}</b> trades since ${D.league.since}. <span id="pts-note">Points are what each piece scored as a starter for its new team after the deal.</span></p></div>
+    <section class="ledger" id="ledger" aria-label="Every team's trade record"></section>
     <div class="filters">
       <label>Team <select id="f-team"><option value="">All teams</option>${teams.map(o=>`<option value="${esc(o)}">${esc(owner(o).team)}</option>`).join('')}</select></label>
       <label>Season <select id="f-season"><option value="">All</option>${seasons.map(y=>`<option value="${y}">${y}</option>`).join('')}</select></label>
@@ -172,6 +174,10 @@ function build(){
 function render(landId){
   if(!built) build();
   const list=filtered();
+  // The ledger and the note follow the season filter.
+  const lk=String(st.season||'');
+  if(render.lk!==lk){render.lk=lk;document.getElementById('ledger').innerHTML=ledgerFor(st.season).map(ledgerBtn).join('');
+    document.getElementById('pts-note').textContent=st.season?`Showing ${st.season} trades. Points are only what each piece scored as a starter for its new team in ${st.season}.`:'Points are what each piece scored as a starter for its new team after the deal.';}
   // Keep the controls in step without replacing them.
   for(const [id,v] of [['f-team',st.team],['f-season',String(st.season||'')],['f-sort',st.sort]]){const el=document.getElementById(id);if(el.value!==v)el.value=v;}
   app.querySelectorAll('.lg[data-team]').forEach(b=>b.setAttribute('aria-pressed',String(st.team===b.dataset.team)));
