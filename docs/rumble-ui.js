@@ -53,8 +53,24 @@ function cleanOdds(o){
   const list = o.list.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[0].trim() && +x[1] > 1).map(x => [x[0].trim(), +x[1]]);
   return list.length ? { list, src: String(o.src || ''), date: String(o.date || '') } : null;
 }
+// The Rumble's size: 30 numbers, or 40 if WWE goes to a 40-man Rumble (the owner's
+// switch in Edit lottery, saved as `size`). At 40 every team keeps its odds: its
+// entries grow by a third (12, 9, 6, 3 become 16, 12, 8, 4), largest remainder first
+// if they don't divide evenly.
+const SIZES = [30, 40];
+function applySize(sz){
+  const base = L.entries, b0 = base.reduce((t, e) => t + e.balls, 0) || 30;
+  if (sz !== 40 || b0 !== 30) { TEAMS = base; TOTAL = b0; return; }
+  const raw = base.map(t => t.balls * sz / b0), bl = raw.map(Math.floor);
+  let left = sz - bl.reduce((a, b) => a + b, 0);
+  raw.map((r, i) => [r - bl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { bl[i]++; left--; } });
+  TEAMS = base.map((t, i) => ({ ...t, balls: bl[i] })); TOTAL = sz;
+}
 function clean(o){
-  const s = blank(); if (!o || typeof o !== 'object') return s;
+  // The real lottery's own size; a practice run of a past year keeps that year's teams.
+  if (o ? String(o.season) === String(L.season) : !P) applySize(o && +o.size === 40 ? 40 : 30);
+  const s = blank(); if (!P || (o && String(o.season) === String(L.season))) s.size = TOTAL;
+  if (!o || typeof o !== 'object') return s;
   const keys = new Set(TEAMS.map(t => t.owner));
   for (const [n, k] of Object.entries(o.nums || {})) if (+n >= 1 && +n <= TOTAL && keys.has(k)) s.nums[+n] = k;
   for (const [n, v] of Object.entries(o.entrants || {})) if (+n >= 1 && +n <= TOTAL && typeof v === 'string' && v.trim()) s.entrants[+n] = v.trim().slice(0, 60);
@@ -278,7 +294,7 @@ function board(){
   // While a replay is running, phones get a compact board (6 across, faces only) so all
   // 30 fit on one screen and no entry or elimination happens out of sight.
   const R = P && P.replay, mid = R && (R.playing || (R.i > 0 && R.i < R.steps.length));
-  return `<div class="rb-board${mid ? ' compact' : ''}">${Array.from({ length: TOTAL }, (_, i) => tile(i + 1)).join('')}</div>`;
+  return `<div class="rb-board n${TOTAL}${mid ? ' compact' : ''}">${Array.from({ length: TOTAL }, (_, i) => tile(i + 1)).join('')}</div>`;
 }
 function order(){
   const st = P && P.still ? { picks: P.se.order } : standings();
@@ -460,7 +476,7 @@ function withLive(fn){
   if (!P) return fn();
   const keep = [S, TEAMS, TOTAL];
   S = P.live.S; TEAMS = P.live.TEAMS; TOTAL = P.live.TOTAL;
-  try { return fn(); } finally { P.live.S = S; [S, TEAMS, TOTAL] = keep; }
+  try { return fn(); } finally { P.live.S = S; P.live.TEAMS = TEAMS; P.live.TOTAL = TOTAL; [S, TEAMS, TOTAL] = keep; }
 }
 function practice(year){
   flushSave();   // a run's last taps are saved before the board changes
@@ -675,7 +691,9 @@ function practiceBanner(){
 
 function html(){
   const done = assigned(), st = standings();
-  const tools = editing ? `<div class="rb-tools">
+  const big = Object.keys(S.nums).some(n => +n > 30);
+  const sizeSw = !P ? `<span class="rb-size" role="group" aria-label="Rumble size"><span>Rumble size</span>${SIZES.map(z => `<button type="button" data-act="size" data-size="${z}" aria-pressed="${TOTAL === z}"${(z === 30 && big && S.locked) || (S.locked && z !== TOTAL) ? ' disabled' : ''}>${z}-man</button>`).join('')}</span>` : '';
+  const tools = editing ? `<div class="rb-tools">${sizeSw}
       <button type="button" class="rbtn" data-act="undo"${S.elims.length ? '' : ' disabled'}>Undo last elimination</button>
       ${S.locked ? `<span class="rb-lock">Numbers locked: draws, resets and team changes are off. Wrestlers and eliminations still work.</span>
       <button type="button" class="rbtn" data-act="unlock">Unlock numbers</button>` : `<button type="button" class="rbtn" data-act="undodraw"${S.draws.length ? '' : ' disabled'}>Undo last draw</button>
@@ -818,6 +836,14 @@ function onClick(e){
   else if (act === 'prev' || act === 'next') { sel = ((sel - 1 + (act === 'next' ? 1 : -1) + TOTAL) % TOTAL) + 1; onChange(); }
   else if (act === 'elim') { if (isOut(sel)) { S.elims = S.elims.filter(x => x !== sel); delete S.at.x[sel]; changed(); } else eliminate(sel); }
   else if (act === 'undo') undoElim();
+  else if (act === 'size') {
+    const z = +a.dataset.size; if (S.locked || z === TOTAL || !SIZES.includes(z)) return;
+    // Going back to 30 takes numbers 31 and up back out (saved first, so Enter numbers by hand can restore them).
+    const drop = () => { saveBackup(); for (const n of Object.keys(S.nums).map(Number).filter(n => n > z)) { delete S.nums[n]; delete S.entrants[n]; delete S.at.e[n]; delete S.at.x[n]; }
+      S.elims = S.elims.filter(n => n <= z); S.draws = S.draws.filter(n => n <= z); };
+    const go = () => { if (z < TOTAL) drop(); applySize(z); S.size = TOTAL; sel = null; closeDraw(); changed(); };
+    if (z < TOTAL && Object.keys(S.nums).some(n => +n > z)) confirmTwice(a, act, go); else go();
+  }
   else if (act === 'lock') { S.locked = true; handOpen = false; setAuto(false); closeDraw(); changed(); }
   else if (act === 'unlock') confirmTwice(a, act, () => { S.locked = false; changed(); });
   else if (S.locked && /^(drawnext|undodraw|fill|clearall|hand|hrestore|auto)$/.test(act)) onChange();
@@ -881,7 +907,7 @@ function onKey(e){
 
 function init(o){
   ({ L, owner, logoSrc, esc, onChange } = o); PRACTICE = o.practice || [];
-  TEAMS = L.entries; TOTAL = TEAMS.reduce((t, e) => t + e.balls, 0) || 30;
+  applySize(30);
   S = clean(window.LOTTERY_LIVE && String(window.LOTTERY_LIVE.season) === String(L.season) ? window.LOTTERY_LIVE : null);
   seen = drawKey(); loadAuto();
   // The live record, when this view can reach the site's database.
@@ -922,7 +948,7 @@ function bind(root){
   root.addEventListener('input', e => { if (e.target.classList.contains('hn')) handVals[e.target.dataset.k] = e.target.value; });
   root.addEventListener('submit', onSubmit); root.addEventListener('keydown', onKey);
 }
-window.RumbleUI = { init, bind, html, moreHtml, practice, replay, result, view: showYear, leave: () => leavePractice(), year: () => (P ? P.year : null), canWrite: () => canWrite,
+window.RumbleUI = { size: () => withLive(() => TOTAL), balls: k => withLive(() => { const t = team(k); return t ? t.balls : 0; }), init, bind, html, moreHtml, practice, replay, result, view: showYear, leave: () => leavePractice(), year: () => (P ? P.year : null), canWrite: () => canWrite,
   replaying: () => !!(P && P.replay),
   numsFor: k => withLive(() => numsFor(k)), elims: () => withLive(() => S.elims), entrant: n => withLive(() => entrant(n)), standings: () => withLive(() => standings()) };
 })();
