@@ -350,9 +350,9 @@ window.RECORDS_ART_AUTO = {
       "when": "Saturday",
       "title": "Play-in Night in Buffalo",
       "blurb": "Bears at Bills hits both Play-in games: Josh Allen for Twin Bowers, Dalton Kincaid for Romosexual. Brady Bunch, down 40.2-0, send James Cook, DJ Moore and Khalil Shakir at Luther Burden III.",
-      "image": "art/headlines/2026-w15-playin-night-buffalo.webp",
+      "image": "art/headlines/2026-w15-playin-night-buffalo-v2.webp",
       "cutout": true,
-      "alt": "James Cook and Luther Burden III square off with confident smirks before Bears at Bills."
+      "alt": "James Cook and Luther Burden III stand back to back with confident smirks before Bears at Bills."
     },
     {
       "key": "2026-w15-mccaffrey-evens-odds",
