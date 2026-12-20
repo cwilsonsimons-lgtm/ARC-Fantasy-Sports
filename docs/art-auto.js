@@ -344,17 +344,6 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
-      "key": "2026-w15-romosexual-rescue-squad",
-      "season": 2026,
-      "week": 15,
-      "when": "Sunday",
-      "title": "Romosexual's Rescue Squad",
-      "blurb": "Romosexual trail Twin Bowers 60.6-2.1 with nine players left, led by Ja'Marr Chase and Justin Jefferson. 4th and Downers trail Brady Bunch by 12.7 and still have Travis Kelce on Monday night.",
-      "image": "art/headlines/2026-w15-romosexual-rescue-squad.webp",
-      "cutout": true,
-      "alt": "Ja'Marr Chase cracks his knuckles and Justin Jefferson rolls up a sleeve, ready to go to work."
-    },
-    {
       "key": "2026-w15-buffalo-bails-out-brady",
       "season": 2026,
       "week": 15,
