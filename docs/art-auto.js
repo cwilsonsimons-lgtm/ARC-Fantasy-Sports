@@ -344,6 +344,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w15-both-playins-alive",
+      "season": 2026,
+      "week": 15,
+      "when": "Sunday",
+      "title": "Both Play-ins Still Alive",
+      "blurb": "Tetairoa McMillan's 37.9 has Romosexual up 94.5-74.0 despite Josh Allen's 42.5. DJ Moore's 32.3 has Brady Bunch up 84.1-66.5, but McCaffrey's 31.2 keeps 4th and Downers at 52%.",
+      "image": "art/headlines/2026-w15-both-playins-alive.webp",
+      "cutout": true,
+      "alt": "Tetairoa McMillan, Josh Allen, DJ Moore and Christian McCaffrey stand in a row with confident smirks."
+    },
+    {
       "key": "2026-w15-sunday-rescue-squad",
       "season": 2026,
       "week": 15,
