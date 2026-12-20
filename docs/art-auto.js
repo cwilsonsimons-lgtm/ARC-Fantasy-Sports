@@ -350,9 +350,9 @@ window.RECORDS_ART_AUTO = {
       "when": "Saturday night",
       "title": "Buffalo Bails Out Brady",
       "blurb": "Brady Bunch's three Bills scored 75.8 to erase a 40.2-0 hole and lead 4th and Downers 75.8-63.1. Josh Allen's 42.5 put Twin Bowers up 60.6-2.1 on Romosexual.",
-      "image": "art/headlines/2026-w15-buffalo-bails-out-brady-v2.webp",
+      "image": "art/headlines/2026-w15-buffalo-bails-out-brady-v3.webp",
       "cutout": true,
-      "alt": "DJ Moore flexes and Josh Allen spins a football, both celebrating in Bills uniforms."
+      "alt": "DJ Moore flexes, James Cook crosses his arms and Josh Allen spins a football, all celebrating in Bills uniforms."
     },
     {
       "key": "2026-w15-playin-night-buffalo",
