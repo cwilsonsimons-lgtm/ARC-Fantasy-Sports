@@ -13,7 +13,8 @@
 //   broadcast would call it; the day and time (Central); win probability.
 // Win probability: each starter's Sleeper projection, scaled by how much of his
 // game is left, added to the score; the margin over the spread still to play
-// (a starter's swing is about 45% of his projection, less as his game runs down).
+// (a starter's swing is about 45% of his projection, less as his game runs down). Capped: 80% until
+// 2/3 of each team's starters have played, 99% until all have.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -81,7 +82,18 @@ for (const line of text.slice(nl + 1).split('\n')) {
 }
 let lastT = null, lastG = null; for (const p of plays) { if (p.game !== lastG) { lastG = p.game; lastT = null; } if (!p.t) p.t = lastT; lastT = p.t; }
 const span = {}; for (const p of plays) if (p.t) { const s = (span[p.game] ||= [p.t, p.t]); s[0] = Math.min(s[0], p.t); s[1] = Math.max(s[1], p.t); }
-const gameOfTeam = t => Object.keys(span).find(id => id.split('_').slice(2).includes(t));
+// Sleeper team codes that nflverse spells differently.
+const NV = { LAR: 'LA', JAC: 'JAX', WSH: 'WAS' };
+const gameOfTeam = t => { const c = NV[t] || t; return Object.keys(span).find(id => id.split('_').slice(2).includes(c)); };
+// Kickoff times from ESPN for games the play-by-play doesn't have yet (Monday night before it's posted):
+// such a game runs from kickoff to about 3 1/4 hours later. A starter whose game can't be found at all
+// counts as still to play, never as finished.
+const espnSpan = {};
+try {
+  const ev = (await J(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${season}&seasontype=2&week=${week}`)).events || [];
+  for (const e of ev) { const t0 = Date.parse(e.date); for (const c of e.competitions[0].competitors) espnSpan[c.team.abbreviation] = [t0, t0 + 3.25 * 3600e3]; }
+} catch (e) { console.log('ESPN schedule unavailable:', e.message); }
+const spanOf = t => { const gm = gameOfTeam(t); if (gm && span[gm]) return span[gm]; return espnSpan[{ WAS: 'WSH', JAC: 'JAX' }[t] || t] || null; };
 const nameOf = (gs, fallback) => gsisName[gs] || (fallback || '').replace(/^(\w)\./, '$1. ');
 
 // ---------- the plays on the chart ----------
@@ -98,21 +110,25 @@ for (const mk of marks) {
 // After the play: everything each side has scored up to and including that minute.
 const total = (k, m) => side[k].events.reduce((t, e) => t + (e[0] <= m ? e[1] : 0), 0);
 const phi = x => 0.5 * (1 + Math.tanh(0.7978845608 * (x + 0.044715 * x ** 3)));
+// Limits (owner, 2026-12-21): neither side above 80% until at least 2/3 of EACH team's
+// starters have finished their games, and never 100% (or 0%) until every starter has played.
 function winA(m) {
-  const T = W.base + m * 60e3; let margin = 0, v = 0, left = 0;
+  const T = W.base + m * 60e3; let margin = 0, v = 0, left = 0; const done = { a: 0, b: 0 }, n = { a: 0, b: 0 };
   for (const k of ['a', 'b']) {
     let tot = total(k, m);
     for (const id of side[k].starters) {
-      if (!id) continue; const gm = gameOfTeam(nflOf(id)), sp = gm && span[gm];
-      const frac = !sp ? 0 : T < sp[0] ? 1 : T >= sp[1] ? 0 : (sp[1] - T) / (sp[1] - sp[0]);
+      if (!id) continue; const sp = spanOf(nflOf(id));
+      const frac = !sp ? 1 : T < sp[0] ? 1 : T >= sp[1] ? 0 : (sp[1] - T) / (sp[1] - sp[0]);
       const pj = projPts[id] || 0; tot += pj * frac; v += Math.max(5, 0.45 * pj) ** 2 * frac; if (frac > 0) left++;
+      n[k]++; if (frac === 0) done[k]++;
     }
     margin += k === 'a' ? tot : -tot;
   }
   if (process.env.WPDEBUG && +process.env.WPDEBUG === m) for (const k of ['a', 'b']) for (const id of side[k].starters) { if (!id) continue; const gm = gameOfTeam(nflOf(id)), sp = gm && span[gm];
     console.log(k, (S.players[id] || [])[0], nflOf(id), gm, sp && new Date(sp[0]).toISOString(), sp && new Date(sp[1]).toISOString(), 'proj', (projPts[id] || 0).toFixed(1)); }
   if (!left) return margin > 0 ? 1 : margin < 0 ? 0 : 0.5;
-  return phi(margin / Math.sqrt(v));
+  const cap = ['a', 'b'].every(k => done[k] >= (2 / 3) * n[k]) ? 0.99 : 0.8;
+  return Math.min(cap, Math.max(1 - cap, phi(margin / Math.sqrt(v))));
 }
 // A setback (negative points): the interception or lost fumble behind it, from the play-by-play.
 const nm2 = n => String(n || '').replace(/^(\w)\./, '$1. ');
