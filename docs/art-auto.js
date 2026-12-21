@@ -344,6 +344,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w15-monday-decides-it",
+      "season": 2026,
+      "week": 15,
+      "when": "Monday night",
+      "title": "Monday Night Decides It All",
+      "blurb": "Twin Bowers need 17.7 from Rhamondre Stevenson to pass Romosexual. 4th and Downers need 16.6 from Travis Kelce to pass Brady Bunch. Both play in Patriots at Chiefs.",
+      "image": "art/headlines/2026-w15-monday-decides-it.webp",
+      "cutout": true,
+      "alt": "Travis Kelce and Rhamondre Stevenson race side by side, each with a football tucked under his arm."
+    },
+    {
       "key": "2026-w15-down-to-lions-vikings",
       "season": 2026,
       "week": 15,
