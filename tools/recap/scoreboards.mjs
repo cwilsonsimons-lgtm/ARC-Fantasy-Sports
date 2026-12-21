@@ -23,8 +23,10 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
-const [season, week, who, outArg] = process.argv.slice(2);
-if (!season || !week || !who) { console.error('usage: scoreboards.mjs <season> <week> <team name or owner id> [out-dir]'); process.exit(1); }
+// --big: only touchdowns, plays where a starter scored more than 5 points, and pick sixes.
+const BIG = process.argv.includes('--big');
+const [season, week, who, outArg] = process.argv.slice(2).filter(a => a !== '--big');
+if (!season || !week || !who) { console.error('usage: scoreboards.mjs <season> <week> <team name or owner id> [out-dir] [--big]'); process.exit(1); }
 const TZ = 'America/Chicago';
 
 const load = (file, key) => { const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'docs', file), 'utf8'), ctx); return ctx.window[key]; };
@@ -37,7 +39,7 @@ const g = W.games.find(x => [x.a, x.b].some(t => t.owner === who || low(t.team) 
 if (!g) throw new Error(`no ${who} game in week ${week}`);
 
 // ---------- look ----------
-const COLORS = { '1046897735623884800': '#1C4BC2', '618149388669235200': '#0C5C55', '617444516428853248': '#1F6FB2', '1046878009501872128': '#BF5700', '1035241247805460480': '#23379B', '618275434819313664': '#B3121D' }; // Dakyard blue, Saquon teal, Klondike ice blue, Longhorns burnt orange
+const COLORS = { '1046897735623884800': '#1C4BC2', '618149388669235200': '#0C5C55', '617444516428853248': '#1F6FB2', '1046878009501872128': '#BF5700', '1035241247805460480': '#23379B', '618275434819313664': '#B3121D', '618158914759929856': '#6E767D', '883771051753209856': '#D81B7A' }; // Dakyard blue, Saquon teal, Klondike ice blue, Longhorns burnt orange
 const SPARE = ['#B3261E', '#6B3FC4', '#C2701C', '#1E7A3A', '#8A1C5C', '#2F6F8F', '#7A5A12', '#4B5563'];
 const color = o => COLORS[o] || SPARE[Object.keys(D.owners).indexOf(o) % SPARE.length];
 const logoFor = o => { const u = D.owners[o]?.name; const f = ART.logos?.[u] || D.owners[o]?.logo; return f && !/^https?:/.test(f) ? path.join(ROOT, 'docs', f) : null; };
@@ -100,7 +102,8 @@ const nameOf = (gs, fallback) => gsisName[gs] || (fallback || '').replace(/^(\w)
 // Marked plays (touchdowns and 5+ point plays), plus every setback of -2 or worse (interceptions, lost fumbles).
 const side = { a: g.a, b: g.b }, nflOf = id => (S.players[id] || [])[2];
 const marks = [];
-for (const k of ['a', 'b']) for (const e of side[k].events) if (e[3] || e[1] <= -2) marks.push({ k, m: e[0], id: side[k].starters[e[2]], pts: e[1], what: e[3] || '' });
+const keep = e => BIG ? (/\bTD\b/.test(e[3] || '') || e[1] > 5 || e[1] <= -2) : (e[3] || e[1] <= -2);
+for (const k of ['a', 'b']) for (const e of side[k].events) if (keep(e)) marks.push({ k, m: e[0], id: side[k].starters[e[2]], pts: e[1], what: e[3] || '' });
 marks.sort((x, y) => x.m - y.m);
 const groups = [];
 for (const mk of marks) {
@@ -134,7 +137,7 @@ function winA(m) {
 const nm2 = n => String(n || '').replace(/^(\w)\./, '$1. ');
 function setback(gr) {
   const T = W.base + gr.m * 60e3, x = gr.list[0], team = nflOf(x.id), gm = gameOfTeam(team), last = String((S.players[x.id] || [''])[0]).split(' ').filter(w => !/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).pop();
-  const near = plays.filter(p => p.game === gm && p.pos === team && p.t && Math.abs(p.t - T) <= 240e3 && (p.int || p.fumLost))
+  const near = plays.filter(p => p.game === gm && p.pos === (NV[team] || team) && p.t && Math.abs(p.t - T) <= 240e3 && (p.int || p.fumLost))
     .sort((a, b) => ((b.passerN + b.fumBy).includes(last) - (a.passerN + a.fumBy).includes(last)) || Math.abs(a.t - T) - Math.abs(b.t - T));
   const p = near[0], who = (S.players[x.id] || [''])[0];
   if (!p) return { tab: 'SETBACK', call: `${who} loses ${f1(-x.pts)} points` };
@@ -145,7 +148,7 @@ function setback(gr) {
 function callPlay(gr) {
   const T = W.base + gr.m * 60e3, x = gr.list[0], team = nflOf(x.id), gm = gameOfTeam(team);
   const yd = +(x.what.match(/(-?\d+)-yd/) || [])[1], kind = /pass|completion/.test(x.what) ? 'pass' : /catch/.test(x.what) ? 'catch' : /run/.test(x.what) ? 'run' : '';
-  const fits = p => p.game === gm && p.pos === team && p.t && Math.abs(p.t - T) <= 150e3 &&
+  const fits = p => p.game === gm && p.pos === (NV[team] || team) && p.t && Math.abs(p.t - T) <= 150e3 &&
     (kind === 'run' ? p.rushYds === yd : kind ? p.complete && (kind === 'pass' ? p.passYds : p.recYds) === yd : true);
   const p = plays.filter(fits).sort((a, b) => Math.abs(a.t - T) - Math.abs(b.t - T))[0];
   if (!p) return gr.list.map(y => `${(S.players[y.id] || [''])[0]} ${y.what}`).join(', ');
@@ -155,7 +158,9 @@ function callPlay(gr) {
   return p.desc.replace(/^\(.*?\)\s*/, '');
 }
 
-const boards = groups.map((gr, i) => {
+// --big keeps a setback only when it was a pick six.
+const shown = BIG ? groups.filter(gr => !gr.list.every(x => x.pts < 0) || setback(gr).tab === 'PICK SIX') : groups;
+const boards = shown.map((gr, i) => {
   // passer first, like the broadcast
   gr.list.sort((x, y) => (/pass/.test(y.what) - /pass/.test(x.what)));
   const lead = gr.list[0].k, wa = winA(gr.m), neg = gr.list.every(x => x.pts < 0), sb = neg ? setback(gr) : null;
