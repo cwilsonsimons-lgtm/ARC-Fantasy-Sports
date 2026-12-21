@@ -18,6 +18,8 @@ const W = load(`weeks/${season}.js`, 'RECORDS_WEEKS')[season].weeks.find(w => w.
 const low = s => String(s).toLowerCase();
 const g = W && W.games.find(x => [x.a, x.b].some(t => t.owner === who || low(t.team) === low(who)));
 if (!g) throw new Error(`no ${who} game in week ${week}, ${season}`);
+// Never call an undecided game: the final card waits until Sleeper marks the week final.
+if (FINAL && !W.final) { console.error(`week ${week} isn't final yet (games still to play): run --final after the last game`); process.exit(2); }
 
 const COLORS = { '1046897735623884800': '#1C4BC2', '618149388669235200': '#0C5C55', '617444516428853248': '#1F6FB2', '1046878009501872128': '#BF5700', '1035241247805460480': '#23379B', '618275434819313664': '#B3121D' }; // same as the scoreboards
 const SPARE = ['#B3261E', '#6B3FC4', '#C2701C', '#1E7A3A', '#8A1C5C', '#2F6F8F', '#7A5A12', '#4B5563'];
