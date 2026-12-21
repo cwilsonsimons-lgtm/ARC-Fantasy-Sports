@@ -1,5 +1,5 @@
 // Recap scoreboards: one broadcast-style score bug for every marked play on a
-// matchup's "score through the week" chart (touchdowns and 5+ point plays), for
+// matchup's "score through the week" chart (touchdowns and 5+ point plays) and every setback of -2 or worse (INTERCEPTION, PICK SIX or FUMBLE tab), for
 // laying over game footage in a recap video. A stacked play (one play that
 // scores for two starters, like a QB and his receiver) is one board with both.
 //
@@ -36,7 +36,7 @@ const g = W.games.find(x => [x.a, x.b].some(t => t.owner === who || low(t.team) 
 if (!g) throw new Error(`no ${who} game in week ${week}`);
 
 // ---------- look ----------
-const COLORS = { '1046897735623884800': '#1C4BC2', '618149388669235200': '#0C5C55', '617444516428853248': '#1F6FB2', '1046878009501872128': '#BF5700' }; // Dakyard blue, Saquon teal, Klondike ice blue, Longhorns burnt orange
+const COLORS = { '1046897735623884800': '#1C4BC2', '618149388669235200': '#0C5C55', '617444516428853248': '#1F6FB2', '1046878009501872128': '#BF5700', '1035241247805460480': '#23379B', '618275434819313664': '#B3121D' }; // Dakyard blue, Saquon teal, Klondike ice blue, Longhorns burnt orange
 const SPARE = ['#B3261E', '#6B3FC4', '#C2701C', '#1E7A3A', '#8A1C5C', '#2F6F8F', '#7A5A12', '#4B5563'];
 const color = o => COLORS[o] || SPARE[Object.keys(D.owners).indexOf(o) % SPARE.length];
 const logoFor = o => { const u = D.owners[o]?.name; const f = ART.logos?.[u] || D.owners[o]?.logo; return f && !/^https?:/.test(f) ? path.join(ROOT, 'docs', f) : null; };
@@ -75,7 +75,9 @@ for (const line of text.slice(nl + 1).split('\n')) {
   plays.push({ game: get('game_id'), home: get('home_team'), away: get('away_team'), pos: get('posteam'), t: Date.parse(get('time_of_day')) || null, desc: get('desc'),
     passer: get('passer_player_id'), receiver: get('receiver_player_id'), rusher: get('rusher_player_id'), passerN: get('passer_player_name'), receiverN: get('receiver_player_name'), rusherN: get('rusher_player_name'),
     yds: +get('yards_gained') || 0, td: get('touchdown') === '1', pass: get('pass_attempt') === '1', complete: get('complete_pass') === '1',
-    rushYds: +get('rushing_yards') || 0, recYds: +get('receiving_yards') || 0, passYds: +get('passing_yards') || 0 });
+    rushYds: +get('rushing_yards') || 0, recYds: +get('receiving_yards') || 0, passYds: +get('passing_yards') || 0,
+    int: get('interception') === '1', fumLost: get('fumble_lost') === '1', intBy: get('interception_player_name'), fumBy: get('fumbled_1_player_name'),
+    recBy: get('fumble_recovery_1_player_name'), retYds: +get('return_yards') || 0, retTd: get('return_touchdown') === '1' });
 }
 let lastT = null, lastG = null; for (const p of plays) { if (p.game !== lastG) { lastG = p.game; lastT = null; } if (!p.t) p.t = lastT; lastT = p.t; }
 const span = {}; for (const p of plays) if (p.t) { const s = (span[p.game] ||= [p.t, p.t]); s[0] = Math.min(s[0], p.t); s[1] = Math.max(s[1], p.t); }
@@ -83,9 +85,10 @@ const gameOfTeam = t => Object.keys(span).find(id => id.split('_').slice(2).incl
 const nameOf = (gs, fallback) => gsisName[gs] || (fallback || '').replace(/^(\w)\./, '$1. ');
 
 // ---------- the plays on the chart ----------
+// Marked plays (touchdowns and 5+ point plays), plus every setback of -2 or worse (interceptions, lost fumbles).
 const side = { a: g.a, b: g.b }, nflOf = id => (S.players[id] || [])[2];
 const marks = [];
-for (const k of ['a', 'b']) for (const e of side[k].events) if (e[3]) marks.push({ k, m: e[0], id: side[k].starters[e[2]], pts: e[1], what: e[3] });
+for (const k of ['a', 'b']) for (const e of side[k].events) if (e[3] || e[1] <= -2) marks.push({ k, m: e[0], id: side[k].starters[e[2]], pts: e[1], what: e[3] || '' });
 marks.sort((x, y) => x.m - y.m);
 const groups = [];
 for (const mk of marks) {
@@ -111,6 +114,17 @@ function winA(m) {
   if (!left) return margin > 0 ? 1 : margin < 0 ? 0 : 0.5;
   return phi(margin / Math.sqrt(v));
 }
+// A setback (negative points): the interception or lost fumble behind it, from the play-by-play.
+const nm2 = n => String(n || '').replace(/^(\w)\./, '$1. ');
+function setback(gr) {
+  const T = W.base + gr.m * 60e3, x = gr.list[0], team = nflOf(x.id), gm = gameOfTeam(team), last = String((S.players[x.id] || [''])[0]).split(' ').filter(w => !/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).pop();
+  const near = plays.filter(p => p.game === gm && p.pos === team && p.t && Math.abs(p.t - T) <= 240e3 && (p.int || p.fumLost))
+    .sort((a, b) => ((b.passerN + b.fumBy).includes(last) - (a.passerN + a.fumBy).includes(last)) || Math.abs(a.t - T) - Math.abs(b.t - T));
+  const p = near[0], who = (S.players[x.id] || [''])[0];
+  if (!p) return { tab: 'SETBACK', call: `${who} loses ${f1(-x.pts)} points` };
+  if (p.int) return { tab: p.retTd ? 'PICK SIX' : 'INTERCEPTION', call: `${nameOf(p.passer, p.passerN)} intercepted by ${nm2(p.intBy)}${p.retTd ? `, returned ${p.retYds} yards for a TD` : p.retYds > 0 ? `, returned ${p.retYds} yards` : ''}` };
+  return { tab: 'FUMBLE', call: `${String(p.fumBy).includes(last) ? who : nm2(p.fumBy)} fumble, recovered by ${nm2(p.recBy)}` };
+}
 // The play as a broadcast would call it, from the play-by-play.
 function callPlay(gr) {
   const T = W.base + gr.m * 60e3, x = gr.list[0], team = nflOf(x.id), gm = gameOfTeam(team);
@@ -128,10 +142,10 @@ function callPlay(gr) {
 const boards = groups.map((gr, i) => {
   // passer first, like the broadcast
   gr.list.sort((x, y) => (/pass/.test(y.what) - /pass/.test(x.what)));
-  const lead = gr.list[0].k, wa = winA(gr.m);
-  return { n: i + 1, m: gr.m, lead, td: gr.list.some(x => /TD/.test(x.what)),
+  const lead = gr.list[0].k, wa = winA(gr.m), neg = gr.list.every(x => x.pts < 0), sb = neg ? setback(gr) : null;
+  return { n: i + 1, m: gr.m, lead, td: gr.list.some(x => /TD/.test(x.what)), neg, tab: sb && sb.tab,
     when: new Date(W.base + gr.m * 60e3).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', '').toUpperCase(),
-    a: total('a', gr.m), b: total('b', gr.m), wa, call: callPlay(gr),
+    a: total('a', gr.m), b: total('b', gr.m), wa, call: sb ? sb.call : callPlay(gr),
     who: gr.list.map(x => ({ k: x.k, name: short((S.players[x.id] || [x.id])[0]), pts: x.pts })) };
 });
 
@@ -180,11 +194,11 @@ const html = bd => {
   return `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
 <style>${css}</style></head><body>
-<div class="tabs"><div style="background:${tabBg}">${bd.td ? 'TOUCHDOWN' : 'BIG PLAY'}</div><div class="wk">WEEK ${W.week}</div></div>
+<div class="tabs"><div style="background:${tabBg}">${bd.tab || (bd.td ? 'TOUCHDOWN' : 'BIG PLAY')}</div><div class="wk">WEEK ${W.week}</div></div>
 <div class="bug">
   <div class="rows">${row('a')}${row('b')}</div>
   <div class="mid${both.size > 1 ? ' two' : ''}">${[...['a', 'b'].filter(k => both.has(k))].map(k => `<img src="${T[k].logo}">`).join('')}</div>
-  <div class="play"><div class="who">${both.size > 1 ? `${sq(T.a.c)}${sq(T.b.c)}Both teams score` : `${sq(L.c)}${esc(L.team)} scores`}</div>
+  <div class="play"><div class="who">${both.size > 1 ? `${sq(T.a.c)}${sq(T.b.c)}Both teams score` : `${sq(L.c)}${esc(L.team)} ${bd.neg ? 'loses points' : 'scores'}`}</div>
     <div class="names">${bd.who.map(x => `<div class="pl"><b>${esc(x.name)}</b><span style="background:${T[x.k].c}">${x.pts < 0 ? '' : '+'}${f1(x.pts)}</span></div>`).join('')}</div>
     <div class="call">${esc(bd.call)}</div></div>
   <div class="wp"><div class="t">${esc(bd.when)}</div><div class="l">WIN PROBABILITY</div>
@@ -211,7 +225,7 @@ for (const bd of boards) {
   const f = path.join(out, `${String(bd.n).padStart(2, '0')}-${bd.when.replace(/[: ]+/g, '').toLowerCase()}-${slug(bd.who.map(x => x.name.split(' ')[1] || x.name).join('-'))}.png`);
   await page.screenshot({ path: f, omitBackground: true });
   files.push(f);
-  console.log(`${path.basename(f)}  ${bd.when}  ${T.a.team} ${f1(bd.a)} - ${T.b.team} ${f1(bd.b)}  ${bd.who.map(x => `${x.name} +${f1(x.pts)}`).join(', ')}  | ${bd.call} | win ${Math.round(bd.wa * 100)}%`);
+  console.log(`${path.basename(f)}  ${bd.when}  ${T.a.team} ${f1(bd.a)} - ${T.b.team} ${f1(bd.b)}  ${bd.who.map(x => `${x.name} ${x.pts < 0 ? '' : '+'}${f1(x.pts)}`).join(', ')}  | ${bd.call} | win ${Math.round(bd.wa * 100)}%`);
 }
 await browser.close();
 fs.writeFileSync(path.join(out, 'boards.json'), JSON.stringify(boards, null, 1));
