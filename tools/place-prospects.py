@@ -20,6 +20,11 @@ SCHOOL = {  # primary, secondary
     'Ohio State': '#BB0000,#666666', 'Indiana': '#990000,#EEEDEB', 'Oklahoma State': '#FF7300,#000000',
     'Texas': '#BF5700,#FFFFFF', 'Florida': '#0021A5,#FA4616', 'Oregon': '#154733,#FEE123', 'Ole Miss': '#CE1126,#14213D',
     'Missouri': '#F1B82D,#000000', 'Utah': '#CC0000,#FFFFFF', 'Miami': '#F47321,#005030', 'Rutgers': '#CC0033,#111111', 'LSU': '#461D7C,#FDD023', 'Notre Dame': '#0C2340,#C99700',
+    'Arizona State': '#8C1D40,#FFC627', 'Alabama': '#9E1B32,#FFFFFF', 'Illinois': '#E84A27,#13294B', 'Houston': '#C8102E,#FFFFFF',
+    'Louisville': '#AD0000,#000000', 'Vanderbilt': '#000000,#CFAE70', 'Virginia Tech': '#630031,#CF4420', 'Wake Forest': '#9E7E38,#000000',
+    'UCF': '#000000,#BA9B37', 'Syracuse': '#F76900,#000E54', 'Clemson': '#F56600,#522D80', 'Northwestern': '#4E2A84,#FFFFFF',
+    'Stanford': '#8C1515,#FFFFFF', 'Penn State': '#041E42,#FFFFFF', 'Georgia': '#BA0C2F,#000000', 'BYU': '#002E5D,#FFFFFF',
+    'Missouri State': '#5E0009,#FFFFFF',
 }
 import re
 src = open(os.path.join(ROOT, 'docs', 'prospects.js')).read()
