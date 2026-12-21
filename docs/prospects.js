@@ -4,6 +4,10 @@
 // Austin Simmons added at #9 (behind Darian Mensah) when he declared, Dec 2026, at the owner's call.
 // Moved up to #4 (ahead of Jadan Baugh) at the owner's call, Dec 9, 2026.
 // Each stat line says how current it is, since sources disagree mid-season.
+// Not in the class: Dante Moore (Oregon) and Julian Sayin (Ohio State) said they're returning to school
+// for 2027 (Dec 2026), so keep them off the board.
+// Board entries can carry `why`: a line on what makes him good or an interesting fact.
+// The top 12 get full cards; the rest of the top 40 show as compact rows.
 window.PROSPECTS = {
   asOf: 'Dec 2, 2026',
   smith: {

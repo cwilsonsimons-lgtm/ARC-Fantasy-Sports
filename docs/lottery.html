@@ -208,6 +208,23 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .pro .it{font-family:var(--f-head);font-weight:700;font-size:12.5px;text-transform:uppercase;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pro .iw{font-size:11px;color:var(--ink-3);line-height:1.2}
 .srcs{margin-top:12px;font-size:12px;color:var(--ink-3)}
+.pro .why{font-size:12px;color:var(--ink-2);line-height:1.35;border-left:2px solid var(--gold);padding-left:7px;margin-top:2px}
+.pro .pic .ini,.prr .pic .ini{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-head);font-weight:700;color:var(--ink-3);background:#111827;letter-spacing:1px}
+.pro .pic .ini{font-size:48px} .prr .pic .ini{font-size:17px}
+.pro .pic img,.prr .pic img{position:relative}
+.prs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.prr{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;border:1px solid #1B2540;border-radius:10px;background:#0B1020;padding:8px;align-items:start}
+.prr .pic{position:relative;width:64px;height:64px;border-radius:6px;overflow:hidden;background:#111}
+.prr .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.prr .prh{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.prr .rk{font-family:var(--f-pixel);font-size:10px;color:var(--gold)}
+.prr .pos{font-family:var(--f-pixel);font-size:9px;padding:3px 5px;border-radius:3px;background:var(--gold);color:#1A1200}
+.prr .nm{font-family:var(--f-head);font-weight:700;font-size:15px;text-transform:uppercase;line-height:1.1}
+.prr .sc{font-size:11px;color:var(--ink-2);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.prr .ln{font-family:var(--f-head);font-weight:600;font-size:13.5px;color:var(--gold);margin-top:2px}
+.prr .nt,.prr .why{font-size:11.5px;color:var(--ink-3);line-height:1.35}
+.prr .why{color:var(--ink-2)}
+@media (max-width:700px){.prs{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1000px){.pros{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){
   .bowl{grid-template-columns:minmax(0,1fr)} .poster{max-width:440px;margin:0 auto;width:100%}
@@ -648,11 +665,21 @@ function interest(p){
   return `<div class="int"><div class="ih">Most interested</div>${scored.map(x=>{const s=logoSrc(x.o);
     return `<div class="ir"><span class="il">${s?`<img src="${esc(s)}" alt="">`:''}</span><span class="it">${esc(owner(x.o).team)}</span><span class="iw">${esc(x.why.slice(0,2).join(' · ')||`${ord(x.rk)} of ${n} at ${word}`)}</span></div>`;}).join('')}</div>`;
 }
+// The top FULL prospects get full cards (with who's most interested); the rest
+// of the board (up to the 40 picks of a rookie draft) are compact rows.
+const FULL=12;
+const ini=n=>String(n).split(/\s+/).map(w=>w[0]||'').join('').slice(0,3).toUpperCase();
+// A portrait, or the player's initials when none has been drawn yet.
+const proImg=p=>`<span class="ini">${esc(ini(p.name))}</span><img src="${esc(proPic(p.id))}" alt="" loading="lazy" onerror="this.remove()">`;
 function classBoard(){
   if(!PR||!PR.board) return '';
+  const B=PR.board, rest=B.slice(FULL);
   return `<div class="sh"><h2>Top of the class</h2><span>Superflex · as of ${esc(PR.asOf)}</span></div>
-    <div class="pros">${PR.board.map((p,i)=>`<article class="pro${i===0?' n1':''}"><div class="pic"><img src="${esc(proPic(p.id))}" alt="" loading="lazy"><span class="rk">${i===0?'1.01':i+1}</span><span class="pos">${esc(p.pos)}</span></div>
-      <div class="bd"><div class="nm">${esc(p.name)}</div><div class="sc">${esc(p.school)}</div><div class="ln">${esc(p.line)}</div><div class="nt">${esc(p.note)}</div>${interest(p)}</div></article>`).join('')}</div>
+    <div class="pros">${B.slice(0,FULL).map((p,i)=>`<article class="pro${i===0?' n1':''}"><div class="pic">${proImg(p)}<span class="rk">${i===0?'1.01':i+1}</span><span class="pos">${esc(p.pos)}</span></div>
+      <div class="bd"><div class="nm">${esc(p.name)}</div><div class="sc">${esc(p.school)}</div><div class="ln">${esc(p.line)}</div><div class="nt">${esc(p.note)}</div>${p.why?`<div class="why">${esc(p.why)}</div>`:''}${interest(p)}</div></article>`).join('')}</div>
+    ${rest.length?`<div class="sh" style="margin-top:22px"><h2>The rest of the top ${B.length}</h2><span>${rest.length} more</span></div>
+    <div class="prs">${rest.map((p,i)=>`<article class="prr"><div class="pic">${proImg(p)}</div><div><div class="prh"><span class="rk">${FULL+i+1}</span><span class="pos">${esc(p.pos)}</span><span class="nm">${esc(p.name)}</span></div>
+      <div class="sc">${esc(p.school)}</div>${p.line?`<div class="ln">${esc(p.line)}</div>`:''}${p.note?`<div class="nt">${esc(p.note)}</div>`:''}${p.why?`<div class="why">${esc(p.why)}</div>`:''}</div></article>`).join('')}</div>`:''}
     <p class="srcs">2026 college stats and rankings from ${PR.sources.map(esc).join(', ')}. Stats marked "to date" were the latest available and may lag a game.</p>`;
 }
 
