@@ -344,6 +344,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w15-down-to-lions-vikings",
+      "season": 2026,
+      "week": 15,
+      "when": "Sunday night",
+      "title": "Down to Lions and Vikings",
+      "blurb": "Twin Bowers lead Romosexual 166.2-158.2 with Jefferson and Mason still to play. Brady Bunch lead 4th and Downers 155.4-150.5, and Goff, LaPorta, Cousins and St. Brown all play tonight.",
+      "image": "art/headlines/2026-w15-down-to-lions-vikings.webp",
+      "cutout": true,
+      "alt": "Justin Jefferson and Amon-Ra St. Brown leap for the same jump ball."
+    },
+    {
       "key": "2026-w15-both-playins-alive",
       "season": 2026,
       "week": 15,
