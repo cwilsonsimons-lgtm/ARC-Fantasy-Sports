@@ -863,13 +863,23 @@ async function draftLottery() {
   };
   const poOrder = poTeams.map(t => ({ o: t.owner, tier: tierOf(t.owner), mpf: mpf[rid(t.owner)] || 0 }))
     .sort((a, b) => b.tier - a.tier || a.mpf - b.mpf).map(x => x.o);
+  // Official: a playoff team's draft slot can't move any more. It lost, and every
+  // game of the round it lost in is played (so the MPF order within that round is
+  // set); or it won the final. Sleeper fills in the bracket once the week is scored.
+  const roundDone = r => wbMain.filter(g => g.r === r).every(g => g.w != null && g.l != null);
+  const official = o => {
+    const r = rid(o), lost = wbMain.find(g => g.l === r);
+    if (lost) return roundDone(lost.r);
+    return wbMain.some(g => g.r === lastR && g.w === r);
+  };
   const slotOrder = [...entries.map(e => e.owner), ...poOrder];
   const rounds = lg.settings.draft_rounds || 4;
   const order = [];
   for (let r = 1; r <= rounds; r++) slotOrder.forEach((o, i) => {
     const tp = traded.find(x => x.season === pickSeason && x.round === r && x.roster_id === rid(o));
     const holder = tp ? cur.rosterOwner[tp.owner_id] : o;
-    order.push({ round: r, pick: i + 1, label: `${r}.${String(i + 1).padStart(2, '0')}`, original: o, holder, lottery: r === 1 && i < entries.length });
+    order.push({ round: r, pick: i + 1, label: `${r}.${String(i + 1).padStart(2, '0')}`, original: o, holder, lottery: r === 1 && i < entries.length,
+      ...(i >= entries.length && official(o) ? { official: true } : {}) });
   });
   return { season: pickSeason, playoffSpots: nPO, weeksCounted: Math.min(latestWeek || 0, pws - 1), final: lg.status === 'complete' || (latestWeek || 0) >= pws - 1, entries, order };
 }
