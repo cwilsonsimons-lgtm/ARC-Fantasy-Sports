@@ -40,7 +40,7 @@ window.PROSPECTS = {
   // gives prospects an NFL team (add `nfl: 'PIT'` etc. to the board entry), its
   // favorite NFL teams, best on the board first. Otherwise, best available.
   biases: {
-    Wilsonsimons12: { players: ['drew-mestemaker'], schools: ['Florida'], nfl: ['PIT'], why: 'Steelers and Florida Gators, plus Drew Mestemaker' }, // Klondike Mike
+    Wilsonsimons12: { players: ['drew-mestemaker'], schools: ['Florida', 'North Texas'], nfl: ['PIT'], why: 'Steelers, Florida Gators and North Texas, plus Drew Mestemaker' }, // Klondike Mike
     Outhandled:     { schools: ['Texas'], why: 'Texas Longhorns' },                 // Texas Longhorns
     LucasWatkins51: { nfl: ['MIN'], why: 'Vikings' },                               // Barzal's Balls
     jlyden2:        { nfl: ['CHI'], why: 'Bears' },                                 // The Zesty Boyz
