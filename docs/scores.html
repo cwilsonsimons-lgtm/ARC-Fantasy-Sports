@@ -437,7 +437,8 @@ function drawChart(S,W,g,opt={}){
         for(const e of sd.events){ if(e[0]!==mark.m||!e[1]) continue; const id=sd.starters[e[2]];
           if(id===mark.id&&e===mark.e||((S.players[id]||[])[2]===nfl&&nfl)) rows.push({id,e,side,team:sd.team}); } }
       if(!rows.some(r=>r.e===mark.e)) rows.unshift({id:mark.id,e:mark.e,side:mark.team===g.a.team?'a':'b',team:mark.team});
-      play=rows.map(r=>`<span class="play">${esc((S.players[r.id]||[''])[0])} <span class="ptm ${r.side}">${esc(r.team)}</span> · ${esc(r.e[3]||'points')} <b class="num">${r.e[1]<0?'':'+'}${f2(r.e[1])}</b></span>`).join('');
+      // Leave out small gains that only landed in the same minute (a 2-yard run next to a 33-yard catch).
+      play=rows.filter(r=>r.e===mark.e||r.e[3]||Math.abs(r.e[1])>=1).map(r=>`<span class="play">${esc((S.players[r.id]||[''])[0])} <span class="ptm ${r.side}">${esc(r.team)}</span> · ${esc(r.e[3]||'points')} <b class="num">${r.e[1]<0?'':'+'}${f2(r.e[1])}</b></span>`).join('');
     }
     const one=F==='a'?`<span class="who">${esc(g.a.team)}</span><span class="sa num">${f2(a)}</span>`:F==='b'?`<span class="who">${esc(g.b.team)}</span><span class="sb num">${f2(b)}</span>`:`<span class="sa num">${f2(a)}</span><span class="sb num">${f2(b)}</span>`;
     out.innerHTML=`<span class="when">${esc(clock(W.base+m*60e3))}</span>${one}${play}`;
