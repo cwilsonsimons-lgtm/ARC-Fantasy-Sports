@@ -25,8 +25,10 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 // --big: only touchdowns, plays where a starter scored more than 5 points, and pick sixes.
 const BIG = process.argv.includes('--big');
-const [season, week, who, outArg] = process.argv.slice(2).filter(a => a !== '--big');
-if (!season || !week || !who) { console.error('usage: scoreboards.mjs <season> <week> <team name or owner id> [out-dir] [--big]'); process.exit(1); }
+const [season, week, who, outArg] = process.argv.slice(2).filter(a => !a.startsWith('--'));
+// --touches=Name,Name: also a board for every carry and catch by these players (to show a finish play by play).
+const TOUCH = (process.argv.find(a => a.startsWith('--touches=')) || '').slice(10).split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+if (!season || !week || !who) { console.error('usage: scoreboards.mjs <season> <week> <team name or owner id> [out-dir] [--big] [--touches=Name,Name]'); process.exit(1); }
 const TZ = 'America/Chicago';
 
 const load = (file, key) => { const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'docs', file), 'utf8'), ctx); return ctx.window[key]; };
@@ -90,10 +92,10 @@ const gameOfTeam = t => { const c = NV[t] || t; return Object.keys(span).find(id
 // Kickoff times from ESPN for games the play-by-play doesn't have yet (Monday night before it's posted):
 // such a game runs from kickoff to about 3 1/4 hours later. A starter whose game can't be found at all
 // counts as still to play, never as finished.
-const espnSpan = {};
+const espnSpan = {}, espnEvent = {};
 try {
   const ev = (await J(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${season}&seasontype=2&week=${week}`)).events || [];
-  for (const e of ev) { const t0 = Date.parse(e.date); for (const c of e.competitions[0].competitors) espnSpan[c.team.abbreviation] = [t0, t0 + 3.25 * 3600e3]; }
+  for (const e of ev) { const t0 = Date.parse(e.date); for (const c of e.competitions[0].competitors) { espnSpan[c.team.abbreviation] = [t0, t0 + 3.25 * 3600e3]; espnEvent[c.team.abbreviation] = e.id; } }
 } catch (e) { console.log('ESPN schedule unavailable:', e.message); }
 const spanOf = t => { const gm = gameOfTeam(t); if (gm && span[gm]) return span[gm]; return espnSpan[{ WAS: 'WSH', JAC: 'JAX' }[t] || t] || null; };
 const nameOf = (gs, fallback) => gsisName[gs] || (fallback || '').replace(/^(\w)\./, '$1. ');
@@ -101,13 +103,53 @@ const nameOf = (gs, fallback) => gsisName[gs] || (fallback || '').replace(/^(\w)
 // ---------- the plays on the chart ----------
 // Marked plays (touchdowns and 5+ point plays), plus every setback of -2 or worse (interceptions, lost fumbles).
 const side = { a: g.a, b: g.b }, nflOf = id => (S.players[id] || [])[2];
+// A starter whose game the play-by-play doesn't have yet sits in the data as one lump at the final whistle.
+// For a --touches player, rebuild it play by play from ESPN's play list, scored with the league's settings
+// and settled to Sleeper's official total on the last play.
+async function espnTouches(k, i) {
+  const id = side[k].starters[i], p = players[id] || {}, team = nflOf(id), ab = { WAS: 'WSH', JAC: 'JAX' }[team] || team;
+  if (!espnEvent[ab] || !p.last_name) return;
+  const d = await J(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${espnEvent[ab]}`);
+  const full = {}; for (const tm of d.boxscore?.players || []) for (const st of tm.statistics || []) for (const a of st.athletes || []) full[`${(a.athlete.firstName || '?')[0]}.${String(a.athlete.lastName).split(' ')[0]}`] = a.athlete.displayName;
+  const me = `${p.first_name[0]}.${p.last_name.split(' ')[0]}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), name = (S.players[id] || [])[0] || p.full_name;
+  const all = (d.drives?.previous || []).flatMap(x => x.plays || []), ev = [];
+  const band = y => y <= 4 ? 'rec_0_4' : y <= 9 ? 'rec_5_9' : y <= 19 ? 'rec_10_19' : y <= 29 ? 'rec_20_29' : y <= 39 ? 'rec_30_39' : 'rec_40p';
+  for (const pl of all) {
+    const t = pl.text || '', ty = pl.type?.text || '', y = pl.statYardage || 0, td = /touchdown/i.test(ty), fd = td || y >= (pl.start?.distance ?? 99);
+    if (/no play|nullified/i.test(t) || !pl.wallclock) continue;
+    let pts, what, call;
+    const lat = t.match(new RegExp(`Lateral to ${me} .*?for (-?\\d+) yards?`)), from = lat && (t.slice(0, lat.index).match(/[A-Z]\.[\w'-]+/g) || []).pop();
+    if (lat) { // yards after a lateral count as receiving yards, with no catch
+      const ly = +lat[1]; pts = (sc.rec_yd || 0) * ly + (td ? sc.rec_td || 0 : 0);
+      what = `${ly}-yd ${td ? 'TD ' : ''}lateral`; call = `${name} ${ly} yards after a lateral from ${full[from] || from}${td ? ' for a TD' : ''}`;
+    } else if (/rush/i.test(ty) && new RegExp(`(^|\\s|\\))${me} (left|right|up the middle|middle|scrambles|kneels)`).test(t)) {
+      pts = (sc.rush_yd || 0) * y + (fd ? sc.rush_fd || 0 : 0) + (td ? sc.rush_td || 0 : 0);
+      what = `${y}-yd ${td ? 'TD ' : ''}run`; call = y > 0 ? `${name} ${y}-yard ${td ? 'TD run' : 'run'}` : y < 0 ? `${name} stopped for a loss of ${-y}` : `${name} run, no gain`;
+    } else if (/reception|passing touchdown/i.test(ty) && new RegExp(`pass .*?to ${me}\\b`).test(t)) {
+      pts = (sc.rec || 0) + (sc[band(y)] || 0) + (sc.rec_yd || 0) * y + (fd ? sc.rec_fd || 0 : 0) + (p.position === 'TE' ? sc.bonus_rec_te || 0 : 0) + (td ? sc.rec_td || 0 : 0);
+      const qb = (t.match(/([A-Z]\.[\w'-]+) pass/) || [])[1];
+      what = `${y}-yd ${td ? 'TD ' : ''}catch`; call = `${name} ${y}-yard ${td ? 'TD catch' : 'catch'}${qb ? ` from ${full[qb] || qb}` : ''}`;
+    } else continue;
+    const m = Math.round((Date.parse(pl.wallclock) - W.base) / 600) / 100; // to the second, so plays in one minute stay in order
+    ev.push([m, pts, i, what, call]);
+  }
+  if (!ev.length) return;
+  const official = side[k].events.filter(e => e[2] === i).reduce((t, e) => t + e[1], 0), diff = official - ev.reduce((t, e) => t + e[1], 0);
+  ev[ev.length - 1][1] += diff;
+  for (const e of ev) e[1] = Math.round(e[1] * 100) / 100;
+  side[k].events = side[k].events.filter(e => e[2] !== i).concat(ev).sort((a, b) => a[0] - b[0]);
+  const last = Date.parse(all[all.length - 1].wallclock); if (espnSpan[ab] && last) espnSpan[ab][1] = Math.max(last, espnSpan[ab][0] + 1);
+  console.log(`${name}: ${ev.length} touches from ESPN, official ${official.toFixed(2)}, settled ${diff >= 0 ? '+' : ''}${diff.toFixed(2)} on the last`);
+}
+const touched = (k, i) => TOUCH.includes(String((S.players[side[k].starters[i]] || [])[0]).toLowerCase());
+for (const k of ['a', 'b']) for (const [i, id] of side[k].starters.entries()) if (id && touched(k, i) && !gameOfTeam(nflOf(id))) await espnTouches(k, i);
 const marks = [];
 const keep = e => BIG ? ((e[3] && (/\bTD\b/.test(e[3]) || e[1] > 5)) || e[1] <= -2) : (e[3] || e[1] <= -2);
-for (const k of ['a', 'b']) for (const e of side[k].events) if (keep(e)) marks.push({ k, m: e[0], id: side[k].starters[e[2]], pts: e[1], what: e[3] || '' });
+for (const k of ['a', 'b']) for (const e of side[k].events) if (keep(e) || touched(k, e[2])) marks.push({ k, m: e[0], id: side[k].starters[e[2]], pts: e[1], what: e[3] || '', call: e[4] });
 marks.sort((x, y) => x.m - y.m);
 const groups = [];
 for (const mk of marks) {
-  const gr = groups.find(x => x.m === mk.m && nflOf(x.list[0].id) === nflOf(mk.id));
+  const gr = !mk.call && groups.find(x => x.m === mk.m && !x.list[0].call && nflOf(x.list[0].id) === nflOf(mk.id)); // every touch gets its own board
   if (gr) gr.list.push(mk); else groups.push({ m: mk.m, list: [mk] });
 }
 // After the play: everything each side has scored up to and including that minute.
@@ -146,6 +188,7 @@ function setback(gr) {
 }
 // The play as a broadcast would call it, from the play-by-play.
 function callPlay(gr) {
+  if (gr.list.every(y => y.call)) return gr.list.map(y => y.call).join(', ');
   const T = W.base + gr.m * 60e3, x = gr.list[0], team = nflOf(x.id), gm = gameOfTeam(team);
   const yd = +(x.what.match(/(-?\d+)-yd/) || [])[1], kind = /pass|completion/.test(x.what) ? 'pass' : /catch/.test(x.what) ? 'catch' : /run/.test(x.what) ? 'run' : '';
   const fits = p => p.game === gm && p.pos === (NV[team] || team) && p.t && Math.abs(p.t - T) <= 150e3 &&
@@ -164,7 +207,9 @@ const boards = shown.map((gr, i) => {
   // passer first, like the broadcast
   gr.list.sort((x, y) => (/pass/.test(y.what) - /pass/.test(x.what)));
   const lead = gr.list[0].k, wa = winA(gr.m), neg = gr.list.every(x => x.pts < 0), sb = neg ? setback(gr) : null;
-  return { n: i + 1, m: gr.m, lead, td: gr.list.some(x => /TD/.test(x.what)), neg, tab: sb && sb.tab,
+  // A routine touch (--touches) is labeled for what it was, not as a big play.
+  const small = !sb && gr.list.every(x => x.call && x.pts <= 5 && !/TD/.test(x.what)), touchTab = small && (/catch/.test(gr.list[0].what) ? 'CATCH' : /lateral/.test(gr.list[0].what) ? 'LATERAL' : 'CARRY');
+  return { n: i + 1, m: gr.m, lead, td: gr.list.some(x => /TD/.test(x.what)), neg, tab: (sb && sb.tab) || touchTab || null,
     when: new Date(W.base + gr.m * 60e3).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', '').toUpperCase(),
     a: total('a', gr.m), b: total('b', gr.m), wa, call: sb ? sb.call : callPlay(gr),
     who: gr.list.map(x => ({ k: x.k, name: short((S.players[x.id] || [x.id])[0]), pts: x.pts })) };
