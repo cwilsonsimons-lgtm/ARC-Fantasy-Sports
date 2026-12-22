@@ -750,19 +750,19 @@ function realPick(id){
 function mockArchive(y){
   const list=ARCH[y]||[]; if(!list.length) return '';
   const at=archAt[y]??list.length-1, m=list[at], whenOf=x=>x.date?new Date(x.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):(x.when||'');
-  const day=whenOf(m), was=y-1;  // a year's mocks are made during the season before it
+  const day=whenOf(m), was=y-1, now=y===+L.season;  // a year's mocks are made during the season before it; the current year's draft hasn't happened
   const cards=m.picks.map((x,i)=>{const o=owner(x.owner),era=(HAND.eraLogos||{})[`${o.name}:${was}`],s=era||logoSrc(x.owner),r=realPick(x.id);
-    const pic=(HAND.players||{})[x.id]||(AUTO.players||{})[x.id]||`art/players/${x.id}.webp`;  // the site's cartoon portraits
+    const pic=x.prospect?proPic(x.prospect):(HAND.players||{})[x.id]||(AUTO.players||{})[x.id]||`art/players/${x.id}.webp`;  // the site's cartoon portraits
     const real=!r?'Not taken in a league rookie draft':r.year!==y?`${r.year} draft, ${r.label} · ${esc(r.team)}`:`${r.label} · ${esc(r.team)}`;
     return `<article class="mk${i<4?' lot':''}"><div class="mtop"><b>${esc(x.label)}</b><span>${x.unofficial?'Spot unofficial':m.picks.some(z=>z.unofficial)?'Spot set':''}</span></div>
       <div class="pic"><img src="${esc(pic)}" alt="" loading="lazy" onerror="this.remove()"></div>
       <div class="bd"><div class="pn">${esc(x.name)}</div><div class="ps">${esc(x.pos)} · ${esc(x.nfl||x.school)}</div>
         <div class="ow">${s?`<img src="${esc(s)}" alt="">`:''}<a href="${teamLink(x.owner)}" style="text-decoration:none">${esc(x.team)}</a></div>
-        <div class="real${r&&r.year===y&&r.label===x.label?' hit':''}"><b>Real draft</b>${real}</div></div></article>`;}).join('');
+        ${x.via?`<div class="via">via ${esc(x.via)}</div>`:''}${now?'':`<div class="real${r&&r.year===y&&r.label===x.label?' hit':''}"><b>Real draft</b>${real}</div>`}</div></article>`;}).join('');
   const sel=list.length>1?`<label for="marcsel" style="position:absolute;left:-9999px">Mock draft</label><select id="marcsel" class="mocksel" data-y="${y}">${list.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<option value="${i}"${i===at?' selected':''}>${esc(x.title)} · ${esc(whenOf(x))}</option>`).join('')}</select>`
     :`<span>${esc(m.title)} · ${esc(day)}</span>`;
-  return `<div class="sh" id="marc"><h2>${y} mock drafts</h2>${sel}</div>
-    <p class="srcs" style="margin:-6px 0 12px">Wilson's ${esc(m.title)}${m.date?', made '+esc(day):' ('+esc(day)+')'}. ${esc(m.note||'')} Teams are named as they were then.${m.picks.some(x=>x.unofficial)?' "Spot unofficial" picks were marked on the graphic as not yet settled.':''}</p>
+  return `<div class="sh" id="marc"><h2>${now?"Wilson's ":''}${y} mock draft${now&&list.length<2?'':'s'}</h2>${sel}</div>
+    <p class="srcs" style="margin:-6px 0 12px">Wilson's ${esc(m.title)}${m.date?', made '+esc(day):' ('+esc(day)+')'}. ${esc(m.note||'')}${now?'':' Teams are named as they were then.'}${m.picks.some(x=>x.unofficial)?(now?' "Spot unofficial" picks can still move.':' "Spot unofficial" picks were marked on the graphic as not yet settled.'):''}</p>
     <div class="mock">${cards}</div>
     ${m.image?`<details class="mgfx"><summary>The original graphic</summary><img src="${esc(m.image)}" alt="${esc(y+' City Boys Dynasty '+m.title)}" loading="lazy"></details>`:''}`;
 }
@@ -770,7 +770,7 @@ function mockArchive(y){
 let shown=null;
 function render(){
   const y=shown=pageYear(), cur=y===+L.season;
-  app.innerHTML=yearTabs()+`<div id="rumble" class="rumble lead">${RU.html()}</div>`+(cur?`<div id="rumble-more" class="rumble">${RU.moreHtml()}</div>`+bowl()+meet()+current()+mockDraft()+classBoard():`<div id="pastbox">${pastCards(y)}${mockArchive(y)}</div>`)+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
+  app.innerHTML=yearTabs()+`<div id="rumble" class="rumble lead">${RU.html()}</div>`+(cur?`<div id="rumble-more" class="rumble">${RU.moreHtml()}</div>`+bowl()+meet()+current()+mockArchive(y)+mockDraft()+classBoard():`<div id="pastbox">${pastCards(y)}${mockArchive(y)}</div>`)+`<footer><span><b>City Boys Dynasty</b> · the Jeremiah Smith Bowl</span><span>Standings and MPF from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
   RU.bind(document.getElementById('rumble')); const more=document.getElementById('rumble-more'); if(more) RU.bind(more);
 }
 // Mock version picker: blur and redraw once the picker closes (iOS).

@@ -118,4 +118,25 @@ window.MOCK_ARCHIVE = {
       ],
     },
   ],
+  // Made after week 15 of 2026, once 1.05 and 1.06 were set. Prospects aren't in Sleeper yet:
+  // prospect is their id in prospects.js (for the portrait); via is the team the pick came from.
+  2027: [
+    {
+      title: 'Mock Draft',
+      date: '2026-12-22',
+      note: 'Made once 1.05 and 1.06 were set; the lottery picks and the rest of the playoff spots are still to be decided.',
+      picks: [
+        { label: '1.01', prospect: 'jeremiah-smith', name: 'Jeremiah Smith', pos: 'WR', school: 'Ohio State', owner: '618149133118693376', team: 'The zesty boyz', unofficial: true },
+        { label: '1.02', prospect: 'ryan-wingo', name: 'Ryan Wingo', pos: 'WR', school: 'Texas', owner: '1046878009501872128', team: 'Texas Longhorns', unofficial: true },
+        { label: '1.03', prospect: 'cam-coleman', name: 'Cam Coleman', pos: 'WR', school: 'Texas', owner: '1046878009501872128', team: 'Texas Longhorns', unofficial: true },
+        { label: '1.04', prospect: 'drew-mestemaker', name: 'Drew Mestemaker', pos: 'QB', school: 'North Texas', owner: '618148744239599616', team: 'Barzal’s Balls', unofficial: true },
+        { label: '1.05', prospect: 'jadan-baugh', name: 'Jadan Baugh', pos: 'RB', school: 'Florida', owner: '617444516428853248', team: 'Klondike Mike' },
+        { label: '1.06', prospect: 'charlie-becker', name: 'Charlie Becker', pos: 'WR', school: 'Indiana', owner: '1035241247805460480', team: 'Brady Bunch' },
+        { label: '1.07', prospect: 'kewan-lacy', name: 'Kewan Lacy', pos: 'RB', school: 'Ole Miss', owner: '618275434819313664', team: '4th and Downers', unofficial: true },
+        { label: '1.08', prospect: 'austin-simmons', name: 'Austin Simmons', pos: 'QB', school: 'Missouri', owner: '618158914759929856', team: 'Twin bowers', unofficial: true },
+        { label: '1.09', prospect: 'cj-carr', name: 'CJ Carr', pos: 'QB', school: 'Notre Dame', owner: '1046897735623884800', team: 'Dakyard Football', unofficial: true },
+        { label: '1.10', prospect: 'nick-marsh', name: 'Nick Marsh', pos: 'WR', school: 'Indiana', owner: '618149133118693376', team: 'The zesty boyz', via: 'Saquon My Balls', unofficial: true },
+      ],
+    },
+  ],
 };
