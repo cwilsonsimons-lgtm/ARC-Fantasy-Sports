@@ -349,7 +349,7 @@ window.RECORDS_ART_AUTO = {
       "week": 15,
       "when": "Monday night",
       "title": "Both Play-ins Under 2 Points",
-      "blurb": "Travis Kelce's last catch lifts 4th and Downers past Brady Bunch by 0.9. Rhamondre Stevenson's 19.4 on Monday night sinks Romosexual by 1.7. Both winners came back from 40+ down.",
+      "blurb": "Both came down to the last man standing. Travis Kelce's last catch lifts 4th and Downers past Brady Bunch by 0.9. Rhamondre Stevenson's next-to-last touch puts Twin Bowers ahead to stay, by 1.7.",
       "image": "art/headlines/2026-w15-photo-finish-twice.webp",
       "cutout": true,
       "alt": "Travis Kelce and Rhamondre Stevenson lunge through the same finish-line ribbon side by side in a photo finish."
