@@ -238,6 +238,19 @@ for (const league of seasons) {
     const scores = rows.map(r => r.points || 0).sort((a, b) => a - b);
     const median = w < pws && s.league_average_match ? r2((scores[scores.length / 2 - 1] + scores[scores.length / 2]) / 2) : null;
 
+    // A game the play-by-play doesn't have yet (Monday night, until nflverse posts it): take its window from
+    // ESPN's schedule, so its points land at its final whistle instead of at the week's first kickoff.
+    if (inProgress && w === lastWeek) try {
+      const NV = { LAR: 'LA', WSH: 'WAS' };
+      const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${season}&seasontype=2&week=${w}`);
+      for (const e of (await res.json()).events || []) {
+        const cs = e.competitions[0].competitors, ab = h => { const a = cs.find(c => c.homeAway === h).team.abbreviation; return NV[a] || a; };
+        const away = ab('away'), home = ab('home'), t0 = Date.parse(e.date);
+        if (!Object.keys(gameSpan[w] ||= {}).some(id => id.split('_').slice(2).includes(home)) && t0 < Date.now())
+          gameSpan[w][`${season}_${String(w).padStart(2, '0')}_${away}_${home}`] = [t0, t0 + 3.25 * 3600e3];
+      }
+    } catch (e) { console.log('ESPN schedule unavailable:', e.message); }
+
     // The week's game windows, for an x axis with the dead hours taken out.
     const spans = Object.values(gameSpan[w] || {}).sort((a, b) => a[0] - b[0]);
     const windows = [];

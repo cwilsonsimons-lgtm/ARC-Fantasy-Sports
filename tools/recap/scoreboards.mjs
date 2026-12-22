@@ -102,7 +102,7 @@ const nameOf = (gs, fallback) => gsisName[gs] || (fallback || '').replace(/^(\w)
 // Marked plays (touchdowns and 5+ point plays), plus every setback of -2 or worse (interceptions, lost fumbles).
 const side = { a: g.a, b: g.b }, nflOf = id => (S.players[id] || [])[2];
 const marks = [];
-const keep = e => BIG ? (/\bTD\b/.test(e[3] || '') || e[1] > 5 || e[1] <= -2) : (e[3] || e[1] <= -2);
+const keep = e => BIG ? ((e[3] && (/\bTD\b/.test(e[3]) || e[1] > 5)) || e[1] <= -2) : (e[3] || e[1] <= -2);
 for (const k of ['a', 'b']) for (const e of side[k].events) if (keep(e)) marks.push({ k, m: e[0], id: side[k].starters[e[2]], pts: e[1], what: e[3] || '' });
 marks.sort((x, y) => x.m - y.m);
 const groups = [];
