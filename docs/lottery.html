@@ -761,8 +761,8 @@ function mockArchive(y){
         ${x.via?`<div class="via">via ${esc(x.via)}</div>`:''}${now?'':`<div class="real${r&&r.year===y&&r.label===x.label?' hit':''}"><b>Real draft</b>${real}</div>`}</div></article>`;}).join('');
   const sel=list.length>1?`<label for="marcsel" style="position:absolute;left:-9999px">Mock draft</label><select id="marcsel" class="mocksel" data-y="${y}">${list.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<option value="${i}"${i===at?' selected':''}>${esc(x.title)} · ${esc(whenOf(x))}</option>`).join('')}</select>`
     :`<span>${esc(m.title)} · ${esc(day)}</span>`;
-  return `<div class="sh" id="marc"><h2>${now?"Wilson's ":''}${y} mock draft${now&&list.length<2?'':'s'}</h2>${sel}</div>
-    <p class="srcs" style="margin:-6px 0 12px">Wilson's ${esc(m.title)}${m.date?', made '+esc(day):' ('+esc(day)+')'}. ${esc(m.note||'')}${now?'':' Teams are named as they were then.'}${m.picks.some(x=>x.unofficial)?(now?' "Spot unofficial" picks can still move.':' "Spot unofficial" picks were marked on the graphic as not yet settled.'):''}</p>
+  return `<div class="sh" id="marc"><h2>${y} mock draft${now&&list.length<2?'':'s'}</h2>${sel}</div>
+    <p class="srcs" style="margin:-6px 0 12px">${now?`Made ${esc(day)}`:`Wilson's ${esc(m.title)}${m.date?', made '+esc(day):' ('+esc(day)+')'}`}. ${esc(m.note||'')}${now?'':' Teams are named as they were then.'}${m.picks.some(x=>x.unofficial)?(now?' "Spot unofficial" picks can still move.':' "Spot unofficial" picks were marked on the graphic as not yet settled.'):''}</p>
     <div class="mock">${cards}</div>
     ${m.image?`<details class="mgfx"><summary>The original graphic</summary><img src="${esc(m.image)}" alt="${esc(y+' City Boys Dynasty '+m.title)}" loading="lazy"></details>`:''}`;
 }
