@@ -124,6 +124,7 @@ window.MOCK_ARCHIVE = {
     {
       title: 'Mock Draft',
       date: '2026-12-22',
+      image: 'art/mocks/2027-mock-2026-12-22.webp',
       note: 'Made once 1.05 and 1.06 were set; the lottery picks and the rest of the playoff spots are still to be decided.',
       picks: [
         { label: '1.01', prospect: 'jeremiah-smith', name: 'Jeremiah Smith', pos: 'WR', school: 'Ohio State', owner: '618149133118693376', team: 'The zesty boyz', unofficial: true },
