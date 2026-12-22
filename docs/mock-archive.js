@@ -129,7 +129,7 @@ window.MOCK_ARCHIVE = {
         { label: '1.01', prospect: 'jeremiah-smith', name: 'Jeremiah Smith', pos: 'WR', school: 'Ohio State', owner: '618149133118693376', team: 'The zesty boyz', unofficial: true },
         { label: '1.02', prospect: 'ryan-wingo', name: 'Ryan Wingo', pos: 'WR', school: 'Texas', owner: '1046878009501872128', team: 'Texas Longhorns', unofficial: true },
         { label: '1.03', prospect: 'cam-coleman', name: 'Cam Coleman', pos: 'WR', school: 'Texas', owner: '1046878009501872128', team: 'Texas Longhorns', unofficial: true },
-        { label: '1.04', prospect: 'drew-mestemaker', name: 'Drew Mestemaker', pos: 'QB', school: 'North Texas', owner: '618148744239599616', team: 'Barzal’s Balls', unofficial: true },
+        { label: '1.04', prospect: 'drew-mestemaker', name: 'Drew Mestemaker', pos: 'QB', school: 'Oklahoma State', owner: '618148744239599616', team: 'Barzal’s Balls', unofficial: true },
         { label: '1.05', prospect: 'jadan-baugh', name: 'Jadan Baugh', pos: 'RB', school: 'Florida', owner: '617444516428853248', team: 'Klondike Mike' },
         { label: '1.06', prospect: 'charlie-becker', name: 'Charlie Becker', pos: 'WR', school: 'Indiana', owner: '1035241247805460480', team: 'Brady Bunch' },
         { label: '1.07', prospect: 'kewan-lacy', name: 'Kewan Lacy', pos: 'RB', school: 'Ole Miss', owner: '618275434819313664', team: '4th and Downers', unofficial: true },
