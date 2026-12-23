@@ -310,7 +310,11 @@ window.RECORDS_ART_AUTO = {
     "13420": "art/players/13420.webp",
     "13421": "art/players/13421.webp",
     "13424": "art/players/13424.webp",
-    "13670": "art/players/13670.webp"
+    "13670": "art/players/13670.webp",
+    "11292": "art/players/11292.webp",
+    "12472": "art/players/12472.webp",
+    "12520": "art/players/12520.webp",
+    "12787": "art/players/12787.webp"
   },
   "cutouts": {
     "1373": "art/cutouts/1373.webp",
@@ -327,6 +331,7 @@ window.RECORDS_ART_AUTO = {
     "6813": "art/cutouts/6813.webp",
     "7564": "art/cutouts/7564.webp",
     "7588": "art/cutouts/7588.webp",
+    "7594": "art/cutouts/7594.webp",
     "8137": "art/cutouts/8137.webp",
     "8138": "art/cutouts/8138.webp",
     "8151": "art/cutouts/8151.webp",
