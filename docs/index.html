@@ -374,7 +374,7 @@ const D=window.RECORDS, app=document.getElementById('app');
 if(!D||!D.home){app.innerHTML='<p style="padding:80px 0;text-align:center;color:var(--ink-2)">Nothing to show yet. Run <code>npm run records</code>.</p>';return;}
 const H=D.home, P=D.preview;
 const AUTO=window.RECORDS_ART_AUTO||{}, HAND=window.RECORDS_ART||{};
-const XMAS=new Date().getMonth()===11?(HAND.cutoutsXmas||{}):{};
+const XMAS=(d=>d.getMonth()===11&&d.getDate()<=25)(new Date())?(HAND.cutoutsXmas||{}):{};
 const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts,...XMAS},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null,headlines:AUTO.headlines||[]};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const owner=id=>D.owners[id]||{name:'?',team:'?'};

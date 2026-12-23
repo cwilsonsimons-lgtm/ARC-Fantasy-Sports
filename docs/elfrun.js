@@ -3,7 +3,7 @@
 // between the title and the tree. They stand still and only run while the mouse is over them.
 // Desktop only. Art is in art/elf-bowl/.
 (function () {
-  if (new Date().getMonth() !== 11) return;
+  if (!(function (d) { return d.getMonth() === 11 && d.getDate() <= 25; })(new Date())) return; // Dec 1-25 only (owner, 2026-12-23)
   var css = document.createElement('style');
   css.textContent =
     '.elfgang{position:relative;flex:none;width:340px;height:150px;margin:-34px 0 -46px auto;cursor:default}' +

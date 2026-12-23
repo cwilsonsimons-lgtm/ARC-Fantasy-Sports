@@ -2,7 +2,7 @@
 // under all the content (z-index -1) and never takes a click or a touch (pointer-events none).
 // Runs in December only, pauses while the tab is hidden, and is lighter for reduced motion.
 (function () {
-  if (new Date().getMonth() !== 11) return;
+  if (!(function (d) { return d.getMonth() === 11 && d.getDate() <= 25; })(new Date())) return; // Dec 1-25 only (owner, 2026-12-23)
   var cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1';

@@ -5,7 +5,7 @@
 // inside-the-border version scrolling away). It never takes a click. December only; no twinkle for
 // reduced motion.
 (function () {
-  if (new Date().getMonth() !== 11) return;
+  if (!(function (d) { return d.getMonth() === 11 && d.getDate() <= 25; })(new Date())) return; // Dec 1-25 only (owner, 2026-12-23)
   // Showpiece boxes only, one or two a page (owner: "it doesn't have to be everything"):
   // home headline (art and copy together), matchup week article, standings table, team tiles,
   // lottery top three, draft board.

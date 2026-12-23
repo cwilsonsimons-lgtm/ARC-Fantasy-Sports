@@ -291,7 +291,7 @@ function render(){
   const S=cur;
   const tabs=D.seasons.map(s=>`<button data-season="${s.season}" aria-pressed="${s===S}">${s.season}</button>`).join('');
   const status=S.complete?'Final':`Through week ${S.weeksPlayed} · playoffs start week ${S.playoffStart}`;
-  app.innerHTML=`<div class="head"><h1>Standings</h1>${new Date().getMonth()===11?'<img class="xtree" src="art/xmas-tree.webp" alt="" aria-hidden="true">':''}<div class="tabs" role="group" aria-label="Season">${tabs}</div></div>
+  app.innerHTML=`<div class="head"><h1>Standings</h1>${(d=>d.getMonth()===11&&d.getDate()<=25)(new Date())?'<img class="xtree" src="art/xmas-tree.webp" alt="" aria-hidden="true">':''}<div class="tabs" role="group" aria-label="Season">${tabs}</div></div>
     <p class="sub"><b>${S.season}</b> · ${esc(status)}</p>
     ${table(S)}
     <div class="sh" id="bracket"><h2>Playoff bracket</h2><span>${S.complete?'Final':'If the season ended today'}</span></div>
