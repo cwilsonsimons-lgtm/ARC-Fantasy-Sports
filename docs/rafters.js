@@ -39,11 +39,14 @@
     '.hrb .hrb-tip b{color:#F7C948}' +
     '.hrb:hover .hrb-tip,.hrb:focus-visible .hrb-tip{opacity:1}' +
     '@media (prefers-reduced-motion: reduce){.hrb .hrb-sw{transition:none}.hrb:hover .hrb-sw,.hrb:focus-visible .hrb-sw{transform:none}}' +
-    // phones: room for the two most recent titles
-    '@media (max-width:420px){.hraft{margin-left:6px;gap:6px;padding:0 4px}.hrb{width:32px}.hrb img,.hrb .hrb-mono{width:22px;height:22px}.hrb .hrb-yr{font-size:7.5px;letter-spacing:0}' +
-    '.hrb:nth-last-of-type(n+3){display:none}.hrb .hrb-tip{display:none}}' +
+    // phones: the three most recent titles (owner's request, 2026-12-24: all three banners on phones)
+    '@media (max-width:420px){.hraft{margin-left:6px;gap:4px;padding:0 3px}.hrb{width:29px}.hrb img,.hrb .hrb-mono{width:21px;height:21px}.hrb .hrb-yr{font-size:7px;letter-spacing:0}' +
+    '.hrb:nth-last-of-type(n+4){display:none}.hrb .hrb-tip{display:none}}' +
     // the smallest phones: a touch smaller title so the banners don't cover it
-    '@media (max-width:380px){.top .logo{font-size:17px}.hraft{margin-left:2px}}';
+    '@media (max-width:380px){.top .logo{font-size:17px}.top .logo img{height:42px}.hraft{margin-left:2px;gap:3px}.hrb{width:26px}.hrb img,.hrb .hrb-mono{width:19px;height:19px}.hrb .hrb-yr{font-size:6.5px}}' +
+    '@media (max-width:340px){.top .logo img{height:34px}.top .logo{gap:6px}}' +
+    // the very narrowest phones (320px) only have room for the two newest
+    '@media (max-width:330px){.hrb:nth-last-of-type(n+3){display:none}}';
   document.head.appendChild(css);
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -70,4 +73,19 @@
 
   var brand = document.getElementById('brand') || document.querySelector('.top .logo');
   if (brand && brand.parentNode) brand.parentNode.insertBefore(box, brand.nextSibling);
+
+  // Phones (owner, 2026-12-24): all three banners stay up, so the league name shrinks just
+  // enough to end before the first banner (never below 11px). Re-fit on resize and once the fonts load.
+  function fit() {
+    if (!brand) return;
+    brand.style.fontSize = '';
+    var first = [].filter.call(box.children, function (e) { return getComputedStyle(e).display !== 'none'; })[0];
+    if (!first) return;
+    var r = document.createRange(); r.selectNodeContents(brand);
+    var size = parseFloat(getComputedStyle(brand).fontSize), limit = first.getBoundingClientRect().left - 8;
+    while (size > 11 && r.getBoundingClientRect().right > limit) { size -= 0.5; brand.style.fontSize = size + 'px'; }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
