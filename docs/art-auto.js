@@ -169,6 +169,7 @@ window.RECORDS_ART_AUTO = {
     "10236": "art/players/10236.webp",
     "10859": "art/players/10859.webp",
     "11199": "art/players/11199.webp",
+    "11292": "art/players/11292.webp",
     "11435": "art/players/11435.webp",
     "11557": "art/players/11557.webp",
     "11559": "art/players/11559.webp",
@@ -211,6 +212,7 @@ window.RECORDS_ART_AUTO = {
     "12457": "art/players/12457.webp",
     "12469": "art/players/12469.webp",
     "12471": "art/players/12471.webp",
+    "12472": "art/players/12472.webp",
     "12474": "art/players/12474.webp",
     "12481": "art/players/12481.webp",
     "12482": "art/players/12482.webp",
@@ -242,6 +244,7 @@ window.RECORDS_ART_AUTO = {
     "12517": "art/players/12517.webp",
     "12518": "art/players/12518.webp",
     "12519": "art/players/12519.webp",
+    "12520": "art/players/12520.webp",
     "12521": "art/players/12521.webp",
     "12522": "art/players/12522.webp",
     "12524": "art/players/12524.webp",
@@ -261,6 +264,7 @@ window.RECORDS_ART_AUTO = {
     "12547": "art/players/12547.webp",
     "12634": "art/players/12634.webp",
     "12718": "art/players/12718.webp",
+    "12787": "art/players/12787.webp",
     "13075": "art/players/13075.webp",
     "13150": "art/players/13150.webp",
     "13200": "art/players/13200.webp",
@@ -310,11 +314,7 @@ window.RECORDS_ART_AUTO = {
     "13420": "art/players/13420.webp",
     "13421": "art/players/13421.webp",
     "13424": "art/players/13424.webp",
-    "13670": "art/players/13670.webp",
-    "11292": "art/players/11292.webp",
-    "12472": "art/players/12472.webp",
-    "12520": "art/players/12520.webp",
-    "12787": "art/players/12787.webp"
+    "13670": "art/players/13670.webp"
   },
   "cutouts": {
     "1373": "art/cutouts/1373.webp",
@@ -348,6 +348,17 @@ window.RECORDS_ART_AUTO = {
     "12501": "art/cutouts/12501.webp"
   },
   "headlines": [
+    {
+      "key": "2026-w16-title-to-lose",
+      "season": 2026,
+      "week": 16,
+      "when": "Semifinal preview",
+      "title": "Theirs to Lose",
+      "blurb": "Saquon My Balls went 14-0 against the median and starts the WR1, WR2, RB2, QB3 and TE2. Next up: 4th and Downers, who started 0-8. Dakyard is 0-2 in semifinals and gets Twin Bowers.",
+      "image": "art/headlines/2026-w16-title-to-lose.webp",
+      "cutout": true,
+      "alt": "Jaxon Smith-Njigba carelessly balances a championship trophy on one hand while Christian McCaffrey tiptoes up behind him to grab it."
+    },
     {
       "key": "2026-w15-photo-finish-twice",
       "season": 2026,
