@@ -305,6 +305,152 @@ window.SEASON_REPORTS = {
     "Their own 1st went to the Texas Longhorns, with 20% odds at the top pick. Barzal's Balls hold Klondike Mike's 1st instead, with 10% odds, plus 2nds from Romosexual and 4th and Downers. Three picks, one Rumble ticket and a quarterback room that only needs the right name on Sunday."
    ],
    "written": "2026-12-15T05:51:47.768Z"
+  },
+  "1035241247805460480": {
+   "season": 2026,
+   "owner": "1035241247805460480",
+   "team": "Brady Bunch",
+   "finish": "Lost in the Play-in",
+   "endedWeek": 15,
+   "record": "19-9",
+   "h2h": "9-5",
+   "median": "10-4",
+   "seed": 3,
+   "teams": 10,
+   "pf": 2490.5,
+   "pfRank": 3,
+   "pa": 2296.2,
+   "paRank": 6,
+   "maxPf": 2964.1,
+   "maxRank": 3,
+   "eff": 84,
+   "effRank": 5,
+   "best": {
+    "week": 5,
+    "pts": 231.6,
+    "opp": 212.4,
+    "oppTeam": "Twin bowers",
+    "res": "W"
+   },
+   "worst": {
+    "week": 6,
+    "pts": 114.4,
+    "opp": 169.1,
+    "oppTeam": "4th and Downers",
+    "res": "L"
+   },
+   "mvp": {
+    "id": "8138",
+    "name": "James Cook III",
+    "pos": "RB",
+    "nfl": "BUF",
+    "pts": 319.8,
+    "share": 12
+   },
+   "bench": {
+    "id": "6797",
+    "name": "Justin Herbert",
+    "pos": "QB",
+    "nfl": "LAC",
+    "pts": 166.4
+   },
+   "worstCall": {
+    "week": 14,
+    "benched": "Justin Herbert",
+    "bpts": 42.6,
+    "started": "Kirk Cousins",
+    "spts": 2.5
+   },
+   "lottery": null,
+   "picks": {
+    "season": 2027,
+    "list": [
+     "1st (own)",
+     "2nd (Saquon My Balls)",
+     "2nd (own)",
+     "2nd (Barzal’s Balls)",
+     "4th (own)"
+    ]
+   },
+   "title": "Title Defense Ends on the Bench",
+   "text": [
+    "The defending champions went 19-9, third of ten, with the third-most points in the league (2,490.5) and a 10-4 mark against the median. The high came in week 5, 231.6 against Twin Bowers; the low came in week 6, 114.4 against 4th and Downers. Then 4th and Downers ended the title defense in the Play-in, 183.24 to 182.38.",
+    "That 0.86-point loss came with Justin Herbert's 28.44 on the bench and C.J. Stroud's 9.9 in the lineup. It was a familiar spot for Herbert: he scored 166.4 points on the bench this season, and in week 14 he put up 42.6 there while Kirk Cousins started and scored 2.5. The lineups landed at 84% of max points, fifth of ten.",
+    "James Cook III led the way with 319.8 points, 12% of everything they scored. The 1.06 pick is already set for 2027, and they also hold three 2nds (their own, Saquon My Balls' and Barzal's Balls') plus their own 4th."
+   ],
+   "written": "2026-12-24T23:40:38.485Z"
+  },
+  "883771051753209856": {
+   "season": 2026,
+   "owner": "883771051753209856",
+   "team": "Romosexual",
+   "finish": "Lost in the Play-in",
+   "endedWeek": 15,
+   "record": "12-16",
+   "h2h": "5-9",
+   "median": "7-7",
+   "seed": 5,
+   "teams": 10,
+   "pf": 2144.9,
+   "pfRank": 5,
+   "pa": 2390.5,
+   "paRank": 1,
+   "maxPf": 2692.3,
+   "maxRank": 6,
+   "eff": 79.7,
+   "effRank": 7,
+   "best": {
+    "week": 13,
+    "pts": 207.8,
+    "opp": 144.4,
+    "oppTeam": "Barzal’s Balls",
+    "res": "W"
+   },
+   "worst": {
+    "week": 3,
+    "pts": 113.4,
+    "opp": 194.5,
+    "oppTeam": "Dakyard Football",
+    "res": "L"
+   },
+   "mvp": {
+    "id": "7564",
+    "name": "Ja'Marr Chase",
+    "pos": "WR",
+    "nfl": "CIN",
+    "pts": 293,
+    "share": 13
+   },
+   "bench": {
+    "id": "12506",
+    "name": "Harold Fannin Jr.",
+    "pos": "TE",
+    "nfl": "CLE",
+    "pts": 118
+   },
+   "worstCall": {
+    "week": 8,
+    "benched": "Harold Fannin Jr.",
+    "bpts": 36.7,
+    "started": "Jeremiyah Love",
+    "spts": 3.3
+   },
+   "lottery": null,
+   "picks": {
+    "season": 2027,
+    "list": [
+     "1st (Twin bowers)",
+     "3rd (own)",
+     "4th (own)"
+    ]
+   },
+   "title": "Most Points Against, Still in the Playoffs",
+   "text": [
+    "Romosexual went 12-16 and still made the playoffs as the 5th seed, 5-9 head-to-head and 7-7 against the median. No team in the league had more points scored against it: 2,390.5. The high came in week 13, 207.8 against Barzal's Balls; the low came in week 3, 113.4 against Dakyard Football.",
+    "The Play-in went to the final minutes of Monday night: Twin Bowers 185.64, Romosexual 183.90. That 1.74-point loss came with Colby Parkinson's 23.35 on the bench and Dalton Kincaid's 2.1 in the lineup. Lineups landed at 79.7% of max points, seventh of ten, and in week 8 Harold Fannin Jr. scored 36.7 on the bench while Jeremiyah Love started and scored 3.3.",
+    "Ja'Marr Chase led the way with 293 points, 13% of everything they scored, and Bryce Young finished hot with 39.5 in the Play-in, his best game of the season. For 2027 they hold Twin Bowers' 1st plus their own 3rd and 4th; where that 1st lands depends on how far Twin Bowers goes."
+   ],
+   "written": "2026-12-24T23:40:38.997Z"
   }
  }
 };

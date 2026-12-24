@@ -56,7 +56,7 @@ const teamName = o => (D.owners[o] || {}).team || '?';
 
 // Where each team's season ended, if it has.
 const lastRound = Math.max(0, ...wb.map(m => m.r));
-const ROUND = r => r === lastRound ? 'the championship' : r === lastRound - 1 ? 'the semifinals' : 'the wild-card round';
+const ROUND = r => r === lastRound ? 'the championship' : r === lastRound - 1 ? 'the semifinals' : 'the Play-in';
 function ended(t) {
   if (t.seed > spots) return regDone ? { over: true, finish: `Missed the playoffs · ${ORD(t.seed)} of ${T.length}`, week: pStart - 1 } : { over: false };
   for (const m of [...wb].sort((a, b) => a.r - b.r)) {
