@@ -357,6 +357,8 @@ const totalGames=L.games;
 // for the season being played. The all-time hi-score sits underneath.
 const hi=D.hiScore[0];
 const BANNER_COLORS=['#8E1408','#123A8A','#1F6B33','#5B2A86','#7A3410'];
+// Seasons already won keep their banner color; new champions get their team color (art.js); the old order is the fallback.
+const bannerColor=(c,i)=>(HAND.bannerColors||{})[c.season]||(HAND.teamColors||{})[c.champ.owner]||BANNER_COLORS[i%BANNER_COLORS.length];
 const banner=(c,i)=>{
   if(!c.done) return `<div class="banner open"><span class="rod"></span><div class="cloth"><div class="lg"><span class="mono">?</span></div>
     <div class="kind">City Boys Dynasty</div><div class="yr">${c.season}</div><div class="champ-word">Up for grabs</div>
@@ -364,7 +366,7 @@ const banner=(c,i)=>{
   const o=owner(c.champ.owner), src=(HAND.eraLogos||{})[o.name+':'+c.season]||teamLogo(c.champ.owner), f=c.final||{}, r=c.record||[];
   // The banner opens that season's playoff bracket; a championship-game recap, if there is one, hangs under it.
   const vid=RECAPS[c.season];
-  return `<div class="bwrap"><a class="banner" href="standings.html#${c.season}" aria-label="${c.season} playoff bracket" style="--bc:${BANNER_COLORS[i%BANNER_COLORS.length]}"><span class="rod"></span><div class="cloth">
+  return `<div class="bwrap"><a class="banner" href="standings.html#${c.season}" aria-label="${c.season} playoff bracket" style="--bc:${bannerColor(c,i)}"><span class="rod"></span><div class="cloth">
     <div class="lg">${src?`<img src="${esc(src)}" alt="${esc(c.champ.team)} logo">`:`<span class="mono">${esc(initials(c.champ.team))}</span>`}</div>
     <div class="kind">City Boys Dynasty</div><div class="yr">${c.season}</div><div class="champ-word">Champions</div>
     <div class="tn">${esc(c.champ.team)}</div><div class="ow">${esc(o.name)}${r.length?` · ${r[0]}-${r[1]}${r[2]?'-'+r[2]:''}`:''}</div>

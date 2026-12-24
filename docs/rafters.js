@@ -49,6 +49,8 @@
     '@media (max-width:330px){.hrb:nth-last-of-type(n+3){display:none}}';
   document.head.appendChild(css);
 
+  // Seasons already won keep their banner color; new champions get their team color (art.js); the old order is the fallback.
+  function bannerColor(c, i) { return (HAND.bannerColors || {})[c.season] || (HAND.teamColors || {})[c.champ.owner] || COLORS[i % COLORS.length]; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function logo(c) {
     var o = D.owners[c.champ.owner] || {};
@@ -63,7 +65,7 @@
     var src = logo(c), team = c.champ.team;
     var href = 'records.html'; // owner's call: the banners open the Record Book, not the title game
     var initials = team.split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
-    return '<a class="hrb" href="' + href + '" style="--bc:' + COLORS[i % COLORS.length] + '" ' +
+    return '<a class="hrb" href="' + href + '" style="--bc:' + bannerColor(c, i) + '" ' +
       'aria-label="' + esc(c.season + ' champions, ' + team + ': see the Record Book') + '">' +
       '<span class="hrb-sw"><span class="hrb-rod"></span><span class="hrb-cloth">' +
       (src ? '<img src="' + esc(src) + '" alt="">' : '<span class="hrb-mono">' + esc(initials) + '</span>') +

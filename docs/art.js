@@ -31,6 +31,23 @@ window.RECORDS_ART = {
     'jlyden2:2024': 'art/era-logos/jlyden2-2024.webp',  // Starvin Marvin, 2024 champions
   },
 
+  // Championship banner colors (header and Record Book), owner 2026-12-24. Seasons already won keep
+  // the colors they hang in (bannerColors, by season); every new champion's banner takes its team color
+  // (teamColors, by owner id). The gold trim stays the same on every banner.
+  bannerColors: { 2024: '#8E1408', 2025: '#123A8A' },  // Starvin Marvin red, Brady Bunch blue
+  teamColors: {
+    '618149388669235200': '#0B5A5A',  // Saquon My Balls: midnight green
+    '1046897735623884800': '#1C4BC2', // Dakyard Football: royal blue
+    '618158914759929856': '#6E767D',  // Twin Bowers: silver
+    '618275434819313664': '#B3121D',  // 4th and Downers: red
+    '883771051753209856': '#D81B7A',  // Romosexual: hot pink
+    '1035241247805460480': '#23379B', // Brady Bunch: royal blue
+    '617444516428853248': '#1F6FB2',  // Klondike Mike: ice blue
+    '1046878009501872128': '#BF5700', // Texas Longhorns: burnt orange
+    '618149133118693376': '#14284B',  // The zesty boyz: navy
+    '618148744239599616': '#00539B',  // Barzal's Balls: royal blue
+  },
+
   // League logo for the header and banner. Leave null to show the name in type.
   // Dec 1-25 the site wears the owner's Christmas logo (2026-12-09; ends after Christmas, 2026-12-23); the rest of the year, the regular one.
   leagueLogo: (function (d) { return d.getMonth() === 11 && d.getDate() <= 25; })(new Date()) ? 'art/league-logo-xmas.webp' : 'art/league-logo.webp',
