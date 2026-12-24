@@ -85,5 +85,33 @@ window.RECORDS_ARTICLES = {
   "dek": "",
   "byline": "City Boys Dynasty desk",
   "body": "Week 15 Play-In Preview\nTwin Bowers vs Romosexual\nTwin Bowers have struggled lately, with only 3 wins in the last 5 weeks. They're playing a team they've never lost to, though: 5-0 all-time against Romosexual. A loss would make this the first season in franchise history that Twin Bowers miss the finals. They've made the championship game both years of this league, and lost it both times.\nRomosexual's trade for Justin Jefferson paid off right away. His 45.15 points in week 13 powered a 207.8-point week that pretty much locked up a playoff spot. Romosexual needs that same Jefferson over the next three weeks.\n4th and Downers vs Brady Bunch\n4th and Downers come into this one hot. After week 5 they were 1-9, tied with Klondike Mike for the worst record in the league. Since then they've gone 10-8 and scratched their way into the playoffs against all odds.\nTheir opponent, Brady Bunch, got rough news this week: Bucky Irving might have played his last snap in the NFL. Brady Bunch took him at pick 4.07 in the 2024 rookie draft, and he became a starter on last year's championship team. This season he was a big reason Brady Bunch made the playoffs again, with 273.40 points, third-most on the roster.\n"
+ },
+ "2026-w16": {
+  "season": 2026,
+  "week": 16,
+  "posted": "2026-12-24",
+  "kicker": "Semifinal preview",
+  "title": "One Juggernaut, One Curse",
+  "dek": "",
+  "byline": "City Boys Dynasty desk",
+  "sections": [
+   {
+    "h": "Saquon My Balls (1) vs 4th and Downers (6)",
+    "p": [
+     "This is the closest thing the league has to a sure thing. Saquon My Balls finished 26-2. They lost just two head-to-head games and went 14-0 against the median, so they never once had a below-median week. They start the top two receivers in the league, Jaxon Smith-Njigba (390.0) and CeeDee Lamb (322.4). Chuba Hubbard is the RB2, Joe Burrow the QB3 and Isaiah Likely the TE2. They average 203.4 a week. The championship is theirs to lose.",
+     "4th and Downers shouldn't be here at all. They started the season 0-8 and went 11-9 the rest of the way. They grabbed the last playoff spot by a single game, then knocked off the 3 seed by 0.86 points when Travis Kelce caught the go-ahead pass in the fourth quarter on Monday night. They've done it before. In 2024, as Mike Vick's Dog House, they were also the 6 seed and also beat the 3 seed in the play-in.",
+     "The last meeting, in week 8, went 216.23 to 83.99 for Saquon My Balls. All-time it's 2-2. The upset path runs through Christian McCaffrey (the RB3) and Jared Goff. It also means not repeating last week's lineup call, when Sam Darnold scored 20.74 on the bench while Goff put up 6.58 in the lineup."
+    ]
+   },
+   {
+    "h": "Dakyard Football (2) vs Twin Bowers (4)",
+    "p": [
+     "Dakyard has been here before, and that's the problem. In 2024 they were the 1 seed, took the bye and lost their semifinal 182.30 to 173.89, with Jalen Hurts scoring 5.54. In 2025 they were the 1 seed again, took the bye again and lost 238.68 to 153.06 with Patrick Mahomes out. They're 0-2 in semifinals.",
+     "This year there's no quarterback excuse waiting to happen. Hurts hasn't played since week 5, and Dakyard won 21 games anyway. Dak Prescott is the QB4, Mahomes the QB9, Jahmyr Gibbs the top-scoring player in the league (444.9) and Trey McBride the TE1.",
+     "Twin Bowers barely got here. They beat Romosexual by 1.74, on Rhamondre Stevenson's catch with under two minutes left on Monday night. But their owner knows this stage: they've lost two straight finals, including 2024's by 1.61 points. Josh Allen is the QB1 (391.3), and George Kittle and Brock Bowers give them two top-five tight ends.",
+     "Twin Bowers leads the all-time series 3-2. The last meeting, though, was week 11: Dakyard 219.76, Twin Bowers 96.26."
+    ]
+   }
+  ]
  }
 };
