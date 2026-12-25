@@ -53,7 +53,13 @@ const SLEEPER = await (await fetch('https://api.sleeper.app/v1/players/nfl')).js
 // A free agent the owner is about to pick up has no card yet: take his name, position and team from Sleeper.
 for (const id of ids) if (!C[id] && SLEEPER[id]) C[id] = { id, name: SLEEPER[id].full_name, pos: SLEEPER[id].position, nfl: SLEEPER[id].team };
 // Free agents have no NFL team on Sleeper: draw them in the team they played for in the league.
-const LAST_TEAM = { '3321': 'MIA' };  // Tyreek Hill: Miami Dolphins in 2024 and 2025
+const LAST_TEAM = {
+  '3321': 'MIA',  // Tyreek Hill: Miami Dolphins in 2024 and 2025
+  '5848': 'KC',   // Marquise Brown: Chiefs, Brady Bunch's 2025 title
+  '1426': 'KC',   // DeAndre Hopkins: Chiefs, Starvin Marvin's 2024 title
+  '4098': 'KC',   // Kareem Hunt: Chiefs, Starvin Marvin's 2024 title
+  '5096': 'ATL',  // Ray-Ray McCloud: Falcons, Starvin Marvin's 2024 title
+};
 for (const id of ids) if (C[id] && !C[id].nfl && LAST_TEAM[id]) C[id] = { ...C[id], nfl: LAST_TEAM[id] };
 async function headshot(id) {
   const dir = path.join(ROOT, '.cache', 'espn-nfl'); fs.mkdirSync(dir, { recursive: true });

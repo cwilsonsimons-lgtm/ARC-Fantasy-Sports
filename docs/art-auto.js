@@ -315,7 +315,9 @@ window.RECORDS_ART_AUTO = {
     "13421": "art/players/13421.webp",
     "13424": "art/players/13424.webp",
     "13670": "art/players/13670.webp",
-    "3321": "art/players/3321.webp"
+    "3321": "art/players/3321.webp",
+    "1426": "art/players/1426.webp",
+    "4018": "art/players/4018.webp"
   },
   "cutouts": {
     "1373": "art/cutouts/1373.webp",
