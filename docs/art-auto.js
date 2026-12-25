@@ -349,6 +349,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w16-semis-under-the-tree",
+      "season": 2026,
+      "week": 16,
+      "when": "Christmas Day",
+      "title": "Semifinals Under the Tree",
+      "blurb": "Christmas opens both semifinals. Josh Allen carries Twin Bowers alone in Denver while Dakyard's two Packers play in Chicago. Tonight, Jaxon Smith-Njigba and Blake Corum share one field.",
+      "image": "art/headlines/2026-w16-semis-under-the-tree.webp",
+      "cutout": true,
+      "alt": "Josh Allen and Josh Jacobs in Santa hats race to tear open small wrapped presents, eyeing each other."
+    },
+    {
       "key": "2026-w16-title-to-lose",
       "season": 2026,
       "week": 16,
