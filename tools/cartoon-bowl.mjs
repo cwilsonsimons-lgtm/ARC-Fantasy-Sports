@@ -17,15 +17,23 @@ const STYLE_TXT = 'Copy the art style of Image 1 exactly: thick clean black outl
 
 const jobs = {
   poster: {
-    size: '1024x1536', file: 'smith-bowl-poster.png',
-    lineup: ['kewan-lacy', 'julian-sayin', 'jadan-baugh', 'drew-mestemaker', 'jeremiah-smith', 'arch-manning', 'charlie-becker', 'dante-moore', 'cam-coleman', 'nick-marsh'],
-    layout: path.join(ROOT, 'docs', 'art', 'smith-bowl-poster.webp'),
+    // The current top 10 of the prospect board, Smith in the middle of the front row.
+    // No layout reference: copying the old poster carried its generic faces over.
+    size: '1024x1536', file: 'smith-bowl-poster.png', quality: 'high', layout: null,
+    get lineup() { return ctx.window.PROSPECTS.board.slice(0, 10).map(p => p.id); },
     prompt(faces) {
+      const others = this.lineup.filter(i => i !== 'jeremiah-smith');
+      const back = others.slice(0, 5), front = others.slice(5);
+      const who = i => `${P[i].name} (${P[i].colors})`;
       return `IMAGE 1 = STYLE REFERENCE ONLY. ${STYLE_TXT}
-IMAGE 2 = LAYOUT REFERENCE. Keep its composition: a tall movie-poster lineup of college football prospects standing on the field of a packed night stadium with fireworks, confetti and stadium lights, the bottom third fading to near-black empty space (keep that dark area empty for text). Redraw it fully in the Image 1 cartoon style.
 ${faces}
-Jeremiah Smith stands front and center, biggest, arms crossed, in an Ohio State-style scarlet and gray uniform. The others stand in a V behind and beside him, left to right in this order: ${this.lineup.filter(i => i !== 'jeremiah-smith').map(i => P[i].name).join(', ')} (Smith in the middle). Each wears a generic uniform in his school colors (${this.lineup.map(i => `${P[i].name}: ${P[i].colors}`).join('; ')}). Quarterbacks may hold a football, bare-handed. Full bodies, cleats on the grass.
-No text, numbers, logos, watermarks or captions anywhere. Each player must look like his portrait image.`;
+Draw a tall movie poster of EXACTLY 10 college football prospects, every one of them listed above, standing on the field of a packed night stadium with fireworks, confetti and stadium lights. Keep the bottom third of the image empty, fading to near-black (it is covered by text later); all 10 players fit in the top two thirds.
+Frame them from the waist or thighs up, big, in two rows, so every face is large and clear:
+- Back row, standing a step higher, left to right: ${back.map(who).join(', ')}.
+- Front row, left to right: ${front.slice(0, 2).map(who).join(', ')}, then Jeremiah Smith in the middle, then ${front.slice(2).map(who).join(', ')}.
+Jeremiah Smith is the biggest and closest, arms crossed, in an Ohio State-style scarlet and gray uniform. The others pose confidently (arms crossed, ball on hip, or a nod), each in a generic uniform in his school colors. No helmets: every head and face fully visible, none hidden behind another player.
+LIKENESS IS THE PRIORITY: each player's face, skin tone, hair (style, length, texture, headband) and facial hair must match his own portrait image exactly, so a fan recognizes each one at a glance. Do not give two players the same face.
+No text, numbers, logos, watermarks or captions anywhere.`;
     },
   },
   meet: {
@@ -44,12 +52,13 @@ He wears an Ohio State-style scarlet and gray uniform with no logos or numbers, 
 fs.mkdirSync(out, { recursive: true });
 for (const [name, j] of Object.entries(jobs)) {
   if (which && which !== name) continue;
-  const faces = j.lineup.map((id, i) => `IMAGE ${i + 3} = ${P[id].name.toUpperCase()}'S FACE AND HAIR (his cartoon portrait). Draw him with exactly this face, skin tone, hair and facial hair.`).join('\n');
+  const first = j.layout ? 3 : 2;
+  const faces = j.lineup.map((id, i) => `IMAGE ${i + first} = ${P[id].name.toUpperCase()}'S FACE AND HAIR (his cartoon portrait). Draw him with exactly this face, skin tone, hair and facial hair.`).join('\n');
   const form = new FormData();
   form.append('model', process.env.OPENAI_EDIT_MODEL || 'gpt-image-2.6-sunburst'); form.append('prompt', j.prompt(faces)); form.append('size', j.size);
-  form.append('quality', 'medium'); form.append('output_format', 'png');
+  form.append('quality', j.quality || 'medium'); form.append('output_format', 'png');
   const add = (f, t) => form.append('image[]', new Blob([fs.readFileSync(f)], { type: t }), path.basename(f));
-  add(STYLE, 'image/png'); add(j.layout, 'image/webp');
+  add(STYLE, 'image/png'); if (j.layout) add(j.layout, 'image/webp');
   for (const id of j.lineup) add(face(id), 'image/webp');
   const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: form });
   const body = await res.json().catch(() => ({}));
