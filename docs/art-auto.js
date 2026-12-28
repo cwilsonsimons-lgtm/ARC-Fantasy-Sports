@@ -360,6 +360,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w16-detroit-decides",
+      "season": 2026,
+      "week": 16,
+      "when": "Monday night",
+      "title": "Detroit Decides the Final",
+      "blurb": "Giants at Lions tonight decides both semifinals. Dakyard trails Twin Bowers by 46.2 with Gibbs and Nabers left. 4th and Downers trail Saquon My Balls by 75.4 with Goff and LaPorta left.",
+      "image": "art/headlines/2026-w16-detroit-decides.webp",
+      "cutout": true,
+      "alt": "Jahmyr Gibbs and Malik Nabers stand back to back under stadium lights, each holding a football."
+    },
+    {
       "key": "2026-w16-allen-coin-flip",
       "season": 2026,
       "week": 16,
