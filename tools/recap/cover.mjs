@@ -9,8 +9,8 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
-const args = process.argv.slice(2), FINAL = args.includes('--final');
-const [season, week, who, outArg] = args.filter(a => a !== '--final');
+const args = process.argv.slice(2), FINAL = args.includes('--final'), XMAS = args.includes('--xmas'); // --xmas: the Christmas look, to match scoreboards.mjs --xmas
+const [season, week, who, outArg] = args.filter(a => !a.startsWith('--'));
 if (!season || !week || !who) { console.error('usage: cover.mjs <season> <week> <team name or owner id> [out.png] [--final]'); process.exit(1); }
 const load = (file, key) => { const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'docs', file), 'utf8'), ctx); return ctx.window[key]; };
 const D = load('data.js', 'RECORDS'), ART = load('art.js', 'RECORDS_ART') || {};
@@ -33,7 +33,7 @@ const color = o => COLORS[o] || SPARE[Object.keys(D.owners).indexOf(o) % SPARE.l
 const logo = o => { const f = ART.logos?.[D.owners[o]?.name] || D.owners[o]?.logo; const p = f && path.join(ROOT, 'docs', f);
   return p && fs.existsSync(p) ? `data:image/${path.extname(p).slice(1).replace('jpg', 'jpeg')};base64,${fs.readFileSync(p).toString('base64')}` : ''; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const cityBoys = (() => { const f = path.join(ROOT, 'docs', 'art', 'league-logo.webp'); return fs.existsSync(f) ? `data:image/webp;base64,${fs.readFileSync(f).toString('base64')}` : ''; })();
+const cityBoys = (() => { const f = path.join(ROOT, 'docs', 'art', XMAS ? 'league-logo-xmas.webp' : 'league-logo.webp'); return fs.existsSync(f) ? `data:image/webp;base64,${fs.readFileSync(f).toString('base64')}` : ''; })();
 // --final: the closing card. The City Boys logo takes the VS spot and each team's
 // final score sits under its name, the winner's lit up.
 const won = t => t.pts > (t === g.a ? g.b : g.a).pts;
@@ -68,15 +68,28 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0C1424}
 body:has(.fin) .wk{top:604px}
 .vs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:220px;height:220px;border-radius:50%;background:#0C1424;border:8px solid #fff;display:grid;place-items:center;
   font:700 110px/1 'Oswald',sans-serif;font-style:italic;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+${XMAS ? `
+.snowfall{position:absolute;inset:0;pointer-events:none;z-index:2;background:
+ radial-gradient(circle,rgba(255,255,255,.9) 2.2px,transparent 3px) 0 0/97px 89px,
+ radial-gradient(circle,rgba(255,255,255,.6) 1.6px,transparent 2.2px) 31px 47px/71px 63px,
+ radial-gradient(circle,rgba(255,255,255,.4) 1.2px,transparent 1.8px) 13px 21px/43px 41px}
+.drift{position:absolute;left:0;right:0;bottom:0;height:70px;z-index:3}
+.lights{position:absolute;left:0;top:0;width:1920px;height:60px;z-index:4}
+.cb,.vs,.wk{z-index:5}.row{z-index:3}.fin .side{padding-bottom:84px}.side{padding-bottom:104px}` : ''}
 </style></head><body>
 <div class="bg"><div class="a"></div><div class="b"></div></div><div class="slash"></div>
 <div class="row${FINAL ? ' fin' : ''}">${side(g.a)}${side(g.b)}</div>
 ${FINAL ? '' : '<div class="vs">VS</div>'}
+${XMAS ? (() => { let d = 'M0 70 L0 40'; for (let x = 0; x < 1920; x += 120) d += ` Q${x + 30} ${12 + (x / 120 % 3) * 8} ${x + 60} 34 Q${x + 90} ${20 + (x / 120 % 2) * 8} ${x + 120} 40`;
+  const cols = ['#FF3B3B', '#FFD23F', '#3BD16F', '#3BA4FF', '#FF7AD9']; let w = 'M0 8', b = '';
+  for (let i = 0, x = 0; x < 1920; x += 96, i++) { w += ` Q${x + 48} 34 ${x + 96} 8`; const c = cols[i % cols.length];
+    b += `<g transform="translate(${x + 48} 21)"><rect x="-5" y="-4" width="10" height="8" fill="#2a2a2a"/><ellipse cx="0" cy="14" rx="9" ry="14" fill="${c}"/><ellipse cx="0" cy="14" rx="20" ry="22" fill="${c}" opacity=".25"/><ellipse cx="-3" cy="9" rx="2.5" ry="5" fill="#fff" opacity=".7"/></g>`; }
+  return `<div class="snowfall"></div><svg class="drift" viewBox="0 0 1920 70" preserveAspectRatio="none"><path d="${d} L1920 70Z" fill="#F4F8FF"/></svg><svg class="lights" viewBox="0 0 1920 60"><path d="${w}" stroke="#1F3A24" stroke-width="3" fill="none"/>${b}</svg>`; })() : ''}
 ${cityBoys ? `<img class="cb${FINAL ? ' mid' : ''}" src="${cityBoys}">` : ''}
 <div class="wk">${FINAL ? 'FINAL · ' : ''}WEEK ${W.week}</div>
 </body></html>`;
 
-const out = outArg || path.join(ROOT, 'recaps', `${season}-w${week}-${FINAL ? 'final' : 'cover'}.png`);
+const out = outArg || path.join(ROOT, 'recaps', `${season}-w${week}-${FINAL ? 'final' : 'cover'}${XMAS ? '-xmas' : ''}.png`);
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
