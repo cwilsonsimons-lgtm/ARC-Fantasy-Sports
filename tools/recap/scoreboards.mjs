@@ -30,6 +30,11 @@ const [season, week, who, outArg] = process.argv.slice(2).filter(a => !a.startsW
 const TOUCH = (process.argv.find(a => a.startsWith('--touches=')) || '').slice(10).split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 if (!season || !week || !who) { console.error('usage: scoreboards.mjs <season> <week> <team name or owner id> [out-dir] [--big] [--touches=Name,Name]'); process.exit(1); }
 const TZ = 'America/Chicago';
+// --xmas: the Christmas look (the league's Christmas logo, snow on the bar, a string of lights, candy-cane tab, falling snow).
+const XMAS = process.argv.includes('--xmas');
+// --odds=<file.json>: the owner's own win chances, { "<board number>": <first team's win %> }, read off the app's chart.
+// Only the boards listed are drawn, with those odds in place of the estimate.
+const ODDS_FILE = (process.argv.find(a => a.startsWith('--odds=')) || '').slice(7);
 
 const load = (file, key) => { const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'docs', file), 'utf8'), ctx); return ctx.window[key]; };
 const D = load('data.js', 'RECORDS'), ART = load('art.js', 'RECORDS_ART') || {};
@@ -217,7 +222,7 @@ const boards = shown.map((gr, i) => {
 
 // ---------- render ----------
 const T = { a: { ...g.a, c: color(g.a.owner), logo: dataUri(logoFor(g.a.owner)) }, b: { ...g.b, c: color(g.b.owner), logo: dataUri(logoFor(g.b.owner)) } };
-const cityBoys = dataUri(path.join(ROOT, 'docs', 'art', 'league-logo.webp'));
+const cityBoys = dataUri(path.join(ROOT, 'docs', 'art', XMAS ? 'league-logo-xmas.webp' : 'league-logo.webp'));
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const css = `
 *{box-sizing:border-box;margin:0;padding:0}
@@ -250,7 +255,23 @@ html,body{width:1920px;height:1080px;background:transparent;overflow:hidden}
 .bar{display:flex;height:16px;margin:14px 0 16px}
 .bar div{height:100%}
 .pct{display:flex;justify-content:space-between;font:600 34px/1 'Oswald',sans-serif;color:#fff}
-.cb{position:absolute;right:58px;bottom:196px;height:118px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}`;
+.cb{position:absolute;right:58px;bottom:196px;height:118px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}`
++ (XMAS ? `
+.bug{background:#0C1424 radial-gradient(circle,rgba(255,255,255,.55) 1.2px,transparent 1.6px) 0 0/46px 38px,#0C1424 radial-gradient(circle,rgba(255,255,255,.35) 1px,transparent 1.4px) 23px 19px/46px 38px;background-color:#0C1424}
+.wp{background:#101A2E radial-gradient(circle,rgba(255,255,255,.5) 1.2px,transparent 1.6px) 10px 8px/40px 34px}
+.snow{position:absolute;left:30px;right:30px;bottom:236px;height:30px;z-index:3;pointer-events:none}
+.lights{position:absolute;left:36px;right:36px;bottom:224px;height:40px;z-index:4;pointer-events:none}
+.tabs .cc{width:16px;padding:0;background:repeating-linear-gradient(135deg,#fff 0 7px,#D7262E 7px 14px)}
+.tabs .wk::after{content:'';display:inline-block;width:26px;height:22px;margin-left:12px;background:radial-gradient(circle at 50% 70%,#D7262E 4px,transparent 5px),radial-gradient(ellipse at 28% 40%,#1E8A3C 7px,transparent 8px),radial-gradient(ellipse at 72% 40%,#1E8A3C 7px,transparent 8px)}
+.cb{z-index:6;height:132px;bottom:192px}` : '');
+// a snow drift along the top edge of the bar and a string of bulbs hanging under it
+const snowSvg = () => { let d = 'M0 30 L0 16'; for (let x = 0; x <= 1860; x += 60) d += ` Q${x + 15} ${4 + (x / 60 % 3) * 3} ${x + 30} 14 Q${x + 45} ${8 + (x / 60 % 2) * 4} ${x + 60} 16`;
+  let ic = ''; for (let x = 40; x < 1860; x += 97) ic += `<path d="M${x} 29 l5 ${8 + (x % 7)} l5 -${8 + (x % 7)}z" fill="#EAF3FF"/>`;
+  return `<svg class="snow" viewBox="0 0 1860 40" preserveAspectRatio="none" width="1860" height="40" style="height:40px;bottom:228px"><path d="${d} L1860 30Z" fill="#F4F8FF"/><path d="M0 30 L1860 30" stroke="#D6E2F2" stroke-width="3"/>${ic}</svg>`; };
+const lightsSvg = () => { const cols = ['#FF3B3B', '#FFD23F', '#3BD16F', '#3BA4FF', '#FF7AD9']; let wire = 'M0 6', b = '';
+  for (let i = 0, x = 20; x < 1848; x += 64, i++) { wire += ` Q${x + 32} 22 ${x + 64} 6`; const c = cols[i % cols.length];
+    b += `<g transform="translate(${x + 32} 16)"><rect x="-4" y="-3" width="8" height="6" fill="#2a2a2a"/><ellipse cx="0" cy="11" rx="6.5" ry="10" fill="${c}"/><ellipse cx="0" cy="11" rx="14" ry="16" fill="${c}" opacity=".22"/><ellipse cx="-2" cy="7" rx="2" ry="3.5" fill="#fff" opacity=".7"/></g>`; }
+  return `<svg class="lights" viewBox="0 0 1848 40" width="1848" height="40"><path d="${wire}" stroke="#1F3A24" stroke-width="2.5" fill="none"/>${b}</svg>`; };
 const html = bd => {
   const L = T[bd.lead], both = new Set(bd.who.map(x => x.k)), lit = k => both.size > 1 || k === bd.lead;
   // One play that scores for both sides (a QB on one team, his receiver on the other): both rows lit, split tab, BOTH TEAMS SCORE.
@@ -260,7 +281,7 @@ const html = bd => {
   return `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
 <style>${css}</style></head><body>
-<div class="tabs"><div style="background:${tabBg}">${bd.tab || (bd.td ? 'TOUCHDOWN' : 'BIG PLAY')}</div><div class="wk">WEEK ${W.week}</div></div>
+<div class="tabs">${XMAS ? '<div class="cc"></div>' : ''}<div style="background:${tabBg}">${bd.tab || (bd.td ? 'TOUCHDOWN' : 'BIG PLAY')}</div><div class="wk">WEEK ${W.week}</div></div>
 <div class="bug">
   <div class="rows">${row('a')}${row('b')}</div>
   <div class="mid${both.size > 1 ? ' two' : ''}">${[...['a', 'b'].filter(k => both.has(k))].map(k => `<img src="${T[k].logo}">`).join('')}</div>
@@ -271,6 +292,7 @@ const html = bd => {
     <div class="bar"><div style="width:${pa}%;background:${T.a.c}"></div><div style="flex:1;background:${T.b.c}"></div></div>
     <div class="pct"><span>${abbr(T.a.team)} ${pa}%</span><span>${abbr(T.b.team)} ${100 - pa}%</span></div></div>
 </div>
+${XMAS ? snowSvg() + lightsSvg() : ''}
 ${cityBoys ? `<img class="cb" src="${cityBoys}">` : ''}
 </body></html>`;
 };
@@ -281,7 +303,9 @@ fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const files = [];
+const ODDS = ODDS_FILE ? JSON.parse(fs.readFileSync(ODDS_FILE, 'utf8')) : null;
 for (const bd of boards) {
+  if (ODDS) { if (ODDS[bd.n] == null) continue; bd.wa = ODDS[bd.n] / 100; }
   await page.setContent(html(bd), { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   // a player line too long for the space: shrink the names until it fits
