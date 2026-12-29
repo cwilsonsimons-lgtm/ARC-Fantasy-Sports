@@ -75,6 +75,16 @@ for (let id = LEAGUE; id && id !== '0';) {
     : nfl.season === league.season ? Math.min(18, Math.max(s.last_scored_leg || 0, nfl.week - 1)) : Math.min(s.last_scored_leg || 0, 18);
   const weeks = [];
   for (let w = 1; w <= lastWeek; w++) weeks.push({ week: w, rows: await get(`/league/${id}/matchups/${w}`) });
+  // The same for the playoff bracket: Sleeper fills in a round's winners only once the
+  // week is scored, so a finished round is read from that week's final matchup scores
+  // (one week per round).
+  if (!s.playoff_round_type) for (const br of [wb || [], lb || []]) for (const g of br) {
+    if (g.w != null || g.t1 == null || g.t2 == null) continue;
+    const wk = weeks.find(x => x.week === (s.playoff_week_start || 15) + g.r - 1);
+    const pts = r => wk?.rows.find(x => x.roster_id === r)?.points;
+    const a = pts(g.t1), b = pts(g.t2);
+    if (wk && a != null && b != null && a !== b) { g.w = a > b ? g.t1 : g.t2; g.l = a > b ? g.t2 : g.t1; }
+  }
   seasons.push({ league, users, rosters, wb: wb || [], lb: lb || [], weeks, lastWeek });
   id = league.previous_league_id;
 }
@@ -859,7 +869,17 @@ async function draftLottery() {
     const lost = wbMain.find(g => g.l === r);
     if (lost) return lastR - lost.r + 1;
     if (wbMain.some(g => g.r === lastR && g.w === r)) return 0;
-    return seedTier(t.seed);
+    // Still alive: it can't go out before the round it's in. In a game already set,
+    // the higher seed is projected to win; otherwise fall back on the seed.
+    const won = Math.max(0, ...wbMain.filter(g => g.w === r).map(g => g.r));
+    const next = wbMain.find(g => g.r === won + 1 && g.w == null && (g.t1 === r || g.t2 === r) && g.t1 != null && g.t2 != null);
+    if (next) {
+      const opp = poTeams.find(x => rid(x.owner) === (next.t1 === r ? next.t2 : next.t1));
+      if (opp && opp.seed < t.seed) return lastR - next.r + 1;
+      if (next.r === lastR) return 0;
+      return Math.min(seedTier(t.seed), lastR - next.r);
+    }
+    return Math.min(seedTier(t.seed), lastR - won);
   };
   const poOrder = poTeams.map(t => ({ o: t.owner, tier: tierOf(t.owner), mpf: mpf[rid(t.owner)] || 0 }))
     .sort((a, b) => b.tier - a.tier || a.mpf - b.mpf).map(x => x.o);
