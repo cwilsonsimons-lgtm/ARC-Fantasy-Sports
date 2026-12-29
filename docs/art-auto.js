@@ -360,6 +360,17 @@ window.RECORDS_ART_AUTO = {
   },
   "headlines": [
     {
+      "key": "2026-w16-final-set",
+      "season": 2026,
+      "week": 16,
+      "when": "Monday night",
+      "title": "The Final Is Set",
+      "blurb": "Gibbs and Nabers couldn't save Dakyard: Twin Bowers hold on 178.4 to 165.3. Saquon My Balls flatten 4th and Downers 176.1 to 94.5. The 26-2 juggernaut gets Twin Bowers for the title.",
+      "image": "art/headlines/2026-w16-final-set.webp",
+      "cutout": true,
+      "alt": "Josh Allen and Jaxon Smith-Njigba stand nose to nose over a small gold trophy."
+    },
+    {
       "key": "2026-w16-detroit-decides",
       "season": 2026,
       "week": 16,
