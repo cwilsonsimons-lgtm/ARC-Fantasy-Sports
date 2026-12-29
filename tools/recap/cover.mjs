@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
-const args = process.argv.slice(2), FINAL = args.includes('--final'), XMAS = args.includes('--xmas'); // --xmas: the Christmas look, to match scoreboards.mjs --xmas
+const args = process.argv.slice(2), FINAL = args.includes('--final'), XMAS = args.includes('--xmas'), NOVS = args.includes('--no-vs'); // --no-vs: the opening card with the league logo in the middle instead of the VS (owner, 2026-12-29) // --xmas: the Christmas look, to match scoreboards.mjs --xmas
 const [season, week, who, outArg] = args.filter(a => !a.startsWith('--'));
 if (!season || !week || !who) { console.error('usage: cover.mjs <season> <week> <team name or owner id> [out.png] [--final]'); process.exit(1); }
 const load = (file, key) => { const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'docs', file), 'utf8'), ctx); return ctx.window[key]; };
@@ -79,13 +79,13 @@ ${XMAS ? `
 </style></head><body>
 <div class="bg"><div class="a"></div><div class="b"></div></div><div class="slash"></div>
 <div class="row${FINAL ? ' fin' : ''}">${side(g.a)}${side(g.b)}</div>
-${FINAL ? '' : '<div class="vs">VS</div>'}
+${FINAL || NOVS ? '' : '<div class="vs">VS</div>'}
 ${XMAS ? (() => { let d = 'M0 70 L0 40'; for (let x = 0; x < 1920; x += 120) d += ` Q${x + 30} ${12 + (x / 120 % 3) * 8} ${x + 60} 34 Q${x + 90} ${20 + (x / 120 % 2) * 8} ${x + 120} 40`;
   const cols = ['#FF3B3B', '#FFD23F', '#3BD16F', '#3BA4FF', '#FF7AD9']; let w = 'M0 8', b = '';
   for (let i = 0, x = 0; x < 1920; x += 96, i++) { w += ` Q${x + 48} 34 ${x + 96} 8`; const c = cols[i % cols.length];
     b += `<g transform="translate(${x + 48} 21)"><rect x="-5" y="-4" width="10" height="8" fill="#2a2a2a"/><ellipse cx="0" cy="14" rx="9" ry="14" fill="${c}"/><ellipse cx="0" cy="14" rx="20" ry="22" fill="${c}" opacity=".25"/><ellipse cx="-3" cy="9" rx="2.5" ry="5" fill="#fff" opacity=".7"/></g>`; }
   return `<div class="snowfall"></div><svg class="drift" viewBox="0 0 1920 70" preserveAspectRatio="none"><path d="${d} L1920 70Z" fill="#F4F8FF"/></svg><svg class="lights" viewBox="0 0 1920 60"><path d="${w}" stroke="#1F3A24" stroke-width="3" fill="none"/>${b}</svg>`; })() : ''}
-${cityBoys ? `<img class="cb${FINAL ? ' mid' : ''}" src="${cityBoys}">` : ''}
+${cityBoys ? `<img class="cb${FINAL || NOVS ? ' mid' : ''}" src="${cityBoys}">` : ''}
 <div class="wk">${FINAL ? 'FINAL · ' : ''}WEEK ${W.week}</div>
 </body></html>`;
 
