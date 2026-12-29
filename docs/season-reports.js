@@ -451,6 +451,150 @@ window.SEASON_REPORTS = {
     "Ja'Marr Chase led the way with 293 points, 13% of everything they scored, and Bryce Young finished hot with 39.5 in the Play-in, his best game of the season. For 2027 they hold Twin Bowers' 1st plus their own 3rd and 4th; where that 1st lands depends on how far Twin Bowers goes."
    ],
    "written": "2026-12-24T23:40:38.997Z"
+  },
+  "1046897735623884800": {
+   "season": 2026,
+   "owner": "1046897735623884800",
+   "team": "Dakyard Football",
+   "finish": "Lost in the semifinals",
+   "endedWeek": 16,
+   "record": "21-7",
+   "h2h": "10-4",
+   "median": "11-3",
+   "seed": 2,
+   "teams": 10,
+   "pf": 2619.1,
+   "pfRank": 2,
+   "pa": 2013.7,
+   "paRank": 9,
+   "maxPf": 3005.2,
+   "maxRank": 2,
+   "eff": 87.2,
+   "effRank": 3,
+   "best": {
+    "week": 10,
+    "pts": 256.2,
+    "opp": 198.6,
+    "oppTeam": "4th and Downers",
+    "res": "W"
+   },
+   "worst": {
+    "week": 6,
+    "pts": 135.6,
+    "opp": 147,
+    "oppTeam": "Barzal’s Balls",
+    "res": "L"
+   },
+   "mvp": {
+    "id": "9221",
+    "name": "Jahmyr Gibbs",
+    "pos": "RB",
+    "nfl": "DET",
+    "pts": 438.6,
+    "share": 16
+   },
+   "bench": {
+    "id": "8172",
+    "name": "Greg Dulcich",
+    "pos": "TE",
+    "nfl": "MIA",
+    "pts": 129.5
+   },
+   "worstCall": {
+    "week": 1,
+    "benched": "Jalen Coker",
+    "bpts": 35.8,
+    "started": "Jordan Addison",
+    "spts": 0
+   },
+   "lottery": null,
+   "picks": {
+    "season": 2027,
+    "list": [
+     "1st (own)",
+     "2nd (own)",
+     "3rd (own)"
+    ]
+   },
+   "title": "Twenty-One Wins, No Ring",
+   "text": [
+    "Dakyard Football ran the regular season like a wrecking ball: 21-7, the 2 seed, 2,619.1 points (second in the league) and a Week 10 haymaker of 256.2 that flattened 4th and Downers. Jahmyr Gibbs carried 438.6 points, 16% of everything they scored, and the bye sent them straight to the semifinals.",
+    "Then Twin Bowers came back for the rubber match. Samaje Perine dropped 37.1, the most of anyone that week, Dak Prescott threw three touchdowns on Sunday night, and it still came up 13.1 short, 165.3 to 178.4. The lineup work was sharp all year, third in efficiency at 87.2%, though Week 1's call to sit Jalen Coker's 35.8 for Jordan Addison's zero stays on the tape.",
+    "The good news: every 2027 pick is still at home, the 1.08 plus their own second and third, with Gibbs at the center of it. One more date with 4th and Downers for third place, then back to chasing the ring."
+   ],
+   "written": "2026-12-29T21:49:44.066Z"
+  },
+  "618275434819313664": {
+   "season": 2026,
+   "owner": "618275434819313664",
+   "team": "4th and Downers",
+   "finish": "Lost in the semifinals",
+   "endedWeek": 16,
+   "record": "11-17",
+   "h2h": "4-10",
+   "median": "7-7",
+   "seed": 6,
+   "teams": 10,
+   "pf": 2091.4,
+   "pfRank": 6,
+   "pa": 2369.4,
+   "paRank": 2,
+   "maxPf": 2710.2,
+   "maxRank": 5,
+   "eff": 77.2,
+   "effRank": 8,
+   "best": {
+    "week": 10,
+    "pts": 198.6,
+    "opp": 256.2,
+    "oppTeam": "Dakyard Football",
+    "res": "L"
+   },
+   "worst": {
+    "week": 8,
+    "pts": 84,
+    "opp": 216.2,
+    "oppTeam": "Saquon My Balls",
+    "res": "L"
+   },
+   "mvp": {
+    "id": "4034",
+    "name": "Christian McCaffrey",
+    "pos": "RB",
+    "nfl": "SF",
+    "pts": 321.7,
+    "share": 14
+   },
+   "bench": {
+    "id": "4943",
+    "name": "Sam Darnold",
+    "pos": "QB",
+    "nfl": "SEA",
+    "pts": 167.7
+   },
+   "worstCall": {
+    "week": 2,
+    "benched": "Travis Kelce",
+    "bpts": 36.9,
+    "started": "J.K. Dobbins",
+    "spts": 4.6
+   },
+   "lottery": null,
+   "picks": {
+    "season": 2027,
+    "list": [
+     "1st (own)",
+     "2nd (The zesty boyz)",
+     "4th (own)"
+    ]
+   },
+   "title": "From 0-5 to the Final Four",
+   "text": [
+    "4th and Downers opened 0-5 in head-to-head games and looked cooked by October. Instead they scraped together an 11-17 record, slid into the last playoff spot as the 6 seed and won the Play-in by 0.8 points, 183.2 to 182.4 over Brady Bunch. Christian McCaffrey did the heavy lifting with 321.7 points.",
+    "The semifinal against Saquon My Balls was over early, 94.5 to 176.1. The bigger leak all season was the lineup: 77.2% efficient, 8th in the league, with 167.7 points from Sam Darnold left on the bench. Week 2 says it all: Travis Kelce sat for 36.9 while J.K. Dobbins started for 4.6, in a 30-point loss that Kelce alone would have flipped. Only one team had more points scored against it, 2,369.4.",
+    "For 2027 they hold the 1.07, the Zesty Boyz's second-rounder and their own fourth. Third place against Dakyard is still on the table, and a tighter lineup puts this team right back in a semifinal."
+   ],
+   "written": "2026-12-29T21:49:45.357Z"
   }
  }
 };
