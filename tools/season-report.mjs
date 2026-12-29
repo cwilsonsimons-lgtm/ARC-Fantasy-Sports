@@ -54,6 +54,16 @@ const rank = (k, t) => 1 + T.filter(x => x[k] > t[k]).length;
 const byRid = Object.fromEntries(T.map(t => [t.rid, t])), byOwner = Object.fromEntries(T.map(t => [t.owner, t]));
 const teamName = o => (D.owners[o] || {}).team || '?';
 
+// Sleeper fills in a bracket round only once the week is scored; once the NFL has moved
+// on past a playoff week, read that round from its final matchup scores instead.
+for (const m of wb) {
+  const wk = pStart + m.r - 1;
+  if (m.w != null || m.t1 == null || m.t2 == null || !(+st.season > season || +st.week > wk)) continue;
+  const rows = await J(`https://api.sleeper.app/v1/league/${LEAGUE}/matchups/${wk}`);
+  const a = rows.find(x => x.roster_id === m.t1)?.points, b = rows.find(x => x.roster_id === m.t2)?.points;
+  if (a != null && b != null && a !== b) { m.w = a > b ? m.t1 : m.t2; m.l = a > b ? m.t2 : m.t1; }
+}
+
 // Where each team's season ended, if it has.
 const lastRound = Math.max(0, ...wb.map(m => m.r));
 const ROUND = r => r === lastRound ? 'the championship' : r === lastRound - 1 ? 'the semifinals' : 'the Play-in';
