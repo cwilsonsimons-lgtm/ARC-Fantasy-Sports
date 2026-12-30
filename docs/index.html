@@ -397,7 +397,7 @@ if(!D||!D.home){app.innerHTML='<p style="padding:80px 0;text-align:center;color:
 const H=D.home, P=D.preview;
 const AUTO=window.RECORDS_ART_AUTO||{}, HAND=window.RECORDS_ART||{};
 const XMAS=(d=>d.getMonth()===11&&d.getDate()<=25)(new Date())?(HAND.cutoutsXmas||{}):{};
-const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts,...XMAS},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null,headlines:AUTO.headlines||[]};
+const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts,...XMAS},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null,champ:HAND.championshipLogo||null,headlines:AUTO.headlines||[]};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const owner=id=>D.owners[id]||{name:'?',team:'?'};
 const initials=s=>String(s).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
@@ -535,10 +535,11 @@ const stage=(sd,k)=>`<div class="stage ${k}"><div class="crest">${crest(sd.owner
 function upNext(){
   if(!P||!P.games.length) return '';
   const g=P.games[0], [a,b]=g.series;
+  const title=window.PRO_BOWL_KIT&&window.PRO_BOWL_KIT.gameLabel(D,P.season,P.week,g.left.owner,g.right.owner)==='Championship';
   const ser=!a&&!b?'First ever meeting':a===b?`Series tied ${a}-${b}`:a>b?`${esc(g.left.team)} leads the series ${a}-${b}`:`${esc(g.right.team)} leads the series ${b}-${a}`;
   return `<div class="sh"><h2>Up next · Week ${P.week}</h2><a class="btn" href="week.html">Full preview</a></div>
-  <section class="next" data-now aria-label="This week's Game of the Week">${stage(g.left,'left')}
-    <div class="center">${ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'}<div class="bigvs" aria-hidden="true">VS</div>
+  <section class="next" data-now aria-label="${title?'The City Boys Championship':'This week\'s Game of the Week'}">${stage(g.left,'left')}
+    <div class="center">${title&&ART.champ?`<img class="gotw champ" src="${esc(ART.champ)}" alt="City Boys Championship">`:ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'}<div class="bigvs" aria-hidden="true">VS</div>
       <div class="who">#${g.left.seed} ${esc(g.left.team)}<br>#${g.right.seed} ${esc(g.right.team)}</div><div class="ser">${ser}</div><div class="livesc" data-livebox${g.left.live||g.right.live?'':' hidden'}><span>Live</span><b class="num"><span data-live="${esc(g.left.owner)}">${Number(g.left.live||0).toFixed(2)}</span> – <span data-live="${esc(g.right.owner)}">${Number(g.right.live||0).toFixed(2)}</span></b></div><a class="btn" href="week.html">Preview ▸</a></div>
     <div class="midvs" aria-hidden="true">VS</div>${stage(g.right,'right')}</section>`;
 }

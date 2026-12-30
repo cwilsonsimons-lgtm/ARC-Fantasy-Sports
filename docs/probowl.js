@@ -88,5 +88,15 @@ window.PRO_BOWL_KIT = (function () {
     const faab = all.find(s => s.fromOwner && !pbTeams.includes(s.fromOwner)) || null;
     return { top, faab, tiedTop: top ? all.filter(s => s.pts === top.pts).length > 1 : false };
   }
-  return { PB, ownerOf, isStarter, filled, total, started, phase, statusText, mvp, kickText };
+  // 'Championship' for the title game, 'Pro Bowl' for this season's Pro Bowl (it took the
+  // 3rd place game's spot), else null. a and b are the two owner ids.
+  function gameLabel(D, season, week, a, b) {
+    const s = (D.seasons || []).find(x => x.season === +season); if (!s) return null;
+    const g = (s.winners || []).find(x => x.week === +week && x.a && x.b && [x.a.owner, x.b.owner].sort().join() === [a, b].sort().join());
+    if (!g) return null;
+    if (g.p === 1) return 'Championship';
+    if (+season === PB.season && +week === PB.week && PB.teams.every(t => t.owner === a || t.owner === b)) return 'Pro Bowl';
+    return null;
+  }
+  return { PB, gameLabel, ownerOf, isStarter, filled, total, started, phase, statusText, mvp, kickText };
 })();

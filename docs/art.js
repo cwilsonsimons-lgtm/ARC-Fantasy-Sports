@@ -62,6 +62,7 @@ window.RECORDS_ART = {
 
   // Badge over the week's headline matchup on the fight card and the home page.
   gameOfWeekLogo: 'art/game-of-the-week.webp',
+  championshipLogo: 'art/championship-logo.webp',   // the owner's City Boys Championship logo, on the title game
 
   // Matchup fighter cutouts drawn facing the viewer's LEFT (the prompt asks for right, the model
   // doesn't always listen). Pages flip each fighter so it faces the VS in the middle: a cutout

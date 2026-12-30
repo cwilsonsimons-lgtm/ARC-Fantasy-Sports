@@ -95,6 +95,8 @@ nav a[aria-current="page"]{color:var(--gold);border-color:rgba(247,201,72,.4)}
 .main .side{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 18px 20px;min-width:0}
 .main .stage{height:400px}
 .center{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px 8px}
+.pblink{display:inline-block;margin-top:8px;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);text-decoration:none}.pblink:hover{text-decoration:underline}
+.pbtag{font-family:var(--f-head);color:var(--gold);letter-spacing:1px;text-transform:uppercase}
 .ribbon{font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:22px;letter-spacing:1px;padding:6px 22px;color:#FFE9A8;
   background:linear-gradient(180deg,#E3341F,#8E1408);clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%);text-shadow:0 2px 0 #4A0B07}
 .gotw{width:100%;max-width:200px;height:auto;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55))}
@@ -308,6 +310,7 @@ footer b{color:var(--ink-2)}
 <script src="articles.js"></script>
 <script src="sched.js"></script>
 <script src="card.js"></script>
+<script src="probowl.js"></script>
 <script>
 (function(){
 const D=window.RECORDS, app=document.getElementById('app');
@@ -316,7 +319,7 @@ if(!P||!P.games.length){app.innerHTML='<p style="padding:80px 0;text-align:cente
 
 const AUTO=window.RECORDS_ART_AUTO||{}, HAND=window.RECORDS_ART||{};
 const XMAS=(d=>d.getMonth()===11&&d.getDate()<=25)(new Date())?(HAND.cutoutsXmas||{}):{};
-const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts,...XMAS},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null,faceLeft:new Set((HAND.cutoutsFaceLeft||[]).filter(id=>!XMAS[id]))};
+const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts,...XMAS},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null,champ:HAND.championshipLogo||null,faceLeft:new Set((HAND.cutoutsFaceLeft||[]).filter(id=>!XMAS[id]))};
 const TEAM_COLOR={ARI:'#97233F',ATL:'#A71930',BAL:'#241773',BUF:'#00338D',CAR:'#0085CA',CHI:'#C83803',CIN:'#FB4F14',CLE:'#FF3C00',DAL:'#003594',DEN:'#FB4F14',DET:'#0076B6',GB:'#203731',HOU:'#03202F',IND:'#002C5F',JAX:'#006778',KC:'#E31837',LAR:'#003594',LA:'#003594',LAC:'#0080C6',LV:'#A5ACAF',MIA:'#008E97',MIN:'#4F2683',NE:'#002244',NO:'#D3BC8D',NYG:'#0B2265',NYJ:'#125740',PHI:'#004C54',PIT:'#FFB612',SEA:'#69BE28',SF:'#AA0000',TB:'#D50A0A',TEN:'#4B92DB',WAS:'#5A1414'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const owner=id=>D.owners[id]||{name:'?',team:'?'};
@@ -369,7 +372,7 @@ const lastMet=g=>{const m=g.lastMet;if(!m)return 'First ever meeting';const w=m.
 function hero(g,i){
   const L=g.left,R=g.right,fav=L.avg>=R.avg?L:R,by=Math.abs(L.avg-R.avg);
   return `
-<div class="mpick"><span>Matchups ▸</span><select id="mpick" aria-label="Pick a matchup">${P.games.map((x,j)=>`<option value="${j}"${j===i?' selected':''}>${esc(x.left.team)} vs ${esc(x.right.team)}${j===0?' (Game of the Week)':''}</option>`).join('')}</select></div>
+<div class="mpick"><span>Matchups ▸</span><select id="mpick" aria-label="Pick a matchup">${P.games.map((x,j)=>`<option value="${j}"${j===i?' selected':''}>${esc(x.left.team)} vs ${esc(x.right.team)}${tagOf(x)?` (${tagOf(x)==='Pro Bowl'?'The Pro Bowl':tagOf(x)})`:j===0?' (Game of the Week)':''}</option>`).join('')}</select></div>
 <section class="odds" aria-label="Win chance">
   <div class="oc l"><b class="num${g.winL>=.5?' up':' dn'}">${pct(g.winL)}</b><span>Win chance · on form</span><div class="wbar"><i style="width:${(g.winL*100).toFixed(1)}%"></i></div></div>
   <div class="wkb"><span>WK<br>${P.week}</span></div>
@@ -384,7 +387,9 @@ function hero(g,i){
 <section class="main" aria-label="${esc(L.team)} vs ${esc(R.team)}">
   <div class="side left">${stage(L)}${caps(L)}${plate(L)}</div>
   <div class="center">
-    ${i===0?(ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'):''}
+    ${tagOf(g)==='Championship'&&ART.champ?`<img class="gotw champ" src="${esc(ART.champ)}" alt="City Boys Championship">`
+      :tagOf(g)==='Pro Bowl'?'<div class="ribbon">The Pro Bowl</div><a class="pblink" href="probowl.html">Pro Bowl lineups ▸</a>'
+      :i===0?(ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'):''}
     <div class="vs" aria-hidden="true">VS</div>
     <div class="series">${seriesText(g)}</div>
     <div class="live" data-livebox${started?'':' hidden'}>Live<b class="num"><span data-live="${esc(L.owner)}">${L.live.toFixed(2)}</span> – <span data-live="${esc(R.owner)}">${R.live.toFixed(2)}</span></b></div>
@@ -418,8 +423,10 @@ const bout=(g,j)=>`
   <div class="rows">
     ${[['l',g.left],['r',g.right]].map(([k,sd])=>`<div class="tr ${k}"><span class="sd">#${sd.seed}</span><span class="tn" data-owner="${esc(sd.owner)}">${esc(sd.team)}</span><span class="rec num" data-sched="${esc(sd.owner)}">${record(sd)}</span><span class="lv num" data-live="${esc(sd.owner)}">${started?sd.live.toFixed(2):''}</span></div>`).join('')}
   </div>
-  <div class="foot">${seriesText(g)}</div>
+  <div class="foot">${tagOf(g)==='Pro Bowl'?'<b class="pbtag">The Pro Bowl</b> · ':tagOf(g)==='Championship'?'<b class="pbtag">Championship</b> · ':''}${seriesText(g)}</div>
 </article>`;
+// The title game and this season's Pro Bowl (it took the 3rd place game's spot) get named.
+function tagOf(g){const K=window.PRO_BOWL_KIT;return K?K.gameLabel(D,P.season,P.week,g.left.owner,g.right.owner):null;}
 
 const pickFromHash=()=>{const m=/^#m(\d+)$/.exec(location.hash);const i=m?+m[1]:0;return i<P.games.length?i:0;};
 // This week's preview article (articles.js), with a live standings box for the race.
