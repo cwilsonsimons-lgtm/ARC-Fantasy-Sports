@@ -170,6 +170,83 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .pz .who2{margin-top:6px;display:inline-flex;align-items:center;gap:6px;font-family:var(--f-head);font-weight:700;font-size:13px;text-transform:uppercase;color:var(--gold)}
 .pz .who2 img{width:20px;height:20px;object-fit:contain}
 
+/* ---------- draft room ---------- */
+.btn{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;padding:10px 16px;border:2px solid var(--blue);border-radius:4px;color:var(--ink);background:#0A1020;white-space:nowrap;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)} .btn:disabled{opacity:.4;cursor:default}
+.btn.sm{padding:6px 10px;font-size:11px;letter-spacing:1.2px}
+.dr{padding:0}
+.clock{display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(59,99,217,.18),transparent)}
+.clock .cl{width:54px;height:54px;flex:none;display:grid;place-items:center}
+.clock .cl img,.clock .cl .m{width:54px;height:54px;object-fit:contain;border-radius:50%}
+.clock b{display:block;font-family:var(--f-display);font-style:italic;font-weight:400;text-transform:uppercase;font-size:clamp(22px,3vw,32px);line-height:1;letter-spacing:.5px}
+.clock span{font-family:var(--f-head);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2)}
+.clock.you{background:linear-gradient(90deg,rgba(255,90,60,.35),rgba(247,201,72,.12) 60%,transparent)}
+.clock.you b{background:linear-gradient(180deg,#FFE27A,var(--gold-2) 45%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #4A0B07);animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{filter:drop-shadow(0 2px 0 #4A0B07) drop-shadow(0 0 10px rgba(247,201,72,.6))}}
+.clock.done{display:block}.clock.done b{color:var(--gold)}
+.seats{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.seat{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:999px;border:1px dashed #34446A;background:#0A1020}
+.seat img,.seat .m{width:30px;height:30px;border-radius:50%;object-fit:contain}
+.seat b{display:block;font-family:var(--f-head);font-weight:700;font-size:13px;text-transform:uppercase;line-height:1.1}
+.seat span{font-size:11px;color:var(--ink-3);font-weight:600}
+.seat.on{border-style:solid;border-color:rgba(140,224,74,.5)} .seat.on span{color:var(--green)}
+.seat.me{border-color:var(--gold);box-shadow:0 0 12px var(--gold-glow) inset} .seat.me span{color:var(--gold)}
+.seats .btn[data-act="undo"]{margin-left:auto}
+.strip{list-style:none;margin:0;padding:12px 18px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;border-bottom:1px solid var(--line)}
+.strip li{display:grid;justify-items:center;gap:3px;padding:6px 2px;border-radius:6px;background:var(--row);border:1px solid var(--line);min-width:0}
+.strip .sn{font-family:var(--f-pixel);font-size:8px;color:var(--ink-3)}
+.strip .sl img,.strip .sl .m{width:22px;height:22px;border-radius:50%;object-fit:contain;display:block}
+.strip .sp{font-family:var(--f-head);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:13px}
+.strip li.done .sp{color:var(--ink)}
+.strip li.now{border-color:var(--gold);box-shadow:0 0 12px var(--gold-glow)} .strip li.now .sp{color:var(--gold)}
+.drmsg{margin:0;padding:10px 18px;font-family:var(--f-head);font-weight:600;letter-spacing:.5px;color:var(--gold);border-bottom:1px solid var(--line)}
+.drgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px}
+.poolbox{min-width:0;border-right:1px solid var(--line)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.filters input[type=search]{flex:1 1 180px;min-width:0;padding:9px 12px;border:2px solid var(--blue);border-radius:4px;background:#0A1020;color:var(--ink);font:600 14px var(--f-body)}
+.filters select{padding:8px 10px;border:2px solid var(--blue);border-radius:4px;background:#0A1020;color:var(--ink);font-family:var(--f-head);font-weight:700;letter-spacing:.5px;text-transform:uppercase;max-width:100%}
+.pchips{display:flex;gap:4px}
+.pchips button{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;padding:7px 10px;border-radius:4px;border:1px solid var(--line);background:var(--row);color:var(--ink-2);cursor:pointer}
+.pchips button[aria-pressed="true"]{color:#1A0500;background:linear-gradient(180deg,#FF5A3C,#C9220F);border-color:#FF8A6B}
+.tg{display:flex;align-items:center;gap:6px;font-family:var(--f-head);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2)}
+.pool{list-style:none;margin:0;padding:4px 0;max-height:620px;overflow:auto}
+.pr{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid rgba(31,42,64,.6)}
+.pr.tk{opacity:.45}
+.pr.open{background:rgba(247,201,72,.07)}
+.pr .meta .fr.nd{color:var(--green);font-weight:700}
+.ssn{font-family:var(--f-pixel);font-size:10px;text-align:right;color:var(--ink)}
+.ssn small{display:block;margin-top:4px;font-family:var(--f-head);font-size:9px;letter-spacing:1px;color:var(--ink-3);text-transform:uppercase}
+.dbtn{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;padding:8px 14px;border-radius:4px;border:1px solid #FF8A6B;color:#1A0500;background:linear-gradient(180deg,#FF5A3C,#C9220F);cursor:pointer}
+.dbtn:disabled{background:var(--row);border-color:var(--line);color:var(--ink-3);cursor:default}
+.tkn{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-head);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3)}
+.tkn img,.tkn .m{width:18px;height:18px;border-radius:50%;object-fit:contain}
+.chooser{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px 12px 62px;background:rgba(247,201,72,.07);border-bottom:1px solid rgba(31,42,64,.6);font-size:14px;color:var(--ink-2)}
+.chooser b{color:var(--ink)}
+.chooser small{flex-basis:100%;color:var(--ink-3);font-size:12px}
+.sbtn{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:1px;padding:7px 14px;border-radius:4px;border:2px solid var(--gold);background:#0A1020;color:var(--gold);cursor:pointer}
+.sbtn:hover:not(:disabled){background:var(--gold);color:#1A0500}
+.sbtn:disabled{border-color:var(--line);color:var(--ink-3);cursor:not-allowed}
+.empty{padding:30px 14px;text-align:center;color:var(--ink-3);font-family:var(--f-head)}
+.mine{padding:12px 14px;min-width:0}
+.mh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mh img,.mh .m{width:26px;height:26px;border-radius:50%;object-fit:contain}
+.mh b{flex:1;font-family:var(--f-head);font-weight:700;font-size:14px;letter-spacing:1.5px;text-transform:uppercase}
+.mh span{font-family:var(--f-pixel);font-size:10px;color:var(--gold)}
+.mine ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.mine li{display:grid;grid-template-columns:44px 26px minmax(0,1fr);gap:8px;align-items:center;font-size:13px}
+.mine li .slot{font-size:10px;padding:3px 0}
+.mine li .pos{width:26px;height:26px;font-size:7px;border-width:1px}
+.mine li .nm{font-family:var(--f-head);font-weight:600;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mine li.op .nm{grid-column:2 / -1;color:var(--ink-3);font-weight:500;font-size:12px;text-transform:none}
+.need{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.need b{font-family:var(--f-head);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
+.ptsw{display:flex;align-items:center;gap:8px}
+.mvbtn{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;padding:4px 8px;border-radius:4px;border:1px solid var(--line);background:var(--row);color:var(--ink-2);cursor:pointer;text-transform:uppercase}
+.mvbtn.on{border-color:var(--gold);color:var(--gold)}
+.mvbtn.to{border-color:var(--green);color:var(--green)}
+.row.moving{background:rgba(247,201,72,.08)}
+@media (max-width:1000px){.drgrid{grid-template-columns:minmax(0,1fr)}.poolbox{border-right:0;border-bottom:1px solid var(--line)}.strip{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media (max-width:520px){.strip{grid-template-columns:repeat(6,minmax(0,1fr));padding:10px}.pr{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:8px 10px}.pr .ssn{display:none}.chooser{padding-left:12px}.clock{padding:14px 12px}.seats{padding:10px 12px}.seats .btn[data-act="undo"]{margin-left:0}.filters{padding:10px}}
 footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 
 @media (max-width:1000px){.lineups,.duo{grid-template-columns:minmax(0,1fr)}}
@@ -244,32 +321,131 @@ const f2=n=>Number(n).toFixed(2);
 if(HAND.leagueLogo) document.getElementById('brand').innerHTML=`<img src="${esc(HAND.leagueLogo)}" alt=""><span class="lt">City Boys <span>Dynasty</span></span>`;
 if(D.preview) document.getElementById('nav-week').textContent=`Week ${D.preview.week}`;
 
-const ELIG={QB:'QB',RB:'RB',WR:'WR',TE:'TE',FLEX:'RB WR TE',SF:'QB RB WR TE',RES:'Any'};
+const ELIGT={QB:'QB',RB:'RB',WR:'WR',TE:'TE',FLEX:'RB WR TE',SF:'QB RB WR TE',RES:'Any'};
 const SLOTS=['QB','RB','RB','WR','WR','WR','TE','FLEX','FLEX','SF'];
-const P=K.phase(), showScore=P==='live'||P==='final';
-const [A,B]=PB.teams, ta=K.total(A), tb=K.total(B);
-const winner=P==='final'&&ta!==tb?(ta>tb?A.owner:B.owner):null;
-const M=K.mvp(owners), topKey=M.top?`${M.top.pbOwner}|${M.top.player}`:'';
+const [A,B]=PB.teams, PBO=[A.owner,B.owner];
+const teamName=id=>owner(id).team||'?';
+let P,ta,tb,winner,M,topKey,showScore;
+
+// ---------- the draft room (claude.ai only: picks save in the site's database) ----------
+// The pool: everyone on the 8 rosters that didn't make the finals (no kickers or defenses).
+const POOL=[], seenIds=new Set();
+for(const [oid,t] of Object.entries(D.teams||{})){ if(PB.finalists.includes(oid)) continue;
+  for(const p of [...(t.starters||[]),...(t.bench||[]),...(t.taxi||[])]){ if(!p||!['QB','RB','WR','TE'].includes(p.pos)||seenIds.has(String(p.id))) continue;
+    seenIds.add(String(p.id)); POOL.push({id:String(p.id),name:p.name,pos:p.pos,nfl:p.nfl||'FA',from:oid,season:+p.season||0}); } }
+POOL.sort((a,b)=>b.season-a.season);
+const byId=Object.fromEntries(POOL.map(p=>[p.id,p]));
+let S=null, ref=null, me=null, isOwner=false, live=false, msg='', busy=false;
+const ui={q:'',pos:'ALL',team:'ALL',choose:null,move:null,taken:false};
+const blank=()=>({season:PB.season,seats:{[A.owner]:null,[B.owner]:null},picks:[]});
+const picks=()=>(S&&S.picks)||[];
+const myTeam=()=>S&&me?PBO.find(o=>(S.seats||{})[o]===me)||null:null;
+const draftDone=()=>picks().length>=K.PICKS;
+const luOf=(list,o)=>K.lineupFromPicks(list.filter(x=>x.team===o),byId);
+const starters=lu=>lu.filter(s=>s.slot!=='RES');
+const uncovered=lu=>{const got=new Set(starters(lu).filter(s=>s.player).map(s=>K.ownerOf(s.from,owners)));return PB.cover.filter(id=>!got.has(id));};
+// Where a player could go in a lineup: open slots that fit his position, minus starter
+// spots that would leave too few starters to cover the six teams.
+function slotOptions(lu,p){
+  const openSt=starters(lu).filter(s=>!s.player).length, unc=uncovered(lu);
+  return lu.filter(s=>!s.player&&K.ELIG[s.slot].includes(p.pos)).map(s=>{
+    if(s.slot==='RES') return {key:s.key,label:'RES',ok:true};
+    const left=unc.filter(id=>id!==p.from).length;
+    return {key:s.key,label:s.slot,ok:openSt-1>=left,why:`Leaves ${openSt-1} starter spot${openSt-1===1?'':'s'} for ${left} teams you still need`};
+  });
+}
+async function save(mut,ok){
+  if(!ref||busy) return; busy=true; msg='Saving…'; render();
+  try{ const snap=await ref.get(); const cur=snap.exists?snap.data():blank(); cur.seats=cur.seats||{}; cur.picks=cur.picks||[];
+    const next=mut(JSON.parse(JSON.stringify(cur)));
+    if(typeof next==='string') msg=next; else { next.updated=new Date().toISOString(); await ref.set(next); S=next; msg=ok||''; } }
+  catch(e){ msg="Couldn't save. Only the two Pro Bowl managers (invited to this page) and the commissioner can draft."; }
+  busy=false; render();
+}
+function doPick(id,key){ const p=byId[id]; ui.choose=null;
+  save(cur=>{ const n=cur.picks.length; if(n>=K.PICKS) return 'The draft is over.'; const t=K.onClock(n);
+    if(!isOwner&&cur.seats[t]!==me) return "It isn't your pick."; if(cur.picks.some(x=>x.id===id)) return `${p.name} is already taken.`;
+    const o=slotOptions(luOf(cur.picks,t),p).find(x=>x.key===key); if(!o||!o.ok) return "That spot isn't open for him.";
+    cur.picks.push({n:n+1,team:t,id,name:p.name,pos:p.pos,nfl:p.nfl,from:p.from,slot:key,at:new Date().toISOString()}); return cur; },`${p.name} drafted by ${teamName(K.onClock(picks().length))}`); }
+function doMove(team,fromKey,toKey){ ui.move=null;
+  save(cur=>{ if(!isOwner&&cur.seats[team]!==me) return "That isn't your lineup.";
+    const mine=cur.picks.filter(x=>x.team===team), a=mine.find(x=>x.slot===fromKey), b=mine.find(x=>x.slot===toKey); if(!a) return 'Nothing to move.';
+    const fits=(pos,k)=>K.ELIG[K.base(k)].includes(pos);
+    if(!fits(a.pos,toKey)||(b&&!fits(b.pos,fromKey))) return "They can't swap spots: positions don't fit.";
+    if(!isOwner&&(K.locked(a.nfl)||(b&&K.locked(b.nfl)))) return 'Too late: one of their games has kicked off.';
+    const before=uncovered(luOf(cur.picks,team)).length; a.slot=toKey; if(b) b.slot=fromKey;
+    const lu=luOf(cur.picks,team), after=uncovered(lu).length, openSt=starters(lu).filter(s=>!s.player).length;
+    if(after>before&&after>openSt) return 'That move would leave a team uncovered in your starters.';
+    return cur; },'Lineup updated'); }
+function doSeat(o,clear){ save(cur=>{ if(clear){ if(!isOwner) return 'Only the commissioner can clear a seat.'; cur.seats[o]=null; return cur; }
+  if(cur.seats[o]) return 'That seat is taken.'; if(Object.values(cur.seats).includes(me)) return 'You already hold a seat.'; cur.seats[o]=me; return cur; },clear?'Seat cleared':`You're drafting for ${teamName(o)}`); }
+function doUndo(){ save(cur=>{ if(!isOwner) return 'Only the commissioner can undo.'; const p=cur.picks.pop(); return p?cur:'No picks to undo.'; },'Last pick undone'); }
+
+const lastName=n=>{const w=String(n).split(' ').filter(x=>!/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(x));return w[w.length-1]||n;};
+function strip(){
+  const L=picks();
+  return `<ol class="strip">${[...Array(K.PICKS)].map((_,n)=>{const t=K.onClock(n), p=L[n], now=n===L.length&&!draftDone();
+    return `<li class="${p?'done':''}${now?' now':''}" title="Pick ${n+1}: ${esc(teamName(t))}${p?' · '+esc(p.name):''}"><span class="sn num">${n+1}</span><span class="sl">${chipLogo(t)}</span><span class="sp">${p?esc(lastName(p.name)):now?'On the clock':''}</span></li>`;}).join('')}</ol>`;
+}
+function poolRows(){
+  const n=picks().length, t=K.onClock(n), takenBy=Object.fromEntries(picks().map(p=>[p.id,p.team]));
+  const lu=luOf(picks(),t), can=live&&!draftDone()&&(isOwner||myTeam()===t), need=new Set(uncovered(can?lu:luOf(picks(),myTeam()||t))), q=ui.q.trim().toLowerCase();
+  const list=POOL.filter(p=>(ui.pos==='ALL'||p.pos===ui.pos)&&(ui.team==='ALL'||p.from===ui.team)&&(!q||p.name.toLowerCase().includes(q))&&(ui.taken||!takenBy[p.id])).slice(0,80);
+  if(!list.length) return '<li class="empty">No players match.</li>';
+  return list.map(p=>{const tk=takenBy[p.id], opts=tk?[]:slotOptions(lu,p), any=opts.some(o=>o.ok);
+    let h=`<li class="pr${tk?' tk':''}${ui.choose===p.id?' open':''}"><span class="pos ${p.pos}">${p.pos}</span>
+      <div class="who"><div class="pn">${esc(p.name)}</div><div class="meta"><span>${p.pos} · ${esc(p.nfl)}</span><span>·</span><span class="fr${need.has(p.from)&&!tk?' nd':''}">from ${chipLogo(p.from)}${esc(teamName(p.from))}</span><span>·</span><span>${esc(K.kickLabel(p.nfl))}</span></div></div>
+      <span class="ssn num">${p.season.toFixed(1)}<small>2026 pts</small></span>
+      ${tk?`<span class="tkn">${chipLogo(tk)}Taken</span>`:`<button class="dbtn" data-act="choose" data-id="${p.id}"${can&&any?'':' disabled'}>${ui.choose===p.id?'Cancel':'Draft'}</button>`}</li>`;
+    if(ui.choose===p.id&&can) h+=`<li class="chooser"><span>Put <b>${esc(p.name)}</b> at</span>${opts.map(o=>`<button class="sbtn" data-act="pick" data-id="${p.id}" data-key="${o.key}"${o.ok?'':` disabled title="${esc(o.why)}"`}>${o.label}</button>`).join('')}${opts.some(o=>!o.ok)?`<small>${esc(opts.find(o=>!o.ok).why)}</small>`:''}</li>`;
+    return h;}).join('');
+}
+function draftRoom(){
+  const n=picks().length, t=K.onClock(n), mine=myTeam(), yours=!draftDone()&&(mine===t||isOwner), seats=(S&&S.seats)||{};
+  const nextMine=mine?[...Array(K.PICKS).keys()].find(i=>i>=n&&K.onClock(i)===mine):null;
+  const clock=draftDone()?`<div class="clock done"><b>The draft is done</b><span>All 24 picks are in. Lineups are below.</span></div>`
+    :yours?`<div class="clock you"><span class="cl">${chipLogo(t)}</span><div><b>${isOwner&&mine!==t?`${esc(teamName(t))} is on the clock`:"You're on the clock"}</b><span>Pick ${n+1} of 24 · Round ${Math.floor(n/2)+1} · ${esc(teamName(t))}${isOwner&&mine!==t?' · you can pick for them as commissioner':''}</span></div></div>`
+    :`<div class="clock"><span class="cl">${chipLogo(t)}</span><div><b>${esc(teamName(t))} is on the clock</b><span>Pick ${n+1} of 24 · Round ${Math.floor(n/2)+1}${mine?` · you pick next at #${nextMine+1}`:' · watching'}</span></div></div>`;
+  const seat=o=>`<div class="seat${seats[o]?' on':''}${mine===o?' me':''}">${chipLogo(o)}<div><b>${esc(teamName(o))}</b><span>${mine===o?'You':seats[o]?'Signed in':'Open seat'}</span></div>
+    ${!seats[o]&&me&&!mine&&!isOwner?`<button class="btn sm" data-act="seat" data-o="${o}">I'm ${esc(teamName(o))}</button>`:''}${isOwner&&seats[o]?`<button class="btn sm" data-act="clear" data-o="${o}">Clear</button>`:''}</div>`;
+  const side=isOwner&&mine!==t?t:(mine||t), lu=luOf(picks(),side), unc=uncovered(lu);
+  const teams=['ALL',...Object.keys(D.teams||{}).filter(o=>!PB.finalists.includes(o))];
+  return `<div class="sh"><h2>Draft room</h2><span>Snake draft · ${esc(teamName(A.owner))} picks first</span></div>
+  <section class="dr card gold" aria-label="Draft room">${clock}
+    <div class="seats">${seat(A.owner)}${seat(B.owner)}${isOwner?`<button class="btn sm" data-act="undo"${n?'':' disabled'}>Undo last pick</button>`:''}</div>
+    ${strip()}
+    ${msg?`<p class="drmsg">${esc(msg)}</p>`:''}
+    <div class="drgrid"><div class="poolbox">
+      <div class="filters"><input id="pq" type="search" placeholder="Search players" value="${esc(ui.q)}" aria-label="Search players">
+        <div class="pchips">${['ALL','QB','RB','WR','TE'].map(x=>`<button data-act="pos" data-v="${x}" aria-pressed="${ui.pos===x}">${x==='ALL'?'All':x}</button>`).join('')}</div>
+        <select id="pt" aria-label="League team">${teams.map(o=>`<option value="${o}"${ui.team===o?' selected':''}>${o==='ALL'?'All teams':esc(teamName(o))}</option>`).join('')}</select>
+        <label class="tg"><input type="checkbox" id="ptk"${ui.taken?' checked':''}> Show taken</label></div>
+      <ol class="pool" id="pl">${poolRows()}</ol></div>
+    <aside class="mine"><div class="mh">${chipLogo(side)}<b>${mine?'Your lineup':esc(teamName(side))}</b><span class="num">${lu.filter(s=>s.player).length}/12</span></div>
+      <ol>${lu.map(s=>`<li class="${s.player?'':'op'}"><span class="slot">${s.slot}</span>${s.player?`<span class="pos ${s.pos}">${s.pos}</span><span class="nm">${esc(s.player)}</span>`:`<span class="nm">${ELIGT[s.slot]}</span>`}</li>`).join('')}</ol>
+      <div class="need"><b>${unc.length?`Still need ${unc.length}`:'All 6 teams covered'}</b>${unc.length?`<div class="chips">${unc.map(id=>`<span class="chip need">${chipLogo(id)}${esc(teamName(id))}</span>`).join('')}</div>`:''}</div></aside></div>
+  </section>`;
+}
 
 function hero(){
   const side=(t,tot,tag)=>`<div class="side${winner?(winner===t.owner?' win':' lose'):''}"><div class="crest">${crest(t.owner)}</div>
-    <a class="nm" href="team.html#${esc(t.owner)}">${esc(owner(t.owner).team||t.team)}</a><div class="tag">${tag}</div>
+    <a class="nm" href="team.html#${esc(t.owner)}">${esc(teamName(t.owner)||t.team)}</a><div class="tag">${tag}</div>
     ${showScore?`<div class="sc num">${f2(tot)}</div>`:''}</div>`;
   return `<section class="hero" aria-label="The Pro Bowl">
     ${side(A,ta,'Picks first')}
     <div class="mid"><div class="kicker">Week ${PB.week} · ${PB.season} · The first ever</div>${HAND.proBowlLogo?`<h1 class="lg1"><img src="${esc(HAND.proBowlLogo)}" alt="The Pro Bowl"></h1>`:'<h1>The Pro Bowl</h1>'}
       <div class="sub">The two semifinal losers skip the 3rd place game and draft all-star lineups from the rest of the league.</div>
-      <span class="status ${P}"><i></i>${esc(K.statusText(P))}</span>
+      <span class="status ${P}"><i></i>${esc(live&&P==='draft'&&picks().length?`Drafting · pick ${picks().length+1} of 24`:K.statusText(P))}</span>
       <div class="vs" aria-hidden="true">VS</div></div>
     ${side(B,tb,'Picks second')}</section>`;
 }
 
 function rules(){
-  const chip=id=>`<span class="chip">${chipLogo(id)}${esc(owner(id).team)}</span>`;
+  const chip=id=>`<span class="chip">${chipLogo(id)}${esc(teamName(id))}</span>`;
   const R=[
-    ['Snake draft',`Two teams, a snake draft, <strong>12 players each</strong>. <strong>${esc(owner(A.owner).team)}</strong> picks first.`],
+    ['Snake draft',`Two teams, a snake draft, <strong>12 players each</strong>. <strong>${esc(teamName(A.owner))}</strong> picks first.`],
     ['Lineup',`10 starters and 2 reserves.<div class="slots">${SLOTS.map(s=>`<span>${s}</span>`).join('')}<span class="res">RES</span><span class="res">RES</span></div>`],
-    ['Draft pool',`Every player on every team that didn't make the finals.<div class="chips">${PB.finalists.map(id=>`<span class="chip off">${chipLogo(id)}${esc(owner(id).team)}</span>`).join('')}</div><p style="margin-top:6px">The two finalists' players are off limits.</p>`],
+    ['Draft pool',`Every player on every team that didn't make the finals.<div class="chips">${PB.finalists.map(id=>`<span class="chip off">${chipLogo(id)}${esc(teamName(id))}</span>`).join('')}</div><p style="margin-top:6px">The two finalists' players are off limits.</p>`],
     ['Teams covered',`Each lineup's starters need at least one player from each of the other 6 teams.<div class="chips">${PB.cover.map(chip).join('')}</div>`],
     ['Scoring',`Only the <strong>10 starters</strong> score. A reserve can swap in until either player's game kicks off.`],
     ['Prize',`The winner gets the <strong>7th pick in the 1st round</strong> of next year's draft, the loser gets the <strong>8th</strong>.`],
@@ -283,24 +459,30 @@ function row(s,t){
   const has=K.filled(s), fo=K.ownerOf(s.from,owners), pos=String(s.pos||'').toUpperCase();
   const pts=s.pts==null||s.pts===''?null:+s.pts;
   const top=K.isStarter(s)&&topKey===`${t.owner}|${s.player}`;
+  const mv=ui.move&&ui.move.team===t.owner, mover=mv&&ui.move.key===s.key;
+  const mineT=live&&s.key&&(isOwner||myTeam()===t.owner);
+  let act='';
+  if(mineT&&mv&&!mover){ const a=t.lineup.find(x=>x.key===ui.move.key); const fit=a&&K.ELIG[s.slot].includes(a.pos)&&(!has||K.ELIG[a.slot].includes(pos));
+    if(fit) act=`<button class="mvbtn to" data-act="moveto" data-team="${t.owner}" data-key="${s.key}">Here</button>`; }
+  else if(mineT&&has&&(isOwner||!K.locked(s.nfl))) act=`<button class="mvbtn${mover?' on':''}" data-act="move" data-team="${t.owner}" data-key="${s.key}" title="Move or swap">${mover?'Cancel':'⇄'}</button>`;
   if(!has) return `<li class="row${s.slot==='RES'?' res':''}"><span class="slot">${esc(s.slot)}</span><span class="pos open">${esc(s.slot==='RES'?'·':s.slot==='FLEX'||s.slot==='SF'?'+':s.slot)}</span>
-    <div class="who"><div class="pn open">Open</div><div class="meta">${esc(ELIG[s.slot]||'')}</div></div><span class="pts dim">–</span></li>`;
-  const from=fo?`<span class="fr">from ${chipLogo(fo)}${esc(owner(fo).team)}</span>`:(s.from?`<span class="fr">from ${esc(s.from)}</span>`:'');
-  return `<li class="row${s.slot==='RES'?' res':''}${top?' top':''}"><span class="slot">${esc(s.slot)}</span><span class="pos ${esc(pos)}">${esc(pos||'?')}</span>
+    <div class="who"><div class="pn open">Open</div><div class="meta">${esc(ELIGT[s.slot]||'')}</div></div>${act||'<span class="pts dim">–</span>'}</li>`;
+  const from=fo?`<span class="fr">from ${chipLogo(fo)}${esc(teamName(fo))}</span>`:(s.from?`<span class="fr">from ${esc(s.from)}</span>`:'');
+  return `<li class="row${s.slot==='RES'?' res':''}${top?' top':''}${mover?' moving':''}"><span class="slot">${esc(s.slot)}</span><span class="pos ${esc(pos)}">${esc(pos||'?')}</span>
     <div class="who"><div class="pn">${esc(s.player)}</div><div class="meta"><span>${esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</span>${from?'<span>·</span>'+from:''}</div></div>
-    <span class="pts${pts==null?' dim':''}">${pts==null?'–':f2(pts)}</span></li>`;
+    <span class="ptsw">${act}<span class="pts${pts==null?' dim':''}">${pts==null?'–':f2(pts)}</span></span></li>`;
 }
 function covered(t){
   const got=new Set(t.lineup.filter(s=>K.isStarter(s)&&K.filled(s)).map(s=>K.ownerOf(s.from,owners)).filter(Boolean));
   const n=PB.cover.filter(id=>got.has(id)).length;
   return `<div class="cov"><div class="ch"><span>Teams covered</span><b class="${n===6?'ok':''}">${n}/6</b></div><div class="chips">${PB.cover.map(id=>got.has(id)
-    ?`<span class="chip ok">${chipLogo(id)}${esc(owner(id).team)}<span class="ck" aria-label="covered">✓</span></span>`
-    :`<span class="chip need">${chipLogo(id)}${esc(owner(id).team)}</span>`).join('')}</div></div>`;
+    ?`<span class="chip ok">${chipLogo(id)}${esc(teamName(id))}<span class="ck" aria-label="covered">✓</span></span>`
+    :`<span class="chip need">${chipLogo(id)}${esc(teamName(id))}</span>`).join('')}</div></div>`;
 }
 function lineup(t,tot){
   const st=t.lineup.filter(K.isStarter), rs=t.lineup.filter(s=>!K.isStarter(s)), n=t.lineup.filter(K.filled).length;
   return `<article class="card lu${winner===t.owner?' gold':''}"><div class="card-h"><span class="lg">${crest(t.owner)}</span>
-    <div class="tt"><h3>${esc(owner(t.owner).team||t.team)}</h3><span>${n?`${n} of 12 drafted`:'Waiting on the draft'}</span></div>
+    <div class="tt"><h3>${esc(teamName(t.owner)||t.team)}</h3><span>${n?`${n} of 12 drafted`:'Waiting on the draft'}</span></div>
     <div class="tot"><b class="num">${showScore?f2(tot):'–'}</b><span>Starters</span></div></div>
     <ol class="rows">${st.map(s=>row(s,t)).join('')}</ol>
     <div class="resh">Reserves · don't score unless swapped in</div><ol class="rows">${rs.map(s=>row(s,t)).join('')}</ol>
@@ -332,10 +514,44 @@ function prizeCard(){
     <div class="pz"><div class="pk num">1.08<small>1st round</small></div><div><b>Loser</b><p>The 8th pick in the 1st round.</p>${who('l')}</div></div></div></article>`;
 }
 
-app.innerHTML=hero()+rules()+
-  `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':'Open slots fill in after the draft'}</span></div><div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`+
-  `<div class="sh"><h2>MVP and prize</h2></div><div class="duo">${mvpCard()}${prizeCard()}</div>`+
-  `<footer><span><b>City Boys Dynasty</b> · the first ever Pro Bowl, Week ${PB.week} ${PB.season}</span><a href="index.html" style="color:var(--ink-2)">Back to Home ▸</a></footer>`;
+function render(){
+  if(live) PB.teams.forEach(t=>{t.lineup=luOf(picks(),t.owner);});
+  P=K.phase(); showScore=P==='live'||P==='final'; ta=K.total(A); tb=K.total(B);
+  winner=P==='final'&&ta!==tb?(ta>tb?A.owner:B.owner):null; M=K.mvp(owners); topKey=M.top?`${M.top.pbOwner}|${M.top.player}`:'';
+  const room=live&&!draftDone()&&P!=='live'&&P!=='final';
+  const pq=document.getElementById('pq'), focused=pq&&document.activeElement===pq, caret=pq?pq.selectionStart:0;
+  app.innerHTML=hero()+(room?draftRoom():'')+
+    `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':live&&draftDone()?'Tap ⇄ to swap a starter and a reserve before their games':'Open slots fill in as players are drafted'}</span></div><div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`+
+    (live&&draftDone()?`<div class="sh"><h2>Draft board</h2></div><section class="card dr">${strip()}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
+    rules()+
+    `<div class="sh"><h2>MVP and prize</h2></div><div class="duo">${mvpCard()}${prizeCard()}</div>`+
+    `<footer><span><b>City Boys Dynasty</b> · the first ever Pro Bowl, Week ${PB.week} ${PB.season}</span><a href="index.html" style="color:var(--ink-2)">Back to Home ▸</a></footer>`;
+  if(focused){const n=document.getElementById('pq');n.focus();try{n.setSelectionRange(caret,caret);}catch(e){}}
+}
+const repool=()=>{const el=document.getElementById('pl'); if(el) el.innerHTML=poolRows();};
+app.addEventListener('input',e=>{ if(e.target.id==='pq'){ui.q=e.target.value;ui.choose=null;repool();} });
+app.addEventListener('change',e=>{ if(e.target.id==='pt'){ui.team=e.target.value;ui.choose=null;repool();} if(e.target.id==='ptk'){ui.taken=e.target.checked;repool();} });
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; const a=b.dataset.act;
+  if(a==='pos'){ui.pos=b.dataset.v;ui.choose=null;app.querySelectorAll('.pchips button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===ui.pos)));repool();}
+  else if(a==='choose'){ui.choose=ui.choose===b.dataset.id?null:b.dataset.id;repool();}
+  else if(a==='pick') doPick(b.dataset.id,b.dataset.key);
+  else if(a==='seat') doSeat(b.dataset.o,false);
+  else if(a==='clear'){ if(confirm(`Clear ${teamName(b.dataset.o)}'s seat? They can claim it again.`)) doSeat(b.dataset.o,true); }
+  else if(a==='undo'){ if(confirm('Undo the last pick?')) doUndo(); }
+  else if(a==='move'){ ui.move=ui.move&&ui.move.key===b.dataset.key&&ui.move.team===b.dataset.team?null:{team:b.dataset.team,key:b.dataset.key}; render(); }
+  else if(a==='moveto') doMove(b.dataset.team,ui.move.key,b.dataset.key);
+});
+render();
+// Live picks from the site's database, when this view can reach it (the claude.ai app).
+(async()=>{
+  if(!window.claude||typeof window.claude.use!=='function') return;
+  const db=await window.claude.use('db'); if(!db) return;
+  const user=await window.claude.use('user');
+  if(user){ isOwner=!!(await user.isOwner()); try{ me=await user.id(); }catch(e){ me=null; } }
+  ref=db.doc('probowl/draft'); live=true; S=S||blank(); render();
+  ref.onSnapshot(snap=>{ if(snap.metadata&&snap.metadata.hasPendingWrites) return; S=snap.exists?snap.data():blank(); S.picks=S.picks||[]; S.seats=S.seats||{}; render(); },()=>{});
+})();
 })();
 </script>
 <script>
