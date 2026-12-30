@@ -159,9 +159,9 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .wait{color:var(--ink-2);font-size:14px;margin:0}
 .wait b{color:var(--ink)}
 .prize{display:grid;gap:10px}
-.pz{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:8px;background:var(--row);border:1px solid var(--line)}
+.pz{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:8px;background:var(--row);border:1px solid var(--line)}
 .pz.w{border-color:var(--gold);box-shadow:0 0 14px var(--gold-glow) inset}
-.pz .pk{font-family:var(--f-pixel);font-size:26px;text-align:center;color:var(--ink)}
+.pz .pk{font-family:var(--f-pixel);font-size:20px;text-align:center;color:var(--ink)}
 .pz.w .pk{color:var(--gold)}
 .pz .pk small{display:block;margin-top:6px;font-family:var(--f-head);font-size:10px;letter-spacing:1.5px;color:var(--ink-2);text-transform:uppercase}
 .pz b{display:block;font-family:var(--f-head);font-weight:700;font-size:15px;letter-spacing:1.5px;text-transform:uppercase}
@@ -187,8 +187,8 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .mvp{grid-template-columns:52px minmax(0,1fr)}
   .mvp .pos{width:52px;height:52px;font-size:11px}
   .mvp .big{grid-column:1 / -1}
-  .pz{grid-template-columns:60px minmax(0,1fr)}
-  .pz .pk{font-size:20px}
+  .pz{grid-template-columns:78px minmax(0,1fr)}
+  .pz .pk{font-size:16px}
 }
 
 /* ---------- phone menu: the tabs fold into a dropdown behind a ☰ button ---------- */
@@ -270,7 +270,7 @@ function rules(){
     ['Draft pool',`Every player on every team that didn't make the finals.<div class="chips">${PB.finalists.map(id=>`<span class="chip off">${chipLogo(id)}${esc(owner(id).team)}</span>`).join('')}</div><p style="margin-top:6px">The two finalists' players are off limits.</p>`],
     ['Teams covered',`Each lineup's starters need at least one player from each of the other 6 teams.<div class="chips">${PB.cover.map(chip).join('')}</div>`],
     ['Scoring',`Only the <strong>10 starters</strong> score. A reserve can swap in until either player's game kicks off.`],
-    ['Prize',`The winner gets the <strong>7th pick in every round</strong> of next year's draft, the loser gets the <strong>8th</strong>.`],
+    ['Prize',`The winner gets the <strong>7th pick in the 1st round</strong> of next year's draft, the loser gets the <strong>8th</strong>.`],
     ['Pro Bowl MVP',`The top scorer among the 20 starters. Whoever has him on their roster gets <strong>extra FAAB next season</strong>. The two Pro Bowl teams can't win it: if the MVP is one of their guys, it goes to the next highest scorer from someone else's team.`],
     ['Deadline',`The draft has to be done before kickoff, <strong>${esc(K.kickText)}</strong> Central.`],
   ];
@@ -326,8 +326,8 @@ function mvpCard(){
 function prizeCard(){
   const who=k=>{if(P!=='final'||!winner) return ''; const id=k==='w'?winner:(winner===A.owner?B.owner:A.owner); return `<div class="who2">${chipLogo(id)}${esc(owner(id).team)}</div>`;};
   return `<article class="card gold"><div class="card-h"><h3>The prize</h3><span>${PB.season+1} draft</span></div><div class="body prize">
-    <div class="pz${winner?' w':''}"><div class="pk num">7<small>Every round</small></div><div><b>Winner</b><p>The 7th pick in every round of next year's draft.</p>${who('w')}</div></div>
-    <div class="pz"><div class="pk num">8<small>Every round</small></div><div><b>Loser</b><p>The 8th pick in every round.</p>${who('l')}</div></div></div></article>`;
+    <div class="pz${winner?' w':''}"><div class="pk num">1.07<small>1st round</small></div><div><b>Winner</b><p>The 7th pick in the 1st round of next year's draft.</p>${who('w')}</div></div>
+    <div class="pz"><div class="pk num">1.08<small>1st round</small></div><div><b>Loser</b><p>The 8th pick in the 1st round.</p>${who('l')}</div></div></div></article>`;
 }
 
 app.innerHTML=hero()+rules()+
