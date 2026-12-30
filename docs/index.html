@@ -333,6 +333,27 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 
 /* between phone and desktop, tighten the tabs so all of them fit */
 @media (min-width:641px) and (max-width:1000px){nav a{padding:8px 5px;font-size:11px;letter-spacing:.3px}nav{gap:0}}
+/* Pro Bowl card (Week 17, 2026): the two semifinal losers, under the title game. Data in probowl.js. */
+.pbc{position:relative;border:2px solid var(--gold);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:12px;padding:20px 18px;
+  background:radial-gradient(520px 220px at 50% 0%,rgba(247,201,72,.14),transparent 70%),linear-gradient(180deg,#121A33,#0A0F1E);box-shadow:0 0 24px rgba(247,201,72,.2);text-decoration:none;color:inherit}
+.pbc:hover{box-shadow:0 0 32px var(--gold-glow)}
+.pbc .ps{display:grid;justify-items:center;gap:8px;text-align:center;min-width:0}
+.pbc .ps .crest{width:96px;height:96px;display:grid;place-items:center}
+.pbc .ps .crest img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+.pbc .ps b{font-family:var(--f-display);font-style:italic;font-weight:400;text-transform:uppercase;font-size:clamp(17px,2vw,24px);line-height:1;letter-spacing:.5px}
+.pbc .ps .sc{font-family:var(--f-pixel);font-size:clamp(13px,1.6vw,18px)}
+.pbc .ps.w .sc{color:var(--gold)} .pbc .ps.l{opacity:.7}
+.pbc .pm{display:grid;justify-items:center;gap:8px;text-align:center}
+.pbc .pm .k{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+.pbc .pm h3{padding:0 .1em;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-weight:400;font-size:clamp(34px,4.6vw,58px);line-height:.92;letter-spacing:1px;
+  background:linear-gradient(180deg,#FFE27A,var(--gold-2) 45%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #4A0B07)}
+.pbc .pm .mu{font-family:var(--f-head);font-size:14px;color:var(--ink-2);letter-spacing:.5px}
+.pbc .st{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--line);background:#0A1020}
+.pbc .st i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:block}
+.pbc .st.live{color:#1A0500;background:linear-gradient(180deg,#FF5A3C,#C9220F);border-color:#FF8A6B}.pbc .st.live i{background:#1A0500}
+.pbc .st.final{border-color:var(--gold);color:var(--gold)}
+.pbc .go{margin-top:2px}
+@media (max-width:640px){.pbc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:18px 12px;gap:14px 10px}.pbc .pm{grid-column:1 / -1;order:-1}.pbc .ps .crest{width:76px;height:76px}}
 .livesc{margin:8px 0;display:grid;gap:2px;justify-items:center}.livesc span:first-child{font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#FF6A5E}.livesc b{font-family:var(--f-pixel);font-size:13px;color:var(--gold)}
 [hidden]{display:none!important}
 @keyframes tick{0%{color:#8CE04A}100%{color:inherit}}
@@ -368,6 +389,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="art.js"></script>
 <script src="sched.js"></script>
 <script src="card.js"></script>
+<script src="probowl.js"></script>
 <script>
 (function(){
 const D=window.RECORDS, app=document.getElementById('app');
@@ -521,6 +543,18 @@ function upNext(){
     <div class="midvs" aria-hidden="true">VS</div>${stage(g.right,'right')}</section>`;
 }
 
+// ---------- the Pro Bowl (Week 17, 2026): its data and rules live in probowl.js ----------
+function proBowl(){
+  const K=window.PRO_BOWL_KIT; if(!K||!P||P.season!==K.PB.season) return '';
+  const PB=K.PB, ph=K.phase(), show=ph==='live'||ph==='final', [a,b]=PB.teams, ta=K.total(a), tb=K.total(b);
+  const win=ph==='final'&&ta!==tb?(ta>tb?a.owner:b.owner):null;
+  const side=(t,tot)=>`<div class="ps${win?(win===t.owner?' w':' l'):''}"><div class="crest">${crest(t.owner,owner(t.owner).team)}</div><b>${esc(owner(t.owner).team)}</b>${show?`<div class="sc num">${tot.toFixed(2)}</div>`:''}</div>`;
+  return `<div class="sh"><h2>Also in Week ${PB.week}</h2><a class="btn" href="probowl.html">Rules &amp; lineups</a></div>
+  <a class="pbc" href="probowl.html" aria-label="The Pro Bowl: ${esc(owner(a.owner).team)} vs ${esc(owner(b.owner).team)}, ${esc(K.statusText(ph))}">${side(a,ta)}
+    <div class="pm"><div class="k">First ever</div><h3>The Pro Bowl</h3><div class="mu">${esc(owner(a.owner).team)} vs ${esc(owner(b.owner).team)}</div>
+      <span class="st ${ph}"><i></i>${esc(K.statusText(ph))}</span><span class="btn go">Pro Bowl ▸</span></div>${side(b,tb)}</a>`;
+}
+
 // ---------- this season (the leaderboards that used to sit in the Record Book) ----------
 const TEAM_COLOR={ARI:'#97233F',ATL:'#A71930',BAL:'#241773',BUF:'#00338D',CAR:'#0085CA',CHI:'#C83803',CIN:'#FB4F14',CLE:'#FF3C00',DAL:'#003594',DEN:'#FB4F14',DET:'#0076B6',GB:'#203731',HOU:'#03202F',IND:'#002C5F',JAX:'#006778',KC:'#E31837',LAR:'#003594',LA:'#003594',LAC:'#0080C6',LV:'#A5ACAF',MIA:'#008E97',MIN:'#4F2683',NE:'#002244',NO:'#D3BC8D',NYG:'#0B2265',NYJ:'#125740',PHI:'#004C54',PIT:'#FFB612',SEA:'#69BE28',SF:'#AA0000',TB:'#D50A0A',TEN:'#4B92DB',WAS:'#5A1414'};
 const f2=n=>Number(n).toFixed(2);
@@ -580,7 +614,7 @@ function power(){
 
 function render(hlKey){
   const h=ART.headlines.find(x=>x.key===hlKey)||ART.headlines[0];
-  app.innerHTML=lead(h)+results()+postGame()+upNext()+power()+thisSeason()+
+  app.innerHTML=lead(h)+results()+postGame()+upNext()+proBowl()+power()+thisSeason()+
     `<footer><span><b>City Boys Dynasty</b> · fantasy football since ${D.league.since}</span><span>Scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
 }
 // Week picker: blur and redraw after the picker closes (rebuilding it mid-change breaks the iOS picker).
