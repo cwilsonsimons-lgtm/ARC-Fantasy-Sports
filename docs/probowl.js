@@ -13,7 +13,13 @@ window.PRO_BOWL = {
   week: 17,
   kickoff: '2027-01-01T01:15:00Z',   // Thu Dec 31, 7:15 PM Central: the draft must be done by then
   status: '',                        // '' = automatic (Draft before kickoff, Live after); 'final' when it's over
-  draftUrl: 'https://claude.ai/artifact/X5736R6mbVEd1UrU7AUy5G',                      // the draft room's own claude.ai page (picks are made there)
+  draftUrl: '',                      // the online draft room (unused: the draft is happening in the group chat)
+  // The draft, pick by pick (snake order: 4th and Downers, Dakyard, Dakyard, 4th and Downers...).
+  // id = Sleeper player id; slot = QB, RB1, RB2, WR1-3, TE, FLEX1, FLEX2, SF, RES1, RES2.
+  // When picks are listed, the lineups below are built from them.
+  picks: [
+    { n: 1, team: '618275434819313664', id: '9221', name: 'Jahmyr Gibbs', pos: 'RB', nfl: 'DET', from: '1046897735623884800', slot: 'RB1' },
+  ],
   points: {},                        // Week 17 points by Sleeper player id, e.g. { '4984': 24.5 } (filled in from the scores)
   teams: [
     { owner: '618275434819313664', team: '4th and Downers', lineup: [   // picks first
@@ -78,7 +84,8 @@ window.PRO_BOWL_KIT = (function () {
     if (st === 'live' || now >= kick) return 'live';
     return PB.teams.every(t => t.lineup.every(filled)) ? 'set' : 'draft';
   }
-  const statusText = p => ({ draft: `Draft before ${kickText}`, set: `Kickoff ${kickText}`, live: 'Live', final: 'Final' })[p];
+  const pickN = () => (PB.picks || []).length;
+  const statusText = p => ({ draft: pickN() && pickN() < PICKS ? `Drafting · pick ${pickN() + 1} of ${PICKS}` : `Draft before ${kickText}`, set: `Kickoff ${kickText}`, live: 'Live', final: 'Final' })[p];
   // MVP: top scorer among the 20 starters; the FAAB goes to the top scorer whose
   // league team isn't one of the two Pro Bowl teams.
   function mvp(owners) {
@@ -122,5 +129,7 @@ window.PRO_BOWL_KIT = (function () {
       return { slot: base(k), key: k, id: p.id, player: p.name || q.name, pos: p.pos || q.pos, nfl: p.nfl || q.nfl, from: p.from || q.from, season: q.season != null ? q.season : null, pts };
     });
   }
+  // Picks listed in PRO_BOWL.picks fill the lineups (every page that reads this file).
+  if (pickN()) PB.teams.forEach(t => { t.lineup = lineupFromPicks(PB.picks.filter(x => x.team === t.owner)); });
   return { PB, SLOT_KEYS, base, ELIG, PICKS, onClock, kickOf, kickLabel, locked, lineupFromPicks, gameLabel, ownerOf, isStarter, filled, total, started, phase, statusText, mvp, kickText };
 })();

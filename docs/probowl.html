@@ -462,7 +462,7 @@ function hero(){
     ${side(A,ta,'Picks first')}
     <div class="mid"><div class="kicker">Week ${PB.week} · ${PB.season} · The first ever</div>${HAND.proBowlLogo?`<h1 class="lg1"><img src="${esc(HAND.proBowlLogo)}" alt="The Pro Bowl"></h1>`:'<h1>The Pro Bowl</h1>'}
       <div class="sub">The two semifinal losers skip the 3rd place game and draft all-star lineups from the rest of the league.</div>
-      <span class="status ${P}"><i></i>${esc(live&&P==='draft'&&picks().length?`Drafting · pick ${picks().length+1} of 24`:K.statusText(P))}</span>
+      <span class="status ${P}"><i></i>${esc(P==='draft'&&picks().length&&!draftDone()?`Drafting · pick ${picks().length+1} of 24`:K.statusText(P))}</span>
       <div class="vs" aria-hidden="true">VS</div></div>
     ${side(B,tb,'Picks second')}</section>`;
 }
@@ -542,7 +542,7 @@ function prizeCard(){
 }
 
 function render(){
-  if(live) PB.teams.forEach(t=>{t.lineup=luOf(picks(),t.owner);});
+  if(live||picks().length) PB.teams.forEach(t=>{t.lineup=luOf(picks(),t.owner);});
   P=K.phase(); showScore=P==='live'||P==='final'; ta=K.total(A); tb=K.total(B);
   winner=P==='final'&&ta!==tb?(ta>tb?A.owner:B.owner):null; M=K.mvp(owners); topKey=M.top?`${M.top.pbOwner}|${M.top.player}`:'';
   const room=live&&!draftDone()&&P!=='live'&&P!=='final';
@@ -550,7 +550,7 @@ function render(){
   const pq=document.getElementById('pq'), focused=pq&&document.activeElement===pq, caret=pq?pq.selectionStart:0;
   app.innerHTML=hero()+(room?draftRoom():'')+(goDraft?`<div class="sh"><h2>Draft room</h2></div><a class="card gold golink" href="${esc(PB.draftUrl)}" target="_blank" rel="noopener"><div><b>The draft is on its own page</b><span>${esc(teamName(A.owner))} and ${esc(teamName(B.owner))} sign in there and make their picks. Everyone else can watch.</span></div><span class="btn">Open the draft room ▸</span></a>`:'')+
     `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':live&&draftDone()?'Tap ⇄ to swap a starter and a reserve before their games':'Open slots fill in as players are drafted'}</span></div><div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`+
-    (live&&draftDone()?`<div class="sh"><h2>Draft board</h2></div><section class="card dr">${strip()}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
+    ((live&&draftDone())||(!live&&picks().length)?`<div class="sh"><h2>Draft board</h2><span>${draftDone()?'All 24 picks':`${picks().length} of 24 picks · ${esc(teamName(K.onClock(picks().length)))} is on the clock`}</span></div><section class="card dr">${strip()}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
     rules()+
     `<div class="sh"><h2>MVP and prize</h2></div><div class="duo">${mvpCard()}${prizeCard()}</div>`+
     `<footer><span><b>City Boys Dynasty</b> · the first ever Pro Bowl, Week ${PB.week} ${PB.season}</span><a href="index.html" style="color:var(--ink-2)">Back to Home ▸</a></footer>`;
@@ -570,11 +570,13 @@ app.addEventListener('click',e=>{
   else if(a==='move'){ ui.move=ui.move&&ui.move.key===b.dataset.key&&ui.move.team===b.dataset.team?null:{team:b.dataset.team,key:b.dataset.key}; render(); }
   else if(a==='moveto') doMove(b.dataset.team,ui.move.key,b.dataset.key);
 });
+if(!live&&(PB.picks||[]).length) S={season:PB.season,seats:{},picks:PB.picks};
 render();
 // Live picks from the site's database, when this view can reach it (the claude.ai app).
 (async()=>{
   if(!window.claude||typeof window.claude.use!=='function') return;
-  if(PB.draftUrl&&!window.PB_DRAFT_APP) return;   // the draft runs on its own page
+  if(!PB.draftUrl||(PB.picks||[]).length) return;   // picks come from probowl.js (the draft is in the group chat)
+  if(!window.PB_DRAFT_APP) return;                // the online draft runs on its own page
   const db=await window.claude.use('db'); if(!db) return;
   const user=await window.claude.use('user');
   if(user){ isOwner=!!(await user.isOwner()); try{ me=await user.id(); }catch(e){ me=null; } try{ canW=user.can?await user.can('data.write'):null; }catch(e){ canW=null; } }
