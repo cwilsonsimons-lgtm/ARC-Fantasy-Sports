@@ -171,6 +171,10 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .pz .who2 img{width:20px;height:20px;object-fit:contain}
 
 /* ---------- draft room ---------- */
+.golink{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px;text-decoration:none;flex-wrap:wrap}
+.golink b{display:block;font-family:var(--f-display);font-style:italic;font-weight:400;text-transform:uppercase;font-size:24px;line-height:1.1}
+.golink span{color:var(--ink-2);font-size:14px}
+.golink .btn{color:var(--ink)}
 .btn{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;padding:10px 16px;border:2px solid var(--blue);border-radius:4px;color:var(--ink);background:#0A1020;white-space:nowrap;cursor:pointer}
 .btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)} .btn:disabled{opacity:.4;cursor:default}
 .btn.sm{padding:6px 10px;font-size:11px;letter-spacing:1.2px}
@@ -519,8 +523,9 @@ function render(){
   P=K.phase(); showScore=P==='live'||P==='final'; ta=K.total(A); tb=K.total(B);
   winner=P==='final'&&ta!==tb?(ta>tb?A.owner:B.owner):null; M=K.mvp(owners); topKey=M.top?`${M.top.pbOwner}|${M.top.player}`:'';
   const room=live&&!draftDone()&&P!=='live'&&P!=='final';
+  const goDraft=!live&&PB.draftUrl&&!window.PB_DRAFT_APP&&(P==='draft'||P==='set');
   const pq=document.getElementById('pq'), focused=pq&&document.activeElement===pq, caret=pq?pq.selectionStart:0;
-  app.innerHTML=hero()+(room?draftRoom():'')+
+  app.innerHTML=hero()+(room?draftRoom():'')+(goDraft?`<div class="sh"><h2>Draft room</h2></div><a class="card gold golink" href="${esc(PB.draftUrl)}" target="_blank" rel="noopener"><div><b>The draft is on its own page</b><span>${esc(teamName(A.owner))} and ${esc(teamName(B.owner))} sign in there and make their picks. Everyone else can watch.</span></div><span class="btn">Open the draft room ▸</span></a>`:'')+
     `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':live&&draftDone()?'Tap ⇄ to swap a starter and a reserve before their games':'Open slots fill in as players are drafted'}</span></div><div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`+
     (live&&draftDone()?`<div class="sh"><h2>Draft board</h2></div><section class="card dr">${strip()}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
     rules()+
@@ -546,6 +551,7 @@ render();
 // Live picks from the site's database, when this view can reach it (the claude.ai app).
 (async()=>{
   if(!window.claude||typeof window.claude.use!=='function') return;
+  if(PB.draftUrl&&!window.PB_DRAFT_APP) return;   // the draft runs on its own page
   const db=await window.claude.use('db'); if(!db) return;
   const user=await window.claude.use('user');
   if(user){ isOwner=!!(await user.isOwner()); try{ me=await user.id(); }catch(e){ me=null; } }

@@ -13,6 +13,7 @@ window.PRO_BOWL = {
   week: 17,
   kickoff: '2027-01-01T01:15:00Z',   // Thu Dec 31, 7:15 PM Central: the draft must be done by then
   status: '',                        // '' = automatic (Draft before kickoff, Live after); 'final' when it's over
+  draftUrl: 'https://claude.ai/artifact/X5736R6mbVEd1UrU7AUy5G',                      // the draft room's own claude.ai page (picks are made there)
   points: {},                        // Week 17 points by Sleeper player id, e.g. { '4984': 24.5 } (filled in from the scores)
   teams: [
     { owner: '618275434819313664', team: '4th and Downers', lineup: [   // picks first
