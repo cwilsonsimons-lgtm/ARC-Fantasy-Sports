@@ -66,6 +66,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .kicker{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
 .mid h1{padding:0 .12em;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(46px,7vw,96px);line-height:.92;letter-spacing:1px;
   background:linear-gradient(180deg,#FFE27A,var(--gold-2) 45%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #4A0B07)}
+.mid h1.lg1{padding:0;filter:none;background:none;line-height:0}.mid h1.lg1 img{width:min(320px,100%);height:auto;display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
 .mid .sub{font-family:var(--f-head);font-size:15px;color:var(--ink-2);letter-spacing:.5px}
 .vs{font-family:var(--f-display);font-style:italic;font-size:30px;color:#DCE4F5;text-shadow:0 3px 0 #1B2C66}
 .status{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--line);background:#0A1020;color:var(--ink)}
@@ -176,6 +177,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:22px 14px 24px;gap:18px 12px}
   .mid{grid-column:1 / -1;order:-1}
   .side .crest{width:104px;height:104px}
+  .mid h1.lg1 img{width:220px}
   .rules{grid-template-columns:minmax(0,1fr)}
   .rule:nth-child(odd){border-right:0}
 }
@@ -255,7 +257,7 @@ function hero(){
     ${showScore?`<div class="sc num">${f2(tot)}</div>`:''}</div>`;
   return `<section class="hero" aria-label="The Pro Bowl">
     ${side(A,ta,'Picks first')}
-    <div class="mid"><div class="kicker">Week ${PB.week} · ${PB.season} · The first ever</div><h1>The Pro Bowl</h1>
+    <div class="mid"><div class="kicker">Week ${PB.week} · ${PB.season} · The first ever</div>${HAND.proBowlLogo?`<h1 class="lg1"><img src="${esc(HAND.proBowlLogo)}" alt="The Pro Bowl"></h1>`:'<h1>The Pro Bowl</h1>'}
       <div class="sub">The two semifinal losers skip the 3rd place game and draft all-star lineups from the rest of the league.</div>
       <span class="status ${P}"><i></i>${esc(K.statusText(P))}</span>
       <div class="vs" aria-hidden="true">VS</div></div>

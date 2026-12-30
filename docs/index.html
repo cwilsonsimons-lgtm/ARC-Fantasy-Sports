@@ -347,13 +347,14 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 .pbc .pm .k{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
 .pbc .pm h3{padding:0 .1em;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-weight:400;font-size:clamp(34px,4.6vw,58px);line-height:.92;letter-spacing:1px;
   background:linear-gradient(180deg,#FFE27A,var(--gold-2) 45%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #4A0B07)}
+.pbc .pm .pblogo{width:190px;max-width:100%;height:auto;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
 .pbc .pm .mu{font-family:var(--f-head);font-size:14px;color:var(--ink-2);letter-spacing:.5px}
 .pbc .st{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--line);background:#0A1020}
 .pbc .st i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:block}
 .pbc .st.live{color:#1A0500;background:linear-gradient(180deg,#FF5A3C,#C9220F);border-color:#FF8A6B}.pbc .st.live i{background:#1A0500}
 .pbc .st.final{border-color:var(--gold);color:var(--gold)}
 .pbc .go{margin-top:2px}
-@media (max-width:640px){.pbc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:18px 12px;gap:14px 10px}.pbc .pm{grid-column:1 / -1;order:-1}.pbc .ps .crest{width:76px;height:76px}}
+@media (max-width:640px){.pbc .pm .pblogo{width:150px}.pbc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:18px 12px;gap:14px 10px}.pbc .pm{grid-column:1 / -1;order:-1}.pbc .ps .crest{width:76px;height:76px}}
 .livesc{margin:8px 0;display:grid;gap:2px;justify-items:center}.livesc span:first-child{font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#FF6A5E}.livesc b{font-family:var(--f-pixel);font-size:13px;color:var(--gold)}
 [hidden]{display:none!important}
 @keyframes tick{0%{color:#8CE04A}100%{color:inherit}}
@@ -397,7 +398,7 @@ if(!D||!D.home){app.innerHTML='<p style="padding:80px 0;text-align:center;color:
 const H=D.home, P=D.preview;
 const AUTO=window.RECORDS_ART_AUTO||{}, HAND=window.RECORDS_ART||{};
 const XMAS=(d=>d.getMonth()===11&&d.getDate()<=25)(new Date())?(HAND.cutoutsXmas||{}):{};
-const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts,...XMAS},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null,champ:HAND.championshipLogo||null,headlines:AUTO.headlines||[]};
+const ART={players:{...AUTO.players,...HAND.players},cutouts:{...AUTO.cutouts,...HAND.cutouts,...XMAS},logos:{...HAND.logos},leagueLogo:HAND.leagueLogo||null,gotw:HAND.gameOfWeekLogo||null,champ:HAND.championshipLogo||null,probowl:HAND.proBowlLogo||null,headlines:AUTO.headlines||[]};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const owner=id=>D.owners[id]||{name:'?',team:'?'};
 const initials=s=>String(s).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
@@ -552,7 +553,7 @@ function proBowl(){
   const side=(t,tot)=>`<div class="ps${win?(win===t.owner?' w':' l'):''}"><div class="crest">${crest(t.owner,owner(t.owner).team)}</div><b>${esc(owner(t.owner).team)}</b>${show?`<div class="sc num">${tot.toFixed(2)}</div>`:''}</div>`;
   return `<div class="sh"><h2>Also in Week ${PB.week}</h2><a class="btn" href="probowl.html">Rules &amp; lineups</a></div>
   <a class="pbc" href="probowl.html" aria-label="The Pro Bowl: ${esc(owner(a.owner).team)} vs ${esc(owner(b.owner).team)}, ${esc(K.statusText(ph))}">${side(a,ta)}
-    <div class="pm"><div class="k">First ever</div><h3>The Pro Bowl</h3><div class="mu">${esc(owner(a.owner).team)} vs ${esc(owner(b.owner).team)}</div>
+    <div class="pm"><div class="k">First ever</div>${ART.probowl?`<img class="pblogo" src="${esc(ART.probowl)}" alt="The Pro Bowl">`:'<h3>The Pro Bowl</h3>'}<div class="mu">${esc(owner(a.owner).team)} vs ${esc(owner(b.owner).team)}</div>
       <span class="st ${ph}"><i></i>${esc(K.statusText(ph))}</span><span class="btn go">Pro Bowl ▸</span></div>${side(b,tb)}</a>`;
 }
 
