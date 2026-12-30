@@ -207,6 +207,11 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .drhelp b{color:var(--ink)}
 .drhelp.go{background:rgba(247,201,72,.1)}.drhelp.go b{color:var(--gold)}
 .seat .btn{border-color:var(--gold);color:var(--gold);animation:glow 1.6s ease-in-out infinite}
+.ssm{display:none}
+.rk{display:inline-block;font-family:var(--f-head);font-weight:700;font-size:11px;letter-spacing:.5px;padding:1px 5px;border-radius:3px;background:rgba(247,201,72,.14);color:var(--gold);border:1px solid rgba(247,201,72,.35);line-height:1.3;vertical-align:1px}
+.ssn .rk{display:block;width:max-content;margin:0 0 5px auto}
+.sp2{font-family:var(--f-pixel);font-size:9px;color:var(--ink-2)}
+.row .meta .sz{color:var(--ink-2)}
 .drmsg{margin:0;padding:10px 18px;font-family:var(--f-head);font-weight:600;letter-spacing:.5px;color:var(--gold);border-bottom:1px solid var(--line)}
 .drgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px}
 .poolbox{min-width:0;border-right:1px solid var(--line)}
@@ -241,7 +246,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .mh b{flex:1;font-family:var(--f-head);font-weight:700;font-size:14px;letter-spacing:1.5px;text-transform:uppercase}
 .mh span{font-family:var(--f-pixel);font-size:10px;color:var(--gold)}
 .mine ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.mine li{display:grid;grid-template-columns:44px 26px minmax(0,1fr);gap:8px;align-items:center;font-size:13px}
+.mine li{display:grid;grid-template-columns:44px 26px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
 .mine li .slot{font-size:10px;padding:3px 0}
 .mine li .pos{width:26px;height:26px;font-size:7px;border-width:1px}
 .mine li .nm{font-family:var(--f-head);font-weight:600;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -254,7 +259,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .mvbtn.to{border-color:var(--green);color:var(--green)}
 .row.moving{background:rgba(247,201,72,.08)}
 @media (max-width:1000px){.drgrid{grid-template-columns:minmax(0,1fr)}.poolbox{border-right:0;border-bottom:1px solid var(--line)}.strip{grid-template-columns:repeat(8,minmax(0,1fr))}}
-@media (max-width:520px){.strip{grid-template-columns:repeat(6,minmax(0,1fr));padding:10px}.pr{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:8px 10px}.pr .ssn{display:none}.chooser{padding-left:12px}.clock{padding:14px 12px}.seats{padding:10px 12px}.seats .btn[data-act="undo"]{margin-left:0}.filters{padding:10px}}
+@media (max-width:520px){.strip{grid-template-columns:repeat(6,minmax(0,1fr));padding:10px}.pr{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:8px 10px}.pr .ssn{display:none}.ssm{display:block;flex-basis:100%;margin-top:2px;color:var(--ink);font-weight:700}.chooser{padding-left:12px}.clock{padding:14px 12px}.seats{padding:10px 12px}.seats .btn[data-act="undo"]{margin-left:0}.filters{padding:10px}}
 footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 
 @media (max-width:1000px){.lineups,.duo{grid-template-columns:minmax(0,1fr)}}
@@ -316,6 +321,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="data.js"></script>
 <script src="art.js"></script>
 <script src="probowl.js"></script>
+<script src="probowl-ranks.js"></script>
 <script>
 (function(){
 const D=window.RECORDS, HAND=window.RECORDS_ART||{}, K=window.PRO_BOWL_KIT, PB=K.PB, app=document.getElementById('app');
@@ -343,6 +349,12 @@ for(const [oid,t] of Object.entries(D.teams||{})){ if(PB.finalists.includes(oid)
     seenIds.add(String(p.id)); POOL.push({id:String(p.id),name:p.name,pos:p.pos,nfl:p.nfl||'FA',from:oid,season:+p.season||0}); } }
 POOL.sort((a,b)=>b.season-a.season);
 const byId=Object.fromEntries(POOL.map(p=>[p.id,p]));
+const byName=Object.fromEntries(POOL.map(p=>[p.name.toLowerCase(),p]));
+// A player's 2026 regular season fantasy points (from the league data), or null.
+const seasonOf=s=>{ if(s.season!=null) return +s.season; const q=(s.id&&byId[String(s.id)])||byName[String(s.player||'').toLowerCase()]; return q?q.season:null; };
+const RK=(window.PRO_BOWL_RANKS||{}).rank||{};
+const rankOf=s=>{ const q=(s.id&&byId[String(s.id)])||byName[String(s.player||s.name||'').toLowerCase()]; return q?RK[q.id]||null:null; };
+const spts=n=>`${Number(n).toFixed(1)} season pts`;
 let S=null, ref=null, me=null, isOwner=false, canW=null, live=false, msg='', busy=false;
 const ui={q:'',pos:'ALL',team:'ALL',choose:null,move:null,taken:false};
 const blank=()=>({season:PB.season,seats:{[A.owner]:null,[B.owner]:null},picks:[]});
@@ -402,8 +414,8 @@ function poolRows(){
   if(!list.length) return '<li class="empty">No players match.</li>';
   return list.map(p=>{const tk=takenBy[p.id], opts=tk?[]:slotOptions(lu,p), any=opts.some(o=>o.ok);
     let h=`<li class="pr${tk?' tk':''}${ui.choose===p.id?' open':''}"><span class="pos ${p.pos}">${p.pos}</span>
-      <div class="who"><div class="pn">${esc(p.name)}</div><div class="meta"><span>${p.pos} · ${esc(p.nfl)}</span><span>·</span><span class="fr${need.has(p.from)&&!tk?' nd':''}">from ${chipLogo(p.from)}${esc(teamName(p.from))}</span><span>·</span><span>${esc(K.kickLabel(p.nfl))}</span></div></div>
-      <span class="ssn num">${p.season.toFixed(1)}<small>2026 pts</small></span>
+      <div class="who"><div class="pn">${esc(p.name)}</div><div class="meta"><span>${p.pos} · ${esc(p.nfl)}</span><span>·</span><span class="fr${need.has(p.from)&&!tk?' nd':''}">from ${chipLogo(p.from)}${esc(teamName(p.from))}</span><span>·</span><span>${esc(K.kickLabel(p.nfl))}</span><span class="ssm">${RK[p.id]?`<b class="rk">${RK[p.id]}</b> · `:''}${spts(p.season)}</span></div></div>
+      <span class="ssn num">${RK[p.id]?`<b class="rk">${RK[p.id]}</b>`:''}${p.season.toFixed(1)}<small>Season pts</small></span>
       ${tk?`<span class="tkn">${chipLogo(tk)}Taken</span>`:`<button class="dbtn" data-act="choose" data-id="${p.id}"${can&&any?'':' disabled'}>${ui.choose===p.id?'Cancel':'Draft'}</button>`}</li>`;
     if(ui.choose===p.id&&can) h+=`<li class="chooser"><span>Put <b>${esc(p.name)}</b> at</span>${opts.map(o=>`<button class="sbtn" data-act="pick" data-id="${p.id}" data-key="${o.key}"${o.ok?'':` disabled title="${esc(o.why)}"`}>${o.label}</button>`).join('')}${opts.some(o=>!o.ok)?`<small>${esc(opts.find(o=>!o.ok).why)}</small>`:''}</li>`;
     return h;}).join('');
@@ -438,7 +450,7 @@ function draftRoom(){
         <label class="tg"><input type="checkbox" id="ptk"${ui.taken?' checked':''}> Show taken</label></div>
       <ol class="pool" id="pl">${poolRows()}</ol></div>
     <aside class="mine"><div class="mh">${chipLogo(side)}<b>${mine?'Your lineup':esc(teamName(side))}</b><span class="num">${lu.filter(s=>s.player).length}/12</span></div>
-      <ol>${lu.map(s=>`<li class="${s.player?'':'op'}"><span class="slot">${s.slot}</span>${s.player?`<span class="pos ${s.pos}">${s.pos}</span><span class="nm">${esc(s.player)}</span>`:`<span class="nm">${ELIGT[s.slot]}</span>`}</li>`).join('')}</ol>
+      <ol>${lu.map(s=>`<li class="${s.player?'':'op'}"><span class="slot">${s.slot}</span>${s.player?`<span class="pos ${s.pos}">${s.pos}</span><span class="nm">${esc(s.player)}</span><span class="sp2 num" title="Season points">${rankOf(s)?`<b class="rk">${rankOf(s)}</b> `:''}${seasonOf(s)!=null?seasonOf(s).toFixed(1):''}</span>`:`<span class="nm">${ELIGT[s.slot]}</span>`}</li>`).join('')}</ol>
       <div class="need"><b>${unc.length?`Still need ${unc.length}`:'All 6 teams covered'}</b>${unc.length?`<div class="chips">${unc.map(id=>`<span class="chip need">${chipLogo(id)}${esc(teamName(id))}</span>`).join('')}</div>`:''}</div></aside></div>
   </section>`;
 }
@@ -485,7 +497,7 @@ function row(s,t){
     <div class="who"><div class="pn open">Open</div><div class="meta">${esc(ELIGT[s.slot]||'')}</div></div>${act||'<span class="pts dim">–</span>'}</li>`;
   const from=fo?`<span class="fr">from ${chipLogo(fo)}${esc(teamName(fo))}</span>`:(s.from?`<span class="fr">from ${esc(s.from)}</span>`:'');
   return `<li class="row${s.slot==='RES'?' res':''}${top?' top':''}${mover?' moving':''}"><span class="slot">${esc(s.slot)}</span><span class="pos ${esc(pos)}">${esc(pos||'?')}</span>
-    <div class="who"><div class="pn">${esc(s.player)}</div><div class="meta"><span>${esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</span>${from?'<span>·</span>'+from:''}</div></div>
+    <div class="who"><div class="pn">${esc(s.player)}</div><div class="meta"><span>${esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</span>${from?'<span>·</span>'+from:''}${seasonOf(s)!=null?`<span>·</span><span class="sz">${rankOf(s)?`<b class="rk">${rankOf(s)}</b> `:''}${spts(seasonOf(s))}</span>`:''}</div></div>
     <span class="ptsw">${act}<span class="pts${pts==null?' dim':''}">${pts==null?'–':f2(pts)}</span></span></li>`;
 }
 function covered(t){

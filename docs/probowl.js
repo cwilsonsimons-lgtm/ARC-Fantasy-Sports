@@ -119,7 +119,7 @@ window.PRO_BOWL_KIT = (function () {
       if (!p) return { slot: base(k), key: k, player: '', pos: '', nfl: '', from: '', pts: null };
       const q = (byId && byId[p.id]) || {};
       const pts = PB.points && PB.points[p.id] != null ? PB.points[p.id] : null;
-      return { slot: base(k), key: k, id: p.id, player: p.name || q.name, pos: p.pos || q.pos, nfl: p.nfl || q.nfl, from: p.from || q.from, pts };
+      return { slot: base(k), key: k, id: p.id, player: p.name || q.name, pos: p.pos || q.pos, nfl: p.nfl || q.nfl, from: p.from || q.from, season: q.season != null ? q.season : null, pts };
     });
   }
   return { PB, SLOT_KEYS, base, ELIG, PICKS, onClock, kickOf, kickLabel, locked, lineupFromPicks, gameLabel, ownerOf, isStarter, filled, total, started, phase, statusText, mvp, kickText };
