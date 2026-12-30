@@ -203,6 +203,10 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .strip .sp{font-family:var(--f-head);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:13px}
 .strip li.done .sp{color:var(--ink)}
 .strip li.now{border-color:var(--gold);box-shadow:0 0 12px var(--gold-glow)} .strip li.now .sp{color:var(--gold)}
+.drhelp{margin:0;padding:12px 18px;font-size:15px;color:var(--ink-2);border-bottom:1px solid var(--line);background:rgba(59,99,217,.1)}
+.drhelp b{color:var(--ink)}
+.drhelp.go{background:rgba(247,201,72,.1)}.drhelp.go b{color:var(--gold)}
+.seat .btn{border-color:var(--gold);color:var(--gold);animation:glow 1.6s ease-in-out infinite}
 .drmsg{margin:0;padding:10px 18px;font-family:var(--f-head);font-weight:600;letter-spacing:.5px;color:var(--gold);border-bottom:1px solid var(--line)}
 .drgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px}
 .poolbox{min-width:0;border-right:1px solid var(--line)}
@@ -339,7 +343,7 @@ for(const [oid,t] of Object.entries(D.teams||{})){ if(PB.finalists.includes(oid)
     seenIds.add(String(p.id)); POOL.push({id:String(p.id),name:p.name,pos:p.pos,nfl:p.nfl||'FA',from:oid,season:+p.season||0}); } }
 POOL.sort((a,b)=>b.season-a.season);
 const byId=Object.fromEntries(POOL.map(p=>[p.id,p]));
-let S=null, ref=null, me=null, isOwner=false, live=false, msg='', busy=false;
+let S=null, ref=null, me=null, isOwner=false, canW=null, live=false, msg='', busy=false;
 const ui={q:'',pos:'ALL',team:'ALL',choose:null,move:null,taken:false};
 const blank=()=>({season:PB.season,seats:{[A.owner]:null,[B.owner]:null},picks:[]});
 const picks=()=>(S&&S.picks)||[];
@@ -404,6 +408,13 @@ function poolRows(){
     if(ui.choose===p.id&&can) h+=`<li class="chooser"><span>Put <b>${esc(p.name)}</b> at</span>${opts.map(o=>`<button class="sbtn" data-act="pick" data-id="${p.id}" data-key="${o.key}"${o.ok?'':` disabled title="${esc(o.why)}"`}>${o.label}</button>`).join('')}${opts.some(o=>!o.ok)?`<small>${esc(opts.find(o=>!o.ok).why)}</small>`:''}</li>`;
     return h;}).join('');
 }
+function help(){
+  if(isOwner||draftDone()) return '';
+  const mine=myTeam(), open=PBO.filter(o=>!((S&&S.seats)||{})[o]);
+  if(!me||canW===false) return `<p class="drhelp"><b>You're watching.</b> Picks show up here live. To draft, the commissioner has to invite you to this page as an Editor. Open it again once you're invited.</p>`;
+  if(!mine&&open.length) return `<p class="drhelp go"><b>Drafting for ${open.map(o=>esc(teamName(o))).join(' or ')}?</b> Tap your team's button above once. Then the Draft buttons light up when it's your pick.</p>`;
+  return '';
+}
 function draftRoom(){
   const n=picks().length, t=K.onClock(n), mine=myTeam(), yours=!draftDone()&&(mine===t||isOwner), seats=(S&&S.seats)||{};
   const nextMine=mine?[...Array(K.PICKS).keys()].find(i=>i>=n&&K.onClock(i)===mine):null;
@@ -417,6 +428,7 @@ function draftRoom(){
   return `<div class="sh"><h2>Draft room</h2><span>Snake draft · ${esc(teamName(A.owner))} picks first</span></div>
   <section class="dr card gold" aria-label="Draft room">${clock}
     <div class="seats">${seat(A.owner)}${seat(B.owner)}${isOwner?`<button class="btn sm" data-act="undo"${n?'':' disabled'}>Undo last pick</button>`:''}</div>
+    ${help()}
     ${strip()}
     ${msg?`<p class="drmsg">${esc(msg)}</p>`:''}
     <div class="drgrid"><div class="poolbox">
@@ -554,7 +566,7 @@ render();
   if(PB.draftUrl&&!window.PB_DRAFT_APP) return;   // the draft runs on its own page
   const db=await window.claude.use('db'); if(!db) return;
   const user=await window.claude.use('user');
-  if(user){ isOwner=!!(await user.isOwner()); try{ me=await user.id(); }catch(e){ me=null; } }
+  if(user){ isOwner=!!(await user.isOwner()); try{ me=await user.id(); }catch(e){ me=null; } try{ canW=user.can?await user.can('data.write'):null; }catch(e){ canW=null; } }
   ref=db.doc('probowl/draft'); live=true; S=S||blank(); render();
   ref.onSnapshot(snap=>{ if(snap.metadata&&snap.metadata.hasPendingWrites) return; S=snap.exists?snap.data():blank(); S.picks=S.picks||[]; S.seats=S.seats||{}; render(); },()=>{});
 })();
