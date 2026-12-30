@@ -379,7 +379,7 @@ async function save(mut,ok){
   try{ const snap=await ref.get(); const cur=snap.exists?snap.data():blank(); cur.seats=cur.seats||{}; cur.picks=cur.picks||[];
     const next=mut(JSON.parse(JSON.stringify(cur)));
     if(typeof next==='string') msg=next; else { next.updated=new Date().toISOString(); await ref.set(next); S=next; msg=ok||''; } }
-  catch(e){ msg="Couldn't save. Only the two Pro Bowl managers (invited to this page) and the commissioner can draft."; }
+  catch(e){ msg="Couldn't save that. Check your connection and try again. If it keeps failing, text the commissioner your pick."; }
   busy=false; render();
 }
 function doPick(id,key){ const p=byId[id]; ui.choose=null;
@@ -398,7 +398,7 @@ function doMove(team,fromKey,toKey){ ui.move=null;
     if(after>before&&after>openSt) return 'That move would leave a team uncovered in your starters.';
     return cur; },'Lineup updated'); }
 function doSeat(o,clear){ save(cur=>{ if(clear){ if(!isOwner) return 'Only the commissioner can clear a seat.'; cur.seats[o]=null; return cur; }
-  if(cur.seats[o]) return 'That seat is taken.'; if(Object.values(cur.seats).includes(me)) return 'You already hold a seat.'; cur.seats[o]=me; return cur; },clear?'Seat cleared':`You're drafting for ${teamName(o)}`); }
+  if(cur.seats[o]) return 'That seat is taken.'; if(Object.values(cur.seats).includes(me)) return 'You already hold a seat.'; cur.seats[o]=me; return cur; },clear?'Seat cleared':`You're locked in as ${teamName(o)}`); }
 function doUndo(){ save(cur=>{ if(!isOwner) return 'Only the commissioner can undo.'; const p=cur.picks.pop(); return p?cur:'No picks to undo.'; },'Last pick undone'); }
 
 const lastName=n=>{const w=String(n).split(' ').filter(x=>!/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(x));return w[w.length-1]||n;};
@@ -423,8 +423,7 @@ function poolRows(){
 function help(){
   if(isOwner||draftDone()) return '';
   const mine=myTeam(), open=PBO.filter(o=>!((S&&S.seats)||{})[o]);
-  if(!me||canW===false) return `<p class="drhelp"><b>You're watching.</b> Picks show up here live. To draft, the commissioner has to invite you to this page as an Editor. Open it again once you're invited.</p>`;
-  if(!mine&&open.length) return `<p class="drhelp go"><b>Drafting for ${open.map(o=>esc(teamName(o))).join(' or ')}?</b> Tap your team's button above once. Then the Draft buttons light up when it's your pick.</p>`;
+  if(!mine&&open.length) return `<p class="drhelp go"><b>Drafting for ${open.map(o=>esc(teamName(o))).join(' or ')}?</b> Tap your team's button above. It locks that team to this phone for the whole draft and can't be undone, so only tap your own. Then the Draft buttons light up when it's your pick.</p>`;
   return '';
 }
 function draftRoom(){
@@ -433,8 +432,8 @@ function draftRoom(){
   const clock=draftDone()?`<div class="clock done"><b>The draft is done</b><span>All 24 picks are in. Lineups are below.</span></div>`
     :yours?`<div class="clock you"><span class="cl">${chipLogo(t)}</span><div><b>${isOwner&&mine!==t?`${esc(teamName(t))} is on the clock`:"You're on the clock"}</b><span>Pick ${n+1} of 24 · Round ${Math.floor(n/2)+1} · ${esc(teamName(t))}${isOwner&&mine!==t?' · you can pick for them as commissioner':''}</span></div></div>`
     :`<div class="clock"><span class="cl">${chipLogo(t)}</span><div><b>${esc(teamName(t))} is on the clock</b><span>Pick ${n+1} of 24 · Round ${Math.floor(n/2)+1}${mine?` · you pick next at #${nextMine+1}`:' · watching'}</span></div></div>`;
-  const seat=o=>`<div class="seat${seats[o]?' on':''}${mine===o?' me':''}">${chipLogo(o)}<div><b>${esc(teamName(o))}</b><span>${mine===o?'You':seats[o]?'Signed in':'Open seat'}</span></div>
-    ${!seats[o]&&me&&!mine&&!isOwner?`<button class="btn sm" data-act="seat" data-o="${o}">I'm ${esc(teamName(o))}</button>`:''}${isOwner&&seats[o]?`<button class="btn sm" data-act="clear" data-o="${o}">Clear</button>`:''}</div>`;
+  const seat=o=>`<div class="seat${seats[o]?' on':''}${mine===o?' me':''}">${chipLogo(o)}<div><b>${esc(teamName(o))}</b><span>${mine===o?'You · locked in':seats[o]?'Locked in':'Open seat'}</span></div>
+    ${!seats[o]&&!mine&&!isOwner?`<button class="btn sm" data-act="seat" data-o="${o}">I'm ${esc(teamName(o))}</button>`:''}${isOwner&&seats[o]?`<button class="btn sm" data-act="clear" data-o="${o}">Clear</button>`:''}</div>`;
   const side=isOwner&&mine!==t?t:(mine||t), lu=luOf(picks(),side), unc=uncovered(lu);
   const teams=['ALL',...Object.keys(D.teams||{}).filter(o=>!PB.finalists.includes(o))];
   return `<div class="sh"><h2>Draft room</h2><span>Snake draft · ${esc(teamName(A.owner))} picks first</span></div>
@@ -565,7 +564,7 @@ app.addEventListener('click',e=>{
   if(a==='pos'){ui.pos=b.dataset.v;ui.choose=null;app.querySelectorAll('.pchips button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===ui.pos)));repool();}
   else if(a==='choose'){ui.choose=ui.choose===b.dataset.id?null:b.dataset.id;repool();}
   else if(a==='pick') doPick(b.dataset.id,b.dataset.key);
-  else if(a==='seat') doSeat(b.dataset.o,false);
+  else if(a==='seat'){ if(confirm(`Lock in as ${teamName(b.dataset.o)}? This can't be undone.`)) doSeat(b.dataset.o,false); }
   else if(a==='clear'){ if(confirm(`Clear ${teamName(b.dataset.o)}'s seat? They can claim it again.`)) doSeat(b.dataset.o,true); }
   else if(a==='undo'){ if(confirm('Undo the last pick?')) doUndo(); }
   else if(a==='move'){ ui.move=ui.move&&ui.move.key===b.dataset.key&&ui.move.team===b.dataset.team?null:{team:b.dataset.team,key:b.dataset.key}; render(); }
@@ -579,6 +578,9 @@ render();
   const db=await window.claude.use('db'); if(!db) return;
   const user=await window.claude.use('user');
   if(user){ isOwner=!!(await user.isOwner()); try{ me=await user.id(); }catch(e){ me=null; } try{ canW=user.can?await user.can('data.write'):null; }catch(e){ canW=null; } }
+  // Anyone with the link can take a seat, so a viewer claude.ai doesn't know gets an id kept on
+  // this device. A seat, once taken, is locked to whoever took it (the commissioner can reset it).
+  if(!me){ try{ me=localStorage.getItem('pb-seat-id'); if(!me){ me='d-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)); localStorage.setItem('pb-seat-id',me); } }catch(e){ me='d-'+Date.now().toString(36)+Math.random().toString(36).slice(2); } }
   ref=db.doc('probowl/draft'); live=true; S=S||blank(); render();
   ref.onSnapshot(snap=>{ if(snap.metadata&&snap.metadata.hasPendingWrites) return; S=snap.exists?snap.data():blank(); S.picks=S.picks||[]; S.seats=S.seats||{}; render(); },()=>{});
 })();
