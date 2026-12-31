@@ -122,6 +122,36 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .chip.off{opacity:.55;text-decoration:line-through}
 
 /* ---------- lineups ---------- */
+.h2h{max-width:980px;margin:0 auto;padding:0;overflow:hidden}
+.h2h .hh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(247,201,72,.08),transparent)}
+.h2h .hs{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px}
+.h2h .hs.r{grid-template-columns:auto minmax(0,1fr) 44px;text-align:right}.h2h .hs.r .lg{order:3}.h2h .hs.r b{order:1}.h2h .hs.r .ht{order:2}
+.h2h .hs .lg{width:44px;height:44px;display:grid;place-items:center}.h2h .hs .lg img{max-width:100%;max-height:100%;object-fit:contain}
+.h2h .ht{min-width:0}.h2h .ht h3{margin:0;font-family:var(--f-display);font-style:italic;font-weight:400;font-size:22px;letter-spacing:.5px;line-height:1.05}
+.h2h .ht span{font:600 11px var(--f-head);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3)}
+.h2h .hs b{font-family:var(--f-pixel);font-size:20px;color:var(--gold)}.h2h .hs.w b{text-shadow:0 0 12px var(--gold-glow)}
+.h2h .hvs{font-family:var(--f-display);font-style:italic;font-size:26px;color:var(--gold);padding:0 4px}
+.hrows{list-style:none;margin:0;padding:4px 0}
+.hrows li{display:grid;grid-template-columns:minmax(0,1fr) 62px 48px 62px minmax(0,1fr);align-items:center;gap:6px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.05)}
+.hrows li:last-child{border-bottom:0}
+.hrows .slot{justify-self:center;width:46px}
+.hc{display:flex;align-items:center;gap:10px;min-width:0}.hc.r{flex-direction:row-reverse;text-align:right}
+.hc .hw{min-width:0}.hc .pn{font-family:var(--f-head);font-weight:700;font-size:15px;letter-spacing:.3px;line-height:1.15;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc .pn .sh2{display:none}.hc .pn.open{color:var(--ink-3)}
+.hc .meta{font-size:12px;color:var(--ink-3);white-space:nowrap}.hc .when{font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+.hc.lead .pn{color:var(--gold)}.hc.moving{outline:1px dashed var(--gold);outline-offset:3px;border-radius:6px}
+.hp{font-family:var(--f-pixel);font-size:14px;color:#fff;text-align:right}.hp.dim{color:var(--ink-3)}
+.hrows li .slot~.hp{text-align:left}
+@media (max-width:560px){
+  .h2h .hh{padding:12px 10px;gap:6px}.h2h .hs{grid-template-columns:32px minmax(0,1fr);row-gap:2px}.h2h .hs.r{grid-template-columns:minmax(0,1fr) 32px}
+  .h2h .hs .lg{width:32px;height:32px}.h2h .hs b{grid-column:1/-1;font-size:17px}.h2h .hs.r b{order:3}
+  .h2h .ht h3{font-size:15px}.h2h .ht span{font-size:9px;letter-spacing:.8px}.h2h .hvs{font-size:18px}
+  .hrows li{grid-template-columns:minmax(0,1fr) 58px 36px 58px minmax(0,1fr);gap:3px;padding:8px 8px}
+  .hrows .slot{width:36px;font-size:10px}
+  .hc>.av,.hc>.pos,.hc>img,.hc>.pic{display:none}
+  .hc .pn{font-size:13px}.hc .pn .fl{display:none}.hc .pn .sh2{display:inline}
+  .hc .meta{font-size:10.5px}.hc .when{font-size:10px}.hp{font-size:10px;letter-spacing:-.5px}
+}
 .lineups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .lu .card-h{gap:12px;justify-content:flex-start}
 .lu .card-h .lg{width:40px;height:40px;display:grid;place-items:center;flex:none}
@@ -623,6 +653,33 @@ function row(s,t){
     <div class="who"><div class="pn"${tapP(pidOf(s),s.player)}>${esc(s.player)}</div><div class="meta"><span>${rankOf(s)?`<b class="rk">${esc(rankOf(s))}</b>`:esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</span>${seasonOf(s)!=null?`<span>·</span><span class="sz">${spts(seasonOf(s))}</span>`:''}${from?'<span class="s2">·</span>'+from:''}</div></div>
     <span class="ptsw">${act}<span class="pts${pts==null?' dim':''}">${pts==null?'–':f2(pts)}</span></span></li>`;
 }
+// Head to head (owner, 2026-12-31): once the draft is done, both lineups in one box, slot by
+// slot like Sleeper's matchup screen: each side's player on the outside, his Week 17 points
+// next to the slot in the middle. Before his game: the kickoff time.
+function h2hCell(s,t,side){
+  const pair=(c,p)=>side==='l'?c+p:p+c;   // the points sit next to the slot, on the inside
+  if(!K.filled(s)) return pair(`<div class="hc ${side}"><div class="pn open">Open</div></div>`,'<span class="hp dim">–</span>');
+  const pos=String(s.pos||'').toUpperCase(), pts=s.pts==null||s.pts===''?null:+s.pts;
+  const mv=ui.move&&ui.move.team===t.owner, mover=mv&&ui.move.key===s.key, mineT=live&&s.key&&(isOwner||myTeam()===t.owner);
+  let act='';
+  if(mineT&&mv&&!mover){ const a=t.lineup.find(x=>x.key===ui.move.key); const fit=a&&K.ELIG[s.slot].includes(a.pos)&&K.ELIG[a.slot].includes(pos);
+    if(fit) act=`<button class="mvbtn to" data-act="moveto" data-team="${t.owner}" data-key="${s.key}">Here</button>`; }
+  else if(mineT&&(isOwner||!K.locked(s.nfl))) act=`<button class="mvbtn${mover?' on':''}" data-act="move" data-team="${t.owner}" data-key="${s.key}" title="Move or swap">${mover?'Cancel':'⇄'}</button>`;
+  const nm=String(s.player||''), w=nm.split(' '), short=w.length>1?`${w[0][0]}. ${w.slice(1).join(' ')}`:nm;
+  const top=topKey===`${t.owner}|${s.player}`;
+  const when=pts!=null?'':K.locked(s.nfl)?'Playing':K.kickLabel(s.nfl);
+  return pair(`<div class="hc ${side}${top?' lead':''}${mover?' moving':''}">${pic(s,pos)}<div class="hw"><div class="pn"${tapP(pidOf(s),s.player)}><span class="fl">${esc(nm)}</span><span class="sh2">${esc(short)}</span></div>
+    <div class="meta">${rankOf(s)?`<b class="rk">${esc(rankOf(s))}</b>`:esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</div>${when?`<div class="when">${esc(when)}</div>`:''}</div></div>`,
+    `<span class="hp${pts==null?' dim':''}">${act}${act?'':pts==null?'–':f2(pts)}</span>`);
+}
+function h2h(){
+  const sa=A.lineup.filter(K.isStarter), sb=B.lineup.filter(K.isStarter), n=Math.max(sa.length,sb.length);
+  const seas=t=>t.lineup.reduce((a,x)=>a+(seasonOf(x)||0),0).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const side=(t,tot,cls)=>`<div class="hs ${cls}${winner===t.owner?' w':''}"><span class="lg">${crest(t.owner)}</span><div class="ht"><h3>${esc(teamName(t.owner)||t.team)}</h3><span>${seas(t)} season pts</span></div><b class="num">${showScore?f2(tot):'–'}</b></div>`;
+  const rows=Array.from({length:n},(_,i)=>{const a=sa[i],b=sb[i],slot=(a||b).slot;
+    return `<li>${a?h2hCell(a,A,'l'):'<div class="hc l"></div><span class="hp"></span>'}<span class="slot">${esc(slot)}</span>${b?h2hCell(b,B,'r'):'<span class="hp"></span><div class="hc r"></div>'}</li>`;}).join('');
+  return `<article class="card h2h"><div class="hh">${side(A,ta,'l')}<span class="hvs" aria-hidden="true">VS</span>${side(B,tb,'r')}</div><ol class="hrows">${rows}</ol></article>`;
+}
 function covered(t){
   const got=new Set(t.lineup.filter(s=>K.isStarter(s)&&K.filled(s)).map(s=>K.ownerOf(s.from,owners)).filter(Boolean));
   const n=PB.cover.filter(id=>got.has(id)).length;
@@ -672,7 +729,7 @@ function render(){
   const goDraft=!live&&PB.draftUrl&&!window.PB_DRAFT_APP&&(P==='draft'||P==='set');
   const pq=document.getElementById('pq'), focused=pq&&document.activeElement===pq, caret=pq?pq.selectionStart:0;
   app.innerHTML=hero()+(room?draftRoom():'')+(goDraft?`<div class="sh"><h2>Draft room</h2></div><a class="card gold golink" href="${esc(PB.draftUrl)}" target="_blank" rel="noopener"><div><b>The draft is on its own page</b><span>${esc(teamName(A.owner))} and ${esc(teamName(B.owner))} sign in there and make their picks. Everyone else can watch.</span></div><span class="btn">Open the draft room ▸</span></a>`:'')+
-    `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':draftDone()?'All 10 start':'Open slots fill in as players are drafted'}</span></div><div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`+
+    `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':draftDone()?'All 10 start':'Open slots fill in as players are drafted'}</span></div>${draftDone()?h2h():`<div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`}`+
     (!draftDone()&&!showScore&&!room?avail():'')+
     ((live&&draftDone())||(!live&&draftDone())?`<div class="sh"><h2>Draft board</h2><span>${draftDone()?`All ${K.PICKS} picks`:`${picks().length} of ${K.PICKS} picks · ${esc(teamName(K.onClock(picks().length)))} is on the clock`}</span></div><section class="card dr">${strip()}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
     rules()+
