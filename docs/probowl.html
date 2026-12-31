@@ -595,7 +595,7 @@ function covered(t){
 function lineup(t,tot){
   const st=t.lineup.filter(K.isStarter), rs=t.lineup.filter(s=>!K.isStarter(s)), n=t.lineup.filter(K.filled).length;
   return `<article class="card lu${winner===t.owner?' gold':''}"><div class="card-h"><span class="lg">${crest(t.owner)}</span>
-    <div class="tt"><h3>${esc(teamName(t.owner)||t.team)}</h3><span>${n?`${n} of ${K.SLOT_KEYS.length} drafted`:'Waiting on the draft'}</span></div>
+    <div class="tt"><h3>${esc(teamName(t.owner)||t.team)}</h3><span>${n>=K.SLOT_KEYS.length?`${t.lineup.reduce((a,s)=>a+(seasonOf(s)||0),0).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})} season pts`:n?`${n} of ${K.SLOT_KEYS.length} drafted`:'Waiting on the draft'}</span></div>
     <div class="tot"><b class="num">${showScore?f2(tot):'–'}</b><span>Starters</span></div></div>
     <ol class="rows">${st.map(s=>row(s,t)).join('')}</ol>
     ${rs.length?`<div class="resh">Reserves · don't score unless swapped in</div><ol class="rows">${rs.map(s=>row(s,t)).join('')}</ol>`:''}
