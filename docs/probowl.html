@@ -625,7 +625,7 @@ function render(){
   const goDraft=!live&&PB.draftUrl&&!window.PB_DRAFT_APP&&(P==='draft'||P==='set');
   const pq=document.getElementById('pq'), focused=pq&&document.activeElement===pq, caret=pq?pq.selectionStart:0;
   app.innerHTML=hero()+(room?draftRoom():'')+(goDraft?`<div class="sh"><h2>Draft room</h2></div><a class="card gold golink" href="${esc(PB.draftUrl)}" target="_blank" rel="noopener"><div><b>The draft is on its own page</b><span>${esc(teamName(A.owner))} and ${esc(teamName(B.owner))} sign in there and make their picks. Everyone else can watch.</span></div><span class="btn">Open the draft room ▸</span></a>`:'')+
-    `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':live&&draftDone()?'All 10 start':'Open slots fill in as players are drafted'}</span></div><div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`+
+    `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':draftDone()?'All 10 start':'Open slots fill in as players are drafted'}</span></div><div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`+
     (!draftDone()&&!showScore&&!room?avail():'')+
     ((live&&draftDone())||(!live&&draftDone())?`<div class="sh"><h2>Draft board</h2><span>${draftDone()?`All ${K.PICKS} picks`:`${picks().length} of ${K.PICKS} picks · ${esc(teamName(K.onClock(picks().length)))} is on the clock`}</span></div><section class="card dr">${strip()}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
     rules()+
