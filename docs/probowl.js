@@ -6,8 +6,7 @@
 //     NFL team (e.g. SEA) and the league team he was drafted from (team name as the
 //     site writes it, e.g. 'Romosexual', 'Barzal’s Balls', 'The zesty boyz').
 //   During the games: type each player's points in pts (leave null until he plays).
-//     A reserve swapped in: swap the two players' lines (starters score, reserves don't).
-//   When every game is over: set status: 'final'.
+// //   When every game is over: set status: 'final'.
 window.PRO_BOWL = {
   season: 2026,
   week: 17,
@@ -15,7 +14,7 @@ window.PRO_BOWL = {
   status: '',                        // '' = automatic (Draft before kickoff, Live after); 'final' when it's over
   draftUrl: '',                      // the online draft room (unused: the draft is happening in the group chat)
   // The draft, pick by pick (snake order: 4th and Downers, Dakyard, Dakyard, 4th and Downers...).
-  // id = Sleeper player id; slot = QB, RB1, RB2, WR1-3, TE, FLEX1, FLEX2, SF, RES1, RES2.
+  // id = Sleeper player id; slot = QB, RB1, RB2, WR1-3, TE, FLEX1, FLEX2, SF (10 starters, no reserves).
   // When picks are listed, the lineups below are built from them.
   picks: [
     { n: 1, team: '618275434819313664', id: '9221', name: 'Jahmyr Gibbs', pos: 'RB', nfl: 'DET', from: '1046897735623884800', slot: 'RB1' },
@@ -47,8 +46,6 @@ window.PRO_BOWL = {
       { slot: 'FLEX', player: '', pos: '', nfl: '', from: '', pts: null },
       { slot: 'FLEX', player: '', pos: '', nfl: '', from: '', pts: null },
       { slot: 'SF',   player: '', pos: '', nfl: '', from: '', pts: null },
-      { slot: 'RES',  player: '', pos: '', nfl: '', from: '', pts: null },
-      { slot: 'RES',  player: '', pos: '', nfl: '', from: '', pts: null },
     ] },
     { owner: '1046897735623884800', team: 'Dakyard Football', lineup: [
       { slot: 'QB',   player: '', pos: '', nfl: '', from: '', pts: null },
@@ -61,8 +58,6 @@ window.PRO_BOWL = {
       { slot: 'FLEX', player: '', pos: '', nfl: '', from: '', pts: null },
       { slot: 'FLEX', player: '', pos: '', nfl: '', from: '', pts: null },
       { slot: 'SF',   player: '', pos: '', nfl: '', from: '', pts: null },
-      { slot: 'RES',  player: '', pos: '', nfl: '', from: '', pts: null },
-      { slot: 'RES',  player: '', pos: '', nfl: '', from: '', pts: null },
     ] },
   ],
   // The eight teams in the pool (both Pro Bowl teams included): every lineup's starters need one
@@ -123,18 +118,18 @@ window.PRO_BOWL_KIT = (function () {
     return null;
   }
   // ---- the draft ----
-  const SLOT_KEYS = ['QB', 'RB1', 'RB2', 'WR1', 'WR2', 'WR3', 'TE', 'FLEX1', 'FLEX2', 'SF', 'RES1', 'RES2'];
+  const SLOT_KEYS = ['QB', 'RB1', 'RB2', 'WR1', 'WR2', 'WR3', 'TE', 'FLEX1', 'FLEX2', 'SF'];
   const base = k => String(k).replace(/\d+$/, '');
-  const ELIG = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], FLEX: ['RB', 'WR', 'TE'], SF: ['QB', 'RB', 'WR', 'TE'], RES: ['QB', 'RB', 'WR', 'TE'] };
-  const PICKS = 24;
+  const ELIG = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], FLEX: ['RB', 'WR', 'TE'], SF: ['QB', 'RB', 'WR', 'TE'] };
+  const PICKS = SLOT_KEYS.length * 2;   // 10 starters each, no reserves (owner, 2026-12-31)
   // Snake: 4th and Downers, Dakyard, Dakyard, 4th and Downers, ...
   const onClock = n => { const r = Math.floor(n / 2), first = r % 2 === 0 ? PB.teams[0].owner : PB.teams[1].owner, other = first === PB.teams[0].owner ? PB.teams[1].owner : PB.teams[0].owner; return n % 2 === 0 ? first : other; };
-  // Week 17 kickoffs by NFL team (ESPN), for reserve swaps: a player locks when his game starts.
+  // Week 17 kickoffs by NFL team (ESPN), a player locks when his game starts.
   const KICK = {"CIN":"2027-01-01T01:15Z","BAL":"2027-01-01T01:15Z","JAX":"2027-01-02T21:30Z","WAS":"2027-01-02T21:30Z","LAC":"2027-01-03T01:00Z","KC":"2027-01-03T01:00Z","ATL":"2027-01-03T18:00Z","NO":"2027-01-03T18:00Z","CLE":"2027-01-03T18:00Z","IND":"2027-01-03T18:00Z","DAL":"2027-01-03T18:00Z","NYG":"2027-01-03T18:00Z","TEN":"2027-01-03T18:00Z","PIT":"2027-01-03T18:00Z","MIA":"2027-01-03T18:00Z","BUF":"2027-01-03T18:00Z","NYJ":"2027-01-03T18:00Z","MIN":"2027-01-03T18:00Z","TB":"2027-01-03T18:00Z","LAR":"2027-01-03T18:00Z","LA":"2027-01-03T18:00Z","CAR":"2027-01-03T18:00Z","SEA":"2027-01-03T18:00Z","ARI":"2027-01-03T21:05Z","LV":"2027-01-03T21:05Z","CHI":"2027-01-03T21:25Z","DET":"2027-01-03T21:25Z","SF":"2027-01-03T21:25Z","PHI":"2027-01-03T21:25Z","NE":"2027-01-04T01:20Z","DEN":"2027-01-04T01:20Z","GB":"2027-01-05T01:15Z","HOU":"2027-01-05T01:15Z"};
   const kickOf = nfl => KICK[String(nfl || '').toUpperCase()] ? new Date(KICK[String(nfl).toUpperCase()]) : null;
   const kickLabel = nfl => { const d = kickOf(nfl); return d ? d.toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(',', '') : 'No game'; };
   const locked = (nfl, now = new Date()) => { const d = kickOf(nfl); return !!d && now >= d; };
-  // A team's 12 slots from its draft picks (each pick knows its slot key).
+  // A team's 10 slots from its draft picks (each pick knows its slot key).
   function lineupFromPicks(list, byId) {
     return SLOT_KEYS.map(k => {
       const p = list.find(x => x.slot === k);

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Oswald:wght@500;600;700&family=Press+Start+2P&display=swap">
 <style>
 /* Layout: the first City Boys Pro Bowl (Week 17, 2026). Hero with both teams and the
-   score, the rules, both 12-man lineups side by side with a teams-covered check under
+   score, the rules, both 10-man lineups side by side with a teams-covered check under
    each, then the MVP and prize cards. Everything comes from probowl.js. */
 :root{
   --night:#080B14; --panel:#0F1524; --panel-2:#0B101C; --line:#1F2A40;
@@ -474,9 +474,9 @@ function help(){
 function draftRoom(){
   const n=picks().length, t=K.onClock(n), mine=myTeam(), yours=!draftDone()&&(mine===t||isOwner), seats=(S&&S.seats)||{};
   const nextMine=mine?[...Array(K.PICKS).keys()].find(i=>i>=n&&K.onClock(i)===mine):null;
-  const clock=draftDone()?`<div class="clock done"><b>The draft is done</b><span>All 24 picks are in. Lineups are below.</span></div>`
-    :yours?`<div class="clock you"><span class="cl">${chipLogo(t)}</span><div><b>${isOwner&&mine!==t?`${esc(teamName(t))} is on the clock`:"You're on the clock"}</b><span>Pick ${n+1} of 24 · Round ${Math.floor(n/2)+1} · ${esc(teamName(t))}${isOwner&&mine!==t?' · you can pick for them as commissioner':''}</span></div></div>`
-    :`<div class="clock"><span class="cl">${chipLogo(t)}</span><div><b>${esc(teamName(t))} is on the clock</b><span>Pick ${n+1} of 24 · Round ${Math.floor(n/2)+1}${mine?` · you pick next at #${nextMine+1}`:' · watching'}</span></div></div>`;
+  const clock=draftDone()?`<div class="clock done"><b>The draft is done</b><span>All ${K.PICKS} picks are in. Lineups are below.</span></div>`
+    :yours?`<div class="clock you"><span class="cl">${chipLogo(t)}</span><div><b>${isOwner&&mine!==t?`${esc(teamName(t))} is on the clock`:"You're on the clock"}</b><span>Pick ${n+1} of ${K.PICKS} · Round ${Math.floor(n/2)+1} · ${esc(teamName(t))}${isOwner&&mine!==t?' · you can pick for them as commissioner':''}</span></div></div>`
+    :`<div class="clock"><span class="cl">${chipLogo(t)}</span><div><b>${esc(teamName(t))} is on the clock</b><span>Pick ${n+1} of ${K.PICKS} · Round ${Math.floor(n/2)+1}${mine?` · you pick next at #${nextMine+1}`:' · watching'}</span></div></div>`;
   const seat=o=>`<div class="seat${seats[o]?' on':''}${mine===o?' me':''}">${chipLogo(o)}<div><b>${esc(teamName(o))}</b><span>${mine===o?'You · locked in':seats[o]?'Locked in':'Open seat'}</span></div>
     ${!seats[o]&&!mine&&!isOwner?`<button class="btn sm" data-act="seat" data-o="${o}">I'm ${esc(teamName(o))}</button>`:''}${isOwner&&seats[o]?`<button class="btn sm" data-act="clear" data-o="${o}">Clear</button>`:''}</div>`;
   const side=isOwner&&mine!==t?t:(mine||t), lu=luOf(picks(),side), unc=uncovered(lu);
@@ -493,7 +493,7 @@ function draftRoom(){
         <select id="pt" aria-label="League team">${teams.map(o=>`<option value="${o}"${ui.team===o?' selected':''}>${o==='ALL'?'All teams':esc(teamName(o))}</option>`).join('')}</select>
         <label class="tg"><input type="checkbox" id="ptk"${ui.taken?' checked':''}> Show taken</label></div>
       <ol class="pool" id="pl">${poolRows()}</ol></div>
-    <aside class="mine"><div class="mh">${chipLogo(side)}<b>${mine?'Your lineup':esc(teamName(side))}</b><span class="num">${lu.filter(s=>s.player).length}/12</span></div>
+    <aside class="mine"><div class="mh">${chipLogo(side)}<b>${mine?'Your lineup':esc(teamName(side))}</b><span class="num">${lu.filter(s=>s.player).length}/${K.SLOT_KEYS.length}</span></div>
       <ol>${lu.map(s=>`<li class="${s.player?'':'op'}"><span class="slot">${s.slot}</span>${s.player?`<span class="pos ${s.pos}">${s.pos}</span><span class="nm">${esc(s.player)}</span><span class="sp2 num" title="Season points">${rankOf(s)?`<b class="rk">${rankOf(s)}</b> `:''}${seasonOf(s)!=null?seasonOf(s).toFixed(1):''}</span>`:`<span class="nm">${ELIGT[s.slot]}</span>`}</li>`).join('')}</ol>
       <div class="need"><b>${unc.length?`Still need ${unc.length}`:`All ${PB.cover.length} teams covered`}</b>${unc.length?`<div class="chips">${unc.map(id=>`<span class="chip need">${chipLogo(id)}${esc(teamName(id))}</span>`).join('')}</div>`:''}</div></aside></div>
   </section>`;
@@ -527,7 +527,7 @@ function hero(){
     return `<div class="side${winner?(winner===t.owner?' win':' lose'):''}${clockT===t.owner?' otc':''}"><div class="crest">${crest(t.owner)}</div>
     <a class="nm" href="team.html#${esc(t.owner)}">${esc(teamName(t.owner)||t.team)}</a><div class="tag">${clockT===t.owner?'<span class="clk">On the clock</span>':tag}</div>
     ${showScore?`<div class="sc num">${f2(tot)}</div>`:''}
-    <div class="hst"><div><b class="num">${dn}<small>/12</small></b><span>Drafted</span></div><div><b class="num${cv===PB.cover.length?' ok':''}">${cv}<small>/${PB.cover.length}</small></b><span>Teams covered</span></div></div>
+    <div class="hst"><div><b class="num">${dn}<small>/${K.SLOT_KEYS.length}</small></b><span>Drafted</span></div><div><b class="num${cv===PB.cover.length?' ok':''}">${cv}<small>/${PB.cover.length}</small></b><span>Teams covered</span></div></div>
     ${last&&!showScore?`<div class="lastp">Latest pick <b>${esc(last.name)}</b></div>`:''}</div>`; };
   const ms=Date.parse(PB.kickoff)-Date.now(), hrs=Math.floor(ms/36e5), mins=Math.floor(ms/6e4)%60;
   const away=ms>0?(hrs>=24?`${Math.floor(hrs/24)}d ${hrs%24}h`:`${hrs}h ${mins}m`):'';
@@ -535,7 +535,7 @@ function hero(){
     ${side(A,ta,'Picks first')}
     <div class="mid"><div class="kicker">Week ${PB.week} · ${PB.season} · The first ever</div>${HAND.proBowlLogo?`<h1 class="lg1"><img src="${esc(HAND.proBowlLogo)}" alt="The Pro Bowl"></h1>`:'<h1>The Pro Bowl</h1>'}
       <div class="sub">The two semifinal losers skip the 3rd place game and draft all-star lineups from the rest of the league.</div>
-      <span class="status ${P}"><i></i>${esc(P==='draft'&&n&&!draftDone()?`Drafting · pick ${n+1} of 24`:K.statusText(P))}</span>
+      <span class="status ${P}"><i></i>${esc(P==='draft'&&n&&!draftDone()?`Drafting · pick ${n+1} of ${K.PICKS}`:K.statusText(P))}</span>
       ${away?`<div class="kick">Kickoff ${esc(K.kickText)} Central · <b>${away}</b> away</div>`:''}
       <div class="hprize" aria-label="What's on the line">
         <div><b class="num">1.07</b><span>Winner</span></div>
@@ -547,11 +547,11 @@ function hero(){
 function rules(){
   const chip=id=>`<span class="chip">${chipLogo(id)}${esc(teamName(id))}</span>`;
   const R=[
-    ['Snake draft',`Two teams, a snake draft, <strong>12 players each</strong>. <strong>${esc(teamName(A.owner))}</strong> picks first.`],
-    ['Lineup',`10 starters and 2 reserves.<div class="slots">${SLOTS.map(s=>`<span>${s}</span>`).join('')}<span class="res">RES</span><span class="res">RES</span></div>`],
+    ['Snake draft',`Two teams, a snake draft, <strong>10 players each</strong>. <strong>${esc(teamName(A.owner))}</strong> picks first.`],
+    ['Lineup',`10 starters, no reserves.<div class="slots">${SLOTS.map(s=>`<span>${s}</span>`).join('')}</div>`],
     ['Draft pool',`Every player on every team that didn't make the finals.<div class="chips">${PB.finalists.map(id=>`<span class="chip off">${chipLogo(id)}${esc(teamName(id))}</span>`).join('')}</div><p style="margin-top:6px">The two finalists' players are off limits.</p>`],
     ['Teams covered',`Each lineup's starters need at least one player from each of the 8 teams in the pool, both Pro Bowl teams included.<div class="chips">${PB.cover.map(chip).join('')}</div>`],
-    ['Scoring',`Only the <strong>10 starters</strong> score. A reserve can swap in until either player's game kicks off.`],
+    ['Scoring',`All <strong>10 players</strong> start and score. Lineups are set once the draft is done.`],
     ['Prize',`The winner gets the <strong>7th pick in the 1st round</strong> of next year's draft, the loser gets the <strong>8th</strong>.`],
     ['Pro Bowl MVP',`The top scorer among the 20 starters. Whoever has him on their roster gets <strong>extra FAAB next season</strong>. The two Pro Bowl teams can't win it: if the MVP is one of their guys, it goes to the next highest scorer from someone else's team.`],
     ['Deadline',`The draft has to be done before kickoff, <strong>${esc(K.kickText)}</strong> Central.`],
@@ -585,10 +585,10 @@ function covered(t){
 function lineup(t,tot){
   const st=t.lineup.filter(K.isStarter), rs=t.lineup.filter(s=>!K.isStarter(s)), n=t.lineup.filter(K.filled).length;
   return `<article class="card lu${winner===t.owner?' gold':''}"><div class="card-h"><span class="lg">${crest(t.owner)}</span>
-    <div class="tt"><h3>${esc(teamName(t.owner)||t.team)}</h3><span>${n?`${n} of 12 drafted`:'Waiting on the draft'}</span></div>
+    <div class="tt"><h3>${esc(teamName(t.owner)||t.team)}</h3><span>${n?`${n} of ${K.SLOT_KEYS.length} drafted`:'Waiting on the draft'}</span></div>
     <div class="tot"><b class="num">${showScore?f2(tot):'–'}</b><span>Starters</span></div></div>
     <ol class="rows">${st.map(s=>row(s,t)).join('')}</ol>
-    <div class="resh">Reserves · don't score unless swapped in</div><ol class="rows">${rs.map(s=>row(s,t)).join('')}</ol>
+    ${rs.length?`<div class="resh">Reserves · don't score unless swapped in</div><ol class="rows">${rs.map(s=>row(s,t)).join('')}</ol>`:''}
     ${covered(t)}</article>`;
 }
 
@@ -625,9 +625,9 @@ function render(){
   const goDraft=!live&&PB.draftUrl&&!window.PB_DRAFT_APP&&(P==='draft'||P==='set');
   const pq=document.getElementById('pq'), focused=pq&&document.activeElement===pq, caret=pq?pq.selectionStart:0;
   app.innerHTML=hero()+(room?draftRoom():'')+(goDraft?`<div class="sh"><h2>Draft room</h2></div><a class="card gold golink" href="${esc(PB.draftUrl)}" target="_blank" rel="noopener"><div><b>The draft is on its own page</b><span>${esc(teamName(A.owner))} and ${esc(teamName(B.owner))} sign in there and make their picks. Everyone else can watch.</span></div><span class="btn">Open the draft room ▸</span></a>`:'')+
-    `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':live&&draftDone()?'Tap ⇄ to swap a starter and a reserve before their games':'Open slots fill in as players are drafted'}</span></div><div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`+
+    `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':live&&draftDone()?'All 10 start':'Open slots fill in as players are drafted'}</span></div><div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`+
     (!draftDone()&&!showScore&&!room?avail():'')+
-    ((live&&draftDone())||(!live&&draftDone())?`<div class="sh"><h2>Draft board</h2><span>${draftDone()?'All 24 picks':`${picks().length} of 24 picks · ${esc(teamName(K.onClock(picks().length)))} is on the clock`}</span></div><section class="card dr">${strip()}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
+    ((live&&draftDone())||(!live&&draftDone())?`<div class="sh"><h2>Draft board</h2><span>${draftDone()?`All ${K.PICKS} picks`:`${picks().length} of ${K.PICKS} picks · ${esc(teamName(K.onClock(picks().length)))} is on the clock`}</span></div><section class="card dr">${strip()}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
     rules()+
     `<div class="sh"><h2>MVP and prize</h2></div><div class="duo">${mvpCard()}${prizeCard()}</div>`+
     `<footer><span><b>City Boys Dynasty</b> · the first ever Pro Bowl, Week ${PB.week} ${PB.season}</span><a href="index.html" style="color:var(--ink-2)">Back to Home ▸</a></footer>`;
