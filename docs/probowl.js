@@ -32,6 +32,8 @@ window.PRO_BOWL = {
     { n: 13, team: '618275434819313664', id: '9509', name: 'Bijan Robinson', pos: 'RB', nfl: 'ATL', from: '1046878009501872128', slot: 'FLEX2' },
     { n: 14, team: '1046897735623884800', id: '11586', name: 'Blake Corum', pos: 'RB', nfl: 'LAR', from: '618275434819313664', slot: 'FLEX1' },
     { n: 15, team: '1046897735623884800', id: '9997', name: 'Zay Flowers', pos: 'WR', nfl: 'BAL', from: '1046878009501872128', slot: 'WR3' },
+    { n: 16, team: '618275434819313664', id: '12526', name: 'Tetairoa McMillan', pos: 'WR', nfl: 'CAR', from: '883771051753209856', slot: 'WR2' },
+    { n: 17, team: '618275434819313664', id: '8148', name: 'Jameson Williams', pos: 'WR', nfl: 'DET', from: '618149133118693376', slot: 'WR3' },
   ],
   points: {},                        // Week 17 points by Sleeper player id, e.g. { '4984': 24.5 } (filled in from the scores)
   teams: [
