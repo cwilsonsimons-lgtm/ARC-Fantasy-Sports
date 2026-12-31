@@ -66,7 +66,23 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .kicker{font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
 .mid h1{padding:0 .12em;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(46px,7vw,96px);line-height:.92;letter-spacing:1px;
   background:linear-gradient(180deg,#FFE27A,var(--gold-2) 45%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #4A0B07)}
-.mid h1.lg1{padding:0;filter:none;background:none;line-height:0}.mid h1.lg1 img{width:min(320px,100%);height:auto;display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.mid h1.lg1{padding:0;filter:none;background:none;line-height:0}.mid h1.lg1 img{width:min(360px,100%);height:auto;display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.mid h1.lg1 img{margin:0 auto}
+.side .hst{display:flex;gap:10px;margin-top:4px}
+.side .hst>div{display:grid;gap:3px;justify-items:center;padding:8px 12px;min-width:86px;border-radius:8px;background:rgba(10,16,32,.7);border:1px solid var(--line)}
+.side .hst b{font-family:var(--f-pixel);font-size:16px;color:var(--ink);font-weight:400}
+.side .hst b small{font-size:10px;color:var(--ink-3)}
+.side .hst b.ok{color:var(--green)}
+.side .hst span{font-family:var(--f-head);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
+.side .lastp{font-size:13px;color:var(--ink-3);font-weight:600}.side .lastp b{color:var(--ink);font-family:var(--f-head);text-transform:uppercase;letter-spacing:.5px}
+.side .clk{display:inline-block;padding:4px 10px;border-radius:999px;color:#1A0500;background:linear-gradient(180deg,#FFE27A,var(--gold-2));letter-spacing:2px;animation:clk 1.6s ease-in-out infinite}
+@keyframes clk{50%{box-shadow:0 0 14px var(--gold-glow)}}
+.side.otc .crest img{filter:drop-shadow(0 0 18px rgba(247,201,72,.55)) drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+.mid .kick{font-family:var(--f-head);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3)}.mid .kick b{color:var(--gold)}
+.hprize{display:flex;gap:8px;margin-top:4px}
+.hprize>div{display:grid;gap:2px;justify-items:center;padding:8px 14px;border-radius:8px;border:1px solid rgba(247,201,72,.4);background:rgba(247,201,72,.07)}
+.hprize b{font-family:var(--f-pixel);font-size:15px;font-weight:400;color:var(--gold)}
+.hprize span{font-family:var(--f-head);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
 .mid .sub{font-family:var(--f-head);font-size:15px;color:var(--ink-2);letter-spacing:.5px}
 .vs{font-family:var(--f-display);font-style:italic;font-size:30px;color:#DCE4F5;text-shadow:0 3px 0 #1B2C66}
 .status{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-family:var(--f-head);font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--line);background:#0A1020;color:var(--ink)}
@@ -281,6 +297,8 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .mid{grid-column:1 / -1;order:-1}
   .side .crest{width:104px;height:104px}
   .mid h1.lg1 img{width:220px}
+  .side .hst{gap:6px}.side .hst>div{min-width:0;padding:6px 8px}.side .hst b{font-size:13px}.side .hst span{font-size:9px;letter-spacing:1px}
+  .side .lastp{font-size:12px}.hprize>div{padding:7px 10px}.hprize b{font-size:13px}
   .rules{grid-template-columns:minmax(0,1fr)}
   .rule:nth-child(odd){border-right:0}
 }
@@ -476,15 +494,26 @@ function draftRoom(){
 }
 
 function hero(){
-  const side=(t,tot,tag)=>`<div class="side${winner?(winner===t.owner?' win':' lose'):''}"><div class="crest">${crest(t.owner)}</div>
-    <a class="nm" href="team.html#${esc(t.owner)}">${esc(teamName(t.owner)||t.team)}</a><div class="tag">${tag}</div>
-    ${showScore?`<div class="sc num">${f2(tot)}</div>`:''}</div>`;
+  const n=picks().length, clockT=n<K.PICKS&&P==='draft'?K.onClock(n):null;
+  const covN=t=>{ const got=new Set(t.lineup.filter(s=>K.isStarter(s)&&K.filled(s)).map(s=>K.ownerOf(s.from,owners)).filter(Boolean)); return PB.cover.filter(id=>got.has(id)).length; };
+  const side=(t,tot,tag)=>{ const mine=picks().filter(x=>x.team===t.owner), last=mine[mine.length-1], dn=t.lineup.filter(K.filled).length, cv=covN(t);
+    return `<div class="side${winner?(winner===t.owner?' win':' lose'):''}${clockT===t.owner?' otc':''}"><div class="crest">${crest(t.owner)}</div>
+    <a class="nm" href="team.html#${esc(t.owner)}">${esc(teamName(t.owner)||t.team)}</a><div class="tag">${clockT===t.owner?'<span class="clk">On the clock</span>':tag}</div>
+    ${showScore?`<div class="sc num">${f2(tot)}</div>`:''}
+    <div class="hst"><div><b class="num">${dn}<small>/12</small></b><span>Drafted</span></div><div><b class="num${cv===PB.cover.length?' ok':''}">${cv}<small>/${PB.cover.length}</small></b><span>Teams covered</span></div></div>
+    ${last&&!showScore?`<div class="lastp">Latest pick <b>${esc(last.name)}</b></div>`:''}</div>`; };
+  const ms=Date.parse(PB.kickoff)-Date.now(), hrs=Math.floor(ms/36e5), mins=Math.floor(ms/6e4)%60;
+  const away=ms>0?(hrs>=24?`${Math.floor(hrs/24)}d ${hrs%24}h`:`${hrs}h ${mins}m`):'';
   return `<section class="hero" aria-label="The Pro Bowl">
     ${side(A,ta,'Picks first')}
     <div class="mid"><div class="kicker">Week ${PB.week} · ${PB.season} · The first ever</div>${HAND.proBowlLogo?`<h1 class="lg1"><img src="${esc(HAND.proBowlLogo)}" alt="The Pro Bowl"></h1>`:'<h1>The Pro Bowl</h1>'}
       <div class="sub">The two semifinal losers skip the 3rd place game and draft all-star lineups from the rest of the league.</div>
-      <span class="status ${P}"><i></i>${esc(P==='draft'&&picks().length&&!draftDone()?`Drafting · pick ${picks().length+1} of 24`:K.statusText(P))}</span>
-      <div class="vs" aria-hidden="true">VS</div></div>
+      <span class="status ${P}"><i></i>${esc(P==='draft'&&n&&!draftDone()?`Drafting · pick ${n+1} of 24`:K.statusText(P))}</span>
+      ${away?`<div class="kick">Kickoff ${esc(K.kickText)} Central · <b>${away}</b> away</div>`:''}
+      <div class="hprize" aria-label="What's on the line">
+        <div><b class="num">1.07</b><span>Winner</span></div>
+        <div><b class="num">1.08</b><span>Loser</span></div>
+        <div><b>FAAB</b><span>MVP's team</span></div></div></div>
     ${side(B,tb,'Picks second')}</section>`;
 }
 
