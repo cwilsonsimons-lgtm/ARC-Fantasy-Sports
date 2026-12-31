@@ -333,6 +333,11 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
   .top nav a{font-size:15px;padding:12px 14px;border-radius:6px}
 }
 @media (min-width:641px) and (max-width:1000px){nav a{padding:8px 5px;font-size:11px;letter-spacing:.3px}nav{gap:0}}
+/* player names open the player card; the Pro Bowl logo by the card's name is left off here (everyone on this page is a Pro Bowler) */
+.pn[data-pid],.sp[data-pid]{cursor:pointer}
+.pn[data-pid]:hover,.sp[data-pid]:hover{color:var(--gold);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.pcard .pc-pb,.pcard .bdg.pb{display:none!important}
+.pcard .bdgs:not(:has(.bdg:not(.pb))){display:none}
 </style>
 </head>
 <body>
@@ -356,8 +361,11 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <main class="wrap" id="app"><p style="padding:80px 0;text-align:center;color:var(--ink-2)">Loading…</p></main>
 
 <script src="data.js"></script>
+<script src="cards.js"></script>
 <script src="art.js"></script>
 <script src="art-auto.js"></script>
+<script src="sched.js"></script>
+<script src="card.js"></script>
 <script src="probowl.js"></script>
 <script src="probowl-ranks.js"></script>
 <script>
@@ -396,6 +404,8 @@ const spts=n=>`${Number(n).toFixed(1)} season pts`;
 // The player's picture: the site's cartoon portrait, else his Sleeper headshot, else the
 // position badge (it shows through if neither picture loads). Ringed in his position's color.
 const PICS=(window.RECORDS_ART_AUTO||{}).players||{};
+// Tap a player's name to open his player card (card.js), like the regular lineups.
+const tapP=(id,name)=>id&&D.cards&&D.cards[String(id)]?` data-pid="${esc(String(id))}" tabindex="0" role="button" aria-label="${esc(name||'')} player card"`:'';
 const pidOf=s=>{ if(s.id) return String(s.id); const q=byName[String(s.player||s.name||'').toLowerCase()]; return q?q.id:null; };
 const pic=(s,pos)=>{ const id=pidOf(s), P=String(pos||'').toUpperCase(); if(!id) return `<span class="pos ${esc(P)}">${esc(P||'?')}</span>`;
   const src=PICS[id]||`https://sleepercdn.com/content/nfl/players/thumb/${id}.jpg`;
@@ -450,7 +460,7 @@ const lastName=n=>{const w=String(n).split(' ').filter(x=>!/^(jr\.?|sr\.?|ii|iii
 function strip(){
   const L=picks();
   return `<ol class="strip">${[...Array(K.PICKS)].map((_,n)=>{const t=K.onClock(n), p=L[n], now=n===L.length&&!draftDone();
-    return `<li class="${p?'done':''}${now?' now':''}" title="Pick ${n+1}: ${esc(teamName(t))}${p?' · '+esc(p.name):''}"><span class="sn num">${n+1}</span><span class="sl">${chipLogo(t)}</span><span class="sp">${p?esc(lastName(p.name)):now?'On the clock':''}</span></li>`;}).join('')}</ol>`;
+    return `<li class="${p?'done':''}${now?' now':''}" title="Pick ${n+1}: ${esc(teamName(t))}${p?' · '+esc(p.name):''}"><span class="sn num">${n+1}</span><span class="sl">${chipLogo(t)}</span><span class="sp"${p?tapP(p.id,p.name):''}>${p?esc(lastName(p.name)):now?'On the clock':''}</span></li>`;}).join('')}</ol>`;
 }
 function poolRows(){
   const n=picks().length, t=K.onClock(n), takenBy=Object.fromEntries(picks().map(p=>[p.id,p.team]));
@@ -459,7 +469,7 @@ function poolRows(){
   if(!list.length) return '<li class="empty">No players match.</li>';
   return list.map(p=>{const tk=takenBy[p.id], opts=tk?[]:slotOptions(lu,p), any=opts.some(o=>o.ok);
     let h=`<li class="pr${tk?' tk':''}${ui.choose===p.id?' open':''}"><span class="pos ${p.pos}">${p.pos}</span>
-      <div class="who"><div class="pn">${esc(p.name)}</div><div class="meta"><span>${p.pos} · ${esc(p.nfl)}</span><span>·</span><span class="fr${need.has(p.from)&&!tk?' nd':''}">from ${chipLogo(p.from)}${esc(teamName(p.from))}</span><span>·</span><span>${esc(K.kickLabel(p.nfl))}</span><span class="ssm">${RK[p.id]?`<b class="rk">${RK[p.id]}</b> · `:''}${spts(p.season)}</span></div></div>
+      <div class="who"><div class="pn"${tapP(p.id,p.name)}>${esc(p.name)}</div><div class="meta"><span>${p.pos} · ${esc(p.nfl)}</span><span>·</span><span class="fr${need.has(p.from)&&!tk?' nd':''}">from ${chipLogo(p.from)}${esc(teamName(p.from))}</span><span>·</span><span>${esc(K.kickLabel(p.nfl))}</span><span class="ssm">${RK[p.id]?`<b class="rk">${RK[p.id]}</b> · `:''}${spts(p.season)}</span></div></div>
       <span class="ssn num">${RK[p.id]?`<b class="rk">${RK[p.id]}</b>`:''}${p.season.toFixed(1)}<small>Season pts</small></span>
       ${tk?`<span class="tkn">${chipLogo(tk)}Taken</span>`:`<button class="dbtn" data-act="choose" data-id="${p.id}"${can&&any?'':' disabled'}>${ui.choose===p.id?'Cancel':'Draft'}</button>`}</li>`;
     if(ui.choose===p.id&&can) h+=`<li class="chooser"><span>Put <b>${esc(p.name)}</b> at</span>${opts.map(o=>`<button class="sbtn" data-act="pick" data-id="${p.id}" data-key="${o.key}"${o.ok?'':` disabled title="${esc(o.why)}"`}>${o.label}</button>`).join('')}${opts.some(o=>!o.ok)?`<small>${esc(opts.find(o=>!o.ok).why)}</small>`:''}</li>`;
@@ -507,7 +517,7 @@ function availRows(){
   if(!list.length) return '<li class="empty">No players match.</li>';
   return list.slice(0,ui.alim).map((p,i)=>{ const nb=PBO.filter(o=>need[o].has(p.from));
     return `<li class="av"><span class="avn num">${i+1}</span>${pic(p,p.pos)}
-      <div class="who"><div class="pn">${esc(p.name)}</div><div class="meta"><span>${RK[p.id]?`<b class="rk">${esc(RK[p.id])}</b>`:esc(p.pos)} · ${esc(p.nfl)}</span><span>·</span><span>${esc(K.kickLabel(p.nfl))}</span><span class="s2">·</span><span class="fr">${chipLogo(p.from)}${esc(teamName(p.from))}</span></div>
+      <div class="who"><div class="pn"${tapP(p.id,p.name)}>${esc(p.name)}</div><div class="meta"><span>${RK[p.id]?`<b class="rk">${esc(RK[p.id])}</b>`:esc(p.pos)} · ${esc(p.nfl)}</span><span>·</span><span>${esc(K.kickLabel(p.nfl))}</span><span class="s2">·</span><span class="fr">${chipLogo(p.from)}${esc(teamName(p.from))}</span></div>
       ${nb.length?`<div class="nb">Covers a team ${nb.length===2?'both teams need':`${esc(teamName(nb[0]))} needs`}</div>`:''}</div>
       <span class="ssn num">${p.season.toFixed(1)}<small>Season pts</small></span></li>`; }).join('')
     +(list.length>ui.alim?`<li class="more"><button class="btn sm" data-act="amore">Show more (${list.length-ui.alim} left)</button></li>`:'');
@@ -573,7 +583,7 @@ function row(s,t){
     <div class="who"><div class="pn open">Open</div><div class="meta">${esc(ELIGT[s.slot]||'')}</div></div>${act||'<span class="pts dim">–</span>'}</li>`;
   const from=fo?`<span class="fr">${chipLogo(fo)}${esc(teamName(fo))}</span>`:(s.from?`<span class="fr">${esc(s.from)}</span>`:'');
   return `<li class="row${s.slot==='RES'?' res':''}${top?' top':''}${mover?' moving':''}"><span class="slot">${esc(s.slot)}</span>${pic(s,pos)}
-    <div class="who"><div class="pn">${esc(s.player)}</div><div class="meta"><span>${rankOf(s)?`<b class="rk">${esc(rankOf(s))}</b>`:esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</span>${seasonOf(s)!=null?`<span>·</span><span class="sz">${spts(seasonOf(s))}</span>`:''}${from?'<span class="s2">·</span>'+from:''}</div></div>
+    <div class="who"><div class="pn"${tapP(pidOf(s),s.player)}>${esc(s.player)}</div><div class="meta"><span>${rankOf(s)?`<b class="rk">${esc(rankOf(s))}</b>`:esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</span>${seasonOf(s)!=null?`<span>·</span><span class="sz">${spts(seasonOf(s))}</span>`:''}${from?'<span class="s2">·</span>'+from:''}</div></div>
     <span class="ptsw">${act}<span class="pts${pts==null?' dim':''}">${pts==null?'–':f2(pts)}</span></span></li>`;
 }
 function covered(t){
@@ -600,7 +610,7 @@ function mvpCard(){
     const t=M.top, fo=t.fromOwner, f=M.faab;
     const skip=fo&&PB.teams.some(x=>x.owner===fo);
     body=`<div class="mvp">${pic(t,t.pos)}
-      <div><div class="pn">${esc(t.player)}</div><div class="meta">${esc(String(t.pos).toUpperCase())}${t.nfl?` · ${esc(String(t.nfl).toUpperCase())}`:''} · plays for ${esc(owner(t.pbOwner).team)}${fo?` · from ${esc(owner(fo).team)}`:''}</div></div>
+      <div><div class="pn"${tapP(pidOf(t),t.player)}>${esc(t.player)}</div><div class="meta">${esc(String(t.pos).toUpperCase())}${t.nfl?` · ${esc(String(t.nfl).toUpperCase())}`:''} · plays for ${esc(owner(t.pbOwner).team)}${fo?` · from ${esc(owner(fo).team)}`:''}</div></div>
       <div class="big num">${f2(t.pts)}</div></div>
       ${f?`<div class="faab"><span class="lg">${crest(f.fromOwner)}</span><div><div class="k">${P==='final'?'Extra FAAB goes to':'Extra FAAB would go to'}</div><div class="t">${esc(owner(f.fromOwner).team)}<small>${esc(owner(f.fromOwner).name)}</small></div></div></div>`
         :`<div class="faab"><div><div class="k">Extra FAAB</div><div class="t">No eligible scorer yet</div></div></div>`}
@@ -678,6 +688,7 @@ render();
   document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});
 })();
 </script>
+<script src="nfl-logos.js"></script>
 <script src="rafters.js" defer></script>
 <script src="rumble-ticker.js" defer></script>
 <script src="snow.js" defer></script>
