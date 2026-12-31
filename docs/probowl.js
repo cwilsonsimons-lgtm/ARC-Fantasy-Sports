@@ -39,6 +39,7 @@ window.PRO_BOWL = {
     { n: 20, team: '618275434819313664', id: '3294', name: 'Dak Prescott', pos: 'QB', nfl: 'DAL', from: '1046897735623884800', slot: 'SF' },
   ],
   points: {},                        // Week 17 points by Sleeper player id, e.g. { '4984': 24.5 } (filled in from the scores)
+  stats: {},                         // Week 17 stat lines by Sleeper player id, e.g. { '4984': '22/31, 268 YD, 2 TD' } (same run)
   teams: [
     { owner: '618275434819313664', team: '4th and Downers', lineup: [   // picks first
       { slot: 'QB',   player: '', pos: '', nfl: '', from: '', pts: null },
@@ -146,5 +147,18 @@ window.PRO_BOWL_KIT = (function () {
   }
   // Picks listed in PRO_BOWL.picks fill the lineups (every page that reads this file).
   if (pickN()) PB.teams.forEach(t => { t.lineup = lineupFromPicks(PB.picks.filter(x => x.team === t.owner)); });
-  return { PB, SLOT_KEYS, base, ELIG, PICKS, onClock, kickOf, kickLabel, locked, lineupFromPicks, gameLabel, ownerOf, isStarter, filled, total, started, phase, statusText, mvp, kickText };
+  // A player's game in one short line, Sleeper style: passing for QBs, then rushing, then receiving
+  // (a running back leads with rushing). st is Sleeper's stats object for that week.
+  const statLine = (st, pos) => {
+    if (!st) return '';
+    const n = k => Math.round(+st[k] || 0), td = k => (n(k) ? `, ${n(k)} TD` : '');
+    const pass = n('pass_att') ? `${n('pass_cmp')}/${n('pass_att')}, ${n('pass_yd')} YD${td('pass_td')}${n('pass_int') ? `, ${n('pass_int')} INT` : ''}` : '';
+    const rush = n('rush_att') ? `${n('rush_att')} CAR, ${n('rush_yd')} YD${td('rush_td')}` : '';
+    const rec = n('rec_tgt') || n('rec') ? `${n('rec')}/${n('rec_tgt') || n('rec')} REC, ${n('rec_yd')} YD${td('rec_td')}` : '';
+    const P = String(pos || '').toUpperCase();
+    const parts = (P === 'QB' ? [pass, rush, rec] : P === 'RB' ? [rush, rec, pass] : [rec, rush, pass]).filter(Boolean);
+    if (n('fum_lost')) parts.push(`${n('fum_lost')} FUM`);
+    return parts.join(' · ');
+  };
+  return { PB, SLOT_KEYS, statLine, base, ELIG, PICKS, onClock, kickOf, kickLabel, locked, lineupFromPicks, gameLabel, ownerOf, isStarter, filled, total, started, phase, statusText, mvp, kickText };
 })();

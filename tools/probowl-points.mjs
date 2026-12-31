@@ -23,13 +23,17 @@ const res = await fetch(url);
 if (!res.ok) { console.error(`Sleeper ${res.status} for ${url}`); process.exit(1); }
 const all = {};
 for (const r of await res.json()) Object.assign(all, r.players_points || {});
+// Stat lines for the head-to-head lineups (Sleeper's weekly stats; no stats is not an error).
+const sres = await fetch(`https://api.sleeper.app/v1/stats/nfl/regular/${PB.season}/${PB.week}`).catch(() => null);
+const allStats = sres && sres.ok ? await sres.json() : {};
 
 const now = new Date();
-const points = {}, missing = [], waiting = [];
+const points = {}, stats = {}, missing = [], waiting = [];
 for (const p of picks) {
   if (!K.locked(p.nfl, now)) { waiting.push(p.name); continue; }
   if (all[p.id] == null) { missing.push(p.name); continue; }
   points[p.id] = Math.round(all[p.id] * 100) / 100;
+  const line = K.statLine(allStats[p.id], p.pos); if (line) stats[p.id] = line;
 }
 const lastKick = Math.max(...picks.map(p => +(K.kickOf(p.nfl) || 0)));
 const isFinal = !waiting.length && lastKick && now - lastKick > 4 * 3600e3;
@@ -37,6 +41,8 @@ const isFinal = !waiting.length && lastKick && now - lastKick > 4 * 3600e3;
 const body = Object.entries(points).map(([id, v]) => `'${id}': ${v}`).join(', ');
 let out = src.replace(/^(\s*points:\s*)\{[^\n]*?\}(,)/m, `$1{ ${body} }$2`);
 if (out === src && body) { console.error('Could not find the points line in docs/probowl.js'); process.exit(1); }
+const sbody = Object.entries(stats).map(([id, v]) => `'${id}': '${String(v).replace(/[\\']/g, '')}'`).join(', ');   // lines are digits, letters, / , ·
+out = out.replace(/^(\s*stats:\s*)\{[^\n]*?\}(,)/m, `$1{ ${sbody} }$2`);
 if (isFinal) out = out.replace(/^(\s*status:\s*)'[^']*'/m, "$1'final'");
 
 const tot = o => picks.filter(p => p.team === o).reduce((a, p) => a + (points[p.id] || 0), 0);

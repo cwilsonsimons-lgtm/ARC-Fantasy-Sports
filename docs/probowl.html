@@ -132,13 +132,19 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .h2h .hs b{font-family:var(--f-pixel);font-size:20px;color:var(--gold)}.h2h .hs.w b{text-shadow:0 0 12px var(--gold-glow)}
 .h2h .hvs{font-family:var(--f-display);font-style:italic;font-size:26px;color:var(--gold);padding:0 4px}
 .hrows{list-style:none;margin:0;padding:4px 0}
-.hrows li{display:grid;grid-template-columns:minmax(0,1fr) 62px 48px 62px minmax(0,1fr);align-items:center;gap:6px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.05)}
+.hrows li{display:grid;grid-template-columns:minmax(0,1fr) 78px 48px 78px minmax(0,1fr);align-items:center;gap:6px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.05)}
 .hrows li:last-child{border-bottom:0}
 .hrows .slot{justify-self:center;width:46px}
 .hc{display:flex;align-items:center;gap:10px;min-width:0}.hc.r{flex-direction:row-reverse;text-align:right}
 .hc .hw{min-width:0}.hc .pn{font-family:var(--f-head);font-weight:700;font-size:15px;letter-spacing:.3px;line-height:1.15;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hc .pn .sh2{display:none}.hc .pn.open{color:var(--ink-3)}
 .hc .meta{font-size:12px;color:var(--ink-3);white-space:nowrap}.hc .when{font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+.hc{flex-wrap:wrap}.hc .hw{flex:1 1 0}.hc .when.st{white-space:normal;color:var(--ink);line-height:1.25}.hc .when.sto{display:none;flex:0 0 100%}.hc .when .sg{white-space:nowrap}
+.hpic{position:relative;flex:none;display:block;width:50px;height:50px;border-radius:50%;overflow:hidden;border:2.5px solid rgba(255,255,255,.25);background:#0d1424}
+.hpic.QB{border-color:#FF6A5E}.hpic.RB{border-color:#8CE04A}.hpic.WR{border-color:#5BA8FF}.hpic.TE{border-color:#FFB547}
+.hlg{position:absolute;inset:0;display:grid;place-items:center}.hlg img{width:100%;height:100%;object-fit:cover;opacity:.6}
+.hlg .m{font:700 13px var(--f-head);color:var(--ink-3)}
+.hhs{position:absolute;left:50%;bottom:0;height:88%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 0 3px rgba(0,0,0,.6))}
 .hc.lead .pn{color:var(--gold)}.hc.moving{outline:1px dashed var(--gold);outline-offset:3px;border-radius:6px}
 .hp{font-family:var(--f-pixel);font-size:14px;color:#fff;text-align:right}.hp.dim{color:var(--ink-3)}
 .hrows li .slot~.hp{text-align:left}
@@ -146,11 +152,14 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
   .h2h .hh{padding:12px 10px;gap:6px}.h2h .hs{grid-template-columns:32px minmax(0,1fr);row-gap:2px}.h2h .hs.r{grid-template-columns:minmax(0,1fr) 32px}
   .h2h .hs .lg{width:32px;height:32px}.h2h .hs b{grid-column:1/-1;font-size:17px}.h2h .hs.r b{order:3}
   .h2h .ht h3{font-size:15px}.h2h .ht span{font-size:9px;letter-spacing:.8px}.h2h .hvs{font-size:18px}
-  .hrows li{grid-template-columns:minmax(0,1fr) 58px 36px 58px minmax(0,1fr);gap:3px;padding:8px 8px}
+  .h2h{margin-inline:-10px;border-radius:12px}
+  .hrows li{grid-template-columns:minmax(0,1fr) 40px 34px 40px minmax(0,1fr);gap:3px;padding:9px 7px}
   .hrows .slot{width:36px;font-size:10px}
-  .hc>.av,.hc>.pos,.hc>img,.hc>.pic{display:none}
+  .hc{gap:7px;align-items:flex-start}.hpic{width:36px;height:36px;border-width:2px}
   .hc .pn{font-size:13px}.hc .pn .fl{display:none}.hc .pn .sh2{display:inline}
-  .hc .meta{font-size:10.5px}.hc .when{font-size:10px}.hp{font-size:10px;letter-spacing:-.5px}
+  .hc .meta{font-size:10.5px}.hc .when{font-size:10px}.hc .when.st{font-size:10px;letter-spacing:-.1px}.hc .when.sti{display:none}.hc .when.sto{display:block;margin-top:4px}.hc .when.st .sd{display:none}.hc .when.st .sg{display:block}
+  .hp{font-family:var(--f-head);font-weight:700;font-size:13.5px;letter-spacing:0}.hrows .slot{width:34px}
+  .hc .rk{font-size:9.5px;padding:0 3px}
 }
 .lineups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .lu .card-h{gap:12px;justify-content:flex-start}
@@ -667,9 +676,15 @@ function h2hCell(s,t,side){
   else if(mineT&&(isOwner||!K.locked(s.nfl))) act=`<button class="mvbtn${mover?' on':''}" data-act="move" data-team="${t.owner}" data-key="${s.key}" title="Move or swap">${mover?'Cancel':'⇄'}</button>`;
   const nm=String(s.player||''), w=nm.split(' '), short=w.length>1?`${w[0][0]}. ${w.slice(1).join(' ')}`:nm;
   const top=topKey===`${t.owner}|${s.player}`;
-  const when=pts!=null?'':K.locked(s.nfl)?'Playing':K.kickLabel(s.nfl);
-  return pair(`<div class="hc ${side}${top?' lead':''}${mover?' moving':''}">${pic(s,pos)}<div class="hw"><div class="pn"${tapP(pidOf(s),s.player)}><span class="fl">${esc(nm)}</span><span class="sh2">${esc(short)}</span></div>
-    <div class="meta">${rankOf(s)?`<b class="rk">${esc(rankOf(s))}</b>`:esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</div>${when?`<div class="when">${esc(when)}</div>`:''}</div></div>`,
+  // Before his game: the kickoff time. Once it starts: his stat line (owner, 2026-12-31).
+  const line=(PB.stats||{})[pidOf(s)], when=K.locked(s.nfl)?(line||'Game on'):K.kickLabel(s.nfl);
+  // Photo (owner, 2026-12-31): his original team's logo behind him, Sleeper's clear-background
+  // headshot in front (the cartoon portraits have their own backdrop), ringed in the position color.
+  const fo=K.ownerOf(s.from,owners), id=pidOf(s);
+  const stl=c=>`<div class="when st ${c}">${when.split(' · ').map(g=>`<span class="sg">${esc(g)}</span>`).join('<span class="sd"> · </span>')}</div>`;   // inside the name block on desktop, full width on phones
+  const face=`<span class="hpic ${esc(pos)}"${fo?` title="${esc(teamName(fo))}"`:''}>${fo?`<span class="hlg">${chipLogo(fo)}</span>`:''}${id?`<img class="hhs" src="https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
+  return pair(`<div class="hc ${side}${top?' lead':''}${mover?' moving':''}">${face}<div class="hw"><div class="pn"${tapP(pidOf(s),s.player)}><span class="fl">${esc(nm)}</span><span class="sh2">${esc(short)}</span></div>
+    <div class="meta">${rankOf(s)?`<b class="rk">${esc(rankOf(s))}</b>`:esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</div>${K.locked(s.nfl)?stl('sti'):`<div class="when">${esc(when)}</div>`}</div>${K.locked(s.nfl)?stl('sto'):''}</div>`,
     `<span class="hp${pts==null?' dim':''}">${act}${act?'':pts==null?'–':f2(pts)}</span>`);
 }
 function h2h(){
@@ -756,6 +771,24 @@ app.addEventListener('click',e=>{
 });
 if(!live&&(PB.picks||[]).length) S={season:PB.season,seats:{},picks:PB.picks};
 render();
+// Live during the games (owner, 2026-12-31): every minute, Week 17 points and stat lines straight
+// from Sleeper for players whose game has started. The scheduled runs save them in probowl.js.
+(function(){
+  const API='https://api.sleeper.app/v1'; let pulling=false;
+  const json=u=>fetch(API+u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  async function pull(){
+    if(pulling||document.hidden||K.phase()!=='live') return; pulling=true;
+    const [ms,st]=await Promise.all([json(`/league/${D.league.id}/matchups/${PB.week}`),json(`/stats/nfl/regular/${PB.season}/${PB.week}`)]);
+    const all={}; (ms||[]).forEach(m=>Object.assign(all,m.players_points||{}));
+    let changed=false; PB.points=PB.points||{}; PB.stats=PB.stats||{};
+    for(const p of PB.picks||[]){ if(!K.locked(p.nfl)) continue;
+      if(all[p.id]!=null){ const v=Math.round(all[p.id]*100)/100; if(PB.points[p.id]!==v){PB.points[p.id]=v;changed=true;} }
+      const line=K.statLine(st&&st[p.id],p.pos); if(line&&PB.stats[p.id]!==line){PB.stats[p.id]=line;changed=true;} }
+    pulling=false;
+    if(changed&&!ui.move&&!(document.activeElement&&document.activeElement.matches('input,textarea,select'))) render();
+  }
+  setTimeout(pull,1500); setInterval(pull,60000); document.addEventListener('visibilitychange',pull);
+})();
 // Live picks from the site's database, when this view can reach it (the claude.ai app).
 (async()=>{
   if(!window.claude||typeof window.claude.use!=='function') return;
