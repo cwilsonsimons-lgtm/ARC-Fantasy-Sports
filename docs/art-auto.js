@@ -186,6 +186,7 @@ window.RECORDS_ART_AUTO = {
     "11564": "art/players/11564.webp",
     "11565": "art/players/11565.webp",
     "11566": "art/players/11566.webp",
+    "11575": "art/players/11575.webp",
     "11576": "art/players/11576.webp",
     "11579": "art/players/11579.webp",
     "11581": "art/players/11581.webp",
@@ -323,8 +324,7 @@ window.RECORDS_ART_AUTO = {
     "13420": "art/players/13420.webp",
     "13421": "art/players/13421.webp",
     "13424": "art/players/13424.webp",
-    "13670": "art/players/13670.webp",
-    "11575": "art/players/11575.webp"
+    "13670": "art/players/13670.webp"
   },
   "cutouts": {
     "1373": "art/cutouts/1373.webp",
@@ -360,6 +360,17 @@ window.RECORDS_ART_AUTO = {
     "12522": "art/cutouts/12522.webp"
   },
   "headlines": [
+    {
+      "key": "2026-w17-burrow-first-crack",
+      "season": 2026,
+      "week": 17,
+      "when": "Thursday night",
+      "title": "Burrow Gets First Crack",
+      "blurb": "Saquon My Balls start the title game Thursday night with Joe Burrow and Tee Higgins against the Ravens. Twin Bowers doesn't play a down until Sunday.",
+      "image": "art/headlines/2026-w17-burrow-first-crack.webp",
+      "cutout": true,
+      "alt": "Joe Burrow winds up to throw as Tee Higgins sprints ahead, both grinning in Bengals uniforms."
+    },
     {
       "key": "2026-w16-final-set",
       "season": 2026,
