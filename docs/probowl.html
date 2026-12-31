@@ -338,6 +338,25 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 .pn[data-pid]:hover,.sp[data-pid]:hover{color:var(--gold);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .pcard .pc-pb,.pcard .bdg.pb{display:none!important}
 .pcard .bdgs:not(:has(.bdg:not(.pb))){display:none}
+.mvpb{grid-column:1 / -1;margin-top:6px;border-top:1px solid rgba(247,201,72,.35);padding-top:16px;max-width:760px;width:100%;justify-self:center}
+.mvh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mvh b{white-space:nowrap;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:22px;letter-spacing:.5px;color:var(--gold)}
+.mvh span{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2);text-align:right}
+.mvpb ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mvpb li{display:grid;grid-template-columns:22px 44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 12px;border-radius:10px;background:rgba(5,7,13,.55);border:1px solid #1F2A40}
+.mvpb li.lead{border-color:var(--gold);box-shadow:0 0 14px var(--gold-glow);background:linear-gradient(90deg,rgba(247,201,72,.12),rgba(5,7,13,.55))}
+.mvpb .rkn{font-family:var(--f-pixel);font-size:11px;color:var(--ink-3);text-align:right}
+.mvpb li.lead .rkn{color:var(--gold)}
+.mvpb .pn{font-family:var(--f-head);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.3px;line-height:1.1}
+.mvpb .meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:3px;font-size:12.5px;color:var(--ink-2)}
+.mvpb .ptm{display:inline-flex;align-items:center;gap:4px;color:var(--ink)}
+.mvpb .ptm img,.mvpb .ptm .m{width:16px;height:16px;object-fit:contain;border-radius:50%}
+.mvpb .ft{font-family:var(--f-head);font-weight:700;font-size:10px;letter-spacing:1px;padding:1px 6px;border-radius:4px;background:rgba(140,224,74,.15);border:1px solid rgba(140,224,74,.6);color:var(--green)}
+.mvpb .mp{font-family:var(--f-pixel);font-size:13px;text-align:right;color:var(--ink)}
+.mvpb li.lead .mp{color:var(--gold)}
+.mvpb .mp small{display:block;margin-top:4px;font-family:var(--f-head);font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-3)}
+.mvf{margin-top:8px;font-size:13px;color:var(--ink-2);text-align:center}.mvf b{color:var(--ink)}
+@media (max-width:520px){.mvpb li{grid-template-columns:18px 40px minmax(0,1fr) auto;gap:8px;padding:7px 9px}.mvh b{font-size:19px}.mvh span{font-size:10px;letter-spacing:1px}.mvpb .pn{font-size:14.5px}.mvpb .meta{font-size:11.5px}.mvpb .mp{font-size:11px}}
 </style>
 </head>
 <body>
@@ -531,6 +550,20 @@ function avail(){
     <select id="at" aria-label="League team">${teams.map(o=>`<option value="${o}"${ui.ateam===o?' selected':''}>${o==='ALL'?'All teams':esc(teamName(o))}</option>`).join('')}</select></div>
     <ol class="avl" id="al">${availRows()}</ol></section>`;
 }
+// MVP leaderboard in the hero: the top 5 of the 20 starters by Week 17 points (season points until kickoff).
+function mvpBoard(){
+  const pbT=PB.teams.map(t=>t.owner);
+  const all=PB.teams.flatMap(t=>t.lineup.filter(x=>K.isStarter(x)&&K.filled(x)).map(x=>({...x,pbOwner:t.owner,fromOwner:K.ownerOf(x.from,owners),wk:x.pts!=null&&x.pts!==''?+x.pts:null})));
+  if(!all.length) return '';
+  const live=all.some(x=>x.wk!=null), val=x=>live?(x.wk||0):(seasonOf(x)||0);
+  const list=[...all].filter(x=>!live||x.wk!=null).sort((a,b)=>val(b)-val(a)), top=list.slice(0,5);
+  const faab=live?list.find(x=>x.wk!=null&&x.fromOwner&&!pbT.includes(x.fromOwner)):null;
+  return `<div class="mvpb"><div class="mvh"><b>MVP leaderboard</b><span>${live?(P==='final'?'Final':'As it stands'):'Season pts until kickoff'}</span></div>
+    <ol>${top.map((x,i)=>`<li class="${live&&i===0?'lead':''}"><span class="rkn num">${i+1}</span>${pic(x,x.pos)}
+      <div class="who"><div class="pn"${tapP(pidOf(x),x.player)}>${esc(x.player)}</div><div class="meta"><span class="ptm">${chipLogo(x.pbOwner)}${esc(teamName(x.pbOwner))}</span>${x.fromOwner?`<span>· from ${esc(teamName(x.fromOwner))}</span>`:''}${faab&&faab===x?'<span class="ft">FAAB</span>':''}</div></div>
+      <span class="mp num">${live?(x.wk==null?'–':f2(x.wk)):(seasonOf(x)||0).toFixed(1)}<small>${live?'Week '+PB.week:'Season'}</small></span></li>`).join('')}</ol>
+    ${faab&&!top.includes(faab)?`<div class="mvf">Extra FAAB as it stands: <b>${esc(faab.player)}</b> (${f2(faab.wk)}), from ${esc(teamName(faab.fromOwner))}</div>`:''}</div>`;
+}
 function hero(){
   const n=picks().length, clockT=n<K.PICKS&&P==='draft'?K.onClock(n):null;
   const covN=t=>{ const got=new Set(t.lineup.filter(s=>K.isStarter(s)&&K.filled(s)).map(s=>K.ownerOf(s.from,owners)).filter(Boolean)); return PB.cover.filter(id=>got.has(id)).length; };
@@ -538,8 +571,8 @@ function hero(){
     return `<div class="side${winner?(winner===t.owner?' win':' lose'):''}${clockT===t.owner?' otc':''}"><div class="crest">${crest(t.owner)}</div>
     <a class="nm" href="team.html#${esc(t.owner)}">${esc(teamName(t.owner)||t.team)}</a><div class="tag">${clockT===t.owner?'<span class="clk">On the clock</span>':tag}</div>
     ${showScore?`<div class="sc num">${f2(tot)}</div>`:''}
-    <div class="hst"><div><b class="num">${dn}<small>/${K.SLOT_KEYS.length}</small></b><span>Drafted</span></div><div><b class="num${cv===PB.cover.length?' ok':''}">${cv}<small>/${PB.cover.length}</small></b><span>Teams covered</span></div></div>
-    ${last&&!showScore?`<div class="lastp">Latest pick <b>${esc(last.name)}</b></div>`:''}</div>`; };
+    ${draftDone()?'':`<div class="hst"><div><b class="num">${dn}<small>/${K.SLOT_KEYS.length}</small></b><span>Drafted</span></div><div><b class="num${cv===PB.cover.length?' ok':''}">${cv}<small>/${PB.cover.length}</small></b><span>Teams covered</span></div></div>`}
+    ${last&&!showScore&&!draftDone()?`<div class="lastp">Latest pick <b>${esc(last.name)}</b></div>`:''}</div>`; };
   const ms=Date.parse(PB.kickoff)-Date.now(), hrs=Math.floor(ms/36e5), mins=Math.floor(ms/6e4)%60;
   const away=ms>0?(hrs>=24?`${Math.floor(hrs/24)}d ${hrs%24}h`:`${hrs}h ${mins}m`):'';
   return `<section class="hero" aria-label="The Pro Bowl">
@@ -552,7 +585,7 @@ function hero(){
         <div><b class="num">1.07</b><span>Winner</span></div>
         <div><b class="num">1.08</b><span>Loser</span></div>
         <div><b>FAAB</b><span>MVP's team</span></div></div></div>
-    ${side(B,tb,'Picks second')}</section>`;
+    ${side(B,tb,'Picks second')}${mvpBoard()}</section>`;
 }
 
 function rules(){
