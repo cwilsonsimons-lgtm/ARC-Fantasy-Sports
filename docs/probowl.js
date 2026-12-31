@@ -19,6 +19,8 @@ window.PRO_BOWL = {
   // When picks are listed, the lineups below are built from them.
   picks: [
     { n: 1, team: '618275434819313664', id: '9221', name: 'Jahmyr Gibbs', pos: 'RB', nfl: 'DET', from: '1046897735623884800', slot: 'RB1' },
+    { n: 2, team: '1046897735623884800', id: '7564', name: "Ja'Marr Chase", pos: 'WR', nfl: 'CIN', from: '883771051753209856', slot: 'WR1' },
+    { n: 3, team: '1046897735623884800', id: '8151', name: 'Kenneth Walker III', pos: 'RB', nfl: 'KC', from: '618149133118693376', slot: 'RB1' },
   ],
   points: {},                        // Week 17 points by Sleeper player id, e.g. { '4984': 24.5 } (filled in from the scores)
   teams: [
