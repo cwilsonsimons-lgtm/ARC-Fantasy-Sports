@@ -23,6 +23,8 @@ window.PRO_BOWL = {
     { n: 3, team: '1046897735623884800', id: '8151', name: 'Kenneth Walker III', pos: 'RB', nfl: 'KC', from: '618149133118693376', slot: 'RB1' },
     { n: 4, team: '618275434819313664', id: '4034', name: 'Christian McCaffrey', pos: 'RB', nfl: 'SF', from: '618275434819313664', slot: 'RB2' },
     { n: 5, team: '618275434819313664', id: '8138', name: 'James Cook III', pos: 'RB', nfl: 'BUF', from: '1035241247805460480', slot: 'FLEX1' },
+    { n: 6, team: '1046897735623884800', id: '11560', name: 'Caleb Williams', pos: 'QB', nfl: 'CHI', from: '618149133118693376', slot: 'QB' },
+    { n: 7, team: '1046897735623884800', id: '8130', name: 'Trey McBride', pos: 'TE', nfl: 'ARI', from: '1046897735623884800', slot: 'TE' },
   ],
   points: {},                        // Week 17 points by Sleeper player id, e.g. { '4984': 24.5 } (filled in from the scores)
   teams: [
