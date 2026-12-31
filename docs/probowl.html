@@ -115,11 +115,17 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .lu .card-h .tot{text-align:right}
 .lu .card-h .tot b{display:block;font-family:var(--f-pixel);font-size:16px;color:var(--gold)}
 .rows{list-style:none;margin:0;padding:6px 0}
-.row{display:grid;grid-template-columns:50px 38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid rgba(31,42,64,.6)}
+.row{display:grid;grid-template-columns:50px 44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid rgba(31,42,64,.6)}
 .row:last-child{border-bottom:0}
 .slot{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;text-align:center;padding:4px 0;border-radius:4px;background:var(--row);border:1px solid var(--line);color:var(--ink-2)}
 .pos{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-pixel);font-size:9px;color:#0A0F1C;border:2px solid rgba(255,255,255,.25)}
 .pos.QB{background:#FF6A5E}.pos.RB{background:#8CE04A}.pos.WR{background:#5BA8FF}.pos.TE{background:#FFB547}
+.pos.ph{position:relative;overflow:hidden;width:44px;height:44px;border-width:3px;background:#162036}
+.pos.ph.QB{border-color:#FF6A5E}.pos.ph.RB{border-color:#8CE04A}.pos.ph.WR{border-color:#5BA8FF}.pos.ph.TE{border-color:#FFB547}
+.pos.ph{color:var(--ink-3)}
+.pos.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;background:#162036}
+.mvp .pos.ph{width:72px;height:72px}
+@media (max-width:520px){.pos.ph{width:40px;height:40px}.mvp .pos.ph{width:58px;height:58px}}
 .pos.open{background:transparent;border:2px dashed #34446A;color:var(--ink-3)}
 .who{min-width:0}
 .who .pn{font-family:var(--f-head);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.3px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -280,7 +286,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 }
 @media (max-width:520px){
   .logo{font-size:20px}
-  .row{grid-template-columns:44px 34px minmax(0,1fr) auto;gap:8px;padding:8px 10px}
+  .row{grid-template-columns:44px 40px minmax(0,1fr) auto;gap:8px;padding:8px 10px}
   .pos{width:34px;height:34px;font-size:8px}
   .who .pn{font-size:15px}
   .mvp{grid-template-columns:52px minmax(0,1fr)}
@@ -327,6 +333,7 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 
 <script src="data.js"></script>
 <script src="art.js"></script>
+<script src="art-auto.js"></script>
 <script src="probowl.js"></script>
 <script src="probowl-ranks.js"></script>
 <script>
@@ -362,6 +369,13 @@ const seasonOf=s=>{ if(s.season!=null) return +s.season; const q=(s.id&&byId[Str
 const RK=(window.PRO_BOWL_RANKS||{}).rank||{};
 const rankOf=s=>{ const q=(s.id&&byId[String(s.id)])||byName[String(s.player||s.name||'').toLowerCase()]; return q?RK[q.id]||null:null; };
 const spts=n=>`${Number(n).toFixed(1)} season pts`;
+// The player's picture: the site's cartoon portrait, else his Sleeper headshot, else the
+// position badge (it shows through if neither picture loads). Ringed in his position's color.
+const PICS=(window.RECORDS_ART_AUTO||{}).players||{};
+const pidOf=s=>{ if(s.id) return String(s.id); const q=byName[String(s.player||s.name||'').toLowerCase()]; return q?q.id:null; };
+const pic=(s,pos)=>{ const id=pidOf(s), P=String(pos||'').toUpperCase(); if(!id) return `<span class="pos ${esc(P)}">${esc(P||'?')}</span>`;
+  const src=PICS[id]||`https://sleepercdn.com/content/nfl/players/thumb/${id}.jpg`;
+  return `<span class="pos ph ${esc(P)}">${esc(P)}<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()"></span>`; };
 let S=null, ref=null, me=null, isOwner=false, canW=null, live=false, msg='', busy=false;
 const ui={q:'',pos:'ALL',team:'ALL',choose:null,move:null,taken:false};
 const blank=()=>({season:PB.season,seats:{[A.owner]:null,[B.owner]:null},picks:[]});
@@ -502,7 +516,7 @@ function row(s,t){
   if(!has) return `<li class="row${s.slot==='RES'?' res':''}"><span class="slot">${esc(s.slot)}</span><span class="pos open">${esc(s.slot==='RES'?'·':s.slot==='FLEX'||s.slot==='SF'?'+':s.slot)}</span>
     <div class="who"><div class="pn open">Open</div><div class="meta">${esc(ELIGT[s.slot]||'')}</div></div>${act||'<span class="pts dim">–</span>'}</li>`;
   const from=fo?`<span class="fr">from ${chipLogo(fo)}${esc(teamName(fo))}</span>`:(s.from?`<span class="fr">from ${esc(s.from)}</span>`:'');
-  return `<li class="row${s.slot==='RES'?' res':''}${top?' top':''}${mover?' moving':''}"><span class="slot">${esc(s.slot)}</span><span class="pos ${esc(pos)}">${esc(pos||'?')}</span>
+  return `<li class="row${s.slot==='RES'?' res':''}${top?' top':''}${mover?' moving':''}"><span class="slot">${esc(s.slot)}</span>${pic(s,pos)}
     <div class="who"><div class="pn">${esc(s.player)}</div><div class="meta"><span>${esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</span>${from?'<span>·</span>'+from:''}${seasonOf(s)!=null?`<span>·</span><span class="sz">${rankOf(s)?`<b class="rk">${rankOf(s)}</b> `:''}${spts(seasonOf(s))}</span>`:''}</div></div>
     <span class="ptsw">${act}<span class="pts${pts==null?' dim':''}">${pts==null?'–':f2(pts)}</span></span></li>`;
 }
@@ -529,7 +543,7 @@ function mvpCard(){
   else{
     const t=M.top, fo=t.fromOwner, f=M.faab;
     const skip=fo&&PB.teams.some(x=>x.owner===fo);
-    body=`<div class="mvp"><span class="pos ${esc(String(t.pos).toUpperCase())}">${esc(String(t.pos).toUpperCase())}</span>
+    body=`<div class="mvp">${pic(t,t.pos)}
       <div><div class="pn">${esc(t.player)}</div><div class="meta">${esc(String(t.pos).toUpperCase())}${t.nfl?` · ${esc(String(t.nfl).toUpperCase())}`:''} · plays for ${esc(owner(t.pbOwner).team)}${fo?` · from ${esc(owner(fo).team)}`:''}</div></div>
       <div class="big num">${f2(t.pts)}</div></div>
       ${f?`<div class="faab"><span class="lg">${crest(f.fromOwner)}</span><div><div class="k">${P==='final'?'Extra FAAB goes to':'Extra FAAB would go to'}</div><div class="t">${esc(owner(f.fromOwner).team)}<small>${esc(owner(f.fromOwner).name)}</small></div></div></div>`
