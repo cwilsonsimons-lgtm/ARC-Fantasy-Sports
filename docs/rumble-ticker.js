@@ -10,6 +10,9 @@
 // wrestler, its pick is official: the box turns gold with the pick, and the draft
 // order on the right of the bar fills in. Tapping any of it goes to the Rumble board.
 //
+// Before and after the match (from the champion being crowned until a week after the Rumble)
+// the crawl sits under the site header instead, listing every lottery number (see startPre).
+//
 // It follows the lottery live from the site's database (lottery/live), so it only
 // shows for viewers of the claude.ai preview. The site owner also sees their own
 // practice runs (lottery/practice-<year>, touched in the last 3 hours).
@@ -109,6 +112,10 @@ body.has-ticker{padding-bottom:104px}
   #rb-ticker .tk-o{gap:4px;padding:0 6px}#rb-ticker .tk-ol,#rb-ticker .tk-os.empty{display:none}#rb-ticker .tk-os img{width:20px;height:20px}
   #rb-tk .tk-close{width:34px;height:38px;font-size:24px}#rb-ticker{padding-right:34px}
   body.has-ticker{padding-bottom:96px}}
+#rb-tk.tk-top{position:relative;left:auto;right:auto;bottom:auto;z-index:auto;pointer-events:auto}
+#rb-tk.tk-top .tk-row{display:none}
+#rb-tk.tk-top #rb-ticker{border-top:1px solid #E0322B;box-shadow:none}
+@media (max-width:560px){#rb-tk.tk-top #rb-ticker{height:36px}#rb-tk.tk-top .tk-close{height:36px}}
 @media (prefers-reduced-motion:reduce){#rb-ticker .tk-t{animation:none}#rb-ticker .tk-w{overflow-x:auto}#rb-ticker .tk-c+.tk-c{display:none}#rb-tk *{animation:none!important}}`;
 
 // ---------- state ----------
@@ -199,7 +206,43 @@ function update(src, label, st, name, logo, keep){
   cur = { src, label, st, name, logo, keep: keep || FRESH_MS };
   render();
 }
-function clear(){ cur = null; prev = null; queue.length = 0; reveal = null; elimPop = null; render(); }
+function clear(){ cur = null; prev = null; queue.length = 0; reveal = null; elimPop = null; if (pre) return showPre(); render(); }
+
+// ---------- before the match ----------
+// Owner's request (2026-12-31): once this season's champion is crowned, the crawl runs under
+// the site header (the league name and the banners) on every page, listing every lottery
+// number and the team that holds it, from the saved copy (lottery-live.js). It stays until a
+// week after the Rumble; once that copy has the wrestlers and eliminations, it shows those and
+// the draft order too. While the match is on, the live ticker takes over at the bottom.
+let pre = null;
+function teamsOf(){
+  const D = window.RECORDS, L = D.lottery, HAND = window.RECORDS_ART || {}, owner = id => (D.owners || {})[id] || {};
+  const logoOf = id => (HAND.logos || {})[owner(id).name] || owner(id).logo || null;
+  const T = Object.fromEntries(L.entries.map(t => [t.owner, t]));
+  const via = t => t && t.holder && t.holder !== t.owner;
+  return { name: k => { const t = T[k]; return !t ? '' : via(t) ? `${t.holderTeam} (via ${t.team})` : t.team; },
+    logo: k => { const t = T[k]; return t ? logoOf(via(t) ? t.holder : t.owner) : null; } };
+}
+function showPre(){ if (!pre) return; const tm = teamsOf(); update('pre', pre.label, pre.st, tm.name, tm.logo, 0); }
+function startPre(){
+  const D = window.RECORDS, L = D && D.lottery;
+  if (!L || !L.entries || !L.entries.length || !D.champions || !D.league) return;
+  const ch = D.champions.find(c => c.season === D.league.season); if (!ch || !ch.done) return;
+  const go = () => {
+    const R = window.RUMBLE, LV = window.LOTTERY_LIVE; if (!R || !R.event || !LV) return;
+    if (String(LV.season) !== String(L.season) || !Object.keys(LV.nums || {}).length) return;
+    const at = Date.parse(R.event.at), until = at + 7 * 864e5; if (!(now() < until)) return;
+    const day = new Date(at).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' });
+    pre = { st: { season: LV.season, nums: LV.nums, entrants: LV.entrants || {}, elims: LV.elims || [], odds: LV.odds },
+      label: now() < at ? `${L.season} Lottery · ${day}` : `${L.season} Lottery` };
+    if (until - now() < 2 ** 31 - 1) setTimeout(() => { pre = null; if (cur && cur.src === 'pre') clear(); }, until - now());
+    if (!cur) showPre();
+  };
+  const need = [!window.RUMBLE && 'rumble.js', !window.LOTTERY_LIVE && 'lottery-live.js'].filter(Boolean);
+  if (!need.length) return go();
+  let left = need.length;
+  for (const f of need) { const sc = document.createElement('script'); sc.src = f; sc.async = true; sc.onload = () => { if (--left === 0) go(); }; document.head.appendChild(sc); }
+}
 
 // ---------- wrestler photos ----------
 // The same pictures as the Rumble board: a past year's run shows each wrestler as they
@@ -233,14 +276,19 @@ function headOf(st, w){
 // ---------- drawing ----------
 function addCss(){ if (document.getElementById('rb-ticker-css')) return; const s = document.createElement('style'); s.id = 'rb-ticker-css'; s.textContent = css; document.head.appendChild(s); }
 function root(){
-  let el = document.getElementById('rb-tk'); if (el) return el;
+  // Before and after the match it sits under the header; during it, along the bottom.
+  const top = cur && cur.src === 'pre' ? document.querySelector('header.top') : null;
+  let el = document.getElementById('rb-tk');
+  if (el && el.dataset.top === (top ? '1' : '')) return el;
+  if (el) { el.remove(); document.body.classList.remove('has-ticker'); }
   addCss(); loadPhotos();
-  el = document.createElement('div'); el.id = 'rb-tk';
+  el = document.createElement('div'); el.id = 'rb-tk'; el.dataset.top = top ? '1' : '';
   el.innerHTML = `<div class="tk-row"><a class="tk-box tk-next" href="${HREF}" hidden></a><a class="tk-box tk-x" href="${HREF}" hidden></a></div>
     <a id="rb-ticker" href="${HREF}" aria-label="Royal Rumble ticker. Go to the Rumble board on the Lottery page"><span class="tk-l"></span><div class="tk-w" role="marquee"><div class="tk-t"></div></div><span class="tk-o" hidden></span></a>
     <button type="button" class="tk-close" aria-label="Hide the Rumble ticker" title="Hide the ticker">×</button>`;
   el.querySelector('.tk-close').addEventListener('click', e => { e.preventDefault(); setClosed(true); render(); });
-  document.body.appendChild(el); document.body.classList.add('has-ticker');
+  if (top) { el.classList.add('tk-top'); top.appendChild(el); }
+  else { document.body.appendChild(el); document.body.classList.add('has-ticker'); }
   return el;
 }
 function hide(){ const el = document.getElementById('rb-tk'); if (el) el.remove(); pill(false); document.body.classList.remove('has-ticker'); clearInterval(timer); timer = null; }
@@ -264,7 +312,7 @@ function pill(on){
 
 function render(){
   // On while the match is on, while something is animating, and for a minute after the end.
-  if (!cur || !(underway(cur.st) || animating() || (endAt && now() - endAt < AFTER_MS) || (finished(cur.st) && recent(cur.st, cur.keep)))) { hide(); return; }
+  if (!cur || !((cur.src === 'pre' && pre) || underway(cur.st) || animating() || (endAt && now() - endAt < AFTER_MS) || (finished(cur.st) && recent(cur.st, cur.keep)))) { hide(); return; }
   const { st, name, logo } = cur, t = now();
   // Move the reveal along: countdown, then the name for a moment, then the next one.
   if (reveal && t - reveal.t0 >= COUNT * 1000 + (queue.length ? QUICK_MS : HOLD_MS)) reveal = null;
@@ -323,6 +371,7 @@ function render(){
     last = n != null && lastOne(st, n);
     if (n != null) { key = `nx${n}${last ? 'l' : ''}`; html = `<span class="tk-tag">Next in${last ? '<small>Last entrant</small>' : ''}</span><b class="tk-n">#${n}</b>${lg(n)}${logo(nums[n]) ? `<span class="tk-tm">${esc(name(nums[n]))}</span>` : ''}`; }
   }
+  if (cur.src === 'pre') { html = ''; key = ''; }
   if (nx.dataset.key !== key) { nx.dataset.key = key; nx.innerHTML = html; }
   nx.classList.toggle('fav', !!fav);
   nx.classList.toggle('last', last);
@@ -367,11 +416,7 @@ async function follow(){
   const db = await window.claude.use('db'); if (!db) return;
   const HAND = window.RECORDS_ART || {}, owner = id => (D.owners || {})[id] || {};
   const logoOf = id => (HAND.logos || {})[owner(id).name] || owner(id).logo || null;
-  const T = Object.fromEntries(L.entries.map(t => [t.owner, t]));
-  const via = t => t && t.holder && t.holder !== t.owner;
-  const live = {
-    name: k => { const t = T[k]; return !t ? '' : via(t) ? `${t.holderTeam} (via ${t.team})` : t.team; },
-    logo: k => { const t = T[k]; return t ? logoOf(via(t) ? t.holder : t.owner) : null; } };
+  const live = teamsOf();
   const docs = {};
   // The real lottery first; otherwise the owner's most recent practice run.
   // A run that just ended stays on screen (its winner and final order) instead of the
@@ -396,5 +441,6 @@ async function follow(){
   } catch (e) { /* not signed in */ }
 }
 window.RumbleTicker = { underway };
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', follow); else follow();
+const boot = () => { startPre(); follow(); };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

@@ -206,6 +206,50 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .gotw{width:100%;max-width:200px;height:auto;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55))}
 .bigvs{font-family:var(--f-display);font-style:italic;font-size:56px;line-height:.9;background:linear-gradient(180deg,#FFF3B0,var(--gold) 40%,#E3341F);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #4A0B07)}
 .center .who{font-family:var(--f-head);font-weight:700;font-size:16px;text-transform:uppercase;line-height:1.3}
+.lxbox{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;justify-items:center;padding:24px 22px;border:2px solid var(--gold);border-radius:18px;text-align:center;
+  background:radial-gradient(700px 300px at 50% 10%,rgba(247,201,72,.16),transparent 70%),radial-gradient(600px 400px at 0% 100%,rgba(220,40,60,.18),transparent 70%),radial-gradient(600px 400px at 100% 100%,rgba(40,90,220,.2),transparent 70%),linear-gradient(180deg,#141B34,#080B14);box-shadow:0 0 28px var(--gold-glow)}
+.lxhd{display:grid;gap:6px;justify-items:center}
+.lxhd .k{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+.lxhd h3{margin:0;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:clamp(30px,6vw,54px);line-height:.95;letter-spacing:.5px;color:#fff;text-shadow:0 3px 0 #8E1408,0 0 24px rgba(247,201,72,.35)}
+.lxhd .lw{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-2)}
+.lxhd .lw.live{color:#FF6B5A}
+.ckick.lxck{margin-top:6px}.ckick.lxck b{font-size:clamp(18px,4vw,26px);padding:10px 14px 9px}.ckick.lxck span{font-size:11px;letter-spacing:2px;color:var(--ink-3)}
+.lxbody{justify-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"odds favs" "decl decl";gap:12px;max-width:1000px;margin:0 auto;width:100%;text-align:left}
+.lxodds{grid-area:odds}.lxfav{grid-area:favs}.lxdec{grid-area:decl}
+.lxf.lxo li{grid-template-columns:38px minmax(0,1fr) auto}
+.lxlg{width:38px;height:38px;display:grid;place-items:center}.lxlg img,.lxlg .mono{width:38px;height:38px;object-fit:contain;border-radius:6px;font-size:11px}
+.lxf.lxo .who{display:grid;white-space:normal;line-height:1.1;overflow:visible}.lxf.lxo .who small{font:500 11.5px var(--f-body);text-transform:none;letter-spacing:0;color:var(--ink-3);margin-top:2px}
+.lxf.lxo .pw{grid-column:2/-1;font-size:12px;color:var(--ink-3);margin-top:-2px}.lxo .pw b{font-family:var(--f-pixel);font-size:11px;color:var(--gold-2);margin-right:2px}
+.lxo li:first-child .lxlg{filter:drop-shadow(0 0 6px var(--gold-glow))}
+.lxp{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(5,7,13,.65);display:grid;gap:10px;align-content:start}
+.lxp h4{margin:0;font-family:var(--f-display);font-style:italic;text-transform:uppercase;font-size:20px;letter-spacing:.5px;color:#fff}
+.lxp h4 small{font-family:var(--f-pixel);font-style:normal;font-size:12px;color:var(--gold);margin-left:6px}
+.lxf,.lxd{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lxf li{display:grid;grid-template-columns:18px 38px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;align-items:center}
+.lxf .rk{font-family:var(--f-pixel);font-size:12px;color:var(--ink-3);text-align:center}
+.lxw{width:38px;height:38px;border-radius:50%;overflow:hidden;background-color:#0B1020;background-repeat:no-repeat;border:2px solid rgba(247,201,72,.55);display:grid;place-items:center}
+.lxw img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}.lxw.mono{font:700 12px var(--f-head);color:var(--ink-2)}
+.lxp .who{font:700 15px var(--f-head);text-transform:uppercase;letter-spacing:.5px;color:#fff;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lxf .od{display:grid;justify-items:end;line-height:1.1}.lxf .od b{font-family:var(--f-pixel);font-size:13px;color:var(--gold)}.lxf .od small{font-size:11px;color:var(--ink-3)}
+.lxf .bar{grid-column:3/-1;height:4px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:-2px}.lxf .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-2),var(--gold))}
+.lxf li:first-child .lxw{border-color:var(--gold);box-shadow:0 0 10px var(--gold-glow)}
+.lxd li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center}
+.lxp .none,.lxp .src{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.4}
+@media (min-width:561px){.lxfav .tw{display:none}}  /* desktop says just "Favorites" (owner, 2026-12-31) */
+/* Phones: the teams (logo and odds) on the left half, the favorites on the right (owner, 2026-12-31). */
+@media (max-width:560px){
+  .lxbody{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"odds favs" "decl decl";gap:8px}
+  .lxf.lxo li{grid-template-columns:30px minmax(0,1fr)}.lxlg{width:30px;height:30px;grid-row:span 2}.lxlg img,.lxlg .mono{width:30px;height:30px}
+  .lxf.lxo .who small{font-size:10px}.lxf.lxo .pw{display:none}.lxodds .pwn{display:none}
+  .lxp{padding:10px;gap:8px}.lxp h4{font-size:15px}
+  .lxf{gap:9px}.lxf li{grid-template-columns:30px minmax(0,1fr);column-gap:8px;row-gap:0}
+  .lxf .rk,.lxf .bar{display:none}.lxf .lxw{width:30px;height:30px;grid-row:span 2}
+  .lxf .who{font-size:12.5px;letter-spacing:.3px;white-space:normal;line-height:1.1}
+  .lxf .od{grid-column:2;display:flex;gap:6px;align-items:baseline;justify-items:start}.lxf .od b{font-size:11px}.lxf .od small{font-size:10.5px}
+  .lxp .src{font-size:10.5px}
+}
+.lxbox .btn.go{margin-top:2px}
+@media (max-width:560px){.lxbox{padding:18px 12px;gap:14px}}
 .ckick{margin:2px 0 4px;display:grid;gap:4px;justify-items:center}
 .ckick span{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
 .ckick b{font-family:var(--f-pixel);font-size:15px;color:var(--gold);text-shadow:0 0 10px var(--gold-glow);padding:7px 10px 6px;border:1px solid rgba(247,201,72,.55);border-radius:6px;background:rgba(5,7,13,.6);min-width:9ch;text-align:center}
@@ -395,6 +439,8 @@ footer{margin:56px 0 0;padding-block:24px 40px;border-top:1px solid var(--line);
 <script src="sched.js"></script>
 <script src="card.js"></script>
 <script src="probowl.js"></script>
+<script src="rumble.js"></script>
+<script src="lottery-live.js"></script>
 <script>
 (function(){
 const D=window.RECORDS, app=document.getElementById('app');
@@ -549,6 +595,51 @@ function upNext(){
     <div class="midvs" aria-hidden="true">VS</div>${stage(g.right,'right')}</section>`;
 }
 
+// ---------- after the championship: the Royal Rumble lottery takes the top spot (owner, 2026-12-31) ----------
+// A countdown to the Rumble and each lottery team's odds. Every team's numbers run in the Rumble
+// ticker along the bottom of the screen (rumble-ticker.js); the Lottery page has the full board.
+// Shows once this season's champion is crowned, until the Rumble is over.
+function lotteryNext(){
+  const L=D.lottery, R=window.RUMBLE, LV=window.LOTTERY_LIVE&&String(window.LOTTERY_LIVE.season)===String(D.lottery&&D.lottery.season)?window.LOTTERY_LIVE:{};
+  if(!L||!L.entries||!L.entries.length||!R||!R.event) return '';
+  const ch=(D.champions||[]).find(c=>c.season===D.league.season); if(!ch||!ch.done) return '';
+  const at=new Date(R.event.at); if(Date.now()>+at+(R.event.hours||5)*36e5) return '';
+  const via=t=>t.holder&&t.holder!==t.owner, who=t=>via(t)?t.holder:t.owner, whoT=t=>via(t)?t.holderTeam:t.team;
+  const when=at.toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  // Past Rumble winners who entered at each of a team's numbers (30-man Rumbles).
+  const nums=LV.nums||{}, wonAt={}; for(const [y,n] of R.wins||[]) wonAt[n]=(wonAt[n]||0)+1;
+  const pastWins=k=>Object.keys(nums).filter(n=>nums[n]===k).reduce((a,n)=>a+(wonAt[n]||0),0);
+  // One box for the four lottery teams, like the favorites (owner, 2026-12-31).
+  const rows=[...L.entries].sort((a,b)=>b.odds-a.odds).map(t=>{const pw=pastWins(t.owner);
+    return `<li><span class="lxlg">${crest(who(t),whoT(t))}</span><span class="who">${esc(whoT(t))}${via(t)?`<small>via ${esc(t.team)}</small>`:''}</span>
+      <span class="od"><b class="num">${t.odds}%</b><small>${t.balls} numbers</small></span>${Object.keys(nums).length?`<span class="pw"><b class="num">${pw}</b> past ${pw===1?'winner':'winners'} at their numbers</span>`:''}</li>`;}).join('');
+  const oddsBox=`<div class="lxp lxodds"><h4>Lottery odds</h4><ol class="lxf lxo">${rows}</ol><p class="src">Chance at the 1st pick<span class="pwn"> · past Rumble winners who entered at each team's numbers</span></p></div>`;
+  return `<div class="sh"><h2>The Lottery</h2><a class="btn" href="lottery.html">Lottery page</a></div>
+  <section class="lxbox" aria-label="The ${esc(L.season)} Royal Rumble lottery, ${esc(when)} Central">
+    <div class="lxhd"><div class="k">${esc(L.season)} rookie draft order</div><h3>Royal Rumble Lottery</h3><div class="lw">${esc(when)} Central</div>
+      ${Date.now()<+at?`<div class="ckick lxck" data-kick="${at.toISOString()}"><b class="num" data-kleft>&nbsp;</b><span>until the bell</span></div>`:'<div class="lw live">The Rumble is on</div>'}</div>
+    <div class="lxbody">${oddsBox}${lotteryMore(R,LV)}</div>
+    <a class="btn go" href="lottery.html">Go to the lottery ▸</a></section>`;
+}
+// Under the odds: the betting favorites (the owner's saved odds, else the built-in ones) and
+// who has officially declared, both from the Lottery page's saved copy.
+function lotteryMore(R,LV){
+  const nm=x=>String(x||'').toLowerCase().replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
+  const SH=R.renderSheet, SL=Object.values(R.renders||{}), RI=Object.fromEntries(Object.keys(R.renders||{}).map((n,i)=>[nm(n),i]));
+  // Every wrestler from the photo sprite, drawn portraits left out (owner, 2026-12-31).
+  const head=name=>{
+    const i=RI[nm(name)], h=SH&&i!=null&&SH.heads&&SH.heads[SL[i]]; if(!h) return `<span class="lxw mono">${esc(initials(name))}</span>`;
+    const [cw,ch]=SH.cell||[330,270], W=SH.cols*cw, H=SH.rows*ch, x=(i%SH.cols)*cw+h[0], y=Math.floor(i/SH.cols)*ch+h[1];
+    return `<span class="lxw" style="background-image:url('${esc(SH.src)}');background-size:${(W/h[2]*100).toFixed(2)}% ${(H/h[2]*100).toFixed(2)}%;background-position:${(x/(W-h[2])*100).toFixed(3)}% ${(y/(H-h[2])*100).toFixed(3)}%"></span>`; };
+  const odds=LV.odds&&LV.odds.list&&LV.odds.list.length?LV.odds:null, F=(odds?odds.list:R.favorites||[]).slice().sort((a,b)=>a[1]-b[1]).slice(0,5);
+  const amer=d=>d>=2?'+'+Math.round((d-1)*100):'−'+Math.round(100/(d-1)), top=F.length?1/F[0][1]:1;
+  const favs=F.length?`<div class="lxp lxfav"><h4>Favorites<span class="tw"> to win</span></h4><ol class="lxf">${F.map(([n,d],i)=>`<li><span class="rk num">${i+1}</span>${head(n)}<span class="who">${esc(n)}</span><span class="od"><b class="num">${amer(d)}</b><small>${Math.round(100/d)}%</small></span><span class="bar"><i style="width:${(1/d/top*100).toFixed(1)}%"></i></span></li>`).join('')}</ol>
+    <p class="src">${esc(odds?`Odds updated ${odds.date}`:R.favAsOf)}</p></div>`:'';
+  const dec=(LV.declared||[]).filter(Boolean);
+  const decl=`<div class="lxp lxdec"><h4>Declared for the Rumble${dec.length?` <small>${dec.length}</small>`:''}</h4>${dec.length?`<ul class="lxd">${dec.map(n=>`<li>${head(n)}<span class="who">${esc(n)}</span></li>`).join('')}</ul>`:'<p class="none">Nobody has officially declared yet. Names show up here as they do.</p>'}</div>`;
+  return favs+decl;
+}
+
 // ---------- championship countdown, inside the Up next card until the title game kicks off ----------
 // It counts to the earliest NFL kickoff among both finalists' starters (owner, 2026-12-31).
 function kickBox(g){
@@ -630,7 +721,7 @@ function power(){
 
 function render(hlKey){
   const h=ART.headlines.find(x=>x.key===hlKey)||ART.headlines[0];
-  app.innerHTML=upNext()+lead(h)+proBowl()+results()+postGame()+power()+thisSeason()+
+  app.innerHTML=upNext()+lotteryNext()+lead(h)+proBowl()+results()+postGame()+power()+thisSeason()+
     `<footer><span><b>City Boys Dynasty</b> · fantasy football since ${D.league.since}</span><span>Scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
 }
 // Week picker: blur and redraw after the picker closes (rebuilding it mid-change breaks the iOS picker).
