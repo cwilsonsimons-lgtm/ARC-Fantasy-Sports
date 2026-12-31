@@ -456,7 +456,8 @@ function doSeat(o,clear){ save(cur=>{ if(clear){ if(!isOwner) return 'Only the c
   if(cur.seats[o]) return 'That seat is taken.'; if(Object.values(cur.seats).includes(me)) return 'You already hold a seat.'; cur.seats[o]=me; return cur; },clear?'Seat cleared':`You're locked in as ${teamName(o)}`); }
 function doUndo(){ save(cur=>{ if(!isOwner) return 'Only the commissioner can undo.'; const p=cur.picks.pop(); return p?cur:'No picks to undo.'; },'Last pick undone'); }
 
-const lastName=n=>{const w=String(n).split(' ').filter(x=>!/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(x));return w[w.length-1]||n;};
+// Last name, keeping two-word ones whole (St. Brown, Van Ginkel, De'Von ...).
+const lastName=n=>{const w=String(n).split(' ').filter(x=>!/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(x)); if(w.length>2&&/^(st\.?|van|von|de|del|della|da|la|le|mc|o')$/i.test(w[w.length-2])) return w.slice(-2).join(' '); return w[w.length-1]||n;};
 function strip(){
   const L=picks();
   return `<ol class="strip">${[...Array(K.PICKS)].map((_,n)=>{const t=K.onClock(n), p=L[n], now=n===L.length&&!draftDone();
