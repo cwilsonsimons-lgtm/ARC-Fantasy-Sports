@@ -553,6 +553,7 @@ function avail(){
 }
 // MVP leaderboard in the hero: the top 5 starters by Week 17 points (season points until kickoff).
 // Players from the two Pro Bowl teams' own rosters are left off: they can't win the FAAB (owner, 2026-12-31).
+// Each row shows the player's own league team (its logo and name), not the Pro Bowl side (owner, 2026-12-31).
 function mvpBoard(){
   const pbT=PB.teams.map(t=>t.owner);
   const all=PB.teams.flatMap(t=>t.lineup.filter(x=>K.isStarter(x)&&K.filled(x)).map(x=>({...x,pbOwner:t.owner,fromOwner:K.ownerOf(x.from,owners),wk:x.pts!=null&&x.pts!==''?+x.pts:null})));
@@ -562,7 +563,7 @@ function mvpBoard(){
   const faab=live?list.find(x=>x.wk!=null&&x.fromOwner&&!pbT.includes(x.fromOwner)):null;
   return `<div class="mvpb"><div class="mvh"><b>MVP leaderboard</b><span>${live?(P==='final'?'Final':'As it stands'):'Season pts until kickoff'}</span></div>
     <ol>${top.map((x,i)=>`<li class="${live&&i===0?'lead':''}"><span class="rkn num">${i+1}</span>${pic(x,x.pos)}
-      <div class="who"><div class="pn"${tapP(pidOf(x),x.player)}>${esc(x.player)}</div><div class="meta"><span class="ptm">${chipLogo(x.pbOwner)}${esc(teamName(x.pbOwner))}</span>${x.fromOwner?`<span>· from ${esc(teamName(x.fromOwner))}</span>`:''}${faab&&faab===x?'<span class="ft">FAAB</span>':''}</div></div>
+      <div class="who"><div class="pn"${tapP(pidOf(x),x.player)}>${esc(x.player)}</div><div class="meta"><span class="ptm">${chipLogo(x.fromOwner)}${esc(teamName(x.fromOwner))}</span>${faab&&faab===x?'<span class="ft">FAAB</span>':''}</div></div>
       <span class="mp num">${live?(x.wk==null?'–':f2(x.wk)):(seasonOf(x)||0).toFixed(1)}<small>${live?'Week '+PB.week:'Season'}</small></span></li>`).join('')}</ol>
     ${faab&&!top.includes(faab)?`<div class="mvf">Extra FAAB as it stands: <b>${esc(faab.player)}</b> (${f2(faab.wk)}), from ${esc(teamName(faab.fromOwner))}</div>`:''}</div>`;
 }
