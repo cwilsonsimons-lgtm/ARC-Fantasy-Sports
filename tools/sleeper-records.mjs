@@ -1427,6 +1427,14 @@ for (const pid of cardIds) {
     { pid: '6770', season: 2024, team: 'Starvin Marvin' },   // Joe Burrow
     { pid: '9493', season: 2025, team: 'Brady Bunch' },      // Puka Nacua
   ];
+  // Pro Bowlers: everyone drafted in the Pro Bowl (docs/probowl.js, PRO_BOWL.picks).
+  const PRO_BOWLERS = {};
+  try {
+    const pbCtx = { window: {} }; vm.createContext(pbCtx);
+    vm.runInContext(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../docs/probowl.js'), 'utf8'), pbCtx);
+    const PBx = pbCtx.window.PRO_BOWL || {};
+    for (const p of PBx.picks || []) (PRO_BOWLERS[String(p.id)] ||= []).push({ season: PBx.season, n: p.n, team: (PBx.teams.find(t => t.owner === p.team) || {}).team || '' });
+  } catch (e) { console.warn('Pro Bowl picks not read:', e.message); }
   for (const [pid, card] of Object.entries(cards)) {
     const b = [];
     const logs = card.seasons.flatMap(S => S.log.map(r => ({ ...r, season: S.season })));
@@ -1499,6 +1507,11 @@ for (const pid of cardIds) {
     const mvps = TITLE_MVPS.filter(m => m.pid === pid);
     if (mvps.length) b.push({ k: 'mvp', icon: '🏆', name: 'Title MVP',
       text: mvps.map(m => `MVP of ${m.team}'s ${m.season} championship team`).join(' · ') });
+
+    // Pro Bowler: drafted in the league's Pro Bowl (owner, 2026-12-31).
+    const pbs = PRO_BOWLERS[pid] || [];
+    if (pbs.length) b.push({ k: 'probowl', icon: '⭐', name: 'Pro Bowler',
+      text: pbs.map(x => `Drafted in the ${x.season} Pro Bowl, the league's first ever: pick ${x.n} for ${x.team}`).join(' · ') });
 
     // Record Breaker: holds a league record.
     const recs = [];

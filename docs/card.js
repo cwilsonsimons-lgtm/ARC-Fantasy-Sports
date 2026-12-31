@@ -80,6 +80,8 @@ style.textContent=`/* ---------- player card ---------- */
 .bdgs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
 .bdg{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:4px 9px 4px 6px;border-radius:999px;border:1px solid rgba(247,201,72,.55);background:rgba(5,7,13,.72);color:var(--ink);cursor:pointer}
 .bdg i{font-style:normal;font-size:14px;line-height:1}
+.bdg.pb i img{display:block;width:20px;height:20px;object-fit:contain;margin:-3px 0}
+.pc-pb{display:inline-block;width:1.05em;height:1.05em;object-fit:contain;vertical-align:-.12em;margin-left:.22em;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
 .bdg:hover,.bdg[aria-expanded="true"]{border-color:var(--gold);box-shadow:0 0 10px var(--gold-glow);color:var(--gold)}
 .bdg.gold{background:linear-gradient(180deg,#5A4300,#2A1E00);border-color:var(--gold)}
 .bdg-note{margin:0 0 14px;font-size:13.5px;line-height:1.4;color:#E7ECF7;background:rgba(5,7,13,.72);border-left:3px solid var(--gold);padding:7px 10px;border-radius:0 6px 6px 0}
@@ -135,8 +137,8 @@ const tipFor={
 };
 const setTip=(el,[h,t])=>{el.dataset.tipH=h;el.dataset.tip=t;el.removeAttribute('title');};
 // The owner's order for badges on the card: the streak first,
-// then Title MVP, Record Breaker, Ring Bearer, Bench Mob, Waiver Wire Gem, Homie Hopper, Day One.
-const BADGE_ORDER=['hot','cold','mvp','record','ring','bench','gem','hopper','dayone'];
+// then Pro Bowler, Title MVP, Record Breaker, Ring Bearer, Bench Mob, Waiver Wire Gem, Homie Hopper, Day One.
+const BADGE_ORDER=['hot','cold','probowl','mvp','record','ring','bench','gem','hopper','dayone'];
 const bRank=k=>{const i=BADGE_ORDER.indexOf(k);return i<0?99:i;};
 const badgesOf=c=>[...(c&&c.badges||[])].sort((a,b)=>bRank(a.k)-bRank(b.k));
 
@@ -218,8 +220,8 @@ function openCard(pid,season){
   const html=`<div class="veil" id="veil"><article class="pcard" role="dialog" aria-modal="true" aria-labelledby="pc-name">
     <div class="pc-top" style="--tc:${TEAM_COLOR[nflThen]||'#243049'}">
       <div class="pc-pic" data-fb="${esc(initials(c.name))}"><img src="${esc(headshot(c))}" alt="" onerror="${imgFail}"></div>
-      <div class="pc-txt"><h2 class="pc-name" id="pc-name">${esc(c.name)}${streakOf(c)?`<span class="pc-streak" data-tip-h="${esc(tipFor[streakOf(c).k](streakOf(c))[0])}" data-tip="${esc(tipFor[streakOf(c).k](streakOf(c))[1])}"> ${streakOf(c).icon}</span>`:''}</h2>
-        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='mvp'||b.k==='record'||b.k==='dayone'||b.k==='hot'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
+      <div class="pc-txt"><h2 class="pc-name" id="pc-name">${esc(c.name)}${(c.badges||[]).some(b=>b.k==='probowl')&&HAND.proBowlLogo?`<img class="pc-pb" src="${esc(HAND.proBowlLogo)}" alt="Pro Bowler" data-tip-h="Pro Bowler" data-tip="${esc(c.badges.find(b=>b.k==='probowl').text)}">`:''}${streakOf(c)?`<span class="pc-streak" data-tip-h="${esc(tipFor[streakOf(c).k](streakOf(c))[0])}" data-tip="${esc(tipFor[streakOf(c).k](streakOf(c))[1])}"> ${streakOf(c).icon}</span>`:''}</h2>
+        ${(c.badges||[]).length?`<div class="bdgs" role="group" aria-label="Badges">${c.badges.map((b,i)=>`<button type="button" class="bdg${b.k==='probowl'?' pb':''}${b.k==='probowl'||b.k==='mvp'||b.k==='record'||b.k==='dayone'||b.k==='hot'?' gold':''}" data-bdg="${i}" aria-expanded="false" title="${esc(b.text)}"><i aria-hidden="true">${b.k==='probowl'&&HAND.proBowlLogo?`<img src="${esc(HAND.proBowlLogo)}" alt="">`:b.icon}</i>${esc(b.name)}</button>`).join('')}</div>`:''}
         <div class="pc-sub">${esc(c.pos)} · ${esc(nflThen||'FA')} · ${S.owners} owner${S.owners===1?'':'s'} ${S.season===L.season?'this season':'in '+S.season}</div></div>
       <button class="pc-close" id="pc-close" aria-label="Close player card">✕</button>
     </div>
