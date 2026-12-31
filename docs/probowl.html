@@ -141,7 +141,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .pos.ph{color:var(--ink-3)}
 .pos.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;background:#162036}
 .mvp .pos.ph{width:72px;height:72px}
-@media (max-width:520px){.row .meta .s2{display:none}.row .meta .fr{flex-basis:100%}.pos.ph{width:40px;height:40px}.mvp .pos.ph{width:58px;height:58px}}
+@media (max-width:520px){.av{grid-template-columns:20px 40px minmax(0,1fr) auto;gap:8px;padding:8px 10px}.av .meta .s2{display:none}.av .meta .fr{flex-basis:100%}.avail .filters{padding:10px}.row .meta .s2{display:none}.row .meta .fr{flex-basis:100%}.pos.ph{width:40px;height:40px}.mvp .pos.ph{width:58px;height:58px}}
 .pos.open{background:transparent;border:2px dashed #34446A;color:var(--ink-3)}
 .who{min-width:0}
 .who .pn{font-family:var(--f-head);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.3px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -241,6 +241,12 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .ssn .rk{display:block;width:max-content;margin:0 0 5px auto}
 .sp2{font-family:var(--f-pixel);font-size:9px;color:var(--ink-2)}
 .row .meta .sz{color:var(--ink-2)}
+.avail{padding:0}
+.avl{list-style:none;margin:0;padding:4px 0}
+.av{display:grid;grid-template-columns:26px 44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid rgba(31,42,64,.6)}
+.av .avn{font-family:var(--f-pixel);font-size:9px;color:var(--ink-3);text-align:right}
+.av .nb{margin-top:3px;font-size:12px;font-weight:700;color:var(--green)}
+.avl .more{padding:12px;text-align:center}
 .drmsg{margin:0;padding:10px 18px;font-family:var(--f-head);font-weight:600;letter-spacing:.5px;color:var(--gold);border-bottom:1px solid var(--line)}
 .drgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px}
 .poolbox{min-width:0;border-right:1px solid var(--line)}
@@ -395,7 +401,7 @@ const pic=(s,pos)=>{ const id=pidOf(s), P=String(pos||'').toUpperCase(); if(!id)
   const src=PICS[id]||`https://sleepercdn.com/content/nfl/players/thumb/${id}.jpg`;
   return `<span class="pos ph ${esc(P)}">${esc(P)}<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()"></span>`; };
 let S=null, ref=null, me=null, isOwner=false, canW=null, live=false, msg='', busy=false;
-const ui={q:'',pos:'ALL',team:'ALL',choose:null,move:null,taken:false};
+const ui={q:'',pos:'ALL',team:'ALL',choose:null,move:null,taken:false,aq:'',apos:'ALL',ateam:'ALL',alim:30};
 const blank=()=>({season:PB.season,seats:{[A.owner]:null,[B.owner]:null},picks:[]});
 const picks=()=>(S&&S.picks)||[];
 const myTeam=()=>S&&me?PBO.find(o=>(S.seats||{})[o]===me)||null:null;
@@ -493,6 +499,27 @@ function draftRoom(){
   </section>`;
 }
 
+// Available players: everyone in the pool not drafted yet, most season points first.
+function availRows(){
+  const taken=new Set(picks().map(p=>String(p.id))), q=ui.aq.trim().toLowerCase();
+  const need=Object.fromEntries(PBO.map(o=>[o,new Set(uncovered(luOf(picks(),o)))]));
+  const list=POOL.filter(p=>!taken.has(p.id)&&(ui.apos==='ALL'||p.pos===ui.apos)&&(ui.ateam==='ALL'||p.from===ui.ateam)&&(!q||p.name.toLowerCase().includes(q)));
+  if(!list.length) return '<li class="empty">No players match.</li>';
+  return list.slice(0,ui.alim).map((p,i)=>{ const nb=PBO.filter(o=>need[o].has(p.from));
+    return `<li class="av"><span class="avn num">${i+1}</span>${pic(p,p.pos)}
+      <div class="who"><div class="pn">${esc(p.name)}</div><div class="meta"><span>${RK[p.id]?`<b class="rk">${esc(RK[p.id])}</b>`:esc(p.pos)} · ${esc(p.nfl)}</span><span>·</span><span>${esc(K.kickLabel(p.nfl))}</span><span class="s2">·</span><span class="fr">${chipLogo(p.from)}${esc(teamName(p.from))}</span></div>
+      ${nb.length?`<div class="nb">Covers a team ${nb.length===2?'both teams need':`${esc(teamName(nb[0]))} needs`}</div>`:''}</div>
+      <span class="ssn num">${p.season.toFixed(1)}<small>Season pts</small></span></li>`; }).join('')
+    +(list.length>ui.alim?`<li class="more"><button class="btn sm" data-act="amore">Show more (${list.length-ui.alim} left)</button></li>`:'');
+}
+function avail(){
+  const left=POOL.length-picks().length, teams=['ALL',...Object.keys(D.teams||{}).filter(o=>!PB.finalists.includes(o))];
+  return `<div class="sh"><h2>Available players</h2><span>${left} left · most season points first</span></div>
+  <section class="card avail"><div class="filters"><input id="aq" type="search" placeholder="Search players" value="${esc(ui.aq)}" aria-label="Search available players">
+    <div class="pchips">${['ALL','QB','RB','WR','TE'].map(x=>`<button data-act="apos" data-v="${x}" aria-pressed="${ui.apos===x}">${x==='ALL'?'All':x}</button>`).join('')}</div>
+    <select id="at" aria-label="League team">${teams.map(o=>`<option value="${o}"${ui.ateam===o?' selected':''}>${o==='ALL'?'All teams':esc(teamName(o))}</option>`).join('')}</select></div>
+    <ol class="avl" id="al">${availRows()}</ol></section>`;
+}
 function hero(){
   const n=picks().length, clockT=n<K.PICKS&&P==='draft'?K.onClock(n):null;
   const covN=t=>{ const got=new Set(t.lineup.filter(s=>K.isStarter(s)&&K.filled(s)).map(s=>K.ownerOf(s.from,owners)).filter(Boolean)); return PB.cover.filter(id=>got.has(id)).length; };
@@ -599,18 +626,22 @@ function render(){
   const pq=document.getElementById('pq'), focused=pq&&document.activeElement===pq, caret=pq?pq.selectionStart:0;
   app.innerHTML=hero()+(room?draftRoom():'')+(goDraft?`<div class="sh"><h2>Draft room</h2></div><a class="card gold golink" href="${esc(PB.draftUrl)}" target="_blank" rel="noopener"><div><b>The draft is on its own page</b><span>${esc(teamName(A.owner))} and ${esc(teamName(B.owner))} sign in there and make their picks. Everyone else can watch.</span></div><span class="btn">Open the draft room ▸</span></a>`:'')+
     `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':live&&draftDone()?'Tap ⇄ to swap a starter and a reserve before their games':'Open slots fill in as players are drafted'}</span></div><div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`+
-    ((live&&draftDone())||(!live&&picks().length)?`<div class="sh"><h2>Draft board</h2><span>${draftDone()?'All 24 picks':`${picks().length} of 24 picks · ${esc(teamName(K.onClock(picks().length)))} is on the clock`}</span></div><section class="card dr">${strip()}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
+    (!draftDone()&&!showScore&&!room?avail():'')+
+    ((live&&draftDone())||(!live&&draftDone())?`<div class="sh"><h2>Draft board</h2><span>${draftDone()?'All 24 picks':`${picks().length} of 24 picks · ${esc(teamName(K.onClock(picks().length)))} is on the clock`}</span></div><section class="card dr">${strip()}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
     rules()+
     `<div class="sh"><h2>MVP and prize</h2></div><div class="duo">${mvpCard()}${prizeCard()}</div>`+
     `<footer><span><b>City Boys Dynasty</b> · the first ever Pro Bowl, Week ${PB.week} ${PB.season}</span><a href="index.html" style="color:var(--ink-2)">Back to Home ▸</a></footer>`;
   if(focused){const n=document.getElementById('pq');n.focus();try{n.setSelectionRange(caret,caret);}catch(e){}}
 }
+const reavail=()=>{const el=document.getElementById('al'); if(el) el.innerHTML=availRows();};
 const repool=()=>{const el=document.getElementById('pl'); if(el) el.innerHTML=poolRows();};
-app.addEventListener('input',e=>{ if(e.target.id==='pq'){ui.q=e.target.value;ui.choose=null;repool();} });
-app.addEventListener('change',e=>{ if(e.target.id==='pt'){ui.team=e.target.value;ui.choose=null;repool();} if(e.target.id==='ptk'){ui.taken=e.target.checked;repool();} });
+app.addEventListener('input',e=>{ if(e.target.id==='pq'){ui.q=e.target.value;ui.choose=null;repool();} if(e.target.id==='aq'){ui.aq=e.target.value;ui.alim=30;reavail();} });
+app.addEventListener('change',e=>{ if(e.target.id==='at'){ui.ateam=e.target.value;ui.alim=30;reavail();} if(e.target.id==='pt'){ui.team=e.target.value;ui.choose=null;repool();} if(e.target.id==='ptk'){ui.taken=e.target.checked;repool();} });
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; const a=b.dataset.act;
-  if(a==='pos'){ui.pos=b.dataset.v;ui.choose=null;app.querySelectorAll('.pchips button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===ui.pos)));repool();}
+  if(a==='apos'){ui.apos=b.dataset.v;ui.alim=30;app.querySelectorAll('.avail .pchips button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===ui.apos)));reavail();}
+  else if(a==='amore'){ui.alim+=30;reavail();}
+  else if(a==='pos'){ui.pos=b.dataset.v;ui.choose=null;app.querySelectorAll('.pchips button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===ui.pos)));repool();}
   else if(a==='choose'){ui.choose=ui.choose===b.dataset.id?null:b.dataset.id;repool();}
   else if(a==='pick') doPick(b.dataset.id,b.dataset.key);
   else if(a==='seat'){ if(confirm(`Lock in as ${teamName(b.dataset.o)}? This can't be undone.`)) doSeat(b.dataset.o,false); }
