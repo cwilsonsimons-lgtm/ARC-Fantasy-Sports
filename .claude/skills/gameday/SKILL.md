@@ -47,6 +47,11 @@ league. The site already leans that way (the Royal Rumble draft lottery, the Gam
    players left) and never overwrites one. If it fails, stop: no headline from stale data.
    Then refresh the site's scores: `bash tools/refresh-scores.sh <scratchpad>/city-boys-record-book.html`
    (scores, standings, team pages, player cards; commits and pushes the data itself, draws nothing).
+   **Pro Bowl (Week 17 of 2026 only):** `NODE_USE_ENV_PROXY=1 node tools/probowl-points.mjs` fills each drafted
+   player's Week 17 points into `docs/probowl.js` (and sets status 'final' once every game is over); commit it as
+   `Pro Bowl: points after <night>` and publish `probowl.js` with the preview in step 9. The owner asked for this
+   after every night's games (2026-12-31). It's fine to mention the Pro Bowl score in the report; it is not a
+   headline unless it's the best story.
 3. **Read.** `node tools/gameday/timeline.mjs` for the week in progress. It prints the last three headlines (don't
    repeat them), the top scorers, what changed since the previous snapshot, lineup moves, and per matchup: score,
    win chance, who still has players left, comebacks, the biggest win-chance swing, lead changes and any lineup call
