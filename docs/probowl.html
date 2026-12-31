@@ -515,7 +515,7 @@ function row(s,t){
   else if(mineT&&has&&(isOwner||!K.locked(s.nfl))) act=`<button class="mvbtn${mover?' on':''}" data-act="move" data-team="${t.owner}" data-key="${s.key}" title="Move or swap">${mover?'Cancel':'⇄'}</button>`;
   if(!has) return `<li class="row${s.slot==='RES'?' res':''}"><span class="slot">${esc(s.slot)}</span><span class="pos open">${esc(s.slot==='RES'?'·':s.slot==='FLEX'||s.slot==='SF'?'+':s.slot)}</span>
     <div class="who"><div class="pn open">Open</div><div class="meta">${esc(ELIGT[s.slot]||'')}</div></div>${act||'<span class="pts dim">–</span>'}</li>`;
-  const from=fo?`<span class="fr">from ${chipLogo(fo)}${esc(teamName(fo))}</span>`:(s.from?`<span class="fr">from ${esc(s.from)}</span>`:'');
+  const from=fo?`<span class="fr">${chipLogo(fo)}${esc(teamName(fo))}</span>`:(s.from?`<span class="fr">${esc(s.from)}</span>`:'');
   return `<li class="row${s.slot==='RES'?' res':''}${top?' top':''}${mover?' moving':''}"><span class="slot">${esc(s.slot)}</span>${pic(s,pos)}
     <div class="who"><div class="pn">${esc(s.player)}</div><div class="meta"><span>${rankOf(s)?`<b class="rk">${esc(rankOf(s))}</b>`:esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</span>${seasonOf(s)!=null?`<span>·</span><span class="sz">${spts(seasonOf(s))}</span>`:''}${from?'<span class="s2">·</span>'+from:''}</div></div>
     <span class="ptsw">${act}<span class="pts${pts==null?' dim':''}">${pts==null?'–':f2(pts)}</span></span></li>`;
