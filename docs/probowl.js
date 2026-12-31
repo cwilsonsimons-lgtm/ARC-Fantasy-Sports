@@ -51,8 +51,9 @@ window.PRO_BOWL = {
       { slot: 'RES',  player: '', pos: '', nfl: '', from: '', pts: null },
     ] },
   ],
-  // The six teams every lineup's starters must cover, and the two finalists (off limits).
-  cover: ['617444516428853248', '618148744239599616', '1046878009501872128', '883771051753209856', '1035241247805460480', '618149133118693376'],
+  // The eight teams in the pool (both Pro Bowl teams included): every lineup's starters need one
+  // player from each. And the two finalists (off limits).
+  cover: ['618275434819313664', '1046897735623884800', '617444516428853248', '618148744239599616', '1046878009501872128', '883771051753209856', '1035241247805460480', '618149133118693376'],
   finalists: ['618149388669235200', '618158914759929856'],
 };
 

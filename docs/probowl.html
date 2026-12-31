@@ -365,7 +365,7 @@ const luOf=(list,o)=>K.lineupFromPicks(list.filter(x=>x.team===o),byId);
 const starters=lu=>lu.filter(s=>s.slot!=='RES');
 const uncovered=lu=>{const got=new Set(starters(lu).filter(s=>s.player).map(s=>K.ownerOf(s.from,owners)));return PB.cover.filter(id=>!got.has(id));};
 // Where a player could go in a lineup: open slots that fit his position, minus starter
-// spots that would leave too few starters to cover the six teams.
+// spots that would leave too few starters to cover all the pool's teams.
 function slotOptions(lu,p){
   const openSt=starters(lu).filter(s=>!s.player).length, unc=uncovered(lu);
   return lu.filter(s=>!s.player&&K.ELIG[s.slot].includes(p.pos)).map(s=>{
@@ -450,7 +450,7 @@ function draftRoom(){
       <ol class="pool" id="pl">${poolRows()}</ol></div>
     <aside class="mine"><div class="mh">${chipLogo(side)}<b>${mine?'Your lineup':esc(teamName(side))}</b><span class="num">${lu.filter(s=>s.player).length}/12</span></div>
       <ol>${lu.map(s=>`<li class="${s.player?'':'op'}"><span class="slot">${s.slot}</span>${s.player?`<span class="pos ${s.pos}">${s.pos}</span><span class="nm">${esc(s.player)}</span><span class="sp2 num" title="Season points">${rankOf(s)?`<b class="rk">${rankOf(s)}</b> `:''}${seasonOf(s)!=null?seasonOf(s).toFixed(1):''}</span>`:`<span class="nm">${ELIGT[s.slot]}</span>`}</li>`).join('')}</ol>
-      <div class="need"><b>${unc.length?`Still need ${unc.length}`:'All 6 teams covered'}</b>${unc.length?`<div class="chips">${unc.map(id=>`<span class="chip need">${chipLogo(id)}${esc(teamName(id))}</span>`).join('')}</div>`:''}</div></aside></div>
+      <div class="need"><b>${unc.length?`Still need ${unc.length}`:`All ${PB.cover.length} teams covered`}</b>${unc.length?`<div class="chips">${unc.map(id=>`<span class="chip need">${chipLogo(id)}${esc(teamName(id))}</span>`).join('')}</div>`:''}</div></aside></div>
   </section>`;
 }
 
@@ -473,7 +473,7 @@ function rules(){
     ['Snake draft',`Two teams, a snake draft, <strong>12 players each</strong>. <strong>${esc(teamName(A.owner))}</strong> picks first.`],
     ['Lineup',`10 starters and 2 reserves.<div class="slots">${SLOTS.map(s=>`<span>${s}</span>`).join('')}<span class="res">RES</span><span class="res">RES</span></div>`],
     ['Draft pool',`Every player on every team that didn't make the finals.<div class="chips">${PB.finalists.map(id=>`<span class="chip off">${chipLogo(id)}${esc(teamName(id))}</span>`).join('')}</div><p style="margin-top:6px">The two finalists' players are off limits.</p>`],
-    ['Teams covered',`Each lineup's starters need at least one player from each of the other 6 teams.<div class="chips">${PB.cover.map(chip).join('')}</div>`],
+    ['Teams covered',`Each lineup's starters need at least one player from each of the 8 teams in the pool, both Pro Bowl teams included.<div class="chips">${PB.cover.map(chip).join('')}</div>`],
     ['Scoring',`Only the <strong>10 starters</strong> score. A reserve can swap in until either player's game kicks off.`],
     ['Prize',`The winner gets the <strong>7th pick in the 1st round</strong> of next year's draft, the loser gets the <strong>8th</strong>.`],
     ['Pro Bowl MVP',`The top scorer among the 20 starters. Whoever has him on their roster gets <strong>extra FAAB next season</strong>. The two Pro Bowl teams can't win it: if the MVP is one of their guys, it goes to the next highest scorer from someone else's team.`],
@@ -502,7 +502,7 @@ function row(s,t){
 function covered(t){
   const got=new Set(t.lineup.filter(s=>K.isStarter(s)&&K.filled(s)).map(s=>K.ownerOf(s.from,owners)).filter(Boolean));
   const n=PB.cover.filter(id=>got.has(id)).length;
-  return `<div class="cov"><div class="ch"><span>Teams covered</span><b class="${n===6?'ok':''}">${n}/6</b></div><div class="chips">${PB.cover.map(id=>got.has(id)
+  return `<div class="cov"><div class="ch"><span>Teams covered</span><b class="${n===PB.cover.length?'ok':''}">${n}/${PB.cover.length}</b></div><div class="chips">${PB.cover.map(id=>got.has(id)
     ?`<span class="chip ok">${chipLogo(id)}${esc(teamName(id))}<span class="ck" aria-label="covered">✓</span></span>`
     :`<span class="chip need">${chipLogo(id)}${esc(teamName(id))}</span>`).join('')}</div></div>`;
 }
