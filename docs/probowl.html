@@ -569,7 +569,7 @@ function hero(){
   const covN=t=>{ const got=new Set(t.lineup.filter(s=>K.isStarter(s)&&K.filled(s)).map(s=>K.ownerOf(s.from,owners)).filter(Boolean)); return PB.cover.filter(id=>got.has(id)).length; };
   const side=(t,tot,tag)=>{ const mine=picks().filter(x=>x.team===t.owner), last=mine[mine.length-1], dn=t.lineup.filter(K.filled).length, cv=covN(t);
     return `<div class="side${winner?(winner===t.owner?' win':' lose'):''}${clockT===t.owner?' otc':''}"><div class="crest">${crest(t.owner)}</div>
-    <a class="nm" href="team.html#${esc(t.owner)}">${esc(teamName(t.owner)||t.team)}</a><div class="tag">${clockT===t.owner?'<span class="clk">On the clock</span>':tag}</div>
+    <a class="nm" href="team.html#${esc(t.owner)}">${esc(teamName(t.owner)||t.team)}</a>${clockT===t.owner?'<div class="tag"><span class="clk">On the clock</span></div>':draftDone()?'':`<div class="tag">${tag}</div>`}
     ${showScore?`<div class="sc num">${f2(tot)}</div>`:''}
     ${draftDone()?'':`<div class="hst"><div><b class="num">${dn}<small>/${K.SLOT_KEYS.length}</small></b><span>Drafted</span></div><div><b class="num${cv===PB.cover.length?' ok':''}">${cv}<small>/${PB.cover.length}</small></b><span>Teams covered</span></div></div>`}
     ${last&&!showScore&&!draftDone()?`<div class="lastp">Latest pick <b>${esc(last.name)}</b></div>`:''}</div>`; };
