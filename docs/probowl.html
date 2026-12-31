@@ -550,13 +550,14 @@ function avail(){
     <select id="at" aria-label="League team">${teams.map(o=>`<option value="${o}"${ui.ateam===o?' selected':''}>${o==='ALL'?'All teams':esc(teamName(o))}</option>`).join('')}</select></div>
     <ol class="avl" id="al">${availRows()}</ol></section>`;
 }
-// MVP leaderboard in the hero: the top 5 of the 20 starters by Week 17 points (season points until kickoff).
+// MVP leaderboard in the hero: the top 5 starters by Week 17 points (season points until kickoff).
+// Players from the two Pro Bowl teams' own rosters are left off: they can't win the FAAB (owner, 2026-12-31).
 function mvpBoard(){
   const pbT=PB.teams.map(t=>t.owner);
   const all=PB.teams.flatMap(t=>t.lineup.filter(x=>K.isStarter(x)&&K.filled(x)).map(x=>({...x,pbOwner:t.owner,fromOwner:K.ownerOf(x.from,owners),wk:x.pts!=null&&x.pts!==''?+x.pts:null})));
   if(!all.length) return '';
   const live=all.some(x=>x.wk!=null), val=x=>live?(x.wk||0):(seasonOf(x)||0);
-  const list=[...all].filter(x=>!live||x.wk!=null).sort((a,b)=>val(b)-val(a)), top=list.slice(0,5);
+  const list=[...all].filter(x=>x.fromOwner&&!pbT.includes(x.fromOwner)).filter(x=>!live||x.wk!=null).sort((a,b)=>val(b)-val(a)), top=list.slice(0,5);
   const faab=live?list.find(x=>x.wk!=null&&x.fromOwner&&!pbT.includes(x.fromOwner)):null;
   return `<div class="mvpb"><div class="mvh"><b>MVP leaderboard</b><span>${live?(P==='final'?'Final':'As it stands'):'Season pts until kickoff'}</span></div>
     <ol>${top.map((x,i)=>`<li class="${live&&i===0?'lead':''}"><span class="rkn num">${i+1}</span>${pic(x,x.pos)}
