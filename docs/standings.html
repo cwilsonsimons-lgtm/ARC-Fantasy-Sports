@@ -42,7 +42,8 @@ h1,h2,h3{margin:0;text-wrap:balance}
   background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .logo span{color:var(--green);-webkit-text-fill-color:var(--green)}
 .logo img{height:52px;display:block;margin-block:-4px}
-.logo{display:flex;align-items:center;gap:10px} .logo .lt{line-height:1;background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.logo img[src$="league-logo.webp"]{margin-right:-7px}  /* the art has a clear strip on its right; keep the name close (owner, 2026-12-31) */
+.logo{display:flex;align-items:center;gap:6px} .logo .lt{line-height:1;background:linear-gradient(180deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 @media (min-width:641px) and (max-width:790px){.logo .lt{display:none}}  /* tablets: room for the tabs */
 nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
 nav::-webkit-scrollbar{display:none}
