@@ -13,7 +13,7 @@
    1) this week's headline: hero art, fiery title, blurb, past headlines;
    2) last week's results as versus cards; 3) The Post Game: a big rotating feature
    (still alive, hot streak, streak snapped) then four story cards, skipping any
-   game the week's final headlines already covered; 4) Up next: this week's Game of the Week. */
+   game the week's final headlines already covered; 4) Up next: this week's Game of the Week (at the top for the title game, owner 2026-12-31). */
 :root{
   --night:#080B14; --panel:#0F1524; --panel-2:#0B101C; --line:#1F2A40;
   --ink:#F2F5FA; --ink-2:#9AA6BA; --ink-3:#5F6B82;
@@ -207,7 +207,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .center .who{font-family:var(--f-head);font-weight:700;font-size:16px;text-transform:uppercase;line-height:1.3}
 .ckick{margin:2px 0 4px;display:grid;gap:4px;justify-items:center}
 .ckick span{font-family:var(--f-head);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-2)}
-.ckick b{font-family:var(--f-pixel);font-size:15px;color:var(--gold);text-shadow:0 0 10px var(--gold-glow);padding:7px 10px 6px;border:1px solid rgba(247,201,72,.55);border-radius:6px;background:rgba(5,7,13,.6)}
+.ckick b{font-family:var(--f-pixel);font-size:15px;color:var(--gold);text-shadow:0 0 10px var(--gold-glow);padding:7px 10px 6px;border:1px solid rgba(247,201,72,.55);border-radius:6px;background:rgba(5,7,13,.6);min-width:9ch;text-align:center}
 .center .ser{font-family:var(--f-head);font-weight:600;font-size:14px;text-transform:uppercase;color:var(--gold);line-height:1.3}
 .center .btn{border-color:var(--gold);background:var(--gold);color:#1A1200}
 
@@ -540,17 +540,22 @@ function upNext(){
   if(!P||!P.games.length) return '';
   const g=P.games[0], [a,b]=g.series;
   const title=window.PRO_BOWL_KIT&&window.PRO_BOWL_KIT.gameLabel(D,P.season,P.week,g.left.owner,g.right.owner)==='Championship';
-  // Title game: a live countdown to its first kickoff (the earliest NFL game among both teams' starters).
-  let kick=null;
-  if(title&&window.PRO_BOWL_KIT){ const K=window.PRO_BOWL_KIT, ks=[g.left.owner,g.right.owner].flatMap(o=>((D.teams[o]||{}).starters||[]).filter(Boolean).map(p=>K.kickOf(p.nfl)).filter(Boolean));
-    if(ks.length) kick=new Date(Math.min(...ks.map(Number))); }
-  const kickHtml=kick&&kick>new Date()?`<div class="ckick" data-kick="${kick.toISOString()}"><span>Kickoff ${esc(kick.toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'numeric',minute:'2-digit'}).replace(',',''))} Central</span><b class="num" data-kleft></b></div>`:'';
   const ser=!a&&!b?'First ever meeting':a===b?`Series tied ${a}-${b}`:a>b?`${esc(g.left.team)} leads the series ${a}-${b}`:`${esc(g.right.team)} leads the series ${b}-${a}`;
   return `<div class="sh"><h2>Up next · Week ${P.week}</h2><a class="btn" href="week.html">Full preview</a></div>
   <section class="next" data-now aria-label="${title?'The City Boys Championship':'This week\'s Game of the Week'}">${stage(g.left,'left')}
     <div class="center">${title&&ART.champ?`<img class="gotw champ" src="${esc(ART.champ)}" alt="City Boys Championship">`:ART.gotw?`<img class="gotw" src="${esc(ART.gotw)}" alt="City Boys Game of the Week">`:'<div class="ribbon">Game of the Week</div>'}<div class="bigvs" aria-hidden="true">VS</div>
-      <div class="who">#${g.left.seed} ${esc(g.left.team)}<br>#${g.right.seed} ${esc(g.right.team)}</div><div class="ser">${ser}</div>${kickHtml}<div class="livesc" data-livebox${g.left.live||g.right.live?'':' hidden'}><span>Live</span><b class="num"><span data-live="${esc(g.left.owner)}">${Number(g.left.live||0).toFixed(2)}</span> – <span data-live="${esc(g.right.owner)}">${Number(g.right.live||0).toFixed(2)}</span></b></div><a class="btn" href="week.html">Preview ▸</a></div>
+      <div class="who">#${g.left.seed} ${esc(g.left.team)}<br>#${g.right.seed} ${esc(g.right.team)}</div><div class="ser">${ser}</div>${title?kickBox(g):''}<div class="livesc" data-livebox${g.left.live||g.right.live?'':' hidden'}><span>Live</span><b class="num"><span data-live="${esc(g.left.owner)}">${Number(g.left.live||0).toFixed(2)}</span> – <span data-live="${esc(g.right.owner)}">${Number(g.right.live||0).toFixed(2)}</span></b></div><a class="btn" href="week.html">Preview ▸</a></div>
     <div class="midvs" aria-hidden="true">VS</div>${stage(g.right,'right')}</section>`;
+}
+
+// ---------- championship countdown, inside the Up next card until the title game kicks off ----------
+// It counts to the earliest NFL kickoff among both finalists' starters (owner, 2026-12-31).
+function kickBox(g){
+  const K=window.PRO_BOWL_KIT; if(!K) return '';
+  const ks=[g.left.owner,g.right.owner].flatMap(o=>((D.teams[o]||{}).starters||[]).filter(Boolean).map(p=>K.kickOf(p.nfl)).filter(Boolean));
+  if(!ks.length) return ''; const kick=new Date(Math.min(...ks.map(Number))); if(kick<=new Date()) return '';
+  const when=kick.toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'numeric',minute:'2-digit'}).replace(',','');
+  return `<div class="ckick" data-kick="${kick.toISOString()}"><span>Kickoff ${esc(when)} Central</span><b class="num" data-kleft>&nbsp;</b></div>`;
 }
 
 // ---------- the Pro Bowl (Week 17, 2026): its data and rules live in probowl.js ----------
@@ -624,7 +629,7 @@ function power(){
 
 function render(hlKey){
   const h=ART.headlines.find(x=>x.key===hlKey)||ART.headlines[0];
-  app.innerHTML=lead(h)+proBowl()+results()+postGame()+upNext()+power()+thisSeason()+
+  app.innerHTML=upNext()+lead(h)+proBowl()+results()+postGame()+power()+thisSeason()+
     `<footer><span><b>City Boys Dynasty</b> · fantasy football since ${D.league.since}</span><span>Scores from Sleeper · Updated ${esc(new Date(D.updated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></footer>`;
 }
 // Week picker: blur and redraw after the picker closes (rebuilding it mid-change breaks the iOS picker).
