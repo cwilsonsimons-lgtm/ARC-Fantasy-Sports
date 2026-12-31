@@ -145,6 +145,7 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .hlg{position:absolute;inset:0;display:grid;place-items:center}.hlg img{width:100%;height:100%;object-fit:cover;opacity:.6}
 .hlg .m{font:700 13px var(--f-head);color:var(--ink-3)}
 .hhs{position:absolute;left:50%;bottom:0;height:88%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 0 3px rgba(0,0,0,.6))}
+.hhs.toon{height:100%}
 .hc.lead .pn{color:var(--gold)}.hc.moving{outline:1px dashed var(--gold);outline-offset:3px;border-radius:6px}
 .hp{font-family:var(--f-pixel);font-size:14px;color:#fff;text-align:right}.hp.dim{color:var(--ink-3)}
 .hrows li .slot~.hp{text-align:left}
@@ -678,11 +679,11 @@ function h2hCell(s,t,side){
   const top=topKey===`${t.owner}|${s.player}`;
   // Before his game: the kickoff time. Once it starts: his stat line (owner, 2026-12-31).
   const line=(PB.stats||{})[pidOf(s)], when=K.locked(s.nfl)?(line||'Game on'):K.kickLabel(s.nfl);
-  // Photo (owner, 2026-12-31): his original team's logo behind him, Sleeper's clear-background
-  // headshot in front (the cartoon portraits have their own backdrop), ringed in the position color.
+  // Photo (owner, 2026-12-31): his original team's logo behind him, his cartoon portrait in front
+  // (clear-background copy in art/probowl/), else Sleeper's headshot, ringed in the position color.
   const fo=K.ownerOf(s.from,owners), id=pidOf(s);
   const stl=c=>`<div class="when st ${c}">${when.split(' · ').map(g=>`<span class="sg">${esc(g)}</span>`).join('<span class="sd"> · </span>')}</div>`;   // inside the name block on desktop, full width on phones
-  const face=`<span class="hpic ${esc(pos)}"${fo?` title="${esc(teamName(fo))}"`:''}>${fo?`<span class="hlg">${chipLogo(fo)}</span>`:''}${id?`<img class="hhs" src="https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
+  const face=`<span class="hpic ${esc(pos)}"${fo?` title="${esc(teamName(fo))}"`:''}>${fo?`<span class="hlg">${chipLogo(fo)}</span>`:''}${id?`<img class="hhs${PICS[id]?' toon':''}" src="${PICS[id]?`art/probowl/${esc(id)}.webp`:`https://sleepercdn.com/content/nfl/players/${esc(id)}.jpg`}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
   return pair(`<div class="hc ${side}${top?' lead':''}${mover?' moving':''}">${face}<div class="hw"><div class="pn"${tapP(pidOf(s),s.player)}><span class="fl">${esc(nm)}</span><span class="sh2">${esc(short)}</span></div>
     <div class="meta">${rankOf(s)?`<b class="rk">${esc(rankOf(s))}</b>`:esc(pos)}${s.nfl?` · ${esc(String(s.nfl).toUpperCase())}`:''}</div>${K.locked(s.nfl)?stl('sti'):`<div class="when">${esc(when)}</div>`}</div>${K.locked(s.nfl)?stl('sto'):''}</div>`,
     `<span class="hp${pts==null?' dim':''}">${act}${act?'':pts==null?'–':f2(pts)}</span>`);
