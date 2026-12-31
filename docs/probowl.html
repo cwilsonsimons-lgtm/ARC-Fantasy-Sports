@@ -136,6 +136,13 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .cov .ch{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-2)}
 .cov .ch b{font-family:var(--f-pixel);font-size:11px;color:var(--ink-2);letter-spacing:0}
 .cov .ch b.ok{color:var(--green)}
+.covl{list-style:none;margin:10px 0 0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.covl li{position:relative;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#0A1020;display:grid;place-items:center;opacity:.5;filter:grayscale(1)}
+.covl li img,.covl li .m{width:26px;height:26px;border-radius:50%;object-fit:contain}
+.covl li .m{display:grid;place-items:center;font-size:9px;color:var(--ink-2)}
+.covl li.ok{opacity:1;filter:none;border-color:var(--green);box-shadow:0 0 6px rgba(140,224,74,.35)}
+.covl li .ck{position:absolute;right:-4px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--green);color:#0A1020;font-size:9px;font-weight:900;display:grid;place-items:center;line-height:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cov .chip.ok{border-color:rgba(140,224,74,.55);color:var(--ink)}
 .cov .chip .ck{font-size:12px;color:var(--green);margin-left:2px}
 .cov .chip.need{color:var(--ink-3)}
@@ -502,9 +509,8 @@ function row(s,t){
 function covered(t){
   const got=new Set(t.lineup.filter(s=>K.isStarter(s)&&K.filled(s)).map(s=>K.ownerOf(s.from,owners)).filter(Boolean));
   const n=PB.cover.filter(id=>got.has(id)).length;
-  return `<div class="cov"><div class="ch"><span>Teams covered</span><b class="${n===PB.cover.length?'ok':''}">${n}/${PB.cover.length}</b></div><div class="chips">${PB.cover.map(id=>got.has(id)
-    ?`<span class="chip ok">${chipLogo(id)}${esc(teamName(id))}<span class="ck" aria-label="covered">✓</span></span>`
-    :`<span class="chip need">${chipLogo(id)}${esc(teamName(id))}</span>`).join('')}</div></div>`;
+  return `<div class="cov"><div class="ch"><span>Teams covered</span><b class="${n===PB.cover.length?'ok':''}">${n}/${PB.cover.length}</b></div>
+    <ul class="covl">${PB.cover.map(id=>`<li class="${got.has(id)?'ok':''}" title="${esc(teamName(id))}${got.has(id)?' · covered':' · still needed'}">${chipLogo(id)}${got.has(id)?'<span class="ck" aria-hidden="true">✓</span>':''}<span class="sr">${esc(teamName(id))}${got.has(id)?', covered':', still needed'}</span></li>`).join('')}</ul></div>`;
 }
 function lineup(t,tot){
   const st=t.lineup.filter(K.isStarter), rs=t.lineup.filter(s=>!K.isStarter(s)), n=t.lineup.filter(K.filled).length;
