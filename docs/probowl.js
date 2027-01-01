@@ -46,8 +46,8 @@ window.PRO_BOWL = {
     { id: '11586', team: '618275434819313664', slot: 'RB2', note: 'Blake Corum moves from Dakyard Football to 4th and Downers in McCaffrey\'s spot' },
     { add: { id: '1466', name: 'Travis Kelce', pos: 'TE', nfl: 'KC', from: '618275434819313664' }, team: '1046897735623884800', slot: 'FLEX1', note: 'Dakyard Football gets Travis Kelce in Corum\'s spot, so 4th and Downers stay covered' },
   ],
-  points: { '7564': 16.45, '9997': 14.9 },                        // Week 17 points by Sleeper player id, e.g. { '4984': 24.5 } (filled in from the scores)
-  stats: { '7564': '3/8 REC, 27 YD, 2 TD', '9997': '3/4 REC, 55 YD · 1 CAR, 39 YD' },                         // Week 17 stat lines by Sleeper player id, e.g. { '4984': '22/31, 268 YD, 2 TD' } (same run)
+  points: { '7564': 20.85, '9997': 14.9 },                        // Week 17 points by Sleeper player id, e.g. { '4984': 24.5 } (filled in from the scores)
+  stats: { '7564': '4/9 REC, 51 YD, 2 TD', '9997': '3/4 REC, 55 YD · 1 CAR, 39 YD' },                         // Week 17 stat lines by Sleeper player id, e.g. { '4984': '22/31, 268 YD, 2 TD' } (same run)
   teams: [
     { owner: '618275434819313664', team: '4th and Downers', lineup: [   // picks first
       { slot: 'QB',   player: '', pos: '', nfl: '', from: '', pts: null },
