@@ -1379,6 +1379,16 @@ for (const pid of cardIds) {
       if (!row.bye && team && sch) row.out = true;
       if (row.nfl && row.pts == null) delete row.nfl;
     }
+    // Playoff weeks: the team he was on that week played in the winners bracket. Counted from the
+    // last round: Final (the title game only), Semis, Play-in. 3rd and 5th place games get no tag
+    // (owner, 2027-01-01).
+    {
+      const pws = +S.league.settings.playoff_week_start || 15, wb = S.wb || [], R = wb.length ? Math.max(...wb.map(g => g.r)) : 0;
+      const label = g => g.r === R ? (g.p === 1 ? 'Final' : null) : g.p ? null : g.r === R - 1 ? 'Semis' : g.r === R - 2 ? 'Play-in' : null;
+      const po = {};
+      for (const g of wb) { const l = label(g); if (!l) continue; for (const rid of [g.t1, g.t2]) if (rid != null) po[(pws + g.r - 1) + ':' + S.rosterOwner[rid]] = l; }
+      for (const row of log) if (row.owner && po[row.w + ':' + row.owner]) row.po = po[row.w + ':' + row.owner];
+    }
     // Why his team changed: each move goes on the week the change shows up (the
     // move's week or the next one), else on its own week.
     const prevOwner = w => (log.find(x => x.w === w - 1) || {}).owner ?? null;
