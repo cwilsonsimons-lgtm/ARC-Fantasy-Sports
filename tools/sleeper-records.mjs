@@ -1433,7 +1433,7 @@ for (const pid of cardIds) {
     const pbCtx = { window: {} }; vm.createContext(pbCtx);
     vm.runInContext(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../docs/probowl.js'), 'utf8'), pbCtx);
     const PBx = pbCtx.window.PRO_BOWL || {};
-    for (const p of PBx.picks || []) (PRO_BOWLERS[String(p.id)] ||= []).push({ season: PBx.season, n: p.n, team: (PBx.teams.find(t => t.owner === p.team) || {}).team || '' });
+    for (const p of PBx.drafted || PBx.picks || []) (PRO_BOWLERS[String(p.id)] ||= []).push({ season: PBx.season, n: p.n, team: (PBx.teams.find(t => t.owner === p.team) || {}).team || '' });
   } catch (e) { console.warn('Pro Bowl picks not read:', e.message); }
   for (const [pid, card] of Object.entries(cards)) {
     const b = [];

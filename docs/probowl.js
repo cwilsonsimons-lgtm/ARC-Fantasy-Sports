@@ -38,6 +38,14 @@ window.PRO_BOWL = {
     { n: 19, team: '1046897735623884800', id: '8144', name: 'Chris Olave', pos: 'WR', nfl: 'NO', from: '1035241247805460480', slot: 'FLEX2' },
     { n: 20, team: '618275434819313664', id: '3294', name: 'Dak Prescott', pos: 'QB', nfl: 'DAL', from: '1046897735623884800', slot: 'SF' },
   ],
+  // Changes after the draft (owner, 2027-01-01). The draft board keeps the picks as drafted.
+  // { out: id } takes a player off his lineup; { id, team, slot } moves a drafted player;
+  // { add: {...}, team, slot } puts in a player who wasn't drafted.
+  moves: [
+    { out: '4034', note: 'Christian McCaffrey ruled out' },
+    { id: '11586', team: '618275434819313664', slot: 'RB2', note: 'Blake Corum moves from Dakyard Football to 4th and Downers in McCaffrey\'s spot' },
+    { add: { id: '1466', name: 'Travis Kelce', pos: 'TE', nfl: 'KC', from: '618275434819313664' }, team: '1046897735623884800', slot: 'FLEX1', note: 'Dakyard Football gets Travis Kelce in Corum\'s spot, so 4th and Downers stay covered' },
+  ],
   points: {},                        // Week 17 points by Sleeper player id, e.g. { '4984': 24.5 } (filled in from the scores)
   stats: {},                         // Week 17 stat lines by Sleeper player id, e.g. { '4984': '22/31, 268 YD, 2 TD' } (same run)
   teams: [
@@ -76,6 +84,18 @@ window.PRO_BOWL = {
 // Helpers the pages share. No need to touch anything below this line.
 window.PRO_BOWL_KIT = (function () {
   const PB = window.PRO_BOWL;
+  // PB.drafted: the picks as drafted (draft board, Pro Bowler badges). PB.picks: the rosters now,
+  // after PB.moves (lineups, points, MVP).
+  if (!PB.drafted) {
+    PB.drafted = (PB.picks || []).slice();
+    let cur = PB.drafted.map(p => ({ ...p }));
+    for (const m of PB.moves || []) {
+      if (m.out) cur = cur.filter(p => String(p.id) !== String(m.out));
+      else if (m.add) cur.push({ n: null, swap: true, ...m.add, team: m.team, slot: m.slot });
+      else { const p = cur.find(x => String(x.id) === String(m.id)); if (p) Object.assign(p, { team: m.team, slot: m.slot, swap: true }); }
+    }
+    PB.picks = cur;
+  }
   const norm = s => String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
   const ALIAS = { zestyboys: 'zestyboyz', zesty: 'zestyboyz', longhorns: 'texaslonghorns', texas: 'texaslonghorns', barzals: 'barzalsballs', barzal: 'barzalsballs',
     klondike: 'klondikemike', bradybunch: 'bradybunch', brady: 'bradybunch', romo: 'romosexual', dakyard: 'dakyardfootball', '4thdowners': '4thanddowners', fourthanddowners: '4thanddowners' };
