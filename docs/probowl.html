@@ -122,7 +122,6 @@ nav a[aria-current="page"]{color:#1A0500;background:linear-gradient(180deg,#FF5A
 .chip.off{opacity:.55;text-decoration:line-through}
 
 /* ---------- lineups ---------- */
-.drmsg.swaps{font-family:var(--f-body,inherit);font-size:13px;font-weight:500;line-height:1.45;letter-spacing:0;color:var(--ink-2);text-transform:none}.drmsg.swaps b{color:var(--gold)}
 .h2h{max-width:980px;margin:0 auto;padding:0;overflow:hidden}
 .h2h .hh{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(247,201,72,.08),transparent)}
 .h2h .hs{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px}
@@ -748,7 +747,7 @@ function render(){
   app.innerHTML=hero()+(room?draftRoom():'')+(goDraft?`<div class="sh"><h2>Draft room</h2></div><a class="card gold golink" href="${esc(PB.draftUrl)}" target="_blank" rel="noopener"><div><b>The draft is on its own page</b><span>${esc(teamName(A.owner))} and ${esc(teamName(B.owner))} sign in there and make their picks. Everyone else can watch.</span></div><span class="btn">Open the draft room ▸</span></a>`:'')+
     `<div class="sh"><h2>The lineups</h2><span>${showScore?'Only starters count':draftDone()?'All 10 start':'Open slots fill in as players are drafted'}</span></div>${draftDone()?h2h():`<div class="lineups">${lineup(A,ta)}${lineup(B,tb)}</div>`}`+
     (!draftDone()&&!showScore&&!room?avail():'')+
-    ((live&&draftDone())||(!live&&draftDone())?`<div class="sh"><h2>Draft board</h2><span>${draftDone()?`All ${K.PICKS} picks`:`${picks().length} of ${K.PICKS} picks · ${esc(teamName(K.onClock(picks().length)))} is on the clock`}</span></div><section class="card dr">${strip()}${(PB.moves||[]).length?`<p class="drmsg swaps"><b>Injury swaps:</b> ${(PB.moves||[]).map(m=>esc(m.note||'')).filter(Boolean).join('. ')}.</p>`:''}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
+    ((live&&draftDone())||(!live&&draftDone())?`<div class="sh"><h2>Draft board</h2><span>${draftDone()?`All ${K.PICKS} picks`:`${picks().length} of ${K.PICKS} picks · ${esc(teamName(K.onClock(picks().length)))} is on the clock`}</span></div><section class="card dr">${strip()}${msg?`<p class="drmsg">${esc(msg)}</p>`:''}</section>`:'')+
     rules()+
     `<div class="sh"><h2>MVP and prize</h2></div><div class="duo">${mvpCard()}${prizeCard()}</div>`+
     `<footer><span><b>City Boys Dynasty</b> · the first ever Pro Bowl, Week ${PB.week} ${PB.season}</span><a href="index.html" style="color:var(--ink-2)">Back to Home ▸</a></footer>`;
