@@ -42,6 +42,7 @@ window.PRO_BOWL = {
   // { out: id } takes a player off his lineup; { id, team, slot } moves a drafted player;
   // { add: {...}, team, slot } puts in a player who wasn't drafted.
   moves: [],   // the McCaffrey/Corum/Kelce swap was undone (owner, 2027-01-01): lineups are back to the draft
+  injured: { '4034': 'OUT' },   // injury tags by Sleeper player id, shown next to the player ('OUT', 'Q', 'D'); remove when he's cleared
   points: { '7564': 51.5, '9997': 28.65 },                        // Week 17 points by Sleeper player id, e.g. { '4984': 24.5 } (filled in from the scores)
   stats: { '7564': '12/20 REC, 185 YD, 3 TD', '9997': '7/11 REC, 120 YD · 1 CAR, 39 YD' },                         // Week 17 stat lines by Sleeper player id, e.g. { '4984': '22/31, 268 YD, 2 TD' } (same run)
   teams: [
