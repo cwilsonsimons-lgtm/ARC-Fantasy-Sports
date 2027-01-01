@@ -1387,6 +1387,12 @@ for (const pid of cardIds) {
       const label = g => g.r === R ? (g.p === 1 ? 'Final' : null) : g.p ? null : g.r === R - 1 ? 'Semis' : g.r === R - 2 ? 'Play-in' : null;
       const po = {};
       for (const g of wb) { const l = label(g); if (!l) continue; for (const rid of [g.t1, g.t2]) if (rid != null) po[(pws + g.r - 1) + ':' + S.rosterOwner[rid]] = l; }
+      // First-round byes: in the semifinals without having played the play-in.
+      if (R >= 3) {
+        const inR = r => new Set(wb.filter(g => g.r === r && !g.p).flatMap(g => [g.t1, g.t2]).filter(x => x != null));
+        const r1 = inR(R - 2);
+        for (const rid of inR(R - 1)) if (!r1.has(rid)) po[(pws + R - 3) + ':' + S.rosterOwner[rid]] = 'Playoff bye';
+      }
       for (const row of log) if (row.owner && po[row.w + ':' + row.owner]) row.po = po[row.w + ':' + row.owner];
     }
     // Why his team changed: each move goes on the week the change shows up (the
