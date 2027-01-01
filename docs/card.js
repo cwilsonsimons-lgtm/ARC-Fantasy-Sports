@@ -212,7 +212,7 @@ function openCard(pid,season){
     const pre=(r.mv||[]).filter(m=>m.pre), post=(r.mv||[]).filter(m=>!m.pre);  // offseason moves go above week 1
     const off=r.pts==null;
     const opp=r.bye?'BYE':(off&&!r.pending)?'—':`${r.away?'@':'vs'} ${esc(r.opp)}`;
-    const pbTag=r.pb?` <span class="pbt" title="${r.pb===1?'Played in the Pro Bowl':`Played in the Pro Bowl for ${esc(r.pb)}`}">Pro Bowl</span>`:'';
+    const pbTag=r.pb&&r.pts!=null?` <span class="pbt" title="${r.pb===1?'Played in the Pro Bowl':`Played in the Pro Bowl for ${esc(r.pb)}`}">Pro Bowl</span>`:'';
     const used=r.used&&!r.bye?`<span class="used ${r.used}">${r.used==='S'?'Started':'Bench'}</span>`:'<span class="dim">–</span>';
     const stats=off?cols.map(()=>'<td>–</td>').join(''):cols.map(([,f])=>`<td class="num">${f(r.s||{})}</td>`).join('');
     return pre.map(mvRow).join('')+`<tr class="${off&&!r.pending?'off':''}${r.wip?' wk-now':''}"><td class="num">${r.w}</td><td>${opp}${pbTag}</td><td class="pp num">${r.st?`<span class="lgst" data-tip-h="${r.st==='hot'?'🔥 Hot Streak starts':'❄️ Cold Streak starts'}" data-tip="${r.st==='hot'?'His third game in a row higher than the one before: the Hot Streak was earned this week.':'His third game in a row lower than the one before: the Cold Streak was earned this week.'}" aria-label="${r.st==='hot'?'Hot Streak earned this week':'Cold Streak earned this week'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${r.pending?'<span class="wip">Upcoming</span>':off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)+(r.wip==='live'?' <span class="wip on">Live</span>':'')}</td>
