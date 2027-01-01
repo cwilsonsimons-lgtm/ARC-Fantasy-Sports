@@ -58,6 +58,7 @@ style.textContent=`/* ---------- player card ---------- */
 .fa{font-style:italic;color:var(--ink-2);font-weight:600;font-size:13px}
 .used{font-family:var(--f-head);font-weight:700;font-size:12px;letter-spacing:1.5px}
 .log td .out{color:#FF6A5E}
+.log td .pbt{display:inline-block;font-family:var(--f-head);font-weight:700;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:1px 6px;margin-left:6px;border-radius:3px;background:rgba(91,168,255,.16);color:#9CC8FF;border:1px solid rgba(91,168,255,.45);vertical-align:1px}
 .log td .wip{font-family:var(--f-head);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3)}
 .log td .wip.on{color:#FF6A5E}
 .log tr.wk-now td{background:rgba(247,201,72,.06)}
@@ -211,9 +212,10 @@ function openCard(pid,season){
     const pre=(r.mv||[]).filter(m=>m.pre), post=(r.mv||[]).filter(m=>!m.pre);  // offseason moves go above week 1
     const off=r.pts==null;
     const opp=r.bye?'BYE':(off&&!r.pending)?'—':`${r.away?'@':'vs'} ${esc(r.opp)}`;
+    const pbTag=r.pb?` <span class="pbt" title="${r.pb===1?'Played in the Pro Bowl':`Played in the Pro Bowl for ${esc(r.pb)}`}">Pro Bowl</span>`:'';
     const used=r.used&&!r.bye?`<span class="used ${r.used}">${r.used==='S'?'Started':'Bench'}</span>`:'<span class="dim">–</span>';
     const stats=off?cols.map(()=>'<td>–</td>').join(''):cols.map(([,f])=>`<td class="num">${f(r.s||{})}</td>`).join('');
-    return pre.map(mvRow).join('')+`<tr class="${off&&!r.pending?'off':''}${r.wip?' wk-now':''}"><td class="num">${r.w}</td><td>${opp}</td><td class="pp num">${r.st?`<span class="lgst" data-tip-h="${r.st==='hot'?'🔥 Hot Streak starts':'❄️ Cold Streak starts'}" data-tip="${r.st==='hot'?'His third game in a row higher than the one before: the Hot Streak was earned this week.':'His third game in a row lower than the one before: the Cold Streak was earned this week.'}" aria-label="${r.st==='hot'?'Hot Streak earned this week':'Cold Streak earned this week'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${r.pending?'<span class="wip">Upcoming</span>':off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)+(r.wip==='live'?' <span class="wip on">Live</span>':'')}</td>
+    return pre.map(mvRow).join('')+`<tr class="${off&&!r.pending?'off':''}${r.wip?' wk-now':''}"><td class="num">${r.w}</td><td>${opp}${pbTag}</td><td class="pp num">${r.st?`<span class="lgst" data-tip-h="${r.st==='hot'?'🔥 Hot Streak starts':'❄️ Cold Streak starts'}" data-tip="${r.st==='hot'?'His third game in a row higher than the one before: the Hot Streak was earned this week.':'His third game in a row lower than the one before: the Cold Streak was earned this week.'}" aria-label="${r.st==='hot'?'Hot Streak earned this week':'Cold Streak earned this week'}">${r.st==='hot'?'🔥':'❄️'}</span>`:''}${r.pending?'<span class="wip">Upcoming</span>':off?(r.bye?'':r.out?'<span class="out">OUT</span>':'DNP'):Number(r.pts).toFixed(2)+(r.wip==='live'?' <span class="wip on">Live</span>':'')}</td>
       <td>${r.owner?ownerChip(r.owner):'<span class="fa">Free agent</span>'}</td><td>${used}</td>${stats}</tr>`+post.map(mvRow).join('');
   }).join('');
   const posName={QB:'QBs',RB:'RBs',WR:'WRs',TE:'TEs',K:'kickers','D/ST':'defenses'}[c.pos]||'players';

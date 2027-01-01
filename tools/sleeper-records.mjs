@@ -1319,7 +1319,9 @@ const logCache = {};
 }
 // The week in progress: who has whom and whether each NFL game has started, so
 // player cards show this week's points as the games are played.
-const liveW = cur.league.status === 'in_season' && +nfl.week > cur.lastWeek ? +nfl.week : null;
+// Playoff weeks count too, up to the title game (6 teams from week 15 = weeks 15, 16, 17).
+const lastPlayoffW = (+cur.league.settings.playoff_week_start || 18) + Math.ceil(Math.log2(Math.max(2, +cur.league.settings.playoff_teams || 2))) - 1;
+const liveW = (cur.league.status === 'in_season' || cur.league.status === 'post_season') && +nfl.week > cur.lastWeek && +nfl.week <= lastPlayoffW ? +nfl.week : null;
 const liveRost = {}, liveGame = {}, liveOpp = {};
 if (liveW) {
   for (const r of await get(`/league/${cur.league.league_id}/matchups/${liveW}`, { fresh: true }).catch(() => []) || []) {
@@ -1433,7 +1435,7 @@ for (const pid of cardIds) {
     const pbCtx = { window: {} }; vm.createContext(pbCtx);
     vm.runInContext(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../docs/probowl.js'), 'utf8'), pbCtx);
     const PBx = pbCtx.window.PRO_BOWL || {};
-    for (const p of PBx.drafted || PBx.picks || []) (PRO_BOWLERS[String(p.id)] ||= []).push({ season: PBx.season, n: p.n, team: (PBx.teams.find(t => t.owner === p.team) || {}).team || '' });
+    for (const p of PBx.drafted || PBx.picks || []) (PRO_BOWLERS[String(p.id)] ||= []).push({ season: PBx.season, week: PBx.week, n: p.n, team: (PBx.teams.find(t => t.owner === p.team) || {}).team || '' });
   } catch (e) { console.warn('Pro Bowl picks not read:', e.message); }
   for (const [pid, card] of Object.entries(cards)) {
     const b = [];
@@ -1510,6 +1512,8 @@ for (const pid of cardIds) {
 
     // Pro Bowler: drafted in the league's Pro Bowl (owner, 2026-12-31).
     const pbs = PRO_BOWLERS[pid] || [];
+    // ... and his Pro Bowl week gets a tag in the card's game log (owner, 2027-01-01).
+    for (const x of pbs) { const r = (card.seasons.find(S => S.season === x.season) || { log: [] }).log.find(r => r.w === x.week); if (r) r.pb = x.team || 1; }
     if (pbs.length) b.push({ k: 'probowl', icon: '⭐', name: 'Pro Bowler',
       text: pbs.map(x => `Drafted in the ${x.season} Pro Bowl, the league's first ever: pick ${x.n} for ${x.team}`).join(' · ') });
 
