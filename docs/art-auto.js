@@ -367,9 +367,9 @@ window.RECORDS_ART_AUTO = {
       "when": "Thursday night",
       "title": "Burrow Goes Nuclear",
       "blurb": "Joe Burrow threw for 410 yards and 4 touchdowns, 40.6 points, and Saquon My Balls lead the title game 60.0 to 0. Twin Bowers gets all ten starters Sunday to dig out.",
-      "image": "art/headlines/2026-w17-burrow-nuclear.webp",
+      "image": "art/headlines/2026-w17-burrow-nuclear-v2.webp",
       "cutout": true,
-      "alt": "Joe Burrow holds a football high and grins while Brock Bowers shoulders a shovel with a confident smirk."
+      "alt": "Joe Burrow grins as he winds up to throw a giant cartoon bomb like a football."
     },
     {
       "key": "2026-w17-burrow-first-crack",
