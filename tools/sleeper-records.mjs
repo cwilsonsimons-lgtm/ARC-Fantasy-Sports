@@ -1446,12 +1446,14 @@ for (const pid of cardIds) {
     { pid: '9493', season: 2025, team: 'Brady Bunch' },      // Puka Nacua
   ];
   // Pro Bowlers: everyone drafted in the Pro Bowl (docs/probowl.js, PRO_BOWL.picks).
-  const PRO_BOWLERS = {};
+  const PRO_BOWLERS = {}, PRO_BOWL_PLAYED = {};
   try {
     const pbCtx = { window: {} }; vm.createContext(pbCtx);
     vm.runInContext(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../docs/probowl.js'), 'utf8'), pbCtx);
     const PBx = pbCtx.window.PRO_BOWL || {};
     for (const p of PBx.drafted || PBx.picks || []) (PRO_BOWLERS[String(p.id)] ||= []).push({ season: PBx.season, week: PBx.week, n: p.n, team: (PBx.teams.find(t => t.owner === p.team) || {}).team || '' });
+    // Who actually suits up (after PRO_BOWL.moves): their Pro Bowl week gets the card tag.
+    for (const p of PBx.picks || []) (PRO_BOWL_PLAYED[String(p.id)] ||= []).push({ season: PBx.season, week: PBx.week, team: (PBx.teams.find(t => t.owner === p.team) || {}).team || '' });
   } catch (e) { console.warn('Pro Bowl picks not read:', e.message); }
   for (const [pid, card] of Object.entries(cards)) {
     const b = [];
@@ -1529,7 +1531,7 @@ for (const pid of cardIds) {
     // Pro Bowler: drafted in the league's Pro Bowl (owner, 2026-12-31).
     const pbs = PRO_BOWLERS[pid] || [];
     // ... and his Pro Bowl week gets a tag in the card's game log (owner, 2027-01-01).
-    for (const x of pbs) { const r = (card.seasons.find(S => S.season === x.season) || { log: [] }).log.find(r => r.w === x.week); if (r) r.pb = x.team || 1; }
+    for (const x of PRO_BOWL_PLAYED[pid] || []) { const r = (card.seasons.find(S => S.season === x.season) || { log: [] }).log.find(r => r.w === x.week); if (r) r.pb = x.team || 1; }
     if (pbs.length) b.push({ k: 'probowl', icon: '⭐', name: 'Pro Bowler',
       text: pbs.map(x => `Drafted in the ${x.season} Pro Bowl, the league's first ever: pick ${x.n} for ${x.team}`).join(' · ') });
 

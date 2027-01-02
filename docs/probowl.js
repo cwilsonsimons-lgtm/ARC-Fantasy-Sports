@@ -41,8 +41,12 @@ window.PRO_BOWL = {
   // Changes after the draft (owner, 2027-01-01). The draft board keeps the picks as drafted.
   // { out: id } takes a player off his lineup; { id, team, slot } moves a drafted player;
   // { add: {...}, team, slot } puts in a player who wasn't drafted.
-  moves: [],   // the McCaffrey/Corum/Kelce swap was undone (owner, 2027-01-01): lineups are back to the draft
-  injured: { '4034': 'OUT' },   // injury tags by Sleeper player id, shown next to the player ('OUT', 'Q', 'D'); remove when he's cleared
+  // (The first McCaffrey/Corum/Kelce swap was undone by the owner on 2027-01-01.)
+  moves: [
+    { out: '4034', note: 'Christian McCaffrey ruled out' },
+    { add: { id: '12489', name: 'RJ Harvey', pos: 'RB', nfl: 'DEN', from: '618275434819313664' }, team: '618275434819313664', slot: 'RB2', note: '4th and Downers replace McCaffrey with RJ Harvey, undrafted (owner, 2027-01-02)' },
+  ],
+  injured: {},   // injury tags by Sleeper player id, shown next to the player ('OUT', 'Q', 'D'); remove when he's cleared
   points: { '7564': 51.5, '9997': 28.65 },                        // Week 17 points by Sleeper player id, e.g. { '4984': 24.5 } (filled in from the scores)
   stats: { '7564': '12/20 REC, 185 YD, 3 TD', '9997': '7/11 REC, 120 YD · 1 CAR, 39 YD' },                         // Week 17 stat lines by Sleeper player id, e.g. { '4984': '22/31, 268 YD, 2 TD' } (same run)
   teams: [
